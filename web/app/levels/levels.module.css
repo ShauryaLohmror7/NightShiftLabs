@@ -1,0 +1,6 @@
+.summary,.row {border-bottom:1px solid var(--rule);padding:1.3rem 0}
+.summary {display:flex;align-items:center;gap:1rem;justify-content:space-between}
+.row {display:grid;grid-template-columns:5rem minmax(0,1.8fr) minmax(12rem,1fr);gap:clamp(1rem,3vw,3rem)}
+.row h2 {margin:0}.row p {margin:.45rem 0}.row small {overflow-wrap:anywhere}
+.level,.evidence {font: .85rem/1.6 ui-monospace, monospace}.level {color:var(--accent);font-weight:bold;text-transform:uppercase}
+@media(max-width:700px){.row{grid-template-columns:1fr;gap:.45rem}.summary{align-items:flex-start;flex-direction:column}}

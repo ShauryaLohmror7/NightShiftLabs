@@ -22,6 +22,7 @@ from .models import (
     StressResult, VersionRequest, Versions,
 )
 from .services import Services, installed_services
+from nightshift.platform.levels import level_router
 
 Key = Annotated[Text, Header(alias="Idempotency-Key")]
 _LOOPBACK = {"localhost", "127.0.0.1", "::1"}
@@ -149,6 +150,7 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
         return response
 
     app.include_router(fixture_router(fixture_root))
+    app.include_router(level_router())
     errors = {status: {"model": ErrorEnvelope} for status in (403, 404, 409, 422, 503)}
     router = APIRouter(prefix="/api", responses=errors)
 
