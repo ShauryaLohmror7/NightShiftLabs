@@ -1,4 +1,4 @@
-// The photograph, optical sweep and surrounding bench share one low-resolution framebuffer.
+// One pixel grid for the modeled plate, its optical reflections and the surrounding bench.
 const inks = [
   "#10292d","#142f33","#19373a","#1e3d3f","#254749","#2c5050","#395d59",
   "#456b60","#577b6c","#728b77","#91a18b","#acb59c","#c5c6a9","#e2dbc0","#fff1d2",
@@ -51,34 +51,41 @@ export function startSweep(host:HTMLElement, source:HTMLImageElement, reduced:Me
   function paint() {
     if(!source.complete || !source.naturalWidth || !host.clientWidth || !host.clientHeight)return
     const mobile=host.clientWidth<=760
-    const pixel=mobile ? 3 : 4
+    const pixel=mobile ? 2 : 3
     const width=Math.max(1,Math.ceil(host.clientWidth/pixel)),height=Math.max(1,Math.ceil(host.clientHeight/pixel))
     canvas.width=width;canvas.height=height
-    const photoWidth=mobile ? width*1.08 : width*.73
-    const photoHeight=photoWidth*source.naturalHeight/source.naturalWidth
-    const scale=mobile ? 1 : Math.max(1,height/photoHeight)
-    const w=photoWidth*scale, h=photoHeight*scale
-    const left=width-w, top=mobile ? height-h : (height-h)*.48
-    ctx!.fillStyle="#143337"
-    ctx!.fillRect(0,0,width,height)
+    const maxW=width*(mobile ? .96 : .55)
+    const maxH=mobile ? Math.min(height*.57,width*.66) : height*.84
+    const scale=Math.min(maxW/source.naturalWidth,maxH/source.naturalHeight)
+    const w=source.naturalWidth*scale, h=source.naturalHeight*scale
+    const left=mobile ? (width-w)/2 : width*.707-w/2
+    const top=mobile ? height-h-22/pixel : (height-h)/2
+    // Draw the bench under transparent molded walls. The plate always uses contain framing.
+    const desk=ctx!.createImageData(width,height)
+    for(let y=0;y<height;y++) for(let x=0;x<width;x++) {
+      const i=4*(y*width+x)
+      const u=(x-left)/w,v=(y-top)/h
+      const pool=Math.exp(-((u-.59)**2*4+(v-.75)**2*5))
+      const glimmer=Math.exp(-((u-.67)**2*26+(v-.86)**2*100))
+      const line=(x%18===0 || y%18===0) ? 1 : 0
+      desk.data[i]=17+pool*16+glimmer*35+line
+      desk.data[i+1]=42+pool*13+glimmer*8+line
+      desk.data[i+2]=47+pool*10+line
+      desk.data[i+3]=255
+    }
+    ctx!.putImageData(desk,0,0)
     ctx!.imageSmoothingEnabled=true
     ctx!.drawImage(source,left,top,w,h)
     const frame=ctx!.getImageData(0,0,width,height), bytes=frame.data
     glints=[]
     for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-      const i=4*(y*width+x),u=x/width,v=y/height
-      const d=matrix[(y%4)*4+x%4]/16
-      const blend=mobile ? clamp((y-top)/(height*.14)-.12) : clamp((u-.35)/.20)
-      const grid=(x%13===0 || y%13===0) ? 2 : 0
-      const slope=Math.floor((u*1.4+(1-v)*.26)*7)/7
-      const level=2.2*slope+grid+(d-.5)*3
-      const backdrop=[19+level,44+level*1.5,49+level*1.5]
-      const tint=(d-.5)*12
-      const rr=channel(backdrop[0]*(1-blend)+bytes[i]*blend+tint)
-      const gg=channel(backdrop[1]*(1-blend)+bytes[i+1]*blend+tint)
-      const bb=channel(backdrop[2]*(1-blend)+bytes[i+2]*blend+tint)
+      const i=4*(y*width+x)
+      const tint=(matrix[(y%4)*4+x%4]/16-.5)*8
+      const rr=channel(bytes[i]+tint)
+      const gg=channel(bytes[i+1]+tint)
+      const bb=channel(bytes[i+2]+tint)
       const ink=inks[nearest[rr*1024+gg*32+bb]]
-      if(blend>.95 && bytes[i]>185 && bytes[i+1]>130 && (x*37 + y*83)%173===0) glints.push({x,y})
+      if(bytes[i]>185 && bytes[i+1]>130 && (x*37 + y*83)%173===0) glints.push({x,y})
       bytes[i]=ink[0];bytes[i+1]=ink[1];bytes[i+2]=ink[2]
     }
     base=frame

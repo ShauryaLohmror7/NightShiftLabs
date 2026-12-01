@@ -1,7 +1,7 @@
 .home{background:#193238;color:#f5f4ec;min-height:calc(100svh - 3.9rem)}
 .hero{position:relative;isolation:isolate;display:grid;align-items:center;min-height:clamp(29rem,40vw,40rem);overflow:hidden;background:#142f33}
 .art{position:absolute;inset:0;z-index:-1;margin:0;overflow:hidden;background-color:#172f35;background-image:repeating-linear-gradient(90deg,transparent 0 48px,#213e404d 48px 52px),repeating-linear-gradient(0deg,transparent 0 48px,#213e404d 48px 52px)}
-.art img{position:absolute;inset:0 0 0 auto;width:70%;height:100%;object-fit:cover;image-rendering:pixelated;mask-image:linear-gradient(90deg,transparent,#000 25%)}
+.art img{position:absolute;right:1.8%;top:8%;width:55%;height:84%;object-fit:contain;image-rendering:pixelated}
 .art :global(.pixel-surface),.art canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .art canvas{image-rendering:pixelated}
 .art figcaption{position:absolute;bottom:.9rem;right:max(1rem,3.8vw);padding:.3rem .5rem;background:#112c30e8;color:#d4dfd5;font:500 .68rem/1.3 var(--font-mono),monospace}
@@ -19,5 +19,5 @@
 .home :global(.landing-runs){margin:0;padding:1.7rem max(clamp(1.05rem,3.8vw,4.2rem),calc((100vw - 92rem)/2));background:#162e33;color:#f3f5f0;border-block:1px solid #355156}
 .home :global(.landing-runs) :global(.text-link){color:#e8c3a9}.home :global(.landing-runs) :global(.overline){color:#c3d3ce}.home :global(.run-links) a{background:#203b40;border-color:#446066;color:#e5efeb}.home :global(.run-links) small,.home :global(.run-links) span{color:#bfd2ce}
 @keyframes appear{from{transform:translateY(8px);opacity:.2}to{transform:none;opacity:1}}
-@media(max-width:760px){.hero{align-items:start;min-height:0}.copy{width:auto;margin:0;padding:2rem max(1.1rem,4vw) clamp(10rem,52vw,22rem)}.art img{top:auto;width:108%;height:auto;mask-image:linear-gradient(180deg,transparent,#000 38%)}.hero h1{font-size:clamp(3.2rem,12vw,4.6rem)}.intro{margin:.8rem 0 1rem}.art figcaption{right:1rem;bottom:.65rem}}
+@media(max-width:760px){.hero{align-items:start;min-height:0}.copy{width:auto;margin:0;padding:2rem max(1.1rem,4vw) clamp(13.5rem,68vw,31rem)}.art img{top:auto;bottom:22px;right:2%;width:96%;height:auto;max-height:57%;object-fit:contain}.hero h1{font-size:clamp(3.2rem,12vw,4.6rem)}.intro{margin:.8rem 0 1rem}.art figcaption{right:1rem;bottom:.65rem}}
 @media(prefers-reduced-motion:reduce){.copy{animation:none}.actions a{transition:none}}

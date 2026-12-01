@@ -9,8 +9,8 @@ export default function Home() {
   return <article className={styles.home}>
     <section className={styles.hero} aria-labelledby="cover-title">
       <figure className={styles.art}>
-        <Image src="/landing/microplate.webp" alt="Pixel-art microplate, lit in copper and ivory against a teal bench"
-          width={512} height={288} sizes="(max-width: 760px) 180px, 360px" preload/>
+        <Image src="/landing/microplate-three-quarter.webp" alt="Clear 96-well microplate viewed from above its front-right corner on a dark teal bench"
+          width={1044} height={670} sizes="(max-width: 760px) 96vw, 56vw" preload/>
         <PlateOptics/>
         <figcaption>Microplate optics <span> / </span> Illustration</figcaption>
       </figure>
