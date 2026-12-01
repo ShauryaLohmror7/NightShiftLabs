@@ -48,6 +48,11 @@ def evidence(tmp_path,monkeypatch):
         result={**{k:v for k,v in decision.items() if k not in ("status","reason")},"protocol":"Midnight Express","plate":"fixture-barcode","elapsed_seconds":12,
                 "history":[{"plate":"P1","from":a,"to":b,"at":AT} for a,b in (("IN_1","BIOSHAKE"),("BIOSHAKE","READER"),("READER","OUT_1"))]}
         record("started",{"platform_run_id":REMOTE})
+        record("AWAITING_INPUT",{"start_time":AT, "pending_form":{"form_id":"fixture-form","prompt":"Confirm setup","fields_schema":{
+            "type":"object","properties":{"barcode":{"type":"string","minLength":1},"initial_setup_confirmed":{"type":"boolean"}},
+            "required":["barcode","initial_setup_confirmed"]}}})
+        record("resume_intent",{"form_id":"fixture-form","answers":{"barcode":"fixture-barcode","initial_setup_confirmed":True}})
+        record("resumed",{"form_id":"fixture-form"})
         record("RUNNING",{"start_time":AT})
         record("workcell.inventory.confirmed",{"log_id":"setup","plate_locations":{"P1":"IN_1"},"barcode":"fixture-barcode"},action_id="setup",plate_id="P1")
         record("instrument.measurement",{"log_id":"acquired","wavelength_nm":492,"read_started_at":AT,"readings":decision["readings"]},
@@ -72,7 +77,8 @@ def test_import_and_cross_reference_only_the_exact_reviewed_workflow(evidence):
     assert capture.import_run(db,JOB,root)==path
     assert path.parent==root/"evidence/platform/midnight-express"
     doc=capture.read(path)
-    assert len(doc["events"])==11
+    assert len(doc["events"])==13
+    assert next(r for r in doc["timeline"] if r["kind"]=="operator_answer_accepted")["answers"]=={"barcode":"fixture-barcode","initial_setup_confirmed":True}
     assert next(r for r in doc["timeline"] if r["kind"]=="workcell.inventory.completed")["resources"]["robot.pose"]=="SAFE_OUT_1"
     assert doc["reported_result"]["plate"]=="fixture-barcode" and "level" not in doc
     assert [r["kind"] for r in doc["timeline"]].count("plate.location.observed")==3
@@ -94,14 +100,16 @@ def test_import_and_cross_reference_only_the_exact_reviewed_workflow(evidence):
 def test_corrupt_captures_fail_closed(evidence,damage):
     root,db,_,_=evidence
     doc=json.loads(capture.import_run(db,JOB,root).read_text())
+    inventory=next(i for i,e in enumerate(doc["events"]) if e["kind"]=="workcell.inventory.confirmed")
+    classified=next(i for i,e in enumerate(doc["events"]) if e["kind"]=="midnight.qc.classified")
     if damage=="source": doc["source"]="local_mock"
     elif damage=="sequence": doc["events"][2]["payload"]["controller_sequence"]=900
     elif damage=="private":
-        doc["events"][2]["payload"]["private_note"]="withheld"
-        doc["timeline"][2]["private_note"]="withheld"
+        doc["events"][inventory]["payload"]["private_note"]="withheld"
+        doc["timeline"][inventory]["private_note"]="withheld"
     elif damage=="decision":
-        doc["events"][4]["payload"]["mean_od"]=9
-        doc["timeline"][4]["mean_od"]=9
+        doc["events"][classified]["payload"]["mean_od"]=9
+        doc["timeline"][classified]["mean_od"]=9
     elif damage=="controller": doc["events"][2]["run_id"]="other"
     elif damage=="result_line": doc["original_result_line"]="RESULT {}"
     elif damage=="no_identity": doc["events"],doc["timeline"]=doc["events"][1:],doc["timeline"][1:]

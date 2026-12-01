@@ -45,16 +45,18 @@ def validate_payload(event,p):
             form=p["form"]
             require(set(form)=={"form_id","prompt","fields_schema"} and structured.safe_id(form["form_id"]))
             schema=form["fields_schema"]
-            require(schema.keys()<={"type","properties","required"} and schema["type"]=="object" and
-                    schema["properties"].keys()<={"barcode","initial_setup_confirmed"} and
+            require(schema.keys()<={"type","properties","required"} and schema.get("type","object")=="object" and
+                    schema["properties"].keys()<={"barcode","initial_setup_confirmed","confirmed","completed"} and
                     set(schema.get("required",[]))<=set(schema["properties"]))
-            require(all(x.keys()<={"type","enum","const"} for x in schema["properties"].values()))
+            bounds={"minLength","maxLength","minimum","maximum","exclusiveMinimum","exclusiveMaximum"}
+            require(all(x.keys()<={"type","enum","const"}|bounds and all(type(x[k]) in (int,float) for k in x.keys()&bounds)
+                        for x in schema["properties"].values()))
         return
     if kind=="operator_answer_accepted":
         require(set(p)=={"form_id","submitted_at","answers"} and structured.safe_id(p["form_id"]))
         utc(p["submitted_at"])
-        require(p["answers"].keys()<={"barcode","initial_setup_confirmed"} and
-                isinstance(p["answers"].get("barcode",""),str) and type(p["answers"].get("initial_setup_confirmed",True)) is bool)
+        require(p["answers"].keys()<={"barcode","initial_setup_confirmed","confirmed","completed"} and
+                isinstance(p["answers"].get("barcode",""),str) and all(type(v) is bool for k,v in p["answers"].items() if k!="barcode"))
         return
     require(structured.safe_id(p.get("log_id")))
     if "logged_at" in p: utc(p["logged_at"])
