@@ -1,0 +1,323 @@
+"""Read an authenticated controller SQLite snapshot and publish a sanitized per-run evidence file."""
+
+import argparse
+import fcntl
+import json
+import os
+import re
+import sqlite3
+import sys
+import tempfile
+import tomllib
+from contextlib import closing
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Never
+
+from nightshift.contracts import ExecutionEvent
+
+from ._public_fields import OMIT, SECRET, WELL, PublicFields, finite_number
+
+ROOT = Path(__file__).resolve().parents[2]
+REMOTE_ID = re.compile(r"[A-Za-z0-9_-]+")
+TERMINAL = {"COMPLETED", "FAILED", "CRASHED", "CANCELLED"}
+OBSERVED = TERMINAL | {"PAUSED", "AWAITING_INPUT", "RUNNING", "SCHEDULED", "PENDING", "QUEUED"}
+PROMPT = "OPERATOR ACTION REQUIRED: "
+
+
+class ExportError(ValueError):
+    """Public diagnostic without the contents of rejected data."""
+
+
+def _refuse(public_reason: str) -> Never:
+    raise ExportError(public_reason)
+
+
+def utc(value):
+    date = datetime.fromisoformat(value) if isinstance(value, str) else value
+    if not isinstance(date, datetime) or date.utcoffset() is None:
+        _refuse("A recorded time lacks an explicit timezone")
+    return date.astimezone(UTC).isoformat().replace("+00:00", "Z")
+
+
+def _reader(database):
+    return sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)
+
+
+def list_jobs(database):
+    """List just the queue handles needed to select an export. Runs may still lack remote evidence."""
+    with closing(_reader(database)) as db:
+        db.execute("PRAGMA query_only=ON")
+        rows = db.execute("SELECT id,slug,status FROM controller_jobs ORDER BY rowid")
+        public = []
+        for local_id, slug, status in rows:
+            if (
+                not REMOTE_ID.fullmatch(local_id)
+                or SECRET.search(local_id)
+                or SECRET.search(slug)
+                or not re.fullmatch(r"w\d+-[a-z0-9-]+", slug)
+                or status not in ("queued", "running", "awaiting_operator", "completed", "stopped", "failed", "blocked")
+            ):
+                _refuse("Invalid controller job metadata")
+            public.append({"controller_run_id": local_id, "workflow_slug": slug, "queue_status": status})
+    return public
+
+
+def read_run(database, run_id):
+    # mode=ro never creates/migrates the database. BEGIN pins all three reads to one SQLite snapshot.
+    with closing(_reader(database)) as db:
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA query_only=ON")
+        db.execute("BEGIN")
+        identity = db.execute("SELECT identity FROM controller_identity WHERE singleton=1").fetchone()
+        if not identity:
+            _refuse("Missing controller identity")
+        source, team, device_set = json.loads(identity[0])
+        if (
+            source != "platform"
+            or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,31}", team)
+            or SECRET.search(team)
+            or not re.fullmatch(r"sim-(?:[1-9]|10)", device_set)
+        ):
+            _refuse("Expected an assigned platform controller")
+        job = db.execute("SELECT id, version, slug, remote FROM controller_jobs WHERE id=?", (run_id,)).fetchone()
+        if not job or not job["remote"] or not REMOTE_ID.fullmatch(job["remote"]) or SECRET.search(job["remote"]):
+            _refuse("Missing or invalid platform run identity")
+        events = []
+        for seq, body in db.execute("SELECT seq,body FROM controller_events WHERE run=? ORDER BY seq", (run_id,)):
+            e = ExecutionEvent.model_validate_json(body)
+            if e.sequence != seq or e.run_id != run_id or e.source != source or e.plan_version != job["version"]:
+                _refuse("Event provenance disagrees with its controller job")
+            events.append(e)
+    receipts = [e for e in events if e.kind in ("started", "attached")]
+    if len(receipts) != 1 or receipts[0].payload.get("platform_run_id") != job["remote"]:
+        _refuse("Expected one matching authenticated start or attachment receipt")
+    observed = [e for e in events if e.sequence > receipts[0].sequence]
+    # attach requires observe() to have checked workflow ownership. For normal starts, require
+    # a subsequent status emitted only after observe() checked the remote ID and unique local run name.
+    if receipts[0].kind == "started" and not any(e.kind in OBSERVED for e in observed):
+        _refuse("Start receipt is awaiting remote identity observation")
+    return job, team, device_set, receipts[0], observed
+
+
+def workflow_level(root, slug):
+    if not re.fullmatch(r"w\d+-[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+        _refuse("Invalid workflow slug")
+    with (root / slug / "pyproject.toml").open("rb") as stream:
+        project = tomllib.load(stream)
+    display = project["tool"]["unitelabs"]["workflow"]["display_name"]
+    match = re.fullmatch(r"Level ([1-8])", display)
+    if not match or project["project"]["name"] != slug:
+        _refuse("Expected a level workflow with a matching slug")
+    return int(match[1])
+
+
+def _original_line(message, data):
+    def unique(pairs):
+        obj = dict(pairs)
+        if len(pairs) != len(obj):
+            _refuse("Duplicate RESULT keys")
+        return obj
+
+    if not isinstance(message, str) or not message.startswith("RESULT ") or not message.isprintable():
+        return None
+    try:
+        parsed = json.loads(message[7:], object_pairs_hook=unique)
+    except ValueError:
+        return None
+    # Use type-sensitive comparison (False and 0 compare equal in Python).
+    if json.dumps(parsed, sort_keys=True) == json.dumps(data, sort_keys=True):
+        return message
+    return None
+
+
+def reader_values(p):
+    metadata = {}
+    readings = p.get("readings", p)  # early WASH_READINGS log contained the bare well map
+    if not isinstance(readings, dict):
+        _refuse("Invalid reader measurement record")
+    wells = {k: v for k, v in readings.items() if WELL.fullmatch(k) and finite_number(v)}
+    if "readings" in p or wells:
+        metadata["readings"] = wells
+    if finite_number(p.get("wavelength_nm")):
+        metadata["wavelength_nm"] = p["wavelength_nm"]
+    # Preserve native SiLA arrays in the returned order when the log contains them.
+    for key in ("Wavelength", "Bandwidth"):
+        if finite_number(p.get(key)):
+            metadata[key] = p[key]
+    if "WellIds" in p or "Absorbances" in p:
+        ids, values = p.get("WellIds"), p.get("Absorbances")
+        if (
+            not isinstance(ids, list)
+            or not isinstance(values, list)
+            or len(ids) != len(values)
+            or not all(isinstance(k, str) and WELL.fullmatch(k) for k in ids)
+            or not all(finite_number(v) for v in values)
+        ):
+            _refuse("Invalid native reader observation")
+        metadata.update(WellIds=ids, Absorbances=values)
+    if "readings" not in metadata and "Absorbances" not in metadata:
+        _refuse("Missing raw reader observation")
+    return metadata
+
+
+def build_export(database: Path, run_id: str, root: Path):
+    job, team, device_set, receipt, events = read_run(database, run_id)
+    if SECRET.search(job["slug"]):
+        _refuse("Non-public workflow slug")
+    level = workflow_level(root, job["slug"])
+    (protocol,) = (root / "challenges").glob(f"level-{level}-*.md")
+    fields = PublicFields(protocol, events)
+    forms = {}
+    intents = {}
+    seen_logs = set()
+    result = line = status = started = ended = None
+    result_sequence = None
+    timeline = []
+
+    def record(event, kind, **payload):
+        timeline.append({"sequence": event.sequence, "observed_at": utc(event.timestamp), "kind": kind, **payload})
+
+    record(receipt, "remote_identity", receipt=receipt.kind)
+    for event in events:
+        p, kind = event.payload, event.kind
+        if kind in OBSERVED:
+            status = kind
+            if p.get("start_time"):
+                started = utc(p["start_time"])
+            ended = utc(p["end_time"]) if p.get("end_time") else None
+            record(event, "run_state", status=kind, **({"end_time": ended} if ended else {}))
+            form = p.get("pending_form")
+            if (
+                form
+                and form["form_id"] not in forms
+                and fields.public_text(form["form_id"])
+                and re.fullmatch(r"[A-Za-z0-9_.:/-]+", form["form_id"])
+            ):
+                schema = fields.form(form["fields_schema"])
+                forms[form["form_id"]] = schema["properties"]
+                prompt = form["prompt"] if fields.public_text(form["prompt"]) else None
+                timeline[-1]["form"] = {"form_id": form["form_id"], "prompt": prompt, "fields_schema": schema}
+        elif kind == "resume_intent" and p.get("form_id") in forms:
+            allowed = forms[p["form_id"]]
+            answers = {
+                k: v for k, item in p["answers"].items() if k in allowed and (v := fields.answer(k, item)) is not OMIT
+            }
+            intents[p["form_id"]] = (utc(event.timestamp), answers)
+        elif kind == "resumed" and p.get("form_id") in intents:
+            submitted, answers = intents.pop(p["form_id"])
+            record(event, "operator_answer_accepted", form_id=p["form_id"], submitted_at=submitted, answers=answers)
+        elif kind in ("reported_result", "reader_measurement", "operator_barcode", "platform_log"):
+            log_id = p.get("log_id") if kind != "platform_log" else p.get("id")
+            if not fields.public_text(log_id) or not re.fullmatch(r"[A-Za-z0-9_.:-]+", log_id) or log_id in seen_logs:
+                continue
+            seen_logs.add(log_id)
+            metadata = {"log_id": log_id}
+            logged_at = p.get("logged_at") if kind != "platform_log" else p.get("at")
+            if logged_at:
+                metadata["logged_at"] = utc(logged_at)
+            if kind == "operator_barcode":
+                barcode = fields.answer("barcode", p.get("barcode"))
+                if barcode is not OMIT:
+                    record(event, kind, barcode=barcode, **metadata)
+            elif kind == "platform_log":
+                message = p.get("message")
+                if isinstance(message, str) and message.startswith(PROMPT) and fields.public_text(message):
+                    record(event, "operator_prompt_logged", prompt=message, **metadata)
+            elif kind == "reader_measurement":
+                metadata.update(reader_values(p))
+                record(event, kind, **metadata)
+            elif kind == "reported_result":
+                projection = fields.result(p.get("result"))
+                if not isinstance(projection, dict):
+                    _refuse("No reviewed RESULT structure available for this level")
+                result = projection
+                line = _original_line(p.get("message"), projection)
+                result_sequence = event.sequence
+                record(event, kind, result=projection, original_line=line, **metadata)
+    return {
+        "schema_version": "1",
+        "source": "platform",
+        "platform_run_id": job["remote"],
+        "level": level,
+        "workflow_slug": job["slug"],
+        "team_name": team,
+        "device_set": device_set,
+        "start_time": started,
+        "workflow_status": status,
+        "terminal_state": status if status in TERMINAL else None,
+        "end_time": ended,
+        "scientific_verdict": "unverified",
+        "reported_result": result,
+        "original_result_line": line,
+        "result_sequence": result_sequence,
+        "timeline": timeline,
+    }
+
+
+def export_run(database: Path, run_id: str, *, root: Path = ROOT) -> Path:
+    # All publishers acquire this advisory directory lock before taking the SQLite snapshot.
+    # The controller never takes it. No lock file or database write is needed.
+    fd = os.open(root, os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        latest = build_export(database, run_id, root)
+        directory = root / "evidence" / "platform" / f"level-{latest['level']}"
+        path = directory / (latest["platform_run_id"] + ".json")
+        if path.resolve() != path.absolute():
+            _refuse("Evidence destination must be inside the repository")
+        directory.mkdir(parents=True, exist_ok=True)
+        data = (json.dumps(latest, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
+        if path.exists():
+            prior = path.read_bytes()
+            if prior == data:
+                return path
+            previous = json.loads(prior)
+            if any(
+                previous[key] != latest[key]
+                for key in ("platform_run_id", "level", "team_name", "device_set", "workflow_slug", "source")
+            ):
+                _refuse("Existing file belongs to a different run scope")
+            if previous["timeline"][-1]["sequence"] > latest["timeline"][-1]["sequence"]:
+                _refuse("A newer controller snapshot has already been published")
+        with tempfile.NamedTemporaryFile(dir=directory, delete=False) as tmp:
+            try:
+                tmp.write(data)
+                tmp.flush()
+                os.fsync(tmp.fileno())
+                tmp.close()
+                Path(tmp.name).replace(path)
+            finally:
+                Path(tmp.name).unlink(missing_ok=True)
+        return path
+    finally:
+        os.close(fd)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    selector = parser.add_mutually_exclusive_group(required=True)
+    selector.add_argument("run_id", nargs="?", help="Local controller job ID")
+    selector.add_argument("--list", action="store_true", help="List local job handles and queue states, read-only")
+    parser.add_argument(
+        "--db",
+        type=Path,
+        default=ROOT / ".env.controller/db.sqlite3",
+        help="Controller database or consistent snapshot",
+    )
+    args = parser.parse_args(argv)
+    try:
+        if args.list:
+            sys.stdout.write(json.dumps(list_jobs(args.db), indent=2) + "\n")
+            return 0
+        path = export_run(args.db, args.run_id, root=ROOT)
+    except ExportError as exc:
+        parser.exit(1, f"Export refused. {exc}\n")
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError, OSError, sqlite3.Error):
+        parser.exit(1, "Export refused. Missing or malformed controller evidence or protocol.\n")
+    sys.stdout.write(f"{path.relative_to(ROOT)}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

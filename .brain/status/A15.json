@@ -1,17 +1,33 @@
 {
   "agent": "A15",
   "branch": "nightshift/A15",
-  "base": "4e945c6",
-  "state": "blocked_on_live_assignment",
-  "changes": ["nightshift/controller/", "w02-wash-check/", "workflow-template.code-workspace", "tests/a15/", ".brain/status/A15.json", ".brain/handoffs/A15-*"],
-  "checks": [
-    {"command": "PREFECT_HOME=$(mktemp -d) PREFECT_SERVER_ANALYTICS_ENABLED=false w01-hello-world/.venv/bin/python -m pytest -q tests w01-hello-world/tests", "result": "46 passed, including the actual decorated starter against local in-process Prefect, workflow fixtures and controller concurrency/recovery"},
-    {"command": "UV_CACHE_DIR=/private/tmp/nightshift-a15-uv uv lock --offline --check --directory w02-wash-check", "result": "exit 0, lock matches 143 packages"},
-    {"command": "UV_CACHE_DIR=/private/tmp/nightshift-a15-uv uv run --offline scripts/check.py", "result": "worker exit 1: no local .env, A07 calls not integrated in this base, no SUBMISSION.md"},
-    {"command": "UV_CACHE_DIR=/private/tmp/nightshift-a15-uv uv run --offline /Users/shaur/NightShiftLabs/scripts/check.py", "result": "controller checkout e1369b5 exit 1: all Level 1, protected-file and assignment checks passed; missing SUBMISSION.md"}
+  "base": "bc20d62",
+  "state": "offline_export_ready_for_review",
+  "changes": [
+    "nightshift/controller/export.py",
+    "nightshift/controller/_public_fields.py",
+    "tests/a15/test_export.py",
+    ".brain/status/A15.json",
+    ".brain/handoffs/A15-to-B01-offline-platform-evidence-v1.md"
   ],
-  "dependencies": ["A01 integrated first workflow with A07 and A14 at e1369b5", "B02 authenticates/authorizes the facade, B15 owns SUBMISSION.md"],
-  "platform": {"commands_sent": 0, "hello_world_run_id": null, "level_1_run_id": null, "level_1_result": null},
-  "blockers": ["Official team/device assignment has not been confirmed to A15; do not copy credentials into A15", "Remaining controller/evidence changes require lead integration into the designated checkout"],
-  "next": "A01 review scoped diff; human confirm official team/device set; A15 run Hello World then Level 1 before organizer cutoff, with actual human answers at each pause."
+  "checks": [
+    {
+      "command": "w01-hello-world/.venv/bin/python -m pytest -q tests/a15/test_export.py tests/a15/test_queue.py",
+      "result": "33 passed, fixture databases only"
+    }
+  ],
+  "dependencies": [
+    "A03 protocol intake",
+    "A01 custody of the authenticated controller database and exclusive platform queue",
+    "B01 publication consumer"
+  ],
+  "platform": {
+    "a15_platform_requests_this_task": 0,
+    "live_queue_accessed": false,
+    "reported_by_user": "Assignment confirmed. OAuth returned 401 unauthorized_client. Team is correcting credentials."
+  },
+  "blockers": [
+    "Real export awaits verified platform identity and observations in A01 custody. Offline implementation is ready."
+  ],
+  "next": "A01 review and integrate the scoped export diff. Once a verified run exists A01 can publish the per-run JSON for B01."
 }
