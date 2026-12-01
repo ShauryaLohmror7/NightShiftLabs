@@ -21,6 +21,7 @@ from nightshift.contracts import ExecutionEvent, ExperimentResult
 
 from . import _manual_read as manual
 from . import _structured as structured
+from ._level8 import OutputReview
 from ._public_fields import OMIT, SECRET, WELL, PublicFields, finite_number
 from ._register import bind_verification, sync_register
 
@@ -207,11 +208,13 @@ def _link_acquisitions(timeline, replay):
         row["measurement_log_id"] = event["payload"]["measurement_log_id"] = acquired["log_id"]
 
 
-def build_export(database: Path, run_id: str, root: Path):
+def build_export(database: Path, run_id: str, root: Path, *, review: OutputReview | None = None):
     job, team, device_set, receipt, events = read_run(database, run_id)
     if SECRET.search(job["slug"]):
         _refuse("Non-public workflow slug")
     level = workflow_level(root, job["slug"])
+    if review is not None and (level != 8 or not review.matches(job, team, device_set)):
+        _refuse("Level 8 review does not match the authenticated job and assignment")
     (protocol,) = (root / "challenges").glob(f"level-{level}-*.md")
     fields = PublicFields(protocol, events)
     forms = {}
@@ -340,13 +343,24 @@ def build_export(database: Path, run_id: str, root: Path):
                 metadata.update(reader_values(p))
                 record(event, kind, **metadata)
             elif kind == "reported_result":
-                projection = fields.result(p.get("result"))
-                if not isinstance(projection, dict):
-                    _refuse("No reviewed RESULT structure available for this level")
-                result = projection
-                line = _original_line(p.get("message"), projection)
+                message = p.get("message")
+                if level == 8:
+                    projected, whole = review.project(p.get("result"), fields) if review else (OMIT, False)
+                    result = projected if isinstance(projected, dict) else None
+                    line = _original_line(message, result) if whole and fields.public_text(message) else None
+                    # A withheld field can later be added at the same authenticated receipt and replay cursor.
+                    if result is not None:
+                        metadata["result"] = result
+                    if line is not None:
+                        metadata["original_line"] = line
+                else:
+                    result = fields.result(p.get("result"))
+                    if not isinstance(result, dict):
+                        _refuse("No reviewed RESULT structure available for this level")
+                    line = _original_line(message, result)
+                    metadata.update(result=result, original_line=line)
                 result_sequence = event.sequence
-                record(event, kind, result=projection, original_line=line, **metadata)
+                record(event, kind, **metadata)
     if job["slug"] == manual.SLUG:
         manual.link_receipts(timeline, replay)
     _link_acquisitions(timeline, replay)
@@ -355,6 +369,7 @@ def build_export(database: Path, run_id: str, root: Path):
         "source": "platform",
         "platform_run_id": job["remote"],
         "level": level,
+        **({"level8_output_spec_sha256": review.sha256} if review else {}),
         "workflow_slug": job["slug"],
         "controller_run_id": job["id"],
         "run_id": job["id"],  # canonical capture importer uses this key
@@ -375,6 +390,15 @@ def build_export(database: Path, run_id: str, root: Path):
     }
 
 
+def _load_review(path):
+    if path is None:
+        return None
+    try:
+        return OutputReview.load(path)
+    except (ValueError, OSError, RecursionError):
+        _refuse("Invalid or unreadable local Level 8 output specification")
+
+
 def export_run(
     database: Path,
     run_id: str,
@@ -382,8 +406,10 @@ def export_run(
     root: Path = ROOT,
     update_register: bool = False,
     verification: ExperimentResult | None = None,
+    level8_output_spec: Path | None = None,
 ) -> Path:
-    path, _ = _export_snapshot(database, run_id, root, update_register, verification)
+    review = _load_review(level8_output_spec)
+    path, _ = _export_snapshot(database, run_id, root, update_register, verification, review=review)
     return path
 
 
@@ -405,6 +431,10 @@ def _check_history(previous, latest):
     for key in ("controller_run_id", "run_id", "experiment_id", "plan_version"):
         if key in previous and previous[key] != latest[key]:
             _refuse("Existing file belongs to a different run scope")
+    if "level8_output_spec_sha256" in previous and previous["level8_output_spec_sha256"] != latest.get(
+        "level8_output_spec_sha256"
+    ):
+        _refuse("Existing capture is pinned to a different Level 8 output review")
     for key in ("timeline", "events"):
         old = previous.get(key, [])
         new = latest[key]
@@ -420,13 +450,13 @@ def _check_history(previous, latest):
                 _refuse("Existing capture contains a richer RESULT")
 
 
-def _export_snapshot(database, run_id, root, update_register, verification, *, expected_path=None):
+def _export_snapshot(database, run_id, root, update_register, verification, *, expected_path=None, review=None):
     # All publishers acquire this advisory directory lock before taking the SQLite snapshot.
     # The controller never takes it. No lock file or database write is needed.
     fd = os.open(root, os.O_RDONLY)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
-        latest = build_export(database, run_id, root)
+        latest = build_export(database, run_id, root, review=review)
         directory = root / "evidence" / "platform" / f"level-{latest['level']}"
         path = directory / (latest["platform_run_id"] + ".json")
         if expected_path is not None and path != expected_path:
@@ -435,6 +465,13 @@ def _export_snapshot(database, run_id, root, update_register, verification, *, e
             _refuse("Evidence destination must be inside the repository")
         directory.mkdir(parents=True, exist_ok=True)
         previous = json.loads(path.read_bytes()) if path.exists() else None
+        if (
+            latest["level"] == 8
+            and verification is not None
+            and verification.verification in ("passed", "failed")
+            and latest["original_result_line"] is None
+        ):
+            _refuse("Verification requires the entire reviewed Level 8 RESULT")
         bind_verification(latest, verification)
         if previous is not None:
             _check_history(previous, latest)
@@ -484,17 +521,20 @@ def _job_cursor(database, run_id):
     return (inode, *row)
 
 
-def follow_run(database, run_id, *, root=ROOT, interval=1.0, after=0, update_register=False):
+def follow_run(database, run_id, *, root=ROOT, interval=1.0, after=0, update_register=False, level8_output_spec=None):
     """Publish one run and yield its sanitized events in dense replay order through terminal."""
     if not math.isfinite(interval) or interval < 0.25 or type(after) is not int or after < 0:
         raise ValueError("Invalid follow interval or cursor")
+    review = _load_review(level8_output_spec)
     previous_cursor = None
     path = None
     while True:
         try:
             cursor = _job_cursor(database, run_id)
             if cursor != previous_cursor:
-                path, capture = _export_snapshot(database, run_id, root, update_register, None, expected_path=path)
+                path, capture = _export_snapshot(
+                    database, run_id, root, update_register, None, expected_path=path, review=review
+                )
                 previous_cursor = cursor
                 for event in capture["events"][after:]:
                     after = event["sequence"]
@@ -535,7 +575,14 @@ def main(argv=None):
         "--interval", type=float, help="Local follow poll interval in seconds (default 1, minimum 0.25)"
     )
     parser.add_argument("--after", type=int, help="Resume after this public replay sequence (default 0)")
+    parser.add_argument(
+        "--level8-output-spec",
+        type=Path,
+        help="Local reviewer-approved RESULT specification scoped to this Level 8 job",
+    )
     args = parser.parse_args(argv)
+    if args.list and args.level8_output_spec is not None:
+        parser.error("--level8-output-spec requires one local run ID")
     if args.follow:
         if args.list or args.verification_report:
             parser.error("--follow requires one local run ID; bind verification separately")
@@ -552,6 +599,7 @@ def main(argv=None):
                 root=ROOT,
                 interval=interval,
                 after=args.after or 0,
+                level8_output_spec=args.level8_output_spec,
                 update_register=args.update_register,
             ):
                 print(json.dumps(event, allow_nan=False), flush=True)
@@ -564,7 +612,14 @@ def main(argv=None):
             if args.verification_report
             else None
         )
-        path = export_run(args.db, args.run_id, root=ROOT, update_register=args.update_register, verification=report)
+        path = export_run(
+            args.db,
+            args.run_id,
+            root=ROOT,
+            update_register=args.update_register,
+            verification=report,
+            level8_output_spec=args.level8_output_spec,
+        )
     except ExportError as exc:
         parser.exit(1, f"Export refused. {exc}\n")
     except (ValueError, KeyError, TypeError, AttributeError, IndexError, OSError, sqlite3.Error):
