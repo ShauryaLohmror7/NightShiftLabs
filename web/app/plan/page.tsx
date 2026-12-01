@@ -10,6 +10,7 @@ import { bundledExample, checkVersion, loadReview, revise, type Review } from ".
 import { ActionDetails, Issues, RevisionDiff } from "./details"
 import { connections, planUrl } from "./model"
 import { RevisionReasonEvidence, readRevisionReason, type RevisionReason } from "../revision-reason"
+import { AgentPreparation } from "./preparation"
 import { OfficialImplementation } from "./implementation"
 import "./plan.css"
 
@@ -139,6 +140,7 @@ function ReviewPage({ experiment, version, actionId, run, retry }: {
     {error && <div role="alert" className="plan-alert">{fixture ? "Showing the bundled local fixture. " : ""}{error} <button onClick={retry}>Retry</button></div>}
     {!review && !error && <p role="status">Loading plan history…</p>}
     {review && !versions.length && <p>No plan versions have been published for this experiment. <button onClick={retry}>Refresh history</button></p>}
+    {experiment && !run && review?.source === "Local mock" && <AgentPreparation key={experiment} experiment={experiment}/>}
     {experiment && <OfficialImplementation key={experiment} experiment={experiment} />}
     {!!versions.length && <nav aria-label="Version timeline" className="plan-history">
       <div className="plan-head"><h2>Version history</h2>

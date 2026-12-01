@@ -7,9 +7,14 @@ import { ControllerRecording } from "./lab/controller-recording"
 import { ControllerLaunch } from "./lab/controller-launch"
 import { api, type ApprovedPackage } from "../src/client/api"
 import { request } from "../src/client/transport"
+import dynamic from "next/dynamic"
+import { practices, type PracticeEntry } from "../src/client/practice"
 import { CaptureWorkspace } from "./capture-workspace"
 import { ExperimentActivity } from "./workspace-activity"
 import styles from "./workspace-nav.module.css"
+import { WorkbenchHeader } from "./workbench-header"
+
+const PracticeWorkspace = dynamic(() => import("./practice-workspace").then(module => module.PracticeWorkspace))
 
 const sections = [
   ["/studio", "Protocol Studio"], ["/plan", "Planner"], ["/chaos", "ChaosLab"], ["/schedule", "Optimizer"],
@@ -24,14 +29,16 @@ type Run = Awaited<ReturnType<typeof api.runs>>[number]
 
 export function WorkspaceNav({ children }: { children: ReactNode }) {
   const path = usePathname()
-  if (!sections.some(([url]) => url === path)) return <main id="content">{children}</main>
-  return <Suspense fallback={<main id="content" className="workspace">Opening workspace…</main>}>
+  if (!sections.some(([url]) => url === path)) return <><WorkbenchHeader path={path}/><main id="content">{children}</main></>
+  return <Suspense fallback={<><WorkbenchHeader path={path}/><main id="content" className="workspace">Opening workspace…</main></>}>
     <Workspace path={path}>{children}</Workspace>
   </Suspense>
 }
 
 function selection(input: URLSearchParams) {
   const query = new URLSearchParams()
+  const practice = input.get("practice")
+  if (practice) return new URLSearchParams({practice})
   const capture = input.get("capture")
   if (capture && input.get("level")) {
     query.set("level", input.get("level")!)
@@ -65,6 +72,8 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
   const exp = context.get("experiment") ?? ""
   const run = context.get("run") ?? ""
   const version = context.get("version") ?? ""
+  const practice = context.get("practice")
+  const [recordings,setRecordings] = useState<PracticeEntry[]>([])
   const capture = context.get("capture")
   const level = context.get("level")
   const [captures,setCaptures] = useState<{id:string;level:number;title:string;status:string}[]>([])
@@ -131,6 +140,7 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
 
   useEffect(() => {
     const controller = new AbortController()
+    practices(controller.signal).then(items=>{if(!controller.signal.aborted)setRecordings(items)}).catch(()=>{})
     async function refreshCaptures() {
       try {
         const options = await request("/api/levels", value=>{
@@ -157,6 +167,8 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
   const linkedCapture=official?.id===exp ? captures.find(c=>c.level===official.level) : undefined
   function chooseExperiment(id: string) {
     setError("")
+    const recording = recordings.find(p => "practice/"+p.practice_run_id === id)
+    if (recording) { router.push(href(path,new URLSearchParams({practice:recording.practice_run_id}))); return }
     const pkg = packages.find(p => "approved/"+p.revision+"/"+p.experiment_id+"/"+p.plan_version===id)
     if (pkg) {
       router.push(href(path,new URLSearchParams({experiment:pkg.experiment_id,version:pkg.plan_version})))
@@ -194,6 +206,7 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
   }
   let view = children
   if ((!mounted && !explicit.size && path !== "/lab") || restoringSaved) view = <p className="workspace" role="status">Opening workspace…</p>
+  else if (practice) view = <PracticeWorkspace key={practice} id={practice} path={path}/>
   else if (run && exp && (!selectedRun || selectedRun.error || runMismatch)) view = <p className="workspace" role="status">
     {runMismatch ? "This run belongs to a different experiment or plan version." : selectedRun?.error || "Checking the run and its experiment…"}
     {selectedRun?.error && <button onClick={() => setRefresh(v => v+1)}>Retry</button>}</p>
@@ -208,11 +221,14 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
     <p>{runs.id === exp && runs.items.length ? "Choose a run for this experiment above." : "This experiment has no selected run."}</p>
     <Link href={href("/lab",context)}>Open Mission Control</Link></section>
   return <>
+    <WorkbenchHeader path={path} context={serialized}/>
     <section className={styles.bar} aria-label="Experiment selection">
       <label className={styles.picker}><span>Active experiment</span>
-        <select aria-label="Active experiment" value={capture ? "capture/"+level+"/"+capture : exp} onChange={e => chooseExperiment(e.target.value)}>
+        <select aria-label="Active experiment" value={practice ? "practice/"+practice : capture ? "capture/"+level+"/"+capture : exp} onChange={e => chooseExperiment(e.target.value)}>
           <option value="">Choose an experiment</option>
           {capture && !captures.some(c=>c.id===capture && String(c.level)===level) && <option value={"capture/"+level+"/"+capture}>Level {level} · {capture}</option>}
+          {practice && !recordings.some(p=>p.practice_run_id===practice) && <option value={"practice/"+practice}>Practice · {practice}</option>}
+          {recordings.length>0 && <optgroup label="Recorded agent practice">{recordings.map(p=><option key={p.practice_run_id} value={"practice/"+p.practice_run_id}>{p.title} · OpenAI / local mock</option>)}</optgroup>}
           {captures.length>0 && <optgroup label="Recorded UniteLabs runs">{captures.map(c=><option key={c.id} value={"capture/"+c.level+"/"+c.id}>
             Level {c.level} · {c.title} · {c.status} · {c.id.slice(0,8)}</option>)}</optgroup>}
           {packages.length>0 && <optgroup label="A15 approved packages">{packages.map(p=>{
@@ -222,21 +238,18 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
           {exp && !active && <option value={exp}>{exp}</option>}
           {inventory.map(e => <option key={e.experiment_id} value={e.experiment_id}>{e.title} · {e.experiment_id.slice(0,7)}</option>)}
         </select></label>
-      {exp && <label className={styles.picker}><span>Run</span><select aria-label="Active run" value={run} onChange={e=>chooseRun(e.target.value)}>
+      {exp && (run || (runs.id === exp && runs.items.length>0)) && <label className={styles.picker}><span>Run</span><select aria-label="Active run" value={run} onChange={e=>chooseRun(e.target.value)}>
         <option value="">Plan workspace</option>
         {run && (runs.id !== exp || !runs.items.some(r=>r.run_id===run)) && <option value={run}>{run}</option>}
         {runs.id === exp && runs.items.map(r=><option key={r.run_id} value={r.run_id}>{r.run_id.slice(0,9)} · {r.status} · {r.plan_version.slice(0,12)}</option>)}
       </select></label>}
-      <div className={styles.actions}>{capture ? <strong>Recorded replay · platform source</strong> : active && <strong>{active.mode === "local_mock" ? "Local mock" : "Platform experiment"}{version && <span title={version}> · {version.length>20 ? version.slice(0,12)+"…" : version}</span>}</strong>}
+      <div className={styles.actions}>{practice ? <strong>Recorded practice · local mock instruments</strong> : capture ? <strong>Recorded replay · platform source</strong> : active && <strong>{active.mode === "local_mock" ? "Local mock" : "Platform experiment"}{version && <span title={version}> · {version.length>20 ? version.slice(0,12)+"…" : version}</span>}</strong>}
         {active?.mode === "local_mock" && path === "/lab" && <button type="button" disabled={busy} onClick={startLocal}>{busy ? "Starting…" : "Start local run"}</button>}
         {linkedCapture && <Link href={href("/lab",new URLSearchParams({level:String(linkedCapture.level),capture:linkedCapture.id}))}>
           Level {linkedCapture.level} platform recording</Link>}
-        <Link href="/studio?new=1">New experiment</Link></div>
+        <Link className={styles.newExperiment} href="/studio?new=1" aria-label="New experiment"><span aria-hidden="true">＋</span> New experiment</Link></div>
       {error && <p role="alert">{error}</p>}
     </section>
-    <nav className={styles.nav} aria-label="Experiment workflow">{sections.map(([url,name]) =>
-      <Link key={url} href={href(url,context)} aria-current={path === url ? "page" : undefined}>{name}</Link>
-    )}</nav>
     <main id="content">
       {path === "/lab" && exp && !run && !capture && active?.mode === "platform" &&
         <ControllerLaunch key={exp+"/"+version} experiment={exp} version={version}/>}

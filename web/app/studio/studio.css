@@ -24,3 +24,23 @@
 .studio-preview summary {cursor:pointer;font-weight:600}
 .studio-preview pre {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
 .studio-preview h2 {margin-top:.5rem}
+
+body:has(.studio){background:#193238;color:#f0f3ed}
+.workspace.studio{--ink:#f1f3eb;--paper:#203b40;--deep:#c0d3cb;--muted:#b4c7c2;--rule:#3b555a;--accent:#f69560;max-width:86rem;padding:clamp(1.7rem,3.8vw,3.5rem) clamp(1.05rem,3.8vw,4.2rem) 4rem}
+.studio h1,.studio h2{font-family:var(--font-sans);font-weight:620;letter-spacing:-.04em}
+.studio h1{font-size:clamp(2rem,4vw,3.4rem);margin:0 0 .4rem}.studio h2{font-size:1.45rem}
+.studio-lede{color:#bdcfca;margin:.3rem 0 1.4rem}.studio-compose{max-width:54rem}
+.studio .studio-compose>form,.studio-columns>form,.studio-columns>section,.studio-columns>aside{background:#1d373d;border:1px solid #3c575c;border-radius:8px;padding:clamp(1rem,2vw,1.7rem)}
+.studio-columns{gap:1.25rem}.studio label,.studio-picker label{font-size:.86rem;color:#d4e2dc}
+.studio input,.studio textarea,.studio select{color:#eef2e9;background:#152e33;border:1px solid #466166;border-radius:5px}
+.studio textarea{font:400 .94rem/1.65 var(--font-mono);padding:1rem}.studio textarea::placeholder{color:#9cb2ae}
+.studio .studio-actions{padding-top:.85rem;border-top:1px solid var(--rule);margin-top:1rem}
+.studio button,.studio .primary{background:#ff985e;color:#172e32;border-radius:5px;min-height:38px;padding:.5rem .85rem}
+.studio button:hover:enabled,.studio a.primary:hover{background:#ffad7c;color:#172e32}
+.studio .studio-secondary{color:#e0eae4;background:transparent;border-color:#516e70}
+.studio .studio-secondary:hover:enabled{color:#fff;background:#314f51}.studio #protocol-help,.studio .studio-origin{font-size:.82rem;color:#bacdc7}
+.studio .studio-example{margin:1rem 0;color:#ccdad3}.studio .studio-example summary{cursor:pointer;font-size:.86rem}
+.studio .studio-example aside{padding:1rem;margin-top:.7rem;border-left:2px solid #e48d57}
+.studio input[type=file]{font-size:.82rem;padding:.38rem;width:min(100%,27rem)}
+.studio input::file-selector-button{background:#345257;color:#eff4ed;border:0;border-radius:3px;padding:.25rem .5rem;margin-right:.65rem}
+.studio [role=status]:empty{display:none}

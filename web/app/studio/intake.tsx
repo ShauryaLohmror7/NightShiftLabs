@@ -129,9 +129,8 @@ export function Intake({ onCreated }: { onCreated: (id: string, level?: number) 
   }
 
   return <>
-    <p className="studio-mode">Local mock</p>
-    <p>Submit a protocol to review its requirements and prepare a plan.</p>
-    <div className="studio-columns">
+    <p className="studio-lede">Choose a challenge or bring your own protocol to prepare a local experiment.</p>
+    <div className={source ? "studio-columns" : "studio-compose"}>
       <form noValidate onSubmit={event => { event.preventDefault(); void submit() }}>
         <fieldset disabled={!!busy}>
           <ProtocolPicker selected={source} onSelect={option => void selectSource(option)} />
@@ -139,10 +138,10 @@ export function Intake({ onCreated }: { onCreated: (id: string, level?: number) 
           {source && <p className="studio-origin" role="status">
             {editedCopy ? "Edited copy" : "Published protocol"} · {source.filename}
           </p>}
-          <textarea ref={textRef} id="protocol" rows={10} value={protocol}
+          <textarea ref={textRef} id="protocol" placeholder="Enter your protocol, or select an official challenge above…" rows={7} value={protocol}
             aria-describedby={inputError ? "protocol-help intake-error" : "protocol-help"} aria-invalid={inputError}
             onChange={event => edit(event.target.value)} />
-          <label htmlFor="source-file">Import protocol</label>
+          <label className="studio-upload" htmlFor="source-file">Import protocol</label>
           <p id="protocol-help">Paste text above or choose a UTF-8 .txt or .md file, up to 64 KiB.</p>
           <input id="source-file" type="file" accept=".txt,.md,text/plain,text/markdown"
             onChange={event => {
@@ -160,7 +159,7 @@ export function Intake({ onCreated }: { onCreated: (id: string, level?: number) 
         {failedImport && <button className="studio-secondary" disabled={!!busy} type="button"
           onClick={() => void selectSource(failedImport)}>Retry protocol import</button>}
       </form>
-      {source ? <SourcePreview text={protocol} title={source.title} edited={editedCopy}/> : <FixturePreview />}
+      {source ? <SourcePreview text={protocol} title={source.title} edited={editedCopy}/> : <details className="studio-example"><summary>View example requirements</summary><FixturePreview /></details>}
     </div>
   </>
 }
