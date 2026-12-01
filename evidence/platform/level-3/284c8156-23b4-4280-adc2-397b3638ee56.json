@@ -1,0 +1,656 @@
+{
+  "schema_version": "1",
+  "source": "platform",
+  "platform_run_id": "284c8156-23b4-4280-adc2-397b3638ee56",
+  "level": 3,
+  "workflow_slug": "w04-standard-curve",
+  "controller_run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+  "experiment_id": "level-3",
+  "plan_version": "v1",
+  "events": [
+    {
+      "schema_version": "1",
+      "event_id": "3618d4c0-f51e-4616-9554-570fda0828b1",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 1,
+      "timestamp": "2026-12-01T12:27:11.418829Z",
+      "source": "platform",
+      "kind": "remote_identity",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "receipt": "started",
+        "controller_sequence": 4
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "3fe66b40-7977-42d6-8f77-67168384a77d",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 2,
+      "timestamp": "2026-12-01T12:27:21.031068Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "SCHEDULED",
+        "controller_sequence": 5
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "0e075920-cada-4241-8c0e-f3db890ce0fb",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 3,
+      "timestamp": "2026-12-01T12:27:32.685169Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Move the standard curve plate from the bench onto BioShake 3000-T elm - Sim 1. Confirm when seated.",
+        "log_id": "01a23193-07e5-7578-8f0f-6c547e88f0bf",
+        "logged_at": "2026-12-01T12:27:27.334000Z",
+        "controller_sequence": 6
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "96ee692f-450e-47b0-99ed-2f3f86b6bb55",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 4,
+      "timestamp": "2026-12-01T12:27:32.685878Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:27:26.694000Z",
+        "controller_sequence": 7,
+        "form": {
+          "form_id": "d356c822-23de-4553-a057-3f4379f701a6/01a23193-07e5-7578-8f0f-6c547e88f0bf",
+          "prompt": "OPERATOR ACTION REQUIRED: Move the standard curve plate from the bench onto BioShake 3000-T elm - Sim 1. Confirm when seated.",
+          "fields_schema": {
+            "properties": {
+              "confirmed": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "e8031645-0421-4247-9572-f111cc27e4a9",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 5,
+      "timestamp": "2026-12-01T12:27:45.574518Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "d356c822-23de-4553-a057-3f4379f701a6/01a23193-07e5-7578-8f0f-6c547e88f0bf",
+        "submitted_at": "2026-12-01T12:27:41.513306Z",
+        "answers": {
+          "confirmed": true
+        },
+        "controller_sequence": 9
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "8f35ab6b-07ee-4a05-988c-2894bc101e02",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 6,
+      "timestamp": "2026-12-01T12:27:48.275464Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "secure clamp",
+        "log_id": "01a23193-561e-7f38-9676-b26336f42737",
+        "logged_at": "2026-12-01T12:27:48.275000Z",
+        "controller_sequence": 10
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "d4c357ee-d76c-4239-b697-d70a5d87aa0d",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 7,
+      "timestamp": "2026-12-01T12:27:50.916895Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "RUNNING",
+        "start_time": "2026-12-01T12:27:26.694000Z",
+        "controller_sequence": 11
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "6d768420-bc24-40bb-981c-657c245ef644",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 8,
+      "timestamp": "2026-12-01T12:27:49.445543Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "bioshake.clamp": "secured"
+        },
+        "log_id": "01a23193-5dff-7292-9f76-fd2417f06a6c",
+        "logged_at": "2026-12-01T12:27:49.445000Z",
+        "controller_sequence": 12
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "275b8df5-0674-49b2-a6a8-7a848d233684",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 9,
+      "timestamp": "2026-12-01T12:27:49.447012Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "secure clamp",
+        "duration_s": 1.1715491579998343,
+        "log_id": "01a23193-5dff-7ecb-b4f1-17bf7c75d636",
+        "logged_at": "2026-12-01T12:27:49.447000Z",
+        "controller_sequence": 13
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "d4fc63e4-2d20-4ecd-8a50-bfcbd8e8e8ad",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 10,
+      "timestamp": "2026-12-01T12:27:49.635885Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "timed shake",
+        "log_id": "01a23193-5dff-7997-9294-4b0b7f0291ae",
+        "logged_at": "2026-12-01T12:27:49.636000Z",
+        "controller_sequence": 14
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "f2bc9c7d-3ac1-4b90-bbfe-12d324048846",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 11,
+      "timestamp": "2026-12-01T12:28:51.960456Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "timed shake",
+        "duration_s": 62.32457349299875,
+        "log_id": "01a23194-5062-7201-904f-a7934d5bc96a",
+        "logged_at": "2026-12-01T12:28:51.960000Z",
+        "controller_sequence": 15
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "882512a0-f826-45ca-bf89-d47c2e216635",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 12,
+      "timestamp": "2026-12-01T12:28:52.177427Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "release clamp",
+        "log_id": "01a23194-5062-77e5-95a1-ac5198a04efc",
+        "logged_at": "2026-12-01T12:28:52.177000Z",
+        "controller_sequence": 16
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "53f38e37-3227-4073-92df-e36fb02c4d55",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 13,
+      "timestamp": "2026-12-01T12:28:53.338786Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "bioshake.clamp": "released"
+        },
+        "log_id": "01a23194-5844-7fc4-839e-77a7ea3f6057",
+        "logged_at": "2026-12-01T12:28:53.338000Z",
+        "controller_sequence": 17
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "b10a909b-1c7d-4b18-b7a9-a881808e5d49",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 14,
+      "timestamp": "2026-12-01T12:28:53.340339Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "release clamp",
+        "duration_s": 1.162912456000413,
+        "log_id": "01a23194-5844-7bef-bee8-62e369c28ba5",
+        "logged_at": "2026-12-01T12:28:53.340000Z",
+        "controller_sequence": 18
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "db892500-f33b-4ead-86f9-c0c03ff5ea8e",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 15,
+      "timestamp": "2026-12-01T12:28:53.756408Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "extend carrier",
+        "log_id": "01a23194-5844-7208-8126-100a1419f139",
+        "logged_at": "2026-12-01T12:28:53.756000Z",
+        "controller_sequence": 19
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "45e16ec7-36ee-402b-8ba6-a60169fc066b",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 16,
+      "timestamp": "2026-12-01T12:28:53.815313Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "reader.carrier": "extended"
+        },
+        "log_id": "01a23194-5844-7604-933a-c1b79f270e9b",
+        "logged_at": "2026-12-01T12:28:53.815000Z",
+        "controller_sequence": 20
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "5630af3b-0178-4d33-91c1-d1dddf7859e8",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 17,
+      "timestamp": "2026-12-01T12:28:53.816495Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "extend carrier",
+        "duration_s": 0.060088350999649265,
+        "log_id": "01a23194-5844-7240-b53c-39bb05842363",
+        "logged_at": "2026-12-01T12:28:53.816000Z",
+        "controller_sequence": 21
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "a953cc25-6c33-44fc-b2e4-5cf91af8f0b6",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 18,
+      "timestamp": "2026-12-01T12:29:03.706534Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Move the standard curve plate from the open clamp of BioShake 3000-T elm - Sim 1 to the extended carrier of Infinite 200 Pro - Sim 1, well A1 at the back left. Enter its barcode when the plate is seated and your hands are clear.",
+        "log_id": "01a23194-5844-7977-96e3-c43f7d0f10ae",
+        "logged_at": "2026-12-01T12:28:53.822000Z",
+        "controller_sequence": 22
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "6fe31b73-4085-44bc-8f38-6967dcbbfb6a",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 19,
+      "timestamp": "2026-12-01T12:29:03.707647Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:27:26.694000Z",
+        "controller_sequence": 23,
+        "form": {
+          "form_id": "d098bc3b-b90b-4999-8d14-031f73758257/01a23194-5844-7977-96e3-c43f7d0f10ae",
+          "prompt": "OPERATOR ACTION REQUIRED: Move the standard curve plate from the open clamp of BioShake 3000-T elm - Sim 1 to the extended carrier of Infinite 200 Pro - Sim 1, well A1 at the back left. Enter its barcode when the plate is seated and your hands are clear.",
+          "fields_schema": {
+            "properties": {
+              "barcode": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "type": "object",
+            "required": [
+              "barcode"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "3235f20a-ef33-4f43-8b47-ef2ea95b48a3",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 20,
+      "timestamp": "2026-12-01T12:29:14.447234Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "d098bc3b-b90b-4999-8d14-031f73758257/01a23194-5844-7977-96e3-c43f7d0f10ae",
+        "submitted_at": "2026-12-01T12:29:11.918942Z",
+        "answers": {
+          "barcode": "TEAM-PIPETTE-L3-001"
+        },
+        "controller_sequence": 25
+      }
+    }
+  ],
+  "team_name": "team-pipette",
+  "device_set": "sim-1",
+  "start_time": "2026-12-01T12:27:26.694000Z",
+  "workflow_status": "AWAITING_INPUT",
+  "terminal_state": null,
+  "end_time": null,
+  "scientific_verdict": "unverified",
+  "reported_result": null,
+  "original_result_line": null,
+  "result_sequence": null,
+  "timeline": [
+    {
+      "sequence": 4,
+      "observed_at": "2026-12-01T12:27:11.418829Z",
+      "kind": "remote_identity",
+      "receipt": "started"
+    },
+    {
+      "sequence": 5,
+      "observed_at": "2026-12-01T12:27:21.031068Z",
+      "kind": "run_state",
+      "status": "SCHEDULED"
+    },
+    {
+      "sequence": 6,
+      "observed_at": "2026-12-01T12:27:32.685169Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Move the standard curve plate from the bench onto BioShake 3000-T elm - Sim 1. Confirm when seated.",
+      "log_id": "01a23193-07e5-7578-8f0f-6c547e88f0bf",
+      "logged_at": "2026-12-01T12:27:27.334000Z"
+    },
+    {
+      "sequence": 7,
+      "observed_at": "2026-12-01T12:27:32.685878Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:27:26.694000Z",
+      "form": {
+        "form_id": "d356c822-23de-4553-a057-3f4379f701a6/01a23193-07e5-7578-8f0f-6c547e88f0bf",
+        "prompt": "OPERATOR ACTION REQUIRED: Move the standard curve plate from the bench onto BioShake 3000-T elm - Sim 1. Confirm when seated.",
+        "fields_schema": {
+          "properties": {
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      }
+    },
+    {
+      "sequence": 9,
+      "observed_at": "2026-12-01T12:27:45.574518Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "d356c822-23de-4553-a057-3f4379f701a6/01a23193-07e5-7578-8f0f-6c547e88f0bf",
+      "submitted_at": "2026-12-01T12:27:41.513306Z",
+      "answers": {
+        "confirmed": true
+      }
+    },
+    {
+      "sequence": 10,
+      "observed_at": "2026-12-01T12:27:50.916006Z",
+      "kind": "instrument.operation.started",
+      "operation": "secure clamp",
+      "log_id": "01a23193-561e-7f38-9676-b26336f42737",
+      "logged_at": "2026-12-01T12:27:48.275000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:27:48.275464Z"
+    },
+    {
+      "sequence": 11,
+      "observed_at": "2026-12-01T12:27:50.916895Z",
+      "kind": "run_state",
+      "status": "RUNNING",
+      "start_time": "2026-12-01T12:27:26.694000Z"
+    },
+    {
+      "sequence": 12,
+      "observed_at": "2026-12-01T12:28:00.547245Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "bioshake.clamp": "secured"
+      },
+      "log_id": "01a23193-5dff-7292-9f76-fd2417f06a6c",
+      "logged_at": "2026-12-01T12:27:49.445000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:27:49.445543Z"
+    },
+    {
+      "sequence": 13,
+      "observed_at": "2026-12-01T12:28:00.547406Z",
+      "kind": "instrument.operation.completed",
+      "operation": "secure clamp",
+      "duration_s": 1.1715491579998343,
+      "log_id": "01a23193-5dff-7ecb-b4f1-17bf7c75d636",
+      "logged_at": "2026-12-01T12:27:49.447000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:27:49.447012Z"
+    },
+    {
+      "sequence": 14,
+      "observed_at": "2026-12-01T12:28:00.547438Z",
+      "kind": "instrument.operation.started",
+      "operation": "timed shake",
+      "log_id": "01a23193-5dff-7997-9294-4b0b7f0291ae",
+      "logged_at": "2026-12-01T12:27:49.636000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:27:49.635885Z"
+    },
+    {
+      "sequence": 15,
+      "observed_at": "2026-12-01T12:28:54.030537Z",
+      "kind": "instrument.operation.completed",
+      "operation": "timed shake",
+      "duration_s": 62.32457349299875,
+      "log_id": "01a23194-5062-7201-904f-a7934d5bc96a",
+      "logged_at": "2026-12-01T12:28:51.960000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:28:51.960456Z"
+    },
+    {
+      "sequence": 16,
+      "observed_at": "2026-12-01T12:28:54.030702Z",
+      "kind": "instrument.operation.started",
+      "operation": "release clamp",
+      "log_id": "01a23194-5062-77e5-95a1-ac5198a04efc",
+      "logged_at": "2026-12-01T12:28:52.177000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:28:52.177427Z"
+    },
+    {
+      "sequence": 17,
+      "observed_at": "2026-12-01T12:29:03.706287Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "bioshake.clamp": "released"
+      },
+      "log_id": "01a23194-5844-7fc4-839e-77a7ea3f6057",
+      "logged_at": "2026-12-01T12:28:53.338000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:28:53.338786Z"
+    },
+    {
+      "sequence": 18,
+      "observed_at": "2026-12-01T12:29:03.706447Z",
+      "kind": "instrument.operation.completed",
+      "operation": "release clamp",
+      "duration_s": 1.162912456000413,
+      "log_id": "01a23194-5844-7bef-bee8-62e369c28ba5",
+      "logged_at": "2026-12-01T12:28:53.340000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:28:53.340339Z"
+    },
+    {
+      "sequence": 19,
+      "observed_at": "2026-12-01T12:29:03.706474Z",
+      "kind": "instrument.operation.started",
+      "operation": "extend carrier",
+      "log_id": "01a23194-5844-7208-8126-100a1419f139",
+      "logged_at": "2026-12-01T12:28:53.756000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:28:53.756408Z"
+    },
+    {
+      "sequence": 20,
+      "observed_at": "2026-12-01T12:29:03.706494Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "reader.carrier": "extended"
+      },
+      "log_id": "01a23194-5844-7604-933a-c1b79f270e9b",
+      "logged_at": "2026-12-01T12:28:53.815000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:28:53.815313Z"
+    },
+    {
+      "sequence": 21,
+      "observed_at": "2026-12-01T12:29:03.706511Z",
+      "kind": "instrument.operation.completed",
+      "operation": "extend carrier",
+      "duration_s": 0.060088350999649265,
+      "log_id": "01a23194-5844-7240-b53c-39bb05842363",
+      "logged_at": "2026-12-01T12:28:53.816000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:28:53.816495Z"
+    },
+    {
+      "sequence": 22,
+      "observed_at": "2026-12-01T12:29:03.706534Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Move the standard curve plate from the open clamp of BioShake 3000-T elm - Sim 1 to the extended carrier of Infinite 200 Pro - Sim 1, well A1 at the back left. Enter its barcode when the plate is seated and your hands are clear.",
+      "log_id": "01a23194-5844-7977-96e3-c43f7d0f10ae",
+      "logged_at": "2026-12-01T12:28:53.822000Z"
+    },
+    {
+      "sequence": 23,
+      "observed_at": "2026-12-01T12:29:03.707647Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:27:26.694000Z",
+      "form": {
+        "form_id": "d098bc3b-b90b-4999-8d14-031f73758257/01a23194-5844-7977-96e3-c43f7d0f10ae",
+        "prompt": "OPERATOR ACTION REQUIRED: Move the standard curve plate from the open clamp of BioShake 3000-T elm - Sim 1 to the extended carrier of Infinite 200 Pro - Sim 1, well A1 at the back left. Enter its barcode when the plate is seated and your hands are clear.",
+        "fields_schema": {
+          "properties": {
+            "barcode": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "type": "object",
+          "required": [
+            "barcode"
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 25,
+      "observed_at": "2026-12-01T12:29:14.447234Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "d098bc3b-b90b-4999-8d14-031f73758257/01a23194-5844-7977-96e3-c43f7d0f10ae",
+      "submitted_at": "2026-12-01T12:29:11.918942Z",
+      "answers": {
+        "barcode": "TEAM-PIPETTE-L3-001"
+      }
+    }
+  ]
+}
