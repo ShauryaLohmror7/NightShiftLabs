@@ -1,0 +1,57 @@
+{
+  "schema_version": "1",
+  "source": "platform",
+  "platform_run_id": "1c2a016f-1b7e-45af-b524-b15af25438e6",
+  "level": 2,
+  "workflow_slug": "w03-spin-down",
+  "team_name": "team-pipette",
+  "device_set": "sim-1",
+  "start_time": null,
+  "workflow_status": "AWAITING_INPUT",
+  "terminal_state": null,
+  "end_time": null,
+  "scientific_verdict": "unverified",
+  "reported_result": null,
+  "original_result_line": null,
+  "result_sequence": null,
+  "timeline": [
+    {
+      "sequence": 4,
+      "observed_at": "2026-12-01T12:14:02.031366Z",
+      "kind": "remote_identity",
+      "receipt": "started"
+    },
+    {
+      "sequence": 5,
+      "observed_at": "2026-12-01T12:14:09.611363Z",
+      "kind": "run_state",
+      "status": "SCHEDULED"
+    },
+    {
+      "sequence": 6,
+      "observed_at": "2026-12-01T12:14:25.880126Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Put the developed sample plate on BioShake 3000-T elm - Sim 1. Confirm when seated and your hands are clear.",
+      "log_id": "01a23187-036f-70d2-9adf-0cb3b582df47",
+      "logged_at": "2026-12-01T12:14:19.893000Z"
+    },
+    {
+      "sequence": 7,
+      "observed_at": "2026-12-01T12:14:25.880844Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "form": {
+        "form_id": "139f1f3e-d759-4aaf-b8ad-ecf35ead5039/01a23187-036f-70d2-9adf-0cb3b582df47",
+        "prompt": "OPERATOR ACTION REQUIRED: Put the developed sample plate on BioShake 3000-T elm - Sim 1. Confirm when seated and your hands are clear.",
+        "fields_schema": {
+          "properties": {
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  ]
+}
