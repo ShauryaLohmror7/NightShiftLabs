@@ -10,9 +10,9 @@ Times use UTC. The levels table identifies completed team runs. Timed-session ev
 |---|---|---|
 | 1 | w02-wash-check | d19de0a1-61d6-464c-b971-2e20c19fba30 |
 | 2 | w03-spin-down | 1c2a016f-1b7e-45af-b524-b15af25438e6 |
-| 3 | | |
+| 3 | w04-standard-curve | 284c8156-23b4-4280-adc2-397b3638ee56 |
 | 4 | | |
-| 5 | | |
+| 5 | w06-manual-read | f8acb75d-1fca-47d5-b3ae-41270bb074f9 |
 | 6 | | |
 | 7 | | |
 | 8 | | |
@@ -42,5 +42,8 @@ NIGHTSHIFT lets a scientist submit a protocol, inspect a versioned plan and revi
 
 The Level 1 platform run completed at 12:13:20.204 UTC. The wash check failed, with 40 of 96 measured wells above 0.005 OD. A14 independently verified the reported mean OD (0.0040750706375378394), above-threshold wells and failed wash criterion against the reader data. The local carrier example is a separate synthetic recording. [Level 1 platform capture](evidence/platform/level-1/d19de0a1-61d6-464c-b971-2e20c19fba30.json)
 
-
 The Level 2 platform run completed at 12:26:54.716 UTC. Its scientific verdict remains unverified because the capture lacks the run-specific centrifuge settings. [Level 2 platform capture](evidence/platform/level-2/1c2a016f-1b7e-45af-b524-b15af25438e6.json) · [Verification record](evidence/development/level-2/verification.json)
+
+The Level 3 standard curve completed with two 96-well reads. Independent verification passed for the calibration and the 30 sample estimates. [Level 3 platform capture](evidence/platform/level-3/284c8156-23b4-4280-adc2-397b3638ee56.json) · [Verification record](evidence/development/level-3/verification.json)
+
+The Level 5 manual read completed with 48 measured wells and five accepted operator responses. A14 verified the result after A15 recovered the original workflow audit timestamps. [Level 5 platform capture](evidence/platform/level-5/f8acb75d-1fca-47d5-b3ae-41270bb074f9.json) · [Verification record](evidence/development/level-5/verification.json)
