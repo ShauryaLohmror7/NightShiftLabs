@@ -1,0 +1,27 @@
+{
+  "agent": "A05",
+  "branch": "nightshift/A05",
+  "base": "4e945c6",
+  "state": "handoff",
+  "changes": [
+    "nightshift/capabilities/__init__.py",
+    "nightshift/capabilities/_catalog.py",
+    "nightshift/capabilities/_fixtures.py",
+    "nightshift/capabilities/_helpers.py",
+    "tests/a05/test_catalog.py",
+    "tests/a05/test_inspection.py",
+    ".brain/status/A05.json",
+    ".brain/handoffs/A05-capability-registry-v1.md"
+  ],
+  "checks": [
+    "w01-hello-world/.venv/bin/python -m pytest -q tests/a05 — 45 passed",
+    "w01-hello-world/.venv/bin/python -m pytest -q tests w01-hello-world/tests — 75 passed",
+    "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff check nightshift/capabilities tests/a05 — passed"
+  ],
+  "dependencies": ["DeviceCapability v1", "shared.devices", "jsonschema from the event lock", "UniteLabs SDK 0.23.0"],
+  "blockers": [
+    "Three PF400 signatures require A15's assigned-connector metadata; their schemas reject all inputs.",
+    "Git metadata is outside the writable roots; scoped changes are ready for lead commit."
+  ],
+  "next": "A01 reviews and integrates. A15 can supply read-only PF400 signatures for the remaining entries."
+}
