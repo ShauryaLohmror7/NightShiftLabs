@@ -1,0 +1,1071 @@
+{
+  "source": "local_mock",
+  "clock": "real UTC and monotonic",
+  "prefect_transport": "in-process",
+  "started_at": "2026-12-01T12:14:32.078557+00:00",
+  "status": "passed",
+  "reads": [
+    {
+      "number": 1,
+      "at": "2026-12-01T12:20:08.870972+00:00",
+      "monotonic_s": 336.83822950022295,
+      "offset_s": 0,
+      "target_s": 0,
+      "error_s": 0,
+      "utc_error_s": 0.0
+    },
+    {
+      "number": 2,
+      "at": "2026-12-01T12:25:08.868389+00:00",
+      "monotonic_s": 636.8478824160993,
+      "offset_s": 300.00965291587636,
+      "target_s": 300,
+      "error_s": 0.009652915876358747,
+      "utc_error_s": -0.002583
+    },
+    {
+      "number": 3,
+      "at": "2026-12-01T12:30:08.870804+00:00",
+      "monotonic_s": 936.8625342082232,
+      "offset_s": 600.0243047080003,
+      "target_s": 600,
+      "error_s": 0.024304708000272512,
+      "utc_error_s": -0.000168
+    },
+    {
+      "number": 4,
+      "at": "2026-12-01T12:35:08.871545+00:00",
+      "monotonic_s": 1236.8636694164015,
+      "offset_s": 900.0254399161786,
+      "target_s": 900,
+      "error_s": 0.0254399161785841,
+      "utc_error_s": 0.000573
+    },
+    {
+      "number": 5,
+      "at": "2026-12-01T12:40:08.872161+00:00",
+      "monotonic_s": 1536.8758689160459,
+      "offset_s": 1200.037639415823,
+      "target_s": 1200,
+      "error_s": 0.03763941582292318,
+      "utc_error_s": 0.001189
+    }
+  ],
+  "restores": [
+    {
+      "read": 1,
+      "robot_pose": "SAFE_READER",
+      "plates": {
+        "P1": "READER",
+        "CW": "VSPIN_BUCKET_2"
+      },
+      "sdk_device_count": 0
+    },
+    {
+      "read": 2,
+      "robot_pose": "SAFE_STX_TRANSFER",
+      "plates": {
+        "P1": "STX_C1_L1",
+        "CW": "VSPIN_BUCKET_2"
+      },
+      "sdk_device_count": 0
+    },
+    {
+      "read": 3,
+      "robot_pose": "SAFE_STX_TRANSFER",
+      "plates": {
+        "P1": "STX_C1_L1",
+        "CW": "VSPIN_BUCKET_2"
+      },
+      "sdk_device_count": 0
+    },
+    {
+      "read": 4,
+      "robot_pose": "SAFE_STX_TRANSFER",
+      "plates": {
+        "P1": "STX_C1_L1",
+        "CW": "VSPIN_BUCKET_2"
+      },
+      "sdk_device_count": 0
+    },
+    {
+      "read": 5,
+      "robot_pose": "SAFE_STX_TRANSFER",
+      "plates": {
+        "P1": "STX_C1_L1",
+        "CW": "VSPIN_BUCKET_2"
+      },
+      "sdk_device_count": 0
+    }
+  ],
+  "resource_overlap_violations": [],
+  "operations": [
+    {
+      "resource": "robot",
+      "start_s": 2.633,
+      "end_s": 4.634
+    },
+    {
+      "resource": "bioshake",
+      "start_s": 4.638,
+      "end_s": 64.639
+    },
+    {
+      "resource": "hettich",
+      "start_s": 2.657,
+      "end_s": 68.66
+    },
+    {
+      "resource": "hettich",
+      "start_s": 68.727,
+      "end_s": 82.728
+    },
+    {
+      "resource": "robot",
+      "start_s": 82.731,
+      "end_s": 84.733
+    },
+    {
+      "resource": "hettich",
+      "start_s": 84.737,
+      "end_s": 94.738
+    },
+    {
+      "resource": "hettich",
+      "start_s": 94.738,
+      "end_s": 108.739
+    },
+    {
+      "resource": "robot",
+      "start_s": 108.743,
+      "end_s": 110.744
+    },
+    {
+      "resource": "hettich",
+      "start_s": 110.748,
+      "end_s": 120.749
+    },
+    {
+      "resource": "hettich",
+      "start_s": 120.749,
+      "end_s": 270.75
+    },
+    {
+      "resource": "hettich",
+      "start_s": 270.751,
+      "end_s": 284.752
+    },
+    {
+      "resource": "robot",
+      "start_s": 284.758,
+      "end_s": 286.759
+    },
+    {
+      "resource": "hettich",
+      "start_s": 286.761,
+      "end_s": 296.762
+    },
+    {
+      "resource": "vspin",
+      "start_s": 296.765,
+      "end_s": 310.766
+    },
+    {
+      "resource": "hettich",
+      "start_s": 310.768,
+      "end_s": 324.769
+    },
+    {
+      "resource": "robot",
+      "start_s": 324.77,
+      "end_s": 326.772
+    },
+    {
+      "resource": "hettich",
+      "start_s": 326.775,
+      "end_s": 336.776
+    },
+    {
+      "resource": "reader",
+      "start_s": 336.838,
+      "end_s": 340.339
+    },
+    {
+      "resource": "robot",
+      "start_s": 340.34,
+      "end_s": 342.341
+    },
+    {
+      "resource": "stx",
+      "start_s": 342.346,
+      "end_s": 342.847
+    },
+    {
+      "resource": "stx",
+      "start_s": 486.84,
+      "end_s": 487.341
+    },
+    {
+      "resource": "robot",
+      "start_s": 487.343,
+      "end_s": 489.344
+    },
+    {
+      "resource": "vspin",
+      "start_s": 489.349,
+      "end_s": 503.35
+    },
+    {
+      "resource": "vspin",
+      "start_s": 503.351,
+      "end_s": 534.352
+    },
+    {
+      "resource": "vspin",
+      "start_s": 534.353,
+      "end_s": 544.354
+    },
+    {
+      "resource": "robot",
+      "start_s": 544.357,
+      "end_s": 546.359
+    },
+    {
+      "resource": "reader",
+      "start_s": 636.848,
+      "end_s": 640.35
+    },
+    {
+      "resource": "robot",
+      "start_s": 640.355,
+      "end_s": 642.356
+    },
+    {
+      "resource": "stx",
+      "start_s": 642.362,
+      "end_s": 642.863
+    },
+    {
+      "resource": "stx",
+      "start_s": 862.331,
+      "end_s": 862.833
+    },
+    {
+      "resource": "robot",
+      "start_s": 862.834,
+      "end_s": 864.835
+    },
+    {
+      "resource": "vspin",
+      "start_s": 864.84,
+      "end_s": 878.842
+    },
+    {
+      "resource": "vspin",
+      "start_s": 878.844,
+      "end_s": 909.845
+    },
+    {
+      "resource": "vspin",
+      "start_s": 909.847,
+      "end_s": 919.849
+    },
+    {
+      "resource": "robot",
+      "start_s": 919.854,
+      "end_s": 921.855
+    },
+    {
+      "resource": "reader",
+      "start_s": 936.863,
+      "end_s": 940.365
+    },
+    {
+      "resource": "robot",
+      "start_s": 940.371,
+      "end_s": 942.372
+    },
+    {
+      "resource": "stx",
+      "start_s": 942.378,
+      "end_s": 942.879
+    },
+    {
+      "resource": "stx",
+      "start_s": 1162.34,
+      "end_s": 1162.841
+    },
+    {
+      "resource": "robot",
+      "start_s": 1162.843,
+      "end_s": 1164.845
+    },
+    {
+      "resource": "vspin",
+      "start_s": 1164.846,
+      "end_s": 1178.848
+    },
+    {
+      "resource": "vspin",
+      "start_s": 1178.851,
+      "end_s": 1209.852
+    },
+    {
+      "resource": "vspin",
+      "start_s": 1209.855,
+      "end_s": 1219.857
+    },
+    {
+      "resource": "robot",
+      "start_s": 1219.863,
+      "end_s": 1221.865
+    },
+    {
+      "resource": "reader",
+      "start_s": 1236.864,
+      "end_s": 1240.366
+    },
+    {
+      "resource": "robot",
+      "start_s": 1240.371,
+      "end_s": 1242.372
+    },
+    {
+      "resource": "stx",
+      "start_s": 1242.378,
+      "end_s": 1242.879
+    },
+    {
+      "resource": "stx",
+      "start_s": 1462.34,
+      "end_s": 1462.842
+    },
+    {
+      "resource": "robot",
+      "start_s": 1462.844,
+      "end_s": 1464.845
+    },
+    {
+      "resource": "vspin",
+      "start_s": 1464.851,
+      "end_s": 1478.853
+    },
+    {
+      "resource": "vspin",
+      "start_s": 1478.856,
+      "end_s": 1509.858
+    },
+    {
+      "resource": "vspin",
+      "start_s": 1509.862,
+      "end_s": 1519.864
+    },
+    {
+      "resource": "robot",
+      "start_s": 1519.87,
+      "end_s": 1521.871
+    },
+    {
+      "resource": "reader",
+      "start_s": 1536.876,
+      "end_s": 1540.381
+    },
+    {
+      "resource": "robot",
+      "start_s": 1540.44,
+      "end_s": 1542.442
+    },
+    {
+      "resource": "vspin",
+      "start_s": 1542.448,
+      "end_s": 1552.448
+    },
+    {
+      "resource": "robot",
+      "start_s": 1552.45,
+      "end_s": 1554.451
+    }
+  ],
+  "updated_at": "2026-12-01T12:40:26.492364+00:00",
+  "elapsed_s": 1554.497,
+  "transfers": [
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:14:34.710920+00:00",
+      "action_id": "transfer-1",
+      "plate_id": "P1",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:14:36.712703+00:00",
+      "action_id": "transfer-1",
+      "plate_id": "P1",
+      "device_id": "robot",
+      "from": "IN_1",
+      "to": "BIOSHAKE"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:15:54.772286+00:00",
+      "action_id": "transfer-2",
+      "plate_id": "P1",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:15:56.776099+00:00",
+      "action_id": "transfer-2",
+      "plate_id": "P1",
+      "device_id": "robot",
+      "from": "BIOSHAKE",
+      "to": "HETTICH_POSITION_1"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:16:20.781594+00:00",
+      "action_id": "transfer-3",
+      "plate_id": "CW",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:16:22.785712+00:00",
+      "action_id": "transfer-3",
+      "plate_id": "CW",
+      "device_id": "robot",
+      "from": "IN_2",
+      "to": "HETTICH_POSITION_2"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:19:16.787285+00:00",
+      "action_id": "transfer-4",
+      "plate_id": "CW",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:19:18.793942+00:00",
+      "action_id": "transfer-4",
+      "plate_id": "CW",
+      "device_id": "robot",
+      "from": "HETTICH_POSITION_2",
+      "to": "VSPIN_LOADER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:19:28.796902+00:00",
+      "action_id": "transfer-5",
+      "plate_id": "CW",
+      "device_id": "vspin"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:19:42.799757+00:00",
+      "action_id": "transfer-5",
+      "plate_id": "CW",
+      "device_id": "vspin",
+      "from": "VSPIN_LOADER",
+      "to": "VSPIN_BUCKET_2"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:19:56.802295+00:00",
+      "action_id": "transfer-6",
+      "plate_id": "P1",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:19:58.804847+00:00",
+      "action_id": "transfer-6",
+      "plate_id": "P1",
+      "device_id": "robot",
+      "from": "HETTICH_POSITION_1",
+      "to": "READER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:20:12.371808+00:00",
+      "action_id": "transfer-7",
+      "plate_id": "P1",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:20:14.373730+00:00",
+      "action_id": "transfer-7",
+      "plate_id": "P1",
+      "device_id": "robot",
+      "from": "READER",
+      "to": "STX_TRANSFER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:20:14.377144+00:00",
+      "action_id": "transfer-8",
+      "plate_id": "P1",
+      "device_id": "stx"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:20:14.879207+00:00",
+      "action_id": "transfer-8",
+      "plate_id": "P1",
+      "device_id": "stx",
+      "from": "STX_TRANSFER",
+      "to": "STX_C1_L1"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:22:38.866322+00:00",
+      "action_id": "transfer-9",
+      "plate_id": "P1",
+      "device_id": "stx"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:22:39.368005+00:00",
+      "action_id": "transfer-9",
+      "plate_id": "P1",
+      "device_id": "stx",
+      "from": "STX_C1_L1",
+      "to": "STX_TRANSFER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:22:39.368460+00:00",
+      "action_id": "transfer-10",
+      "plate_id": "P1",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:22:41.370397+00:00",
+      "action_id": "transfer-10",
+      "plate_id": "P1",
+      "device_id": "robot",
+      "from": "STX_TRANSFER",
+      "to": "VSPIN_LOADER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:22:41.375254+00:00",
+      "action_id": "transfer-11",
+      "plate_id": "P1",
+      "device_id": "vspin"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:22:55.376155+00:00",
+      "action_id": "transfer-11",
+      "plate_id": "P1",
+      "device_id": "vspin",
+      "from": "VSPIN_LOADER",
+      "to": "VSPIN_BUCKET_1"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:23:26.376776+00:00",
+      "action_id": "transfer-12",
+      "plate_id": "P1",
+      "device_id": "vspin"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:23:36.378118+00:00",
+      "action_id": "transfer-12",
+      "plate_id": "P1",
+      "device_id": "vspin",
+      "from": "VSPIN_BUCKET_1",
+      "to": "VSPIN_LOADER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:23:36.378756+00:00",
+      "action_id": "transfer-13",
+      "plate_id": "P1",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:23:38.382886+00:00",
+      "action_id": "transfer-13",
+      "plate_id": "P1",
+      "device_id": "robot",
+      "from": "VSPIN_LOADER",
+      "to": "READER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:25:12.370979+00:00",
+      "action_id": "transfer-14",
+      "plate_id": "P1",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:25:14.376255+00:00",
+      "action_id": "transfer-14",
+      "plate_id": "P1",
+      "device_id": "robot",
+      "from": "READER",
+      "to": "STX_TRANSFER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:25:14.381149+00:00",
+      "action_id": "transfer-15",
+      "plate_id": "P1",
+      "device_id": "stx"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:25:14.883637+00:00",
+      "action_id": "transfer-15",
+      "plate_id": "P1",
+      "device_id": "stx",
+      "from": "STX_TRANSFER",
+      "to": "STX_C1_L1"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:28:54.342292+00:00",
+      "action_id": "transfer-16",
+      "plate_id": "P1",
+      "device_id": "stx"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:28:54.843869+00:00",
+      "action_id": "transfer-16",
+      "plate_id": "P1",
+      "device_id": "stx",
+      "from": "STX_C1_L1",
+      "to": "STX_TRANSFER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:28:54.844329+00:00",
+      "action_id": "transfer-17",
+      "plate_id": "P1",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:28:56.846478+00:00",
+      "action_id": "transfer-17",
+      "plate_id": "P1",
+      "device_id": "robot",
+      "from": "STX_TRANSFER",
+      "to": "VSPIN_LOADER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:28:56.850614+00:00",
+      "action_id": "transfer-18",
+      "plate_id": "P1",
+      "device_id": "vspin"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:29:10.852245+00:00",
+      "action_id": "transfer-18",
+      "plate_id": "P1",
+      "device_id": "vspin",
+      "from": "VSPIN_LOADER",
+      "to": "VSPIN_BUCKET_1"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:29:41.854870+00:00",
+      "action_id": "transfer-19",
+      "plate_id": "P1",
+      "device_id": "vspin"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:29:51.857802+00:00",
+      "action_id": "transfer-19",
+      "plate_id": "P1",
+      "device_id": "vspin",
+      "from": "VSPIN_BUCKET_1",
+      "to": "VSPIN_LOADER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:29:51.860165+00:00",
+      "action_id": "transfer-20",
+      "plate_id": "P1",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:29:53.864324+00:00",
+      "action_id": "transfer-20",
+      "plate_id": "P1",
+      "device_id": "robot",
+      "from": "VSPIN_LOADER",
+      "to": "READER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:30:12.374986+00:00",
+      "action_id": "transfer-21",
+      "plate_id": "P1",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:30:14.380442+00:00",
+      "action_id": "transfer-21",
+      "plate_id": "P1",
+      "device_id": "robot",
+      "from": "READER",
+      "to": "STX_TRANSFER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:30:14.384865+00:00",
+      "action_id": "transfer-22",
+      "plate_id": "P1",
+      "device_id": "stx"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:30:14.887525+00:00",
+      "action_id": "transfer-22",
+      "plate_id": "P1",
+      "device_id": "stx",
+      "from": "STX_TRANSFER",
+      "to": "STX_C1_L1"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:33:54.348948+00:00",
+      "action_id": "transfer-23",
+      "plate_id": "P1",
+      "device_id": "stx"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:33:54.852082+00:00",
+      "action_id": "transfer-23",
+      "plate_id": "P1",
+      "device_id": "stx",
+      "from": "STX_C1_L1",
+      "to": "STX_TRANSFER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:33:54.852788+00:00",
+      "action_id": "transfer-24",
+      "plate_id": "P1",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:33:56.855223+00:00",
+      "action_id": "transfer-24",
+      "plate_id": "P1",
+      "device_id": "robot",
+      "from": "STX_TRANSFER",
+      "to": "VSPIN_LOADER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:33:56.856691+00:00",
+      "action_id": "transfer-25",
+      "plate_id": "P1",
+      "device_id": "vspin"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:34:10.857814+00:00",
+      "action_id": "transfer-25",
+      "plate_id": "P1",
+      "device_id": "vspin",
+      "from": "VSPIN_LOADER",
+      "to": "VSPIN_BUCKET_1"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:34:41.861679+00:00",
+      "action_id": "transfer-26",
+      "plate_id": "P1",
+      "device_id": "vspin"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:34:51.865198+00:00",
+      "action_id": "transfer-26",
+      "plate_id": "P1",
+      "device_id": "vspin",
+      "from": "VSPIN_BUCKET_1",
+      "to": "VSPIN_LOADER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:34:51.868296+00:00",
+      "action_id": "transfer-27",
+      "plate_id": "P1",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:34:53.873034+00:00",
+      "action_id": "transfer-27",
+      "plate_id": "P1",
+      "device_id": "robot",
+      "from": "VSPIN_LOADER",
+      "to": "READER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:35:12.374589+00:00",
+      "action_id": "transfer-28",
+      "plate_id": "P1",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:35:14.379914+00:00",
+      "action_id": "transfer-28",
+      "plate_id": "P1",
+      "device_id": "robot",
+      "from": "READER",
+      "to": "STX_TRANSFER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:35:14.383904+00:00",
+      "action_id": "transfer-29",
+      "plate_id": "P1",
+      "device_id": "stx"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:35:14.886489+00:00",
+      "action_id": "transfer-29",
+      "plate_id": "P1",
+      "device_id": "stx",
+      "from": "STX_TRANSFER",
+      "to": "STX_C1_L1"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:38:54.336450+00:00",
+      "action_id": "transfer-30",
+      "plate_id": "P1",
+      "device_id": "stx"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:38:54.841300+00:00",
+      "action_id": "transfer-30",
+      "plate_id": "P1",
+      "device_id": "stx",
+      "from": "STX_C1_L1",
+      "to": "STX_TRANSFER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:38:54.842136+00:00",
+      "action_id": "transfer-31",
+      "plate_id": "P1",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:38:56.844084+00:00",
+      "action_id": "transfer-31",
+      "plate_id": "P1",
+      "device_id": "robot",
+      "from": "STX_TRANSFER",
+      "to": "VSPIN_LOADER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:38:56.848892+00:00",
+      "action_id": "transfer-32",
+      "plate_id": "P1",
+      "device_id": "vspin"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:39:10.851279+00:00",
+      "action_id": "transfer-32",
+      "plate_id": "P1",
+      "device_id": "vspin",
+      "from": "VSPIN_LOADER",
+      "to": "VSPIN_BUCKET_1"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:39:41.856095+00:00",
+      "action_id": "transfer-33",
+      "plate_id": "P1",
+      "device_id": "vspin"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:39:51.860996+00:00",
+      "action_id": "transfer-33",
+      "plate_id": "P1",
+      "device_id": "vspin",
+      "from": "VSPIN_BUCKET_1",
+      "to": "VSPIN_LOADER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:39:51.863538+00:00",
+      "action_id": "transfer-34",
+      "plate_id": "P1",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:39:53.867501+00:00",
+      "action_id": "transfer-34",
+      "plate_id": "P1",
+      "device_id": "robot",
+      "from": "VSPIN_LOADER",
+      "to": "READER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:40:12.435113+00:00",
+      "action_id": "transfer-35",
+      "plate_id": "P1",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:40:14.438074+00:00",
+      "action_id": "transfer-35",
+      "plate_id": "P1",
+      "device_id": "robot",
+      "from": "READER",
+      "to": "OUT_1"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:40:14.442561+00:00",
+      "action_id": "transfer-36",
+      "plate_id": "CW",
+      "device_id": "vspin"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:40:24.443784+00:00",
+      "action_id": "transfer-36",
+      "plate_id": "CW",
+      "device_id": "vspin",
+      "from": "VSPIN_BUCKET_2",
+      "to": "VSPIN_LOADER"
+    },
+    {
+      "kind": "workcell.transfer.started",
+      "timestamp": "2026-12-01T12:40:24.444643+00:00",
+      "action_id": "transfer-37",
+      "plate_id": "CW",
+      "device_id": "robot"
+    },
+    {
+      "kind": "workcell.transfer.completed",
+      "timestamp": "2026-12-01T12:40:26.446693+00:00",
+      "action_id": "transfer-37",
+      "plate_id": "CW",
+      "device_id": "robot",
+      "from": "VSPIN_LOADER",
+      "to": "OUT_2"
+    }
+  ],
+  "prefect_runs": [
+    {
+      "name": "khaki-oryx",
+      "state": "Completed",
+      "from": "2026-12-01T12:14:34.703208+00:00",
+      "to": "2026-12-01T12:15:36.689980+00:00",
+      "flow": "Phase: 02: Mix sample"
+    },
+    {
+      "name": "hopping-velociraptor",
+      "state": "Completed",
+      "from": "2026-12-01T12:15:40.761986+00:00",
+      "to": "2026-12-01T12:20:08.819742+00:00",
+      "flow": "Phase: 04: Balanced settle spin and load reader"
+    },
+    {
+      "name": "invisible-butterfly",
+      "state": "Completed",
+      "from": "2026-12-01T12:14:34.662355+00:00",
+      "to": "2026-12-01T12:14:34.678114+00:00",
+      "flow": "Phase: 01: Identify plates and initialize workcell"
+    },
+    {
+      "name": "mustard-avocet",
+      "state": "Completed",
+      "from": "2026-12-01T12:14:34.728263+00:00",
+      "to": "2026-12-01T12:15:40.719088+00:00",
+      "flow": "Phase: 03: Prewarm Hettich"
+    },
+    {
+      "name": "silent-jaguar",
+      "state": "Completed",
+      "from": "2026-12-01T12:30:14.937911+00:00",
+      "to": "2026-12-01T12:35:14.897480+00:00",
+      "flow": "Phase: 05: Acquire kinetic timepoint"
+    },
+    {
+      "name": "woodoo-scorpion",
+      "state": "Completed",
+      "from": "2026-12-01T12:40:12.425658+00:00",
+      "to": "2026-12-01T12:40:26.452174+00:00",
+      "flow": "Phase: 06: Return sample and counterweight"
+    },
+    {
+      "name": "beneficial-tortoise",
+      "state": "Completed",
+      "from": "2026-12-01T12:20:14.910488+00:00",
+      "to": "2026-12-01T12:25:14.896119+00:00",
+      "flow": "Phase: 05: Acquire kinetic timepoint"
+    },
+    {
+      "name": "gleeful-chital",
+      "state": "Completed",
+      "from": "2026-12-01T12:20:08.862282+00:00",
+      "to": "2026-12-01T12:20:14.882811+00:00",
+      "flow": "Phase: 05: Acquire kinetic timepoint"
+    },
+    {
+      "name": "formidable-rhino",
+      "state": "Completed",
+      "from": "2026-12-01T12:35:14.937376+00:00",
+      "to": "2026-12-01T12:40:12.386783+00:00",
+      "flow": "Phase: 05: Acquire kinetic timepoint"
+    },
+    {
+      "name": "classy-angelfish",
+      "state": "Completed",
+      "from": "2026-12-01T12:25:14.936631+00:00",
+      "to": "2026-12-01T12:30:14.898512+00:00",
+      "flow": "Phase: 05: Acquire kinetic timepoint"
+    },
+    {
+      "name": "literate-buffalo",
+      "state": "Completed",
+      "from": "2026-12-01T12:14:34.607681+00:00",
+      "to": "2026-12-01T12:40:26.468320+00:00",
+      "flow": "Workflow: Kinetic Read"
+    }
+  ],
+  "final_plates": {
+    "P1": "OUT_1",
+    "CW": "OUT_2"
+  },
+  "moves": 37,
+  "persisted_cell_parameter_checks": 8,
+  "native_mix_prewarm_overlap_s": 61.961717
+}
