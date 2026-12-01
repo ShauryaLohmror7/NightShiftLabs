@@ -75,14 +75,17 @@ def scheduled(plan, state, record):
     return candidate
 
 
-def compile_local(spec, plan, verdict, output_dir):
+def compile_local(spec, plan, verdict, output_dir, *, schedule):
     from nightshift.compiler import compile_plan
 
-    if "local_reader_mock" not in inspect.signature(compile_plan).parameters:
+    parameters = inspect.signature(compile_plan).parameters
+    if "local_reader_mock" not in parameters:
         return ErrorEnvelope(
             code="compiler.local_reader_missing", message="Install A06's reviewed local reader guard binding."
         )
-    return compile_plan(spec, plan, verdict, output_dir, local_reader_mock=True)
+    if "schedule" not in parameters:
+        return ErrorEnvelope(code="compiler.schedule_missing", message="Install A06's schedule-aware compiler.")
+    return compile_plan(spec, plan, verdict, output_dir, local_reader_mock=True, schedule=schedule)
 
 
 def archive_package(artifact, record):

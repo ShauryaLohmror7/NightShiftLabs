@@ -250,9 +250,9 @@ def run_protocol(
             approved_validations[plan.plan_version] = verdict
         return verdict
 
-    def compile_plan(spec, plan, verdict, directory):
+    def compile_plan(spec, plan, verdict, directory, *, schedule):
         nonlocal compiled_dir
-        artifact = _gates.compile_local(spec, plan, verdict, directory)
+        artifact = _gates.compile_local(spec, plan, verdict, directory, schedule=schedule)
         if not isinstance(artifact, ErrorEnvelope):
             compiled_dir = artifact.directory
             _gates.archive_package(artifact, record)

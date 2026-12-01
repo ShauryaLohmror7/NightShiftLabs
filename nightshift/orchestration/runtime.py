@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import time
 from collections.abc import Callable
@@ -123,6 +124,22 @@ def checked(value, cls):
         msg = f"expected {cls.__name__}"
         raise TypeError(msg)
     return cls.model_validate_json(value.model_dump_json())
+
+
+def _compiler_options(compiler, args, schedule):
+    """Pass the selected schedule to adapters that explicitly accept it as an extra keyword."""
+    try:
+        bound = inspect.signature(compiler).bind_partial(*args)
+    except (TypeError, ValueError):
+        return {}  # Some existing positional callables have opaque signatures.
+    parameter = bound.signature.parameters.get("schedule")
+    if (
+        parameter
+        and parameter.kind in (inspect.Parameter.KEYWORD_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+        and "schedule" not in bound.arguments
+    ):
+        return {"schedule": schedule}
+    return {}
 
 
 class _Run:
@@ -359,10 +376,11 @@ class _Run:
                     stage = "COMPILE"
                 elif stage == "COMPILE":
                     args = self.s.spec, plan, self.s.validation, output_dir
+                    compiler = self.services.compile_plan
                     if error:
-                        artifact = self.call(self.services.repair_compilation, *args, error)
-                    else:
-                        artifact = self.call(self.services.compile_plan, *args)
+                        compiler = self.services.repair_compilation
+                        args = (*args, error)
+                    artifact = self.call(compiler, *args, **_compiler_options(compiler, args, self.s.schedule))
                     if artifact is None:
                         stop("compiler", "missing_artifact", "Compiler returned no artifact to check.")
                     stage = "CHECK"

@@ -47,7 +47,7 @@ def main():
             "storage",
             "verification",
         )
-        unpack("9972997", ["shared/src/shared", *("nightshift/" + p for p in packages)], sandbox)
+        unpack("35bf282", ["shared/src/shared", *("nightshift/" + p for p in packages)], sandbox)
         overlay = sandbox / "nightshift"
         nightshift.__path__.insert(0, str(overlay))
         shared.__path__.insert(0, str(sandbox / "shared/src/shared"))
