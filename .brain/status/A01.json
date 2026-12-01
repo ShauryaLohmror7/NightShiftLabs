@@ -1,9 +1,44 @@
 {
   "agent": "A01",
   "branch": "codex/a01-foundation",
-  "state": "handoff",
-  "changes": ["nightshift/contracts.py", "contracts/v1", "tests/foundation", "scripts/nightshift-verify.sh", ".brain"],
-  "checks": ["SDK 0.23.0 local Hello World completed", "MCP workflow reference returned", "read-only Codex CLI smoke completed"],
-  "blockers": ["Initial official check needs team name, device set, a level workflow and submission handover"],
-  "next": "Publish tested foundation, notify B01 and check worker readiness on GitHub issue 1."
+  "state": "coordinating",
+  "changes": [
+    "nightshift/contracts.py",
+    "contracts/v1",
+    "tests/foundation",
+    "scripts/nightshift-verify.sh",
+    ".brain"
+  ],
+  "checks": [
+    "SDK 0.23.0 local Hello World completed",
+    "MCP workflow reference returned",
+    "read-only Codex CLI smoke completed",
+    "30 tests passed in a fresh private clone",
+    "14 isolated worktrees preflighted and pinned",
+    "B01 candidate: 33 Python tests and 5 browser tests passed; generated TypeScript matches catalog"
+  ],
+  "blockers": [
+    "Initial official check needs team name, device set, a level workflow and submission handover"
+  ],
+  "next": "Review scoped worker commits, integrate reader/shaker and wash math with A15, request platform operator input when needed.",
+  "foundation_commit": "4e945c6a2a0f32717253d70ca8916bd71d640050",
+  "b01_candidate": "9b82209573f58a4601223500a080a5d555a57be6",
+  "first_wave": [
+    "A15",
+    "A07",
+    "A14",
+    "A05",
+    "A09",
+    "A03"
+  ],
+  "queued_at_dispatch": [
+    "A04",
+    "A10",
+    "A02",
+    "A06",
+    "A08",
+    "A11",
+    "A12",
+    "A13"
+  ]
 }
