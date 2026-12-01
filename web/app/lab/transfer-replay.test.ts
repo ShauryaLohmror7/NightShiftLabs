@@ -41,3 +41,19 @@ test("withhold reconstruction for missing setup, partial/uncertain operations, m
   assert.deepEqual(intervals(edit(26,e=>({...e,kind:"workcell.transfer.uncertain",plate_id:"P1"}))),[])
   assert.deepEqual(intervals(edit(29,e=>({...e,device_id:"PF400 750 mm, extended reach, on rail - Sim 2"}))),[])
 })
+
+test("Level 7 robot can reach only the exposed Hettich position", () => {
+  const name = "../../../evidence/platform/level-7/5f456f1c-a68b-4b1b-8200-8b6e7f185e9d.json"
+  const run = JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"))
+  const rows = (run.events as ExecutionEvent[]).filter(e => e.sequence <= 44)
+  const first = (events: ExecutionEvent[]) => recordedTransfers(indexRecording({ source:"platform", run:rows[0].run_id, events }))
+  const [clip] = first(rows)
+  assert.deepEqual([clip.from,clip.to,clip.toNest,clip.ended - clip.started], ["STX_TRANSFER","HETTICH_POSITION_1","HETTICH",7218])
+  assert.deepEqual(sampleRoute(clip,clip.placed)?.plate, stationAnchor("HETTICH"))
+  for (const fields of [{ "hettich.position":2, "hettich.door":"open" }, { "hettich.position":1, "hettich.door":"closed" }]) {
+    const changed = rows.map(e => e.sequence === 36 ? { ...e, payload: { ...e.payload, resources:fields } } : e)
+    assert.deepEqual(first(changed),[])
+  }
+  assert.deepEqual(first(rows.map(e => e.sequence === 36 ? {...e,device_id:"SBS 300 Robotic - Sim 2"} : e)),[])
+  assert.deepEqual(first(rows.filter(e => e.sequence !== 36)),[])
+})
