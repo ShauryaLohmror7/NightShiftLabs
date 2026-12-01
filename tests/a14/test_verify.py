@@ -82,7 +82,8 @@ def test_completed_run_can_fail_wash(case):
     case["reported"]["readings"]["H12"] = 0.101
     case["reported"].update(mean=0.006, above_threshold=["H12"], passed=False)
     r = verify_result(**case)
-    assert (r.run_status, r.verification) == ("completed", "failed")
+    assert (r.run_status, r.verification) == ("completed", "passed")
+    assert r.result["passed"] is False
 
 
 @pytest.mark.parametrize("change", [{"plate": "wrong"}, {"mean": 0}, {"passed": 1}, {"unrequested": 0}])

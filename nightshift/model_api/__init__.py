@@ -14,6 +14,7 @@ from nightshift.capabilities import catalog, validate_parameters
 from nightshift.contracts import ErrorEnvelope, ExperimentSpec, WorkflowPlan
 from nightshift.intake import event_extractor
 
+from ._grounding import Grounding, GroundingCorrection
 from ._requests import Blocked, Budget, Receipt, Requests
 
 __all__ = ["Budget", "Composition", "compose_protocol"]
@@ -33,6 +34,7 @@ class Composition(BaseModel):
     plan: WorkflowPlan | None = None
     error: ErrorEnvelope | None = None
     requests: tuple[Receipt, ...] = ()
+    grounding_corrections: tuple[GroundingCorrection, ...] = ()
 
 
 _NON_DEVICE = {
@@ -137,12 +139,16 @@ def compose_protocol(
                         code="model.client", message="Check the server-side OpenAI package and key configuration."
                     ) from None
                 create_response = client.responses.create
+            grounding = Grounding.from_protocol(experiment_id, protocol_text, caps)
             extract = event_extractor(
-                create_response=ledger.transport("intake", create_response), record_usage=ledger.record, model=model
+                create_response=ledger.transport("intake", create_response, grounding),
+                record_usage=ledger.record,
+                model=model,
             )
             spec = extract(experiment_id, protocol_text)
             if spec.protocol_text != protocol_text or spec.experiment_id != experiment_id:
                 raise Blocked(code="source.changed", message="Intake changed the immutable protocol or experiment ID.")
+            spec, result.grounding_corrections = grounding.reconcile(spec)
             result.spec = spec
             if spec.ambiguities:
                 raise Blocked(
@@ -152,9 +158,12 @@ def compose_protocol(
             result.stage = "planning"
             ledger.check_stage()
             plan = event_planner(
-                create_response=ledger.transport("planning", create_response), record_usage=ledger.record, model=model
+                create_response=ledger.transport("planning", create_response, grounding),
+                record_usage=ledger.record,
+                model=model,
             )(spec, caps)
             _verify_candidate(plan, caps, device_set)
+            grounding.check_plan(spec, plan)
             ledger.remaining_time()
         result.plan = plan
         result.status = "candidate"

@@ -3,6 +3,7 @@
 import json
 from collections.abc import Callable
 from datetime import datetime, timezone
+from hashlib import sha256
 from time import monotonic
 from typing import Literal
 
@@ -27,6 +28,7 @@ class Receipt(BaseModel):
 
     stage: Literal["intake", "planning"]
     at: datetime
+    prompt_sha256: str | None = None
     response_id: str | None = None
     response_model: str | None = None
     response_status: str | None = None
@@ -71,14 +73,16 @@ class Requests:
         if self.tokens >= self.budget.max_tokens or self.budget.max_output_tokens < 16:
             raise Blocked(code="budget.tokens", message="Insufficient token budget for another response.")
 
-    def transport(self, stage, create_response):
+    def transport(self, stage, create_response, grounding):
         def create(**kwargs):
             self.check_stage()
+            kwargs = grounding.prepare(stage, kwargs)
             kwargs["instructions"] = _SCOPE + "\n" + kwargs["instructions"]
             # Reserve serialized UTF-8 bytes plus framing headroom. This local
             # estimate is used only for admission, never reported as actual usage.
             prompt = {k: kwargs[k] for k in ("instructions", "input", "text", "model")}
-            reserve = len(json.dumps(prompt, ensure_ascii=False).encode("utf-8")) + 512
+            encoded = json.dumps(prompt, ensure_ascii=False, sort_keys=True).encode("utf-8")
+            reserve = len(encoded) + 512
             output_cap = min(
                 kwargs["max_output_tokens"],
                 self.budget.max_output_tokens,
@@ -89,7 +93,9 @@ class Requests:
                     code="budget.tokens", message="Request input and minimum output exceed the remaining token budget."
                 )
             kwargs.update(max_output_tokens=output_cap, timeout=min(self.remaining_time(), self.budget.request_timeout))
-            self.receipts.append(Receipt(stage=stage, at=datetime.now(timezone.utc)))
+            self.receipts.append(
+                Receipt(stage=stage, at=datetime.now(timezone.utc), prompt_sha256=sha256(encoded).hexdigest())
+            )
             try:
                 return create_response(**kwargs)
             except Exception as exc:  # noqa: BLE001 - prevent provider diagnostics from escaping.
