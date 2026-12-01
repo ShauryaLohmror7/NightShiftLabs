@@ -174,7 +174,7 @@ def test_workflow_logs_through_controller_export(harvest, monkeypatch):
         emit("COMPLETED", {})
         data = export.build_export(None, job["id"], ROOT)
         report = verify_capture(data)
-        if not hasattr(_structured, "log_record"):
+        if "manual_read.operator" not in _structured.KINDS:
             # Older A15 release drops both prefixes. An existing RESULT cannot fill the gaps.
             assert report["scientific_verdict"] == "unverified"
             assert {c["check"] for c in report["checks"] if c["verdict"] == "unverified"} == {"operator_steps", "carrier"}

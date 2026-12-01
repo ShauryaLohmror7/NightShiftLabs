@@ -12,6 +12,7 @@ from shared.library.science import WELLS, plate_mean, wash_result
 
 from ._capture_inputs import Audit, MissingObservation, capture_timeline, measurements, parse_json, replay_ids
 from .advanced import check_advanced
+from .workcell_results import command_evidence_gaps, partial_workcell
 
 # Top-level RESULT declarations in challenges/level-{1..7}-*.md. Manual read also has a lid-stop shape.
 RESULT_KEYS = {
@@ -59,6 +60,11 @@ def verify_capture(capture: dict) -> dict:
     result_logs = audit.events("reported_result")
     if not isinstance(audit.result, dict):
         audit.note("RESULT", "unverified", "Missing reported RESULT")
+        if level in (4, 6, 7):
+            try:
+                partial_workcell(level, audit)
+            except (ValueError, KeyError, TypeError, ArithmeticError, IndexError) as error:
+                audit.note("observations", "unverified", f"Incomplete partial capture: {error}", audit.input_rows)
     else:
         if len(result_logs) != 1:
             audit.note("RESULT", "failed", "Multiple distinct RESULT logs", result_logs)
@@ -105,6 +111,7 @@ def verify_capture(capture: dict) -> dict:
         "schema_version": "1",
         "verifier": "nightshift.capture.v1",
         "scope": "protocol_result",
+        **({"command_evidence_gaps": command_evidence_gaps(level, rows)} if level in (4, 6, 7) else {}),
         "platform_run_id": capture["platform_run_id"],
         "source": "platform",
         "level": level,
