@@ -1,0 +1,30 @@
+{
+  "agent": "A09",
+  "branch": "nightshift/A09",
+  "state": "handoff",
+  "base": "4e945c6",
+  "changes": [
+    "nightshift/guardian/",
+    "tests/a09/",
+    ".brain/status/A09.json",
+    ".brain/handoffs/A09-guardian-v1.md"
+  ],
+  "checks": [
+    "w01-hello-world/.venv/bin/python -m pytest -q tests/a09: 42 passed",
+    "w01-hello-world/.venv/bin/python -m pytest -q tests w01-hello-world/tests: 72 passed",
+    "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff check nightshift/guardian tests/a09: all checks passed",
+    "Offline A05 4945bba import: corrected carrier approved and Hettich non-integer SDK argument rejected",
+    "git diff --exit-code 4e945c6 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py: exit 0"
+  ],
+  "dependencies": [
+    "A01 v1 models and fixtures",
+    "A04 plan",
+    "A05 capability schemas",
+    "A08 observed state",
+    "A13 schedule"
+  ],
+  "next": "A01 reviews and commits the scoped worktree changes. A04/A08/A13 reconcile fixture metadata. A06/A15 bind pre-dispatch guards and A14 verifies observed scientific outputs.",
+  "blockers": [
+    "Git metadata is outside the writable roots; lead commit and publication required."
+  ]
+}
