@@ -13,7 +13,7 @@ import css from "./workcell-gantt.module.css"
 export type PlannedTiming={plan:WorkflowPlan;schedule:Schedule}
 type Source=ExecutionEvent["source"]
 export type WorkcellTimingProps={run:string;source:Source;version?:string;events:readonly ExecutionEvent[];native?:readonly Observation[];clock?:number;
-  experiment?:string; planned?:PlannedTiming; start_time?:string; end_time?:string}
+  onObservedSelect?:(item:GanttItem)=>void; experiment?:string; planned?:PlannedTiming; start_time?:string; end_time?:string}
 const noNative:readonly Observation[]=[]
 const format=(ms:number)=>Number((ms/1000).toFixed(3))+" s"
 const utc=(ms:number)=>new Date(ms).toISOString().slice(11,23)
@@ -58,6 +58,14 @@ function useStoredTiming(run:string,experiment:string|undefined,version:string|u
   return saved?.scope===scope ? saved : undefined
 }
 
+function laneLabel(id:string){
+  const device=id.replace(/ - Sim \d+$/i,"")
+  if(/^PF400\b/i.test(device))return "PF400 rail"
+  if(/^SBS 300 Robotic/i.test(device))return "Hettich SBS 300"
+  if(/^Microplate Centrifuge/i.test(device))return "Agilent VSpin"
+  return device
+}
+
 function groupItems(items:GanttItem[]){
   const lanes=new Map<string,{items:{item:GanttItem;row:number}[];ends:number[]}>()
   for(const item of items){
@@ -87,7 +95,7 @@ export function useObservedTiming({run,source,version,events,native=noNative,sta
   },[run,source,version,events,native,start_time,end_time])
 }
 
-export function WorkcellGantt({run,source,version,events,native=noNative,clock,experiment,planned,observed,compatible}:WorkcellTimingProps & ReturnType<typeof useObservedTiming>){
+export function WorkcellGantt({run,source,version,events,native=noNative,clock,experiment,planned,observed,compatible,onObservedSelect}:WorkcellTimingProps & ReturnType<typeof useObservedTiming>){
   const cached=useStoredTiming(run,planned ? undefined : experiment,version,source)
   const [tab,setTab]=useState<"observed"|"planned">("observed")
   const [picked,setPicked]=useState("")
@@ -110,7 +118,7 @@ export function WorkcellGantt({run,source,version,events,native=noNative,clock,e
   },[events,native])
   const items=tab==="observed" ? observed : candidate
   const lanes=useMemo(()=>groupItems(items),[items])
-  const origin=tab==="planned" ? 0 : Math.min(items[0]?.start.at ?? 0,observedExtent.from,clock ?? Infinity)
+  const origin=tab==="planned" ? 0 : Math.min(items[0]?.start.at ?? Infinity,observedExtent.from,clock ?? Infinity)
   const evidenceEnd=items.reduce((max,item)=>Math.max(max,(item.end??item.start).at),origin)
   const end=tab==="planned" ? evidenceEnd : Math.max(evidenceEnd,observedExtent.to,clock ?? -Infinity)
   const anchor=started ? Date.parse(started.timestamp) : undefined
@@ -119,6 +127,11 @@ export function WorkcellGantt({run,source,version,events,native=noNative,clock,e
   const within=instant!==undefined && Number.isFinite(instant) && instant>=origin && instant<=end
   const pos=(n:number)=>Math.max(0,Math.min(100,(n-origin)*100/range))
   const selected=items.find(item=>itemKey(item)===picked)
+  function pick(item:GanttItem|undefined){
+    setPicked(item ? itemKey(item) : "")
+    if(item && tab==="observed")onObservedSelect?.(item)
+  }
+  const tickLabel=(at:number)=>tab==="observed" ? utc(at).slice(0,8) : format(at)
   const completed=observed.filter(i=>i.end && i.lane!=="Platform clock" && clock!==undefined && i.end.at<=clock).length
   const total=observed.filter(i=>i.end && i.lane!=="Platform clock").length
   const clockValue=instant===undefined || !Number.isFinite(instant) ? "Unavailable" : tab==="observed" ? utc(instant)+" UTC" : format(instant)
@@ -135,21 +148,21 @@ export function WorkcellGantt({run,source,version,events,native=noNative,clock,e
         {tab==="observed" && !total && actionPoints.length>0 && <span>{actionPoints.filter(i=>clock!==undefined && i.start.at<=clock).length} / {actionPoints.length} observations by playhead</span>}
         <time aria-label="Gantt playhead" dateTime={tab==="observed" && clock!==undefined && Number.isFinite(clock) ? new Date(clock).toISOString() : undefined}><Clock3 size={13}/> {clockValue}</time></div>
       <div className={css.chart} role="region" aria-label="Timing lanes" tabIndex={0}><div className={css.axis}><b>{tab==="observed" ? "UTC" : "Elapsed"}</b>
-        <div><span>{tab==="observed" ? utc(origin) : "0 s"}</span><span>{tab==="observed" ? utc(end) : format(end)}</span></div></div>
-        {lanes.map(([key,lane])=><div key={key} className={css.row}><b title={key}>{key}</b>
+        <div>{[0,.25,.5,.75,1].map(f=><span key={f}>{tickLabel(origin+(end-origin)*f)}</span>)}</div></div>
+        {lanes.map(([key,lane])=><div key={key} className={css.row}><b title={key}>{laneLabel(key)}</b>
           <div className={css.track} style={{height:Math.max(22,lane.ends.length*14+8)}}>{lane.items.map(({item,row})=>{
             const last=item.end?.at, active=tab==="observed" && last!==undefined && clock!==undefined && item.start.at<=clock && clock<last
             return <button type="button" key={itemKey(item)} data-type={last===undefined ? "point":"span"}
               data-basis={tab} data-operator={item.lane==="Operator" || undefined} data-active={active || undefined}
               aria-pressed={picked===itemKey(item)} aria-label={item.name+" · "+item.start.stamp+" · "+item.start.ref} title={item.name+" · "+item.start.stamp}
-              onClick={()=>setPicked(itemKey(item))} style={{left:pos(item.start.at)+"%",top:5+row*14,width:last!==undefined ? Math.max(0,pos(last)-pos(item.start.at))+"%" : undefined}}/>
+              onClick={()=>pick(item)} style={{left:pos(item.start.at)+"%",top:5+row*14,width:last!==undefined ? Math.max(0,pos(last)-pos(item.start.at))+"%" : undefined}}/>
           })}{within && <i className={css.cursor} aria-hidden="true" style={{left:pos(instant!)+"%"}}/>}</div></div>)}</div>
       <div className={css.legend}><span><i/>{tab==="observed" ? "Matched interval" : "Estimated interval"}</span>
         {tab==="observed" && <span><i/>Observation</span>}<span><i/>Playhead</span></div>
       <details className={css.details} open={selected ? true : undefined}><summary>Inspect timing evidence</summary>
-        <label>Interval or observation<select value={selected ? itemKey(selected) : ""} onChange={e=>setPicked(e.target.value)}>
+        <label>Interval or observation<select value={selected ? itemKey(selected) : ""} onChange={e=>pick(items.find(i=>itemKey(i)===e.target.value))}>
           <option value="">Select a record</option>{items.map(i=><option key={itemKey(i)} value={itemKey(i)}>{i.lane} · {i.name} · {i.start.stamp}</option>)}</select></label>
-        {selected && <p><b>{selected.name}</b> · {selected.start.stamp}{selected.end && " → "+selected.end.stamp+" · "+format(selected.end.at-selected.start.at)}
+        {selected && <p><b>{selected.name}</b> · {selected.lane}<br/>{selected.start.stamp}{selected.end && " → "+selected.end.stamp+" · "+format(selected.end.at-selected.start.at)}
           <br/>{selected.start.ref}{selected.end && selected.end.ref!==selected.start.ref && " → "+selected.end.ref}</p>}</details>
     </> : <p className={css.empty}>{tab==="planned" ? cached?.error ?? "No estimated schedule is linked to this experiment and plan revision." :
       "No timestamped actions, device intervals or operator waits are available for this run."}</p>}

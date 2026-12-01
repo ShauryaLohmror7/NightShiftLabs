@@ -49,6 +49,7 @@ export default memo(function Diagram({ mechanisms, measured = false, observed, s
       const highest = Math.max(...parts.map(p => p.center[1] + p.size[1] / 2))
       const [lx, ly] = project([x, highest, -0.55])
       return <g key={group} onClick={() => onSelect?.(group)} style={{ cursor: onSelect ? "pointer" : undefined }}>
+        {selected===group && <ellipse cx={lx} cy={project([x,0,0])[1]} rx="61" ry="15" fill="#ffc48b" fillOpacity=".14" stroke="#e0ae78" strokeDasharray="3 4"/>}
         <Assembly parts={fixed} />
         {moving.map(({ kind, parts }) => {
           const offset = mechanismOffset(kind, mechanisms)

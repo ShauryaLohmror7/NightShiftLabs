@@ -160,3 +160,18 @@
 .angleGlyph::after { content:""; position:absolute; width:1px; height:45%; left:50%; bottom:50%; background:#98dac8; }
 .poseLegends{position:absolute;z-index:3;top:4.15rem;left:.85rem;right:.85rem;display:flex;gap:.35rem;flex-wrap:wrap;align-items:flex-start;pointer-events:none}.poseLegends .modelLegend,.poseLegends .measuredLegend{position:static;max-width:100%;overflow-wrap:anywhere}.measuredLegend small,.modelLegend small {display:block;margin-top:.18rem;font-size:.66rem;color:#c4cfc5}.measuredLegend { position:absolute; z-index:3; top:4.15rem; left:.85rem; padding:.35rem .65rem; border:1px solid #78c8b3; color:#b6efdb; background:#102a2bf0; font:.75rem var(--font-mono),monospace; }
 .joints code { overflow-wrap:anywhere; }
+
+.figure .scroll{position:relative;height:clamp(17rem,32vw,29rem);overflow:auto;overscroll-behavior:contain}
+.scroll .stage{height:100%}
+.viewTools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem;padding:.45rem .8rem;background:#112f32}
+.viewTools .cameraBar{position:static;margin:0}
+.zoomTools{display:flex;align-items:center;gap:.2rem}
+.zoomTools output{width:3.3rem;text-align:center;color:#c6dad0;font:.73rem var(--font-mono),monospace}
+.zoomTools button,.stationInfo button{padding:.35rem .62rem;background:#193b3c;color:#edeee1;border:1px solid #41635c;font:.78rem var(--font-sans),sans-serif}
+.zoomTools button:disabled{opacity:.45}
+.stationInfo:not(:empty){display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem;padding:.65rem .9rem;background:#193d3b;border-block-start:1px solid #5b8679}
+.stationInfo strong{font-size:.92rem}.stationInfo p,.stationInfo small{margin:.16rem 0;color:#ccdbd0;font-size:.76rem}
+.figure .caption{flex-wrap:wrap}
+@media(max-width:700px){.figure .scroll{height:clamp(13rem,42vw,18rem)}}
+.sceneFrame{position:relative}
+.sceneFrame .poseLegends{top:.55rem}

@@ -26,3 +26,12 @@
 .tools{display:flex;gap:.4rem;align-items:center}.tools .collapse{display:grid;place-items:center;width:30px;height:29px;padding:0;border:1px solid #496b65;border-radius:4px;color:#c5d8ca;background:#1a363a;cursor:pointer}
 .collapse[aria-expanded=true] svg{transform:rotate(180deg)}
 @media(max-width:550px){.chart{max-height:12.5rem}.tools{gap:.22rem}.header{gap:.45rem}}
+
+.gantt{--label:clamp(7.5rem,15%,10.5rem)}
+.chart{max-height:24rem;scrollbar-gutter:stable}
+.track,.axis>div{margin-inline:4px}
+.axis>div{position:relative;height:1.55em}
+.axis>div span{position:absolute;white-space:nowrap;transform:translateX(-50%)}
+.axis>div span:first-child{left:0;transform:none}.axis>div span:nth-child(2){left:25%}.axis>div span:nth-child(3){left:50%}.axis>div span:nth-child(4){left:75%}.axis>div span:last-child{right:0;transform:none}
+@media(max-width:600px){.gantt{--label:clamp(4.7rem,25%,6.7rem)}.chart{max-height:19rem}.axis>div span:nth-child(2),.axis>div span:nth-child(4){display:none}.axis,.row{padding-inline:.15rem}.meta{display:flex;flex-wrap:wrap;gap:.22rem .7rem}.axis{font-size:.64rem}}
+@media(max-width:380px){.axis>div span:nth-child(3){display:none}}

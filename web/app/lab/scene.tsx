@@ -2,7 +2,8 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei/core/OrbitControls"
-import { OrthographicCamera } from "@react-three/drei/core/OrthographicCamera"
+import type { OrbitControls as OrbitController } from "three-stdlib"
+import type { OrthographicCamera } from "three"
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { CanvasTexture, Group as ObjectGroup, PCFShadowMap, SRGBColorSpace } from "three"
 import { buildAssembly } from "./mesh"
@@ -69,20 +70,54 @@ function MovingAssembly({ offset, parts, animate }: { offset: Point; parts: Part
 }
 
 const cameras = { overview: [7.2, 10.1, 21], rail: [0, 5.2, 22], overhead: [0, 21, 3.2] } as const
-function CameraFit({ angle, focus, onReady, onFailure }: { angle: keyof typeof cameras; focus?: number; onReady: () => void; onFailure: () => void }) {
-  const { gl, size } = useThree()
+type CameraProps = {angle:keyof typeof cameras; zoom:number; reset:number; active:boolean; onZoom:(zoom:number)=>void; onReady:()=>void; onFailure:()=>void}
+function CameraRig({angle,zoom,reset,active,onZoom,onReady,onFailure}:CameraProps) {
+  const {gl,size,invalidate}=useThree()
+  const controls=useRef<OrbitController>(null)
+  const appliedZoom=useRef<number>(0)
+  const fit=Math.min(size.width/23.8,size.height/9)
+  useLayoutEffect(()=>{
+    const orbit=controls.current
+    if(!orbit)return
+    const [x,y,z]=cameras[angle]
+    orbit.object.position.set(x,y,z)
+    orbit.target.set(0,.85,0)
+    orbit.update()
+    invalidate()
+  },[angle,reset,invalidate])
+  useLayoutEffect(()=>{
+    const orbit=controls.current
+    if(!orbit)return
+    const lens=orbit.object as OrthographicCamera
+    appliedZoom.current=fit*zoom
+    lens.zoom=appliedZoom.current
+    lens.updateProjectionMatrix()
+    if(zoom===1){
+      lens.position.sub(orbit.target)
+      orbit.target.set(0,.85,0)
+      lens.position.add(orbit.target)
+      orbit.update()
+    }
+    invalidate()
+  },[fit,zoom,invalidate])
   useEffect(() => {
     const canvas = gl.domElement
     canvas.addEventListener("webglcontextlost", onFailure)
     onReady()
     return () => canvas.removeEventListener("webglcontextlost", onFailure)
   }, [gl, onReady, onFailure])
-  return <OrthographicCamera key={angle + ":" + String(focus)} makeDefault position={[cameras[angle][0] + (focus ?? 0), cameras[angle][1], cameras[angle][2]]}
-    near={0.1} far={80} zoom={Math.min(size.width / (focus === undefined ? 23.8 : 9), size.height / (focus === undefined ? 7.5 : 6))} />
+  return <OrbitControls ref={controls} enabled={active} enableDamping={false}
+    minZoom={fit} maxZoom={fit*4} enablePan={zoom>1.001} zoomSpeed={0.85}
+    onChange={()=>{
+      const lens=controls.current?.object as OrthographicCamera|undefined
+      if(!lens || !appliedZoom.current || Math.abs(lens.zoom-appliedZoom.current)<.001)return
+      appliedZoom.current=lens.zoom
+      onZoom(Math.max(1,Math.min(4,lens.zoom/fit)))
+    }}
+    minAzimuthAngle={-.72} maxAzimuthAngle={.72} minPolarAngle={.12} maxPolarAngle={1.4}/>
 }
 
-type SceneProps = {
-  angle: keyof typeof cameras
+type SceneProps = CameraProps & {
   mechanisms?: Mechanisms
   interpolate: boolean
   railStale?: boolean
@@ -96,15 +131,11 @@ type SceneProps = {
   arm: Point | null
   selected: Group | null
   onSelect: (group: Group) => void
-  active: boolean
-  onReady: () => void
-  onFailure: () => void
 }
-export default function Scene({ angle, measuredRail, railStale, reconstruction, mechanisms, interpolate, measured, markers, arm, grip, arrows, observed, selected, onSelect, active, onReady, onFailure }: SceneProps) {
-  const focus = instruments.find(station => station.group === selected)?.x
-  return <Canvas shadows={{ type: PCFShadowMap }} dpr={[1, 1.5]} frameloop={active ? "demand" : "never"}
+export default function Scene({ angle, zoom, reset, onZoom, measuredRail, railStale, reconstruction, mechanisms, interpolate, measured, markers, arm, grip, arrows, observed, selected, onSelect, active, onReady, onFailure }: SceneProps) {
+  return <Canvas orthographic shadows={{ type: PCFShadowMap }} dpr={[1, 1.5]} frameloop={active ? "demand" : "never"}
     gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}>
-    <CameraFit angle={angle} focus={focus} onReady={onReady} onFailure={onFailure} />
+    <CameraRig angle={angle} zoom={zoom} reset={reset} active={active} onZoom={onZoom} onReady={onReady} onFailure={onFailure}/>
     <hemisphereLight args={["#fff9ee", "#b1bfba", 1.48]} />
     <directionalLight castShadow position={[-7, 11, 8]} intensity={2.35} color="#fff4dd"
       shadow-mapSize-width={1024} shadow-mapSize-height={512} shadow-camera-left={-14} shadow-camera-right={14}
@@ -147,8 +178,5 @@ export default function Scene({ angle, measuredRail, railStale, reconstruction, 
       <mesh key={id} position={[x, y + 0.09, z]}>
         <boxGeometry args={[0.87, 0.16, 0.59]} /><meshStandardMaterial color="#f58a48" />
       </mesh>)}
-    <OrbitControls target={[focus ?? 0, 0.85, 0]} enabled={active} enableDamping={false}
-      enablePan={false} enableZoom={false} minAzimuthAngle={-0.72} maxAzimuthAngle={0.72}
-      minPolarAngle={0.12} maxPolarAngle={1.40} />
   </Canvas>
 }
