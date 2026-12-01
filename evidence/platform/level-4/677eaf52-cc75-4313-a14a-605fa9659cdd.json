@@ -1,0 +1,95 @@
+{
+  "schema_version": "1",
+  "source": "platform",
+  "platform_run_id": "677eaf52-cc75-4313-a14a-605fa9659cdd",
+  "level": 4,
+  "workflow_slug": "w05-lights-out",
+  "controller_run_id": "cfc59a0b-ad2f-4620-bd22-fee9eb647b0b",
+  "experiment_id": "level-4",
+  "plan_version": "v1",
+  "events": [
+    {
+      "schema_version": "1",
+      "event_id": "3e88eafe-13f0-472c-951b-e686876bfdca",
+      "run_id": "cfc59a0b-ad2f-4620-bd22-fee9eb647b0b",
+      "sequence": 1,
+      "timestamp": "2026-12-01T12:32:07.321694Z",
+      "source": "platform",
+      "kind": "remote_identity",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "receipt": "started",
+        "controller_sequence": 4
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "988dd1a2-bdf8-49d8-afca-e47e438d4d98",
+      "run_id": "cfc59a0b-ad2f-4620-bd22-fee9eb647b0b",
+      "sequence": 2,
+      "timestamp": "2026-12-01T12:32:15.477426Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "SCHEDULED",
+        "controller_sequence": 5
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "bbd695f6-918f-4eb6-8c65-2c1bd8e0a2d8",
+      "run_id": "cfc59a0b-ad2f-4620-bd22-fee9eb647b0b",
+      "sequence": 3,
+      "timestamp": "2026-12-01T12:32:23.894365Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:32:22.647000Z",
+        "controller_sequence": 6
+      }
+    }
+  ],
+  "team_name": "team-pipette",
+  "device_set": "sim-1",
+  "start_time": "2026-12-01T12:32:22.647000Z",
+  "workflow_status": "AWAITING_INPUT",
+  "terminal_state": null,
+  "end_time": null,
+  "scientific_verdict": "unverified",
+  "reported_result": null,
+  "original_result_line": null,
+  "result_sequence": null,
+  "timeline": [
+    {
+      "sequence": 4,
+      "observed_at": "2026-12-01T12:32:07.321694Z",
+      "kind": "remote_identity",
+      "receipt": "started"
+    },
+    {
+      "sequence": 5,
+      "observed_at": "2026-12-01T12:32:15.477426Z",
+      "kind": "run_state",
+      "status": "SCHEDULED"
+    },
+    {
+      "sequence": 6,
+      "observed_at": "2026-12-01T12:32:23.894365Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:32:22.647000Z"
+    }
+  ]
+}
