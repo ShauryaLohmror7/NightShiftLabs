@@ -1,28 +1,32 @@
 {
   "agent": "A06",
   "branch": "nightshift/A06",
-  "base": "0312f47",
-  "integration_checked": "654aeeb",
+  "base": "896666d",
   "state": "handoff",
   "changes": [
+    "nightshift/compiler/check_bundle.py",
     "nightshift/compiler/__init__.py",
-    "nightshift/compiler/_generate.py",
     "nightshift/compiler/_templates.py",
     "nightshift/compiler/local_reader.py",
     "tests/a06/test_compiler.py",
-    "tests/a06/_prefect_api.py",
     "tests/a06/test_reader_mean_pipeline.py",
     ".brain/status/A06.json",
-    ".brain/handoffs/A06-to-A01-A04-A09-A13-plate-mean.md"
+    ".brain/handoffs/A06-to-A01-extracted-bundle-gate.md"
   ],
   "checks": [
-    {"command": "python -m pytest --import-mode=importlib -q --tb=short tests/a03 tests/a04 tests/a05 tests/a06 tests/a07 tests/a09 tests/a14 --color=no", "result": "336 passed in the temporary integrated 654aeeb snapshot. See handoff for exact setup."},
-    {"command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a06/test_compiler.py --tb=short", "result": "32 passed in A06 worktree"},
-    {"command": "ruff check nightshift/compiler tests/a06", "result": "passed with cached Ruff 0.15.17"},
-    {"command": "w01-hello-world/.venv/bin/python scripts/check.py", "result": "exit 1 for missing .env and SUBMISSION.md; all protected and Level 1 checks passed"}
+    {
+      "command": "w01-hello-world/.venv/bin/python -m pytest -q --tb=short --color=no tests/a06",
+      "result": "38 passed, provider-off in an empty environment. See handoff for exact invocation."
+    }
   ],
-  "evidence": "Actual A03 -> A04 -> A09 -> A06 with A05 catalog, A07 steps, and A14 plate_mean. Two completed normal SDK entrypoint runs, one dispatch-time safe stop, all local. A09 also passed both observed Prefect schedules.",
-  "dependencies": ["A03, A04, A05, A07, A09 and A14 in integrated tree", "A13 for candidate schedule before compilation"],
-  "blockers": ["The pinned integrated snapshot has no A13 scheduler.", "Live hardware guards still require a bundled runtime observer. Local mock binding is available for reader actions.", "Git metadata is read-only to this worker."],
-  "next": "A01 reviews and integrates the scoped diff. A13/A01 rerun tests/a06/test_reader_mean_pipeline.py when nightshift.scheduling lands."
+  "gate": "w01-hello-world/.venv/bin/python -m nightshift.compiler.check_bundle ./wNN-generated",
+  "dependencies": [
+    "Unmodified organizer scripts/deploy.py pure bundle helpers",
+    "Locked SDK and Prefect",
+    "Generated reader mock still needs an explicitly bound fixture to execute"
+  ],
+  "blockers": [
+    "Git metadata is read-only to the worker; scoped diff awaits A01 commit."
+  ],
+  "next": "A01 reviews the scoped diff. Use the 30-second gate on each newly generated package before controller deployment."
 }

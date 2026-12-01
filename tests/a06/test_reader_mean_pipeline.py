@@ -2,11 +2,15 @@
 
 import importlib
 import json
+import subprocess
+import sys
 from datetime import UTC, datetime
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from prefect.client.orchestration import get_client
+from prefect.flows import load_flow_from_entrypoint
 from shared import devices
 from shared.steps import reader
 from shared.steps.reader import _helpers
@@ -113,7 +117,9 @@ async def test_reader_mean_pipeline(tmp_path, monkeypatch, scenario):
         # These fixture durations supply an explicit prediction for the virtual bench.
         # The completed Prefect intervals collected below remain independent measurements.
         estimates = {retract.action_id: 2, read.action_id: 5}
-        prediction_state = state.model_copy(update={"resource_states": {**state.resource_states, "duration_estimates_s": estimates}})
+        prediction_state = state.model_copy(
+            update={"resource_states": {**state.resource_states, "duration_estimates_s": estimates}}
+        )
         candidate = schedule(plan, prediction_state)
         assert isinstance(candidate, Schedule), candidate
         verdict = validate(spec, plan, caps, state, schedule=candidate)
@@ -125,8 +131,13 @@ async def test_reader_mean_pipeline(tmp_path, monkeypatch, scenario):
     assert isinstance(artifact, CompiledWorkflow), artifact
     assert set(artifact.action_map) == {a.action_id for a in plan.actions}
     monkeypatch.chdir(tmp_path)
-    monkeypatch.syspath_prepend(str(dest / "src"))
-    entry = importlib.import_module(slug.replace("-", "_") + ".workflow")
+    # Prefect temporarily needs its entry file's directory and working directory.
+    # Give the loader a test-scoped list, keeping the project's src off sys.path.
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    entry_file = dest / "src" / slug.replace("-", "_") / "workflow.py"
+    loaded = load_flow_from_entrypoint(f"{entry_file}:compiled_flow", use_placeholder_flow=False)
+    entry = sys.modules[loaded.fn.__module__]
+    assert str(dest / "src") not in sys.path
     client = MagicMock()
     client.__aenter__.return_value = client
     client.get_service = AsyncMock()
@@ -171,3 +182,40 @@ async def test_reader_mean_pipeline(tmp_path, monkeypatch, scenario):
     service.measurement_controller.read_absorbance.assert_awaited_once_with(**PARAMETERS)
     messages = [c.args[0] for c in logger.info.call_args_list if c.args[0].startswith("RESULT ")]
     assert [json.loads(m[7:]) for m in messages] == [expected]
+
+
+def test_extracted_reader_bundle(tmp_path, monkeypatch):
+    from nightshift.planning import build_plan
+
+    source = "Read C4, E9, G12 at 492 nm. Calculate the mean optical density. RESULT keys: wavelength_nm, mean."
+    spec = extract_spec("reader-spot-check", source)
+    monkeypatch.setenv("DEVICE_SET", "sim-4")
+    caps = catalog("sim-4")
+    plan = build_plan(spec, caps)
+    state = LabState(
+        timestamp=datetime.now(UTC),
+        source="local_mock",
+        connection="connected",
+        plate_locations={"spot-check": "READER"},
+        resource_states={"reader.carrier": "extended"},
+        evidence_ids=("mock-reader-inventory",),
+    )
+    verdict = validate(spec, plan, caps, state)
+    assert verdict.status == "passed", verdict
+    assert {i.rule_id for i in verdict.issues} == {"guard.recheck"}
+    dest = tmp_path / "spot-reading"
+    artifact = compile_plan(spec, plan, verdict, dest, local_reader_mock=True)
+    assert isinstance(artifact, CompiledWorkflow), artifact
+    assert plan.actions[1].parameters["wells"] == ["C4", "E9", "G12"]
+    result = subprocess.run(
+        [sys.executable, "-m", "nightshift.compiler.check_bundle", str(dest)],
+        cwd=Path(__file__).resolve().parents[2],
+        env={"HOME": str(tmp_path)},
+        capture_output=True,
+        text=True,
+        timeout=40,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith("PASS spot-reading/src/spot_reading/workflow.py:compiled_flow")
+    assert "[local reader fixture required for execution]" in result.stdout

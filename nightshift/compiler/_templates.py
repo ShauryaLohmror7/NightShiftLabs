@@ -87,10 +87,9 @@ def device_template(action, *, local_reader_mock):
         require(resource == "reader", "The local reader binding supports only reader commands")
         imports = (
             "from shared.devices import DEVICE_SETS, current_device_set",
-            "from nightshift.compiler.local_reader import checked_reader",
-            "from ._mock_plan import SPEC, PLAN",
+            "from ._mock_plan import checked_reader",
         )
-        method = f"checked_reader(SPEC, PLAN, {action.action_id!r}).{func}"
+        method = f"checked_reader({action.action_id!r}).{func}"
     device = f"{display + ' - '!r} + DEVICE_SETS[current_device_set()]"
     if op == SHAKE:
         keys(params, ("speed", "duration", "acceleration"))
