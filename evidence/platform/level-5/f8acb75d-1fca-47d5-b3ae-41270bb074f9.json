@@ -1,0 +1,188 @@
+{
+  "schema_version": "1",
+  "source": "platform",
+  "platform_run_id": "f8acb75d-1fca-47d5-b3ae-41270bb074f9",
+  "level": 5,
+  "workflow_slug": "w06-manual-read",
+  "controller_run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+  "experiment_id": "level-5",
+  "plan_version": "v1",
+  "events": [
+    {
+      "schema_version": "1",
+      "event_id": "1bf53474-b57d-4c62-b59e-ddc715717760",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 1,
+      "timestamp": "2026-12-01T12:35:46.455284Z",
+      "source": "platform",
+      "kind": "remote_identity",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "receipt": "started",
+        "controller_sequence": 4
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "327965aa-3bc0-42e1-a5f7-0c1fcc2cc578",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 2,
+      "timestamp": "2026-12-01T12:35:52.889125Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "SCHEDULED",
+        "controller_sequence": 5
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "ef258706-64a6-4dda-bc5f-e301c0f0e52b",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 3,
+      "timestamp": "2026-12-01T12:36:12.830732Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Keep the plate on the bench. Enter its barcode and your initials, choose full plate or columns 1-6, and indicate whether the lid is off.",
+        "log_id": "01a2319a-f622-7752-9766-ebd8b93a0225",
+        "logged_at": "2026-12-01T12:36:06.842000Z",
+        "controller_sequence": 6
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "55975ee7-8fc6-4588-99ae-ce0af67d90b2",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 4,
+      "timestamp": "2026-12-01T12:36:12.831770Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:36:06.448000Z",
+        "controller_sequence": 7,
+        "form": {
+          "form_id": "5753b47d-fe55-4152-ad92-c18a91cd4109/01a2319a-f622-7752-9766-ebd8b93a0225",
+          "prompt": "OPERATOR ACTION REQUIRED: Keep the plate on the bench. Enter its barcode and your initials, choose full plate or columns 1-6, and indicate whether the lid is off.",
+          "fields_schema": {
+            "properties": {
+              "barcode": {
+                "type": "string",
+                "minLength": 1
+              },
+              "initials": {
+                "type": "string",
+                "minLength": 1
+              },
+              "read_mode": {
+                "type": "string",
+                "enum": [
+                  "full plate",
+                  "columns 1-6"
+                ]
+              },
+              "lid_removed": {
+                "type": "boolean"
+              }
+            },
+            "type": "object",
+            "required": [
+              "barcode",
+              "initials",
+              "read_mode",
+              "lid_removed"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "team_name": "team-pipette",
+  "device_set": "sim-1",
+  "start_time": "2026-12-01T12:36:06.448000Z",
+  "workflow_status": "AWAITING_INPUT",
+  "terminal_state": null,
+  "end_time": null,
+  "scientific_verdict": "unverified",
+  "reported_result": null,
+  "original_result_line": null,
+  "result_sequence": null,
+  "timeline": [
+    {
+      "sequence": 4,
+      "observed_at": "2026-12-01T12:35:46.455284Z",
+      "kind": "remote_identity",
+      "receipt": "started"
+    },
+    {
+      "sequence": 5,
+      "observed_at": "2026-12-01T12:35:52.889125Z",
+      "kind": "run_state",
+      "status": "SCHEDULED"
+    },
+    {
+      "sequence": 6,
+      "observed_at": "2026-12-01T12:36:12.830732Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Keep the plate on the bench. Enter its barcode and your initials, choose full plate or columns 1-6, and indicate whether the lid is off.",
+      "log_id": "01a2319a-f622-7752-9766-ebd8b93a0225",
+      "logged_at": "2026-12-01T12:36:06.842000Z"
+    },
+    {
+      "sequence": 7,
+      "observed_at": "2026-12-01T12:36:12.831770Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:36:06.448000Z",
+      "form": {
+        "form_id": "5753b47d-fe55-4152-ad92-c18a91cd4109/01a2319a-f622-7752-9766-ebd8b93a0225",
+        "prompt": "OPERATOR ACTION REQUIRED: Keep the plate on the bench. Enter its barcode and your initials, choose full plate or columns 1-6, and indicate whether the lid is off.",
+        "fields_schema": {
+          "properties": {
+            "barcode": {
+              "type": "string",
+              "minLength": 1
+            },
+            "initials": {
+              "type": "string",
+              "minLength": 1
+            },
+            "read_mode": {
+              "type": "string",
+              "enum": [
+                "full plate",
+                "columns 1-6"
+              ]
+            },
+            "lid_removed": {
+              "type": "boolean"
+            }
+          },
+          "type": "object",
+          "required": [
+            "barcode",
+            "initials",
+            "read_mode",
+            "lid_removed"
+          ]
+        }
+      }
+    }
+  ]
+}
