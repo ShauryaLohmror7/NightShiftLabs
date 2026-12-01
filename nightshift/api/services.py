@@ -1,7 +1,7 @@
 """Backend composition hooks. Platform commands and credentials belong to A15."""
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from nightshift.contracts import ExperimentSpec, Fields, Schedule, ValidationResult, WorkflowPlan
@@ -26,12 +26,24 @@ class Services:
     respond_mock: Callable[["SQLiteStore", str, str, Fields], None] | None = None
 
 
-def installed_services() -> Services:
-    """Use published facades only when their packages are installed."""
+def installed_services(mode="local_mock") -> Services:
+    """Discover server-side adapters in this checkout, keeping device modes independent."""
     try:
         from nightshift.intake import extract_spec
     except ModuleNotFoundError as error:
         if error.name != "nightshift.intake":
             raise
-        return Services()
-    return Services(extract_spec=extract_spec)
+        extract_spec = None
+
+    services = Services(extract_spec=extract_spec)
+    if mode != "local_mock":
+        return services
+
+    try:
+        from nightshift.local_execution import respond_mock, start_mock
+    except ModuleNotFoundError as error:
+        if error.name != "nightshift.local_execution":
+            raise
+    else:
+        services = replace(services, start_mock=start_mock, respond_mock=respond_mock)
+    return services

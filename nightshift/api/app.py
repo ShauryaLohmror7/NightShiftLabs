@@ -19,14 +19,15 @@ from .errors import Problem, conflict, register_errors, unavailable
 from .foundation import CONTRACT_ROOT, fixture_router
 from .models import (
     CreateExperiment, Experiment, ExperimentDetail, OperatorResponse, Revision, RunReceipt, RunSnapshot,
-    StressResult, VersionRequest, Versions,
+    EvaluationRecord, ExperimentSummary, RunContext, StressResult, VersionRequest, Versions,
 )
 from .services import Services, installed_services
 from nightshift.platform.levels import level_router
 
 Key = Annotated[Text, Header(alias="Idempotency-Key")]
 _LOOPBACK = {"localhost", "127.0.0.1", "::1"}
-_WEB_ORIGINS = ("http://localhost:3000", "http://127.0.0.1:3000", "http://[::1]:3000")
+_WEB_ORIGINS = tuple(f"http://{host}:{port}" for host in ("localhost", "127.0.0.1", "[::1]")
+                     for port in (3000, 3100))
 
 
 def _local_origin(url: str) -> bool:
@@ -92,10 +93,14 @@ def _platform_gate(request):
 
 
 def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3",
-               services: Services | None = None, fixture_root: Path = CONTRACT_ROOT,
+               services: Services | None = None, platform_services: Services | None = None,
+               fixture_root: Path = CONTRACT_ROOT,
                web_origins: tuple[str, ...] = _WEB_ORIGINS) -> FastAPI:
     """Supply a B04 store and local service bindings for tests or server composition."""
-    services = services or installed_services()
+    def bindings(mode):
+        configured = services if mode == "local_mock" else platform_services
+        return configured if configured is not None else installed_services(mode)
+
     if not all(_local_origin(origin) for origin in web_origins):
         raise ValueError("The web origin must be a loopback HTTP origin.")
     try:
@@ -157,6 +162,22 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
     def db():
         return _required(store, "Experiment storage")
 
+    @router.get("/experiments")
+    def experiments() -> list[ExperimentSummary]:
+        return [ExperimentSummary(**item) for item in db().list_experiments()]
+
+    @router.get("/experiments/{experiment_id}/runs")
+    def experiment_runs(experiment_id: str) -> list[RunReceipt]:
+        return [RunReceipt(**item) for item in db().list_runs(experiment_id)]
+
+    @router.get("/experiments/{experiment_id}/evaluations")
+    def evaluations(experiment_id: str, plan_version: Annotated[Text | None, Query()] = None) -> list[EvaluationRecord]:
+        return [EvaluationRecord(**item) for item in db().list_evaluations(experiment_id, plan_version)]
+
+    @router.get("/runs/{run_id}/context")
+    def run_context(run_id: str) -> RunContext:
+        return RunContext(**db().run_context(run_id))
+
     @router.post("/experiments", status_code=201)
     def create(body: CreateExperiment) -> Experiment:
         return Experiment(**db().create_experiment(uuid4().hex, body.protocol_text, body.mode))
@@ -169,10 +190,11 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
     def plan(experiment_id: str, body: Revision) -> WorkflowPlan:
         store = db()
         experiment = _experiment(store, experiment_id)
+        selected = bindings(experiment.mode)
         previous = _head(store.list_versions(experiment_id), body.parent_version)
         spec = experiment.spec
         if spec is None:
-            extract = _required(services.extract_spec, "Protocol intake")
+            extract = _required(selected.extract_spec, "Protocol intake")
             spec = extract(experiment_id, experiment.protocol_text)
             if (spec.experiment_id, spec.protocol_text) != (experiment_id, experiment.protocol_text):
                 raise unavailable("Protocol intake for this experiment")
@@ -182,7 +204,7 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
                     store.save_spec(spec)
                 else:
                     spec = current
-        build = _required(services.plan, "Planning")
+        build = _required(selected.plan, "Planning")
         candidate = build(spec, previous, body.reason)
         if (candidate.experiment_id != experiment_id or candidate.parent_version != body.parent_version
                 or (body.reason is not None and candidate.reason != body.reason)):
@@ -193,28 +215,30 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
     def versions(experiment_id: str) -> Versions:
         return Versions(versions=tuple(db().list_versions(experiment_id)))
 
-    def evaluate(experiment_id, version, callback, service):
+    def evaluate(experiment_id, version, method, service, kind):
         store = db()
         detail = _experiment(store, experiment_id)
         plan = next((p for p in store.list_versions(experiment_id) if p.plan_version == version), None)
         if plan is None:
             raise conflict("The requested plan version is unavailable for this experiment.")
+        callback = getattr(bindings(detail.mode), method)
         result = _required(callback, service)(detail.spec, plan)
         if result.plan_version != version:
             raise unavailable(f"{service} for this version")
+        store.append_evaluation(experiment_id, version, kind, result.model_dump(mode="json"))
         return result
 
     @router.post("/experiments/{experiment_id}/validate")
     def validate(experiment_id: str, body: VersionRequest) -> ValidationResult:
-        return evaluate(experiment_id, body.plan_version, services.validate, "Validation")
+        return evaluate(experiment_id, body.plan_version, "validate", "Validation", "validation")
 
     @router.post("/experiments/{experiment_id}/stress-test")
     def stress_test(experiment_id: str, body: VersionRequest) -> StressResult:
-        return evaluate(experiment_id, body.plan_version, services.stress_test, "Local stress testing")
+        return evaluate(experiment_id, body.plan_version, "stress_test", "Local stress testing", "stress_test")
 
     @router.get("/experiments/{experiment_id}/schedule")
     def schedule(experiment_id: str, plan_version: Annotated[Text, Query()]) -> Schedule:
-        return evaluate(experiment_id, plan_version, services.schedule, "Scheduling")
+        return evaluate(experiment_id, plan_version, "schedule", "Scheduling", "schedule")
 
     @router.post("/experiments/{experiment_id}/execute", status_code=202)
     def execute(experiment_id: str, body: VersionRequest, request: Request, key: Key) -> RunReceipt:
@@ -225,7 +249,7 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
 
         def start():
             plan = _head(store.list_versions(experiment_id), body.plan_version)
-            start_mock = _required(services.start_mock, "Local mock execution")
+            start_mock = _required(bindings("local_mock").start_mock, "Local mock execution")
             run_id = uuid4().hex
             store.create_run(run_id, experiment_id, plan.plan_version, "local_mock")
             start_mock(store, run_id, plan)
@@ -253,7 +277,7 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
             if form is None or form.form_id != body.form_id:
                 raise conflict("This form is no longer pending.")
             _answers_match(form.fields_schema, body.answers)
-            accept = _required(services.respond_mock, "The local operator response handler")
+            accept = _required(bindings("local_mock").respond_mock, "The local operator response handler")
             accept(store, run_id, body.form_id, body.answers)
             result = snapshot(run_id)
             if result.pending_form and result.pending_form.form_id == form.form_id:

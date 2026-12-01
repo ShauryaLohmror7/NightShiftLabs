@@ -2,6 +2,8 @@
 
 import json
 import runpy
+import sqlite3
+from contextlib import closing
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from itertools import repeat
@@ -69,7 +71,7 @@ def services():
 
 @pytest.fixture
 def client(store, services):
-    with TestClient(create_app(store=store, services=services), base_url=BASE) as client:
+    with TestClient(create_app(store=store, services=services, platform_services=services), base_url=BASE) as client:
         yield client
 
 
@@ -286,7 +288,7 @@ def test_failed_dispatch_rolls_back(store, services):
 
 
 def test_missing_dependencies_and_mismatched_results(store, services):
-    with TestClient(create_app(store=store), base_url=BASE) as client:
+    with TestClient(create_app(store=store, services=Services()), base_url=BASE) as client:
         exp = experiment(client)
         problem(client.post(exp + "/plan", json={}), 503)
         assert client.get(exp + "/versions").json() == {"versions": []}
@@ -294,3 +296,55 @@ def test_missing_dependencies_and_mismatched_results(store, services):
         assert client.post(exp + "/plan", json={}).status_code == 201
         assert client.post(exp + "/plan", json={"parent_version": "v1", "reason": "Check evidence"}).status_code == 201
         problem(client.post(exp + "/validate", json={"plan_version": "v2"}), 503)
+
+
+def test_workspace_index_and_revision_evidence_survive_restart(tmp_path, services):
+    path = tmp_path / "workspace.sqlite3"
+    with TestClient(create_app(db_path=path, services=services), base_url=BASE) as client:
+        exp, run, receipt = start_run(client)
+        other = client.post("/api/experiments", json={"protocol_text": "# Second experiment\nTwo lines",
+                                                       "mode": "platform"}).json()["experiment_id"]
+        eid = exp.split("/")[-1]
+        index = client.get("/api/experiments", headers={"Origin": "http://127.0.0.1:3100"}).json()
+        assert [row["experiment_id"] for row in index] == [other, eid]
+        assert index[0] == {"experiment_id": other, "title": "Second experiment", "mode": "platform"}
+        assert client.get(run + "/context").json() == {"experiment_id": eid, **receipt}
+        assert client.get(exp + "/runs").json() == [receipt]
+        assert client.get(f"/api/experiments/{other}/runs").json() == []
+        assert client.get(exp + "/evaluations").json() == []
+        recorded = [
+            ("validation", client.post(exp + "/validate", json=VERSION).json()),
+            ("stress_test", client.post(exp + "/stress-test", json=VERSION).json()),
+            ("schedule", client.get(exp + "/schedule", params=VERSION).json()),
+            ("validation", client.post(exp + "/validate", json=VERSION).json()),
+        ]
+
+    with TestClient(create_app(db_path=path, services=Services()), base_url=BASE) as client:
+        items = client.get(exp + "/evaluations", params=VERSION).json()
+        assert [(row["kind"], row["result"]) for row in items] == recorded
+        ids = [row["evaluation_id"] for row in items]
+        assert ids == sorted(set(ids)) and len(ids) == 4
+        assert all(row["recorded_at"].endswith("Z") and row["experiment_id"] == eid for row in items)
+        assert client.get(exp + "/evaluations", params={"plan_version": "v2"}).json() == []
+        assert client.get(f"/api/experiments/{other}/evaluations").json() == []
+        with closing(sqlite3.connect(path)) as db:
+            for statement in ("DELETE FROM evaluations", "UPDATE evaluations SET kind='schedule'"):
+                with pytest.raises(sqlite3.IntegrityError, match="immutable record"):
+                    db.execute(statement)
+        for url in ("/api/experiments/absent/runs", "/api/experiments/absent/evaluations", "/api/runs/none/context"):
+            problem(client.get(url), 404)
+
+
+def test_platform_experiment_never_uses_local_bindings(store, services):
+    with TestClient(create_app(store=store, services=services,
+                               platform_services=Services()), base_url=BASE) as client:
+        exp = experiment(client, "platform")
+        problem(client.post(exp + "/plan", json={}), 503)
+        eid = exp.split("/")[-1]
+        spec = services.extract_spec(eid, fixture(ExperimentSpec).protocol_text)
+        store.save_spec(spec)
+        store.append_plan(services.plan(spec, None, None))
+        problem(client.post(exp + "/validate", json=VERSION), 503)
+        problem(client.post(exp + "/stress-test", json=VERSION), 503)
+        problem(client.get(exp + "/schedule", params=VERSION), 503)
+        assert client.get(exp + "/evaluations").json() == []

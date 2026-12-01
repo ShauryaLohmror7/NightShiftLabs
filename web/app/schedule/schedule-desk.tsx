@@ -61,7 +61,7 @@ export function ScheduleDesk({ experiment, version }: { experiment: string; vers
         </form>
       </details>
       <button type="button" className="schedule-refresh" onClick={() => setRefresh(count => count + 1)}>Refresh schedule</button>
-      {experiment && <Link href="/schedule">View fixture</Link>}
+      {experiment && <Link href="/schedule?fixture=1">View fixture</Link>}
     </div>
     <ScheduleRequest key={refresh} experiment={experiment} version={version} initial={initial} />
   </>

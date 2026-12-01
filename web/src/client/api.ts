@@ -50,6 +50,19 @@ const post = (body: unknown, key?: string) => ({
 })
 
 export const api = {
+  experiments: () => request("/api/experiments", value => array(value).map(item => {
+    const x = object(item)
+    return { experiment_id: string(x.experiment_id), title: string(x.title), mode: oneOf(x.mode, ["local_mock", "platform"]) }
+  })),
+  runs: (id: string) => request(exp(id) + "/runs", value => array(value).map(receipt)),
+  runContext: (id: string) => request(run(id) + "/context", value => ({
+    ...receipt(value), experiment_id: string(object(value).experiment_id),
+  })),
+  evaluations: (id: string, version?: string) => request(exp(id) + "/evaluations" + (version ? "?plan_version=" + encodeURIComponent(version) : ""), value => array(value).map(item => {
+    const x = object(item)
+    return { evaluation_id: x.evaluation_id, experiment_id: string(x.experiment_id), plan_version: string(x.plan_version),
+      kind: oneOf(x.kind, ["validation", "stress_test", "schedule"]), recorded_at: string(x.recorded_at), result: object(x.result) }
+  })),
   fixture: <K extends keyof WireModels>(name: K) => request("/api/fixtures/" + name, wire(name)),
   createExperiment: (protocol_text: string, mode: Mode) => request("/api/experiments", experiment, post({ protocol_text, mode })),
   experiment: (id: string) => request(exp(id), value => {

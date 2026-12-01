@@ -31,7 +31,7 @@ function message(error: unknown) {
   return error instanceof Error ? error.message : "The request failed."
 }
 
-function RevisionRequest({ plan, run, accept }: { plan: WorkflowPlan, run: string | null, accept: (child: WorkflowPlan) => void }) {
+function RevisionRequest({ plan, accept }: { plan: WorkflowPlan, accept: (child: WorkflowPlan) => void }) {
   const [reason, setReason] = useState("")
   const [pending, setPending] = useState(false)
   const [error, setError] = useState("")
@@ -51,7 +51,7 @@ function RevisionRequest({ plan, run, accept }: { plan: WorkflowPlan, run: strin
       const child = await revise(plan, reason)
       accept(child)
       if (mounted.current) {
-        window.history.pushState(null, "", planUrl(plan.experiment_id, child.plan_version, undefined, run))
+        window.history.pushState(null, "", planUrl(plan.experiment_id, child.plan_version))
       }
     } catch (e) { setError(message(e)) }
     finally { lock.current = false; setPending(false) }
@@ -133,7 +133,7 @@ function ReviewPage({ experiment, version, actionId, run, retry }: {
       <div className="plan-head"><h2>Version history</h2>
         {!fixture && <button className="plan-text-button" onClick={retry}>Refresh history</button>}</div>
       <ol>{versions.map(p => <li key={p.plan_version}><Link scroll={false} aria-current={p === plan ? "page" : undefined}
-        href={planUrl(experiment, p.plan_version, undefined, run)}><strong>{p.plan_version}</strong>
+        href={planUrl(experiment, p.plan_version, undefined, p.plan_version === version ? run : null)}><strong>{p.plan_version}</strong>
         <small>{p.parent_version ? "From " + p.parent_version : "Initial plan"}</small></Link></li>)}</ol>
     </nav>}
     {review && versions.length > 0 && !plan && <p role="alert">Version {version} is unavailable. Select a version above.</p>}
@@ -166,7 +166,7 @@ function ReviewPage({ experiment, version, actionId, run, retry }: {
           <p>{plan.reason}</p>
           {!!plan.evidence_ids?.length && <p>Evidence · <code>{plan.evidence_ids.join(", ")}</code></p>}
           <RevisionDiff plan={plan} parent={versions.find(p => p.plan_version === plan.parent_version)} />
-          {!fixture && plan === versions.at(-1) && <RevisionRequest key={plan.plan_version} plan={plan} run={run} accept={child =>
+          {!fixture && plan === versions.at(-1) && <RevisionRequest key={plan.plan_version} plan={plan} accept={child =>
             setReview(previous => previous && !previous.versions.some(p => p.plan_version === child.plan_version)
               ? { ...previous, versions: [...previous.versions, child] } : previous)} />}
         </section>

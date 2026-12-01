@@ -76,6 +76,22 @@ class SQLiteStore:
             self._db.execute("INSERT INTO experiments VALUES (?, ?, ?)", (experiment_id, protocol_text, mode))
         return {"experiment_id": experiment_id, "protocol_text": protocol_text, "mode": mode}
 
+    def list_experiments(self) -> list[dict]:
+        with self._lock:
+            rows = self._db.execute("""
+                SELECT experiment_id, protocol_text, mode FROM experiments ORDER BY rowid DESC
+                """).fetchall()
+
+        def title(protocol: str) -> str:
+            for line in protocol.splitlines():
+                heading = line.strip().lstrip("#").strip()
+                if heading:
+                    return heading[:120]
+            return protocol.strip()[:120]
+
+        return [{"experiment_id": row["experiment_id"], "title": title(row["protocol_text"]), "mode": row["mode"]}
+                for row in rows]
+
     def get_experiment(self, experiment_id: str) -> dict:
         with self._lock:
             row = self._db.execute("""
@@ -134,6 +150,43 @@ class SQLiteStore:
                 INSERT INTO runs(run_id, experiment_id, version, source, status) VALUES (?, ?, ?, ?, ?)
                 """, (run_id, experiment_id, plan_version, source, status))
             return self.get_run(run_id)
+
+    def list_runs(self, experiment_id: str) -> list[dict]:
+        with self._lock:
+            self.get_experiment(experiment_id)
+            rows = self._db.execute("""
+                SELECT run_id, version AS plan_version, source, status FROM runs
+                WHERE experiment_id = ? ORDER BY rowid DESC""", (experiment_id,)).fetchall()
+        return [dict(row) for row in rows]
+
+    def run_context(self, run_id: str) -> dict:
+        with self._lock:
+            row = self._run(run_id)
+            return {"experiment_id": row["experiment_id"], "run_id": run_id, "plan_version": row["version"],
+                    "source": row["source"], "status": row["status"]}
+
+    def append_evaluation(self, experiment_id: str, plan_version: str, kind: str, result: dict) -> None:
+        if result.get("plan_version") != plan_version or kind not in ("validation", "stress_test", "schedule"):
+            raise InvalidData("Invalid evaluation kind or plan version")
+        data = encode(result)
+        with self.transaction():
+            self._db.execute("""INSERT INTO evaluations(experiment_id, plan_version, kind, document)
+                VALUES (?, ?, ?, ?)""", (experiment_id, plan_version, kind, data))
+
+    def list_evaluations(self, experiment_id: str, plan_version: str | None = None) -> list[dict]:
+        query = """SELECT evaluation_id, experiment_id, plan_version, kind, recorded_at, document
+                   FROM evaluations WHERE experiment_id = ?"""
+        params = [experiment_id]
+        if plan_version is not None:
+            query += " AND plan_version = ?"
+            params.append(plan_version)
+        with self._lock:
+            self.get_experiment(experiment_id)
+            rows = self._db.execute(query + " ORDER BY evaluation_id", params).fetchall()
+        records = [dict(row) for row in rows]
+        for record in records:
+            record["result"] = json.loads(record.pop("document"))
+        return records
 
     def _run(self, run_id: str) -> sqlite3.Row:
         row = self._db.execute("SELECT * FROM runs WHERE run_id = ?", (run_id,)).fetchone()

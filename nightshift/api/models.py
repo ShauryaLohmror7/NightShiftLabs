@@ -21,6 +21,21 @@ class Experiment(CreateExperiment):
     experiment_id: Text
 
 
+class ExperimentSummary(Model):
+    experiment_id: Text
+    title: Text
+    mode: Mode
+
+
+class EvaluationRecord(Model):
+    evaluation_id: int
+    experiment_id: Text
+    plan_version: Text
+    kind: Literal["validation", "stress_test", "schedule"]
+    recorded_at: Text
+    result: Fields
+
+
 class ExperimentDetail(Experiment):
     spec: ExperimentSpec | None
 
@@ -59,6 +74,10 @@ class RunReceipt(VersionRequest):
     run_id: Text
     source: Origin
     status: RunStatus
+
+
+class RunContext(RunReceipt):
+    experiment_id: Text
 
 
 class PendingForm(OperatorForm):

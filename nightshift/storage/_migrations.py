@@ -45,7 +45,19 @@ def _create_receipts(db: sqlite3.Connection) -> None:
     _immutable(db, 'receipts')
 
 
-_MIGRATIONS = (_create_evidence_tables, _create_receipts)
+def _create_evaluations(db: sqlite3.Connection) -> None:
+    db.execute("""CREATE TABLE evaluations (
+        evaluation_id INTEGER PRIMARY KEY,
+        experiment_id TEXT NOT NULL, plan_version TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK(kind IN ('validation','stress_test','schedule')),
+        recorded_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+        document TEXT NOT NULL,
+        FOREIGN KEY(experiment_id, plan_version) REFERENCES plans(experiment_id, version))""")
+    db.execute("CREATE INDEX evaluation_history ON evaluations(experiment_id, plan_version, evaluation_id)")
+    _immutable(db, "evaluations")
+
+
+_MIGRATIONS = (_create_evidence_tables, _create_receipts, _create_evaluations)
 
 
 def migrate(db: sqlite3.Connection) -> None:
