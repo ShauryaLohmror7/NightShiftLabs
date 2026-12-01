@@ -1,0 +1,5422 @@
+{
+  "source": "local_model",
+  "units": "seconds relative to first device command",
+  "baseline": {
+    "source": "platform",
+    "run": "5f456f1c-a68b-4b1b-8200-8b6e7f185e9d",
+    "sha256": "9596cdfcaad8a5da8dad47abcfe002b56570f5f8bf67f1f16b3c860f6ae1d760",
+    "event_count": 667,
+    "status": "COMPLETED",
+    "official_makespan_s": 2628.648313,
+    "first_to_last_completed_operation_s": 2628.6419501304626,
+    "outer_operation_union_s": 1390.815919160843,
+    "outer_operation_sum_s": 1390.815919160843,
+    "all_devices_idle_s": 1237.8260309696198,
+    "by_device": {
+      "hettich": {
+        "busy_s": 878.0,
+        "idle_s": 1750.642,
+        "command_or_arm_at_station_s": 960.757
+      },
+      "stx": {
+        "busy_s": 14.061,
+        "idle_s": 2614.581,
+        "command_or_arm_at_station_s": 145.262
+      },
+      "vspin": {
+        "busy_s": 250.863,
+        "idle_s": 2377.779,
+        "command_or_arm_at_station_s": 329.126
+      },
+      "robot": {
+        "busy_s": 214.742,
+        "idle_s": 2413.9,
+        "command_or_arm_at_station_s": 214.742
+      },
+      "reader": {
+        "busy_s": 33.15,
+        "idle_s": 2595.492,
+        "command_or_arm_at_station_s": 155.434
+      }
+    },
+    "gaps_over_5s": [
+      {
+        "before": "unload incubator slot",
+        "end_sequence": 153,
+        "s": 309.897
+      },
+      {
+        "before": "read absorbance",
+        "end_sequence": 205,
+        "s": 84.911
+      },
+      {
+        "before": "read absorbance",
+        "end_sequence": 245,
+        "s": 13.296
+      },
+      {
+        "before": "unload incubator slot",
+        "end_sequence": 391,
+        "s": 311.738
+      },
+      {
+        "before": "read absorbance",
+        "end_sequence": 443,
+        "s": 79.455
+      },
+      {
+        "before": "read absorbance",
+        "end_sequence": 483,
+        "s": 11.041
+      },
+      {
+        "before": "unload incubator slot",
+        "end_sequence": 598,
+        "s": 314.464
+      },
+      {
+        "before": "read absorbance",
+        "end_sequence": 644,
+        "s": 87.828
+      }
+    ],
+    "dispatch_gap_median_s": 0.1856379508972168,
+    "dispatch_gap_max_s": 0.7016851902008057,
+    "read_entry_to_command_max_s": 0.002249002456665039,
+    "unique_inner_spin_s": 727.5886971950531,
+    "durations_s": {
+      "prewarm and observe temperature": {
+        "n": 4,
+        "min": 0.8135349530002713,
+        "median": 0.8172817844988458,
+        "max": 0.998990051999499
+      },
+      "initialize incubator": {
+        "n": 1,
+        "min": 0.05506867800067994,
+        "median": 0.05506867800067994,
+        "max": 0.05506867800067994
+      },
+      "set CO2": {
+        "n": 1,
+        "min": 0.036946824000551715,
+        "median": 0.036946824000551715,
+        "max": 0.036946824000551715
+      },
+      "initialize centrifuge and Access2": {
+        "n": 1,
+        "min": 3.378637109999545,
+        "median": 3.378637109999545,
+        "max": 3.378637109999545
+      },
+      "home rotor": {
+        "n": 1,
+        "min": 2.7263050630008365,
+        "median": 2.7263050630008365,
+        "max": 2.7263050630008365
+      },
+      "home PF400": {
+        "n": 1,
+        "min": 0.4212567869999475,
+        "median": 0.4212567869999475,
+        "max": 0.4212567869999475
+      },
+      "unload incubator slot": {
+        "n": 10,
+        "min": 0.10864952400152106,
+        "median": 0.29430623349981033,
+        "max": 5.423842879999938
+      },
+      "expose rotor position": {
+        "n": 12,
+        "min": 10.588080247000107,
+        "median": 11.686053747000187,
+        "max": 13.784105253000234
+      },
+      "transfer plate": {
+        "n": 33,
+        "min": 5.249499849000131,
+        "median": 6.136077621000368,
+        "max": 8.160777897999651
+      },
+      "('STX_TRANSFER', 'HETTICH_POSITION_1')": {
+        "n": 3,
+        "min": 6.551141731999451,
+        "median": 6.71894012499979,
+        "max": 7.217697951000446
+      },
+      "close rotor door": {
+        "n": 12,
+        "min": 8.077832954999394,
+        "median": 9.7346418395,
+        "max": 10.009366934000354
+      },
+      "('STX_TRANSFER', 'HETTICH_POSITION_2')": {
+        "n": 2,
+        "min": 7.994384235000325,
+        "median": 8.077581066499988,
+        "max": 8.160777897999651
+      },
+      "configure and spin to standstill": {
+        "n": 3,
+        "min": 205.8426374770006,
+        "median": 205.9203657779999,
+        "max": 206.07220343100016
+      },
+      "extend carrier": {
+        "n": 20,
+        "min": 0.04443792100028077,
+        "median": 0.04596316649985965,
+        "max": 0.05620945800001209
+      },
+      "('HETTICH_POSITION_1', 'READER')": {
+        "n": 3,
+        "min": 5.698355831998924,
+        "median": 5.700582009001664,
+        "max": 5.757385785000224
+      },
+      "retract carrier": {
+        "n": 20,
+        "min": 0.044783772000300814,
+        "median": 0.04655288300000393,
+        "max": 0.20626775100026862
+      },
+      "read absorbance": {
+        "n": 10,
+        "min": 3.0951677409993863,
+        "median": 3.1084328379993167,
+        "max": 3.1400870050001686
+      },
+      "('READER', 'STX_TRANSFER')": {
+        "n": 10,
+        "min": 5.880596040000455,
+        "median": 5.941497960499873,
+        "max": 6.1434954479991575
+      },
+      "load incubator slot": {
+        "n": 10,
+        "min": 0.10871253500044986,
+        "median": 0.13649706350042834,
+        "max": 0.3195347970013245
+      },
+      "('HETTICH_POSITION_2', 'READER')": {
+        "n": 2,
+        "min": 7.113864661001571,
+        "median": 7.292378609001389,
+        "max": 7.470892557001207
+      },
+      "('STX_TRANSFER', 'VSPIN_LOADER')": {
+        "n": 5,
+        "min": 6.115386710000166,
+        "median": 7.507408295999994,
+        "max": 7.592425849999927
+      },
+      "load bucket from Access2 stage": {
+        "n": 6,
+        "min": 7.250086402000306,
+        "median": 13.770707977500024,
+        "max": 13.812862492999557
+      },
+      "spin balanced buckets": {
+        "n": 3,
+        "min": 36.622701592999874,
+        "median": 36.64863118299945,
+        "max": 36.652784128998974
+      },
+      "unload bucket onto Access2 stage": {
+        "n": 6,
+        "min": 9.7720074989993,
+        "median": 9.780651767500785,
+        "max": 9.79296233199966
+      },
+      "('VSPIN_LOADER', 'READER')": {
+        "n": 5,
+        "min": 5.249499849000131,
+        "median": 6.702088254998671,
+        "max": 6.872157997999238
+      },
+      "('IN_1', 'HETTICH_POSITION_2')": {
+        "n": 1,
+        "min": 7.999593736001771,
+        "median": 7.999593736001771,
+        "max": 7.999593736001771
+      },
+      "('HETTICH_POSITION_2', 'VSPIN_LOADER')": {
+        "n": 1,
+        "min": 6.373773597000763,
+        "median": 6.373773597000763,
+        "max": 6.373773597000763
+      },
+      "('VSPIN_LOADER', 'IN_1')": {
+        "n": 1,
+        "min": 6.136077621000368,
+        "median": 6.136077621000368,
+        "max": 6.136077621000368
+      }
+    }
+  },
+  "candidate": {
+    "nominal": {
+      "validation": {
+        "makespan_s": 1420.747,
+        "moves": 65,
+        "wells_per_read": 96,
+        "reads": {
+          "P1": {
+            "1": 292.4,
+            "2": 877.833
+          },
+          "P2": {
+            "1": 328.575,
+            "2": 904.894
+          },
+          "P3": {
+            "1": 571.625,
+            "2": 1131.811
+          },
+          "P4": {
+            "1": 607.8,
+            "2": 1167.985
+          },
+          "P5": {
+            "1": 850.772,
+            "2": 1410.958
+          }
+        },
+        "second_intervals_s": {
+          "P1": 585.433,
+          "P2": 576.32,
+          "P3": 560.186,
+          "P4": 560.186,
+          "P5": 560.186
+        },
+        "min_early_slack_s": 20.186000000000035,
+        "min_late_slack_s": 74.56700000000001,
+        "min_first_read_deadline_slack_s": 245.64969343331904,
+        "final_locations": {
+          "P1": "STX_C1_L1",
+          "P2": "STX_C1_L2",
+          "P3": "STX_C1_L3",
+          "P4": "STX_C1_L4",
+          "P5": "STX_C1_L5",
+          "CW": "IN_1"
+        }
+      },
+      "trace": [
+        {
+          "start": 0,
+          "end": 0.8172817844988458,
+          "op": "prewarm and observe temperature",
+          "claims": [
+            "hettich"
+          ],
+          "target_c": 37.0,
+          "required_observed_min_c": 36.5
+        },
+        {
+          "start": 1.0029197353960626,
+          "end": 1.0579884133967425,
+          "op": "initialize incubator",
+          "claims": [
+            "stx"
+          ]
+        },
+        {
+          "start": 1.2436263642939593,
+          "end": 1.280573188294511,
+          "op": "set CO2",
+          "claims": [
+            "stx"
+          ],
+          "target_percent": 5.0
+        },
+        {
+          "start": 1.4662111391917279,
+          "end": 4.844848249191273,
+          "op": "initialize centrifuge and Access2",
+          "claims": [
+            "vspin"
+          ]
+        },
+        {
+          "start": 5.03048620008849,
+          "end": 7.756791263089326,
+          "op": "home rotor",
+          "claims": [
+            "vspin"
+          ]
+        },
+        {
+          "start": 7.942429213986543,
+          "end": 8.36368600098649,
+          "op": "home PF400",
+          "claims": [
+            "robot"
+          ]
+        },
+        {
+          "start": 8.549323951883707,
+          "end": 8.843630185383518,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L1",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "STX_C1_L1",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 8.549323951883707,
+          "end": 20.235377698883894,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 1
+        },
+        {
+          "start": 20.42101564978111,
+          "end": 27.1399557747809,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "STX_TRANSFER",
+            "hettich",
+            "robot",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "STX_TRANSFER",
+          "dst": "HETTICH_POSITION_1"
+        },
+        {
+          "start": 27.325593725678118,
+          "end": 37.06023556517812,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 37.245873516075335,
+          "end": 37.540179749575145,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L2",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "STX_C1_L2",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 37.245873516075335,
+          "end": 48.93192726307552,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 2
+        },
+        {
+          "start": 49.11756521397274,
+          "end": 57.19514628047273,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "STX_TRANSFER",
+            "hettich",
+            "robot",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "STX_TRANSFER",
+          "dst": "HETTICH_POSITION_2"
+        },
+        {
+          "start": 57.380784231369944,
+          "end": 67.11542607086994,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 67.30106402176716,
+          "end": 68.118345806266,
+          "op": "prewarm and observe temperature",
+          "claims": [
+            "hettich"
+          ],
+          "target_c": 37.0,
+          "required_observed_min_c": 36.5
+        },
+        {
+          "start": 68.30398375716322,
+          "end": 274.2243495351631,
+          "op": "configure and spin to standstill",
+          "claims": [
+            "hettich"
+          ],
+          "pair": [
+            "P1",
+            "P2"
+          ],
+          "target_rcf": 300,
+          "target_speed": 1600,
+          "runtime_s": 60,
+          "time_at_speed": true,
+          "rcf_mode": true,
+          "ramp": 9,
+          "brake": 9,
+          "brake_cutoff_speed": 50
+        },
+        {
+          "start": 274.40998748606034,
+          "end": 286.09604123306053,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 1
+        },
+        {
+          "start": 274.40998748606034,
+          "end": 274.70429371956016,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L3",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "STX_C1_L3",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 274.40998748606034,
+          "end": 274.4559506525602,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 286.28167918395775,
+          "end": 291.9822611929594,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "READER",
+            "hettich",
+            "reader",
+            "robot"
+          ],
+          "p": "P1",
+          "src": "HETTICH_POSITION_1",
+          "dst": "READER"
+        },
+        {
+          "start": 292.16789914385663,
+          "end": 298.8868392688564,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "STX_TRANSFER",
+            "hettich",
+            "robot",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "STX_TRANSFER",
+          "dst": "HETTICH_POSITION_1"
+        },
+        {
+          "start": 292.16789914385663,
+          "end": 292.21445202685663,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 292.40008997775385,
+          "end": 295.50852281575317,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P1",
+          "read": 1,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 295.6941607666504,
+          "end": 295.74012393315024,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 299.07247721975364,
+          "end": 308.80711905925364,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 299.07247721975364,
+          "end": 305.0139751802535,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 305.1996131311507,
+          "end": 305.24616601415073,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 305.1996131311507,
+          "end": 305.33611019465116,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L1",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L1"
+        },
+        {
+          "start": 308.99275701015085,
+          "end": 320.67881075715104,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 2
+        },
+        {
+          "start": 308.99275701015085,
+          "end": 309.28706324365066,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L4",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "STX_C1_L4",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 308.99275701015085,
+          "end": 309.0387201766507,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 320.86444870804826,
+          "end": 328.15682731704965,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "READER",
+            "hettich",
+            "reader",
+            "robot"
+          ],
+          "p": "P2",
+          "src": "HETTICH_POSITION_2",
+          "dst": "READER"
+        },
+        {
+          "start": 328.34246526794686,
+          "end": 336.42004633444685,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "STX_TRANSFER",
+            "hettich",
+            "robot",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "STX_TRANSFER",
+          "dst": "HETTICH_POSITION_2"
+        },
+        {
+          "start": 328.34246526794686,
+          "end": 328.38901815094687,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 328.5746561018441,
+          "end": 331.6830889398434,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P2",
+          "read": 1,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 331.8687268907406,
+          "end": 331.9146900572405,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 336.60568428534407,
+          "end": 346.34032612484407,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 336.60568428534407,
+          "end": 342.54718224584394,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 342.73282019674116,
+          "end": 342.77937307974116,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 342.73282019674116,
+          "end": 342.8693172602416,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L2",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L2"
+        },
+        {
+          "start": 346.5259640757413,
+          "end": 347.34324586024013,
+          "op": "prewarm and observe temperature",
+          "claims": [
+            "hettich"
+          ],
+          "target_c": 37.0,
+          "required_observed_min_c": 36.5
+        },
+        {
+          "start": 347.52888381113735,
+          "end": 553.4492495891373,
+          "op": "configure and spin to standstill",
+          "claims": [
+            "hettich"
+          ],
+          "pair": [
+            "P3",
+            "P4"
+          ],
+          "target_rcf": 300,
+          "target_speed": 1600,
+          "runtime_s": 60,
+          "time_at_speed": true,
+          "rcf_mode": true,
+          "ramp": 9,
+          "brake": 9,
+          "brake_cutoff_speed": 50
+        },
+        {
+          "start": 553.6348875400345,
+          "end": 565.3209412870347,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 1
+        },
+        {
+          "start": 553.6348875400345,
+          "end": 553.9291937735343,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L5",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "STX_C1_L5",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 553.6348875400345,
+          "end": 553.6808507065343,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 565.5065792379319,
+          "end": 571.2071612469335,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "READER",
+            "hettich",
+            "reader",
+            "robot"
+          ],
+          "p": "P3",
+          "src": "HETTICH_POSITION_1",
+          "dst": "READER"
+        },
+        {
+          "start": 571.3927991978308,
+          "end": 578.1117393228305,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "STX_TRANSFER",
+            "hettich",
+            "robot",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "STX_TRANSFER",
+          "dst": "HETTICH_POSITION_1"
+        },
+        {
+          "start": 571.3927991978308,
+          "end": 571.4393520808308,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 571.624990031728,
+          "end": 574.7334228697273,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P3",
+          "read": 1,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 574.9190608206245,
+          "end": 574.9650239871244,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 578.2973772737278,
+          "end": 588.0320191132278,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 578.2973772737278,
+          "end": 584.2388752342276,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 584.4245131851249,
+          "end": 584.4710660681249,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 584.4245131851249,
+          "end": 584.5610102486253,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L3",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L3"
+        },
+        {
+          "start": 588.217657064125,
+          "end": 599.9037108111252,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 2
+        },
+        {
+          "start": 588.217657064125,
+          "end": 588.2636202306248,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 600.0893487620224,
+          "end": 607.3817273710238,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "READER",
+            "hettich",
+            "reader",
+            "robot"
+          ],
+          "p": "P4",
+          "src": "HETTICH_POSITION_2",
+          "dst": "READER"
+        },
+        {
+          "start": 607.567365321921,
+          "end": 615.5669590579228,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "IN_1",
+            "hettich",
+            "robot"
+          ],
+          "p": "CW",
+          "src": "IN_1",
+          "dst": "HETTICH_POSITION_2"
+        },
+        {
+          "start": 607.567365321921,
+          "end": 607.613918204921,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 607.7995561558182,
+          "end": 610.9079889938175,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P4",
+          "read": 1,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 611.0936269447147,
+          "end": 611.1395901112146,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 615.75259700882,
+          "end": 625.48723884832,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 615.75259700882,
+          "end": 621.6940949693198,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 621.8797329202171,
+          "end": 621.9262858032171,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 621.8797329202171,
+          "end": 622.0162299837175,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L4",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L4"
+        },
+        {
+          "start": 625.6728767992172,
+          "end": 626.490158583716,
+          "op": "prewarm and observe temperature",
+          "claims": [
+            "hettich"
+          ],
+          "target_c": 37.0,
+          "required_observed_min_c": 36.5
+        },
+        {
+          "start": 626.6757965346133,
+          "end": 832.5961623126132,
+          "op": "configure and spin to standstill",
+          "claims": [
+            "hettich"
+          ],
+          "pair": [
+            "P5",
+            "CW"
+          ],
+          "target_rcf": 300,
+          "target_speed": 1600,
+          "runtime_s": 60,
+          "time_at_speed": true,
+          "rcf_mode": true,
+          "ramp": 9,
+          "brake": 9,
+          "brake_cutoff_speed": 50
+        },
+        {
+          "start": 712.5857279286511,
+          "end": 712.8800341621509,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L1",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "STX_C1_L1",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 713.0656721130481,
+          "end": 720.5730804090481,
+          "op": "transfer plate",
+          "claims": [
+            "STX_TRANSFER",
+            "VSPIN_LOADER",
+            "robot",
+            "stx",
+            "vspin"
+          ],
+          "p": "P1",
+          "src": "STX_TRANSFER",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 720.7587183599453,
+          "end": 734.5294263374453,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P1",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_1"
+        },
+        {
+          "start": 734.7150642883425,
+          "end": 735.0093705218424,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L2",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "STX_C1_L2",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 735.1950084727396,
+          "end": 742.7024167687396,
+          "op": "transfer plate",
+          "claims": [
+            "STX_TRANSFER",
+            "VSPIN_LOADER",
+            "robot",
+            "stx",
+            "vspin"
+          ],
+          "p": "P2",
+          "src": "STX_TRANSFER",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 742.8880547196368,
+          "end": 756.6587626971368,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P2",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_2"
+        },
+        {
+          "start": 756.844400648034,
+          "end": 793.4930318310335,
+          "op": "spin balanced buckets",
+          "claims": [
+            "vspin"
+          ],
+          "pair": [
+            "P1",
+            "P2"
+          ],
+          "speed_rpm": 1000,
+          "runtime_s": 20
+        },
+        {
+          "start": 832.7818002635104,
+          "end": 844.4678540105106,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 1
+        },
+        {
+          "start": 832.7818002635104,
+          "end": 832.8277634300102,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 844.6534919614078,
+          "end": 850.3540739704094,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "READER",
+            "hettich",
+            "reader",
+            "robot"
+          ],
+          "p": "P5",
+          "src": "HETTICH_POSITION_1",
+          "dst": "READER"
+        },
+        {
+          "start": 850.5397119213067,
+          "end": 860.2743537608067,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 850.5397119213067,
+          "end": 850.5862648043067,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 850.7719027552039,
+          "end": 853.8803355932032,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P5",
+          "read": 1,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 854.0659735441004,
+          "end": 854.1119367106003,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 854.2975746614975,
+          "end": 860.2390726219974,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 860.4247105728946,
+          "end": 860.4712634558946,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 860.4247105728946,
+          "end": 860.561207636395,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L5",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L5"
+        },
+        {
+          "start": 860.7468455872922,
+          "end": 870.527497354793,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P1",
+          "src": "VSPIN_BUCKET_1",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 860.7468455872922,
+          "end": 860.7928087537921,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 870.7131353056902,
+          "end": 877.4152235606889,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "VSPIN_LOADER",
+            "reader",
+            "robot",
+            "vspin"
+          ],
+          "p": "P1",
+          "src": "VSPIN_LOADER",
+          "dst": "READER"
+        },
+        {
+          "start": 877.6008615115861,
+          "end": 877.6474143945861,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 877.8330523454833,
+          "end": 880.9414851834827,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P1",
+          "read": 2,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 881.1271231343799,
+          "end": 881.1730863008797,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 881.358724251777,
+          "end": 887.3002222122768,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 887.485860163174,
+          "end": 887.532413046174,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 887.485860163174,
+          "end": 887.6223572266745,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L1",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L1"
+        },
+        {
+          "start": 887.8079951775717,
+          "end": 897.5886469450725,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P2",
+          "src": "VSPIN_BUCKET_2",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 887.8079951775717,
+          "end": 887.8539583440715,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 897.7742848959697,
+          "end": 904.4763731509684,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "VSPIN_LOADER",
+            "reader",
+            "robot",
+            "vspin"
+          ],
+          "p": "P2",
+          "src": "VSPIN_LOADER",
+          "dst": "READER"
+        },
+        {
+          "start": 904.6620111018656,
+          "end": 904.7085639848656,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 904.8942019357628,
+          "end": 908.0026347737621,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P2",
+          "read": 2,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 908.1882727246593,
+          "end": 908.2342358911592,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 908.4198738420564,
+          "end": 914.3613718025563,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 914.5470097534535,
+          "end": 914.5935626364535,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 914.5470097534535,
+          "end": 914.6835068169539,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L2",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L2"
+        },
+        {
+          "start": 991.8106279826252,
+          "end": 992.104934216125,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L3",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "STX_C1_L3",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 992.2905721670222,
+          "end": 999.7979804630222,
+          "op": "transfer plate",
+          "claims": [
+            "STX_TRANSFER",
+            "VSPIN_LOADER",
+            "robot",
+            "stx",
+            "vspin"
+          ],
+          "p": "P3",
+          "src": "STX_TRANSFER",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 999.9836184139194,
+          "end": 1013.7543263914195,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P3",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_1"
+        },
+        {
+          "start": 1013.9399643423167,
+          "end": 1014.2342705758165,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L4",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "STX_C1_L4",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1014.4199085267137,
+          "end": 1021.9273168227137,
+          "op": "transfer plate",
+          "claims": [
+            "STX_TRANSFER",
+            "VSPIN_LOADER",
+            "robot",
+            "stx",
+            "vspin"
+          ],
+          "p": "P4",
+          "src": "STX_TRANSFER",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1022.1129547736109,
+          "end": 1035.883662751111,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P4",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_2"
+        },
+        {
+          "start": 1036.0693007020081,
+          "end": 1072.7179318850076,
+          "op": "spin balanced buckets",
+          "claims": [
+            "vspin"
+          ],
+          "pair": [
+            "P3",
+            "P4"
+          ],
+          "speed_rpm": 1000,
+          "runtime_s": 20
+        },
+        {
+          "start": 1072.9035698359048,
+          "end": 1082.6842216034056,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P3",
+          "src": "VSPIN_BUCKET_1",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1072.9035698359048,
+          "end": 1072.9495330024047,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1082.8698595543028,
+          "end": 1089.5719478093015,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "VSPIN_LOADER",
+            "reader",
+            "robot",
+            "vspin"
+          ],
+          "p": "P3",
+          "src": "VSPIN_LOADER",
+          "dst": "READER"
+        },
+        {
+          "start": 1089.7575857601987,
+          "end": 1089.8041386431987,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1131.8106279826252,
+          "end": 1134.9190608206245,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P3",
+          "read": 2,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 1135.1046987715217,
+          "end": 1135.1506619380216,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1135.3362998889188,
+          "end": 1141.2777978494187,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1141.463435800316,
+          "end": 1141.509988683316,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1141.463435800316,
+          "end": 1141.5999328638163,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L3",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L3"
+        },
+        {
+          "start": 1141.7855708147135,
+          "end": 1151.5662225822143,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P4",
+          "src": "VSPIN_BUCKET_2",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1141.7855708147135,
+          "end": 1141.8315339812134,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1151.7518605331115,
+          "end": 1158.4539487881102,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "VSPIN_LOADER",
+            "reader",
+            "robot",
+            "vspin"
+          ],
+          "p": "P4",
+          "src": "VSPIN_LOADER",
+          "dst": "READER"
+        },
+        {
+          "start": 1158.6395867390074,
+          "end": 1158.6861396220074,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1167.9851941067154,
+          "end": 1171.0936269447147,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P4",
+          "read": 2,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 1171.279264895612,
+          "end": 1171.3252280621118,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1171.510866013009,
+          "end": 1177.452363973509,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1177.6380019244061,
+          "end": 1177.6845548074061,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1177.6380019244061,
+          "end": 1177.7744989879066,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L4",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L4"
+        },
+        {
+          "start": 1177.9601369388038,
+          "end": 1189.646190685804,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 2
+        },
+        {
+          "start": 1189.8318286367012,
+          "end": 1196.205602233702,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "VSPIN_LOADER",
+            "hettich",
+            "robot",
+            "vspin"
+          ],
+          "p": "CW",
+          "src": "HETTICH_POSITION_2",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1196.3912401845992,
+          "end": 1206.1258820240992,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 1196.3912401845992,
+          "end": 1210.1619481620992,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "CW",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_2"
+        },
+        {
+          "start": 1270.957540706101,
+          "end": 1271.251846939601,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L5",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "STX_C1_L5",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1271.4374848904981,
+          "end": 1278.9448931864981,
+          "op": "transfer plate",
+          "claims": [
+            "STX_TRANSFER",
+            "VSPIN_LOADER",
+            "robot",
+            "stx",
+            "vspin"
+          ],
+          "p": "P5",
+          "src": "STX_TRANSFER",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1279.1305311373953,
+          "end": 1292.9012391148954,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P5",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_1"
+        },
+        {
+          "start": 1293.0868770657926,
+          "end": 1329.735508248792,
+          "op": "spin balanced buckets",
+          "claims": [
+            "vspin"
+          ],
+          "pair": [
+            "P5",
+            "CW"
+          ],
+          "speed_rpm": 1000,
+          "runtime_s": 20
+        },
+        {
+          "start": 1329.9211461996892,
+          "end": 1339.70179796719,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "CW",
+          "src": "VSPIN_BUCKET_2",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1339.8874359180872,
+          "end": 1346.0235135390876,
+          "op": "transfer plate",
+          "claims": [
+            "IN_1",
+            "VSPIN_LOADER",
+            "robot",
+            "vspin"
+          ],
+          "p": "CW",
+          "src": "VSPIN_LOADER",
+          "dst": "IN_1"
+        },
+        {
+          "start": 1346.2091514899848,
+          "end": 1355.9898032574856,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P5",
+          "src": "VSPIN_BUCKET_1",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1346.2091514899848,
+          "end": 1346.2551146564847,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1356.1754412083828,
+          "end": 1362.8775294633815,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "VSPIN_LOADER",
+            "reader",
+            "robot",
+            "vspin"
+          ],
+          "p": "P5",
+          "src": "VSPIN_LOADER",
+          "dst": "READER"
+        },
+        {
+          "start": 1363.0631674142787,
+          "end": 1363.1097202972787,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1410.957540706101,
+          "end": 1414.0659735441004,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P5",
+          "read": 2,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 1414.2516114949976,
+          "end": 1414.2975746614975,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1414.4832126123947,
+          "end": 1420.4247105728946,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1420.6103485237918,
+          "end": 1420.6569014067918,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1420.6103485237918,
+          "end": 1420.7468455872922,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L5",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L5"
+        }
+      ]
+    },
+    "bound": {
+      "validation": {
+        "makespan_s": 1491.866,
+        "moves": 65,
+        "wells_per_read": 96,
+        "reads": {
+          "P1": {
+            "1": 312.677,
+            "2": 878.643
+          },
+          "P2": {
+            "1": 355.598,
+            "2": 952.131
+          },
+          "P3": {
+            "1": 606.995,
+            "2": 1167.696
+          },
+          "P4": {
+            "1": 649.917,
+            "2": 1210.618
+          },
+          "P5": {
+            "1": 917.383,
+            "2": 1478.085
+          }
+        },
+        "second_intervals_s": {
+          "P1": 565.967,
+          "P2": 596.533,
+          "P3": 560.702,
+          "P4": 560.702,
+          "P5": 560.702
+        },
+        "min_early_slack_s": 20.701999999999998,
+        "min_late_slack_s": 63.466999999999985,
+        "min_first_read_deadline_slack_s": 232.1203395933935,
+        "final_locations": {
+          "P1": "STX_C1_L1",
+          "P2": "STX_C1_L2",
+          "P3": "STX_C1_L3",
+          "P4": "STX_C1_L4",
+          "P5": "STX_C1_L5",
+          "CW": "IN_1"
+        }
+      },
+      "trace": [
+        {
+          "start": 0,
+          "end": 0.998990051999499,
+          "op": "prewarm and observe temperature",
+          "claims": [
+            "hettich"
+          ],
+          "target_c": 37.0,
+          "required_observed_min_c": 36.5
+        },
+        {
+          "start": 1.7006752422003046,
+          "end": 1.7557439202009846,
+          "op": "initialize incubator",
+          "claims": [
+            "stx"
+          ]
+        },
+        {
+          "start": 2.4574291104017902,
+          "end": 2.494375934402342,
+          "op": "set CO2",
+          "claims": [
+            "stx"
+          ],
+          "target_percent": 5.0
+        },
+        {
+          "start": 3.1960611246031476,
+          "end": 6.5746982346026925,
+          "op": "initialize centrifuge and Access2",
+          "claims": [
+            "vspin"
+          ]
+        },
+        {
+          "start": 7.276383424803498,
+          "end": 10.002688487804335,
+          "op": "home rotor",
+          "claims": [
+            "vspin"
+          ]
+        },
+        {
+          "start": 10.70437367800514,
+          "end": 11.125630465005088,
+          "op": "home PF400",
+          "claims": [
+            "robot"
+          ]
+        },
+        {
+          "start": 11.827315655205894,
+          "end": 17.251158535205832,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L1",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "STX_C1_L1",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 11.827315655205894,
+          "end": 25.611420908206128,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 1
+        },
+        {
+          "start": 26.313106098406934,
+          "end": 34.473883996406585,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "STX_TRANSFER",
+            "hettich",
+            "robot",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "STX_TRANSFER",
+          "dst": "HETTICH_POSITION_1"
+        },
+        {
+          "start": 35.17556918660739,
+          "end": 45.184936120607745,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 45.88662131080855,
+          "end": 51.31046419080849,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L2",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "STX_C1_L2",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 45.88662131080855,
+          "end": 59.670726563808785,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 2
+        },
+        {
+          "start": 60.37241175400959,
+          "end": 68.53318965200924,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "STX_TRANSFER",
+            "hettich",
+            "robot",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "STX_TRANSFER",
+          "dst": "HETTICH_POSITION_2"
+        },
+        {
+          "start": 69.23487484221005,
+          "end": 79.2442417762104,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 79.9459269664112,
+          "end": 80.9449170184107,
+          "op": "prewarm and observe temperature",
+          "claims": [
+            "hettich"
+          ],
+          "target_c": 37.0,
+          "required_observed_min_c": 36.5
+        },
+        {
+          "start": 81.64660220861151,
+          "end": 287.7188056396117,
+          "op": "configure and spin to standstill",
+          "claims": [
+            "hettich"
+          ],
+          "pair": [
+            "P1",
+            "P2"
+          ],
+          "target_rcf": 300,
+          "target_speed": 1600,
+          "runtime_s": 60,
+          "time_at_speed": true,
+          "rcf_mode": true,
+          "ramp": 9,
+          "brake": 9,
+          "brake_cutoff_speed": 50
+        },
+        {
+          "start": 288.4204908298125,
+          "end": 302.2045960828127,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 1
+        },
+        {
+          "start": 288.4204908298125,
+          "end": 293.8443337098124,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L3",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "STX_C1_L3",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 288.4204908298125,
+          "end": 288.4767002878125,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 302.9062812730135,
+          "end": 311.06705917101317,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "READER",
+            "hettich",
+            "reader",
+            "robot"
+          ],
+          "p": "P1",
+          "src": "HETTICH_POSITION_1",
+          "dst": "READER"
+        },
+        {
+          "start": 311.768744361214,
+          "end": 319.9295222592136,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "STX_TRANSFER",
+            "hettich",
+            "robot",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "STX_TRANSFER",
+          "dst": "HETTICH_POSITION_1"
+        },
+        {
+          "start": 311.768744361214,
+          "end": 311.97501211221424,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 312.67669730241505,
+          "end": 315.8167843074152,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P1",
+          "read": 1,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 316.518469497616,
+          "end": 316.57467895561604,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 320.63120744941443,
+          "end": 330.6405743834148,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 320.63120744941443,
+          "end": 328.7919853474141,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 329.4936705376149,
+          "end": 329.69993828861516,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 329.4936705376149,
+          "end": 329.8132053346162,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L1",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L1"
+        },
+        {
+          "start": 331.3422595736156,
+          "end": 345.1263648266158,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 2
+        },
+        {
+          "start": 331.3422595736156,
+          "end": 336.76610245361553,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L4",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "STX_C1_L4",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 331.3422595736156,
+          "end": 331.3984690316156,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 345.82805001681663,
+          "end": 353.9888279148163,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "READER",
+            "hettich",
+            "reader",
+            "robot"
+          ],
+          "p": "P2",
+          "src": "HETTICH_POSITION_2",
+          "dst": "READER"
+        },
+        {
+          "start": 354.6905131050171,
+          "end": 362.85129100301674,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "STX_TRANSFER",
+            "hettich",
+            "robot",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "STX_TRANSFER",
+          "dst": "HETTICH_POSITION_2"
+        },
+        {
+          "start": 354.6905131050171,
+          "end": 354.89678085601736,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 355.59846604621816,
+          "end": 358.73855305121833,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P2",
+          "read": 1,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 359.44023824141914,
+          "end": 359.49644769941915,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 363.55297619321755,
+          "end": 373.5623431272179,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 363.55297619321755,
+          "end": 371.7137540912172,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 372.415439281418,
+          "end": 372.62170703241827,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 372.415439281418,
+          "end": 372.7349740784193,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L2",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L2"
+        },
+        {
+          "start": 374.2640283174187,
+          "end": 375.2630183694182,
+          "op": "prewarm and observe temperature",
+          "claims": [
+            "hettich"
+          ],
+          "target_c": 37.0,
+          "required_observed_min_c": 36.5
+        },
+        {
+          "start": 375.964703559619,
+          "end": 582.0369069906192,
+          "op": "configure and spin to standstill",
+          "claims": [
+            "hettich"
+          ],
+          "pair": [
+            "P3",
+            "P4"
+          ],
+          "target_rcf": 300,
+          "target_speed": 1600,
+          "runtime_s": 60,
+          "time_at_speed": true,
+          "rcf_mode": true,
+          "ramp": 9,
+          "brake": 9,
+          "brake_cutoff_speed": 50
+        },
+        {
+          "start": 582.73859218082,
+          "end": 596.5226974338202,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 1
+        },
+        {
+          "start": 582.73859218082,
+          "end": 588.1624350608199,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L5",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "STX_C1_L5",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 582.73859218082,
+          "end": 582.79480163882,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 597.224382624021,
+          "end": 605.3851605220207,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "READER",
+            "hettich",
+            "reader",
+            "robot"
+          ],
+          "p": "P3",
+          "src": "HETTICH_POSITION_1",
+          "dst": "READER"
+        },
+        {
+          "start": 606.0868457122215,
+          "end": 614.2476236102211,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "STX_TRANSFER",
+            "hettich",
+            "robot",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "STX_TRANSFER",
+          "dst": "HETTICH_POSITION_1"
+        },
+        {
+          "start": 606.0868457122215,
+          "end": 606.2931134632217,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 606.9947986534225,
+          "end": 610.1348856584227,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P3",
+          "read": 1,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 610.8365708486235,
+          "end": 610.8927803066235,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 614.9493088004219,
+          "end": 624.9586757344223,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 614.9493088004219,
+          "end": 623.1100866984216,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 623.8117718886224,
+          "end": 624.0180396396227,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 623.8117718886224,
+          "end": 624.1313066856237,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L3",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L3"
+        },
+        {
+          "start": 625.6603609246231,
+          "end": 639.4444661776233,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 2
+        },
+        {
+          "start": 625.6603609246231,
+          "end": 625.7165703826231,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 640.1461513678241,
+          "end": 648.3069292658238,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "READER",
+            "hettich",
+            "reader",
+            "robot"
+          ],
+          "p": "P4",
+          "src": "HETTICH_POSITION_2",
+          "dst": "READER"
+        },
+        {
+          "start": 649.0086144560246,
+          "end": 657.1693923540242,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "IN_1",
+            "hettich",
+            "robot"
+          ],
+          "p": "CW",
+          "src": "IN_1",
+          "dst": "HETTICH_POSITION_2"
+        },
+        {
+          "start": 649.0086144560246,
+          "end": 649.2148822070249,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 649.9165673972257,
+          "end": 653.0566544022258,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P4",
+          "read": 1,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 653.7583395924266,
+          "end": 653.8145490504266,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 657.871077544225,
+          "end": 667.8804444782254,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 657.871077544225,
+          "end": 666.0318554422247,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 666.7335406324255,
+          "end": 666.9398083834258,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 666.7335406324255,
+          "end": 667.0530754294268,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L4",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L4"
+        },
+        {
+          "start": 668.5821296684262,
+          "end": 669.5811197204257,
+          "op": "prewarm and observe temperature",
+          "claims": [
+            "hettich"
+          ],
+          "target_c": 37.0,
+          "required_observed_min_c": 36.5
+        },
+        {
+          "start": 670.2828049106265,
+          "end": 876.3550083416267,
+          "op": "configure and spin to standstill",
+          "claims": [
+            "hettich"
+          ],
+          "pair": [
+            "P5",
+            "CW"
+          ],
+          "target_rcf": 300,
+          "target_speed": 1600,
+          "runtime_s": 60,
+          "time_at_speed": true,
+          "rcf_mode": true,
+          "ramp": 9,
+          "brake": 9,
+          "brake_cutoff_speed": 50
+        },
+        {
+          "start": 733.3783824926159,
+          "end": 738.8022253726158,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L1",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "STX_C1_L1",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 739.5039105628166,
+          "end": 747.6646884608163,
+          "op": "transfer plate",
+          "claims": [
+            "STX_TRANSFER",
+            "VSPIN_LOADER",
+            "robot",
+            "stx",
+            "vspin"
+          ],
+          "p": "P1",
+          "src": "STX_TRANSFER",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 748.366373651017,
+          "end": 762.1792361440166,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P1",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_1"
+        },
+        {
+          "start": 762.8809213342174,
+          "end": 768.3047642142174,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L2",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "STX_C1_L2",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 769.0064494044182,
+          "end": 777.1672273024178,
+          "op": "transfer plate",
+          "claims": [
+            "STX_TRANSFER",
+            "VSPIN_LOADER",
+            "robot",
+            "stx",
+            "vspin"
+          ],
+          "p": "P2",
+          "src": "STX_TRANSFER",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 777.8689124926186,
+          "end": 791.6817749856182,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P2",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_2"
+        },
+        {
+          "start": 792.383460175819,
+          "end": 829.036244304818,
+          "op": "spin balanced buckets",
+          "claims": [
+            "vspin"
+          ],
+          "pair": [
+            "P1",
+            "P2"
+          ],
+          "speed_rpm": 1000,
+          "runtime_s": 20
+        },
+        {
+          "start": 858.3783824926159,
+          "end": 868.1713448246155,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P1",
+          "src": "VSPIN_BUCKET_1",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 858.3783824926159,
+          "end": 858.4345919506159,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 868.8730300148163,
+          "end": 877.033807912816,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "VSPIN_LOADER",
+            "reader",
+            "robot",
+            "vspin"
+          ],
+          "p": "P1",
+          "src": "VSPIN_LOADER",
+          "dst": "READER"
+        },
+        {
+          "start": 877.7354931030168,
+          "end": 877.941760854017,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 878.6434460442179,
+          "end": 881.783533049218,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P1",
+          "read": 2,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 882.4852182394188,
+          "end": 882.5414276974188,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 883.2431128876196,
+          "end": 891.4038907856193,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 892.1055759758201,
+          "end": 892.3118437268204,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 892.1055759758201,
+          "end": 892.4251107728214,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L1",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L1"
+        },
+        {
+          "start": 893.1267959630222,
+          "end": 906.9109012160225,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 1
+        },
+        {
+          "start": 893.1267959630222,
+          "end": 893.1830054210222,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 907.6125864062233,
+          "end": 915.7733643042229,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "READER",
+            "hettich",
+            "reader",
+            "robot"
+          ],
+          "p": "P5",
+          "src": "HETTICH_POSITION_1",
+          "dst": "READER"
+        },
+        {
+          "start": 916.4750494944237,
+          "end": 926.4844164284241,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 916.4750494944237,
+          "end": 916.681317245424,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 917.3830024356248,
+          "end": 920.523089440625,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P5",
+          "read": 1,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 921.2247746308258,
+          "end": 921.2809840888258,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 921.9826692790266,
+          "end": 930.1434471770262,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 930.845132367227,
+          "end": 931.0514001182273,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 930.845132367227,
+          "end": 931.1646671642284,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L5",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L5"
+        },
+        {
+          "start": 931.8663523544292,
+          "end": 941.6593146864288,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P2",
+          "src": "VSPIN_BUCKET_2",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 931.8663523544292,
+          "end": 931.9225618124292,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 942.3609998766296,
+          "end": 950.5217777746293,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "VSPIN_LOADER",
+            "reader",
+            "robot",
+            "vspin"
+          ],
+          "p": "P2",
+          "src": "VSPIN_LOADER",
+          "dst": "READER"
+        },
+        {
+          "start": 951.2234629648301,
+          "end": 951.4297307158304,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 952.1314159060312,
+          "end": 955.2715029110313,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P2",
+          "read": 2,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 955.9731881012322,
+          "end": 956.0293975592322,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 956.731082749433,
+          "end": 964.8918606474326,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 965.5935458376334,
+          "end": 965.7998135886337,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 965.5935458376334,
+          "end": 965.9130806346348,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L2",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L2"
+        },
+        {
+          "start": 1027.6964838436234,
+          "end": 1033.1203267236233,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L3",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "STX_C1_L3",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1033.822011913824,
+          "end": 1041.9827898118237,
+          "op": "transfer plate",
+          "claims": [
+            "STX_TRANSFER",
+            "VSPIN_LOADER",
+            "robot",
+            "stx",
+            "vspin"
+          ],
+          "p": "P3",
+          "src": "STX_TRANSFER",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1042.6844750020246,
+          "end": 1056.497337495024,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P3",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_1"
+        },
+        {
+          "start": 1057.199022685225,
+          "end": 1062.6228655652249,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L4",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "STX_C1_L4",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1063.3245507554257,
+          "end": 1071.4853286534253,
+          "op": "transfer plate",
+          "claims": [
+            "STX_TRANSFER",
+            "VSPIN_LOADER",
+            "robot",
+            "stx",
+            "vspin"
+          ],
+          "p": "P4",
+          "src": "STX_TRANSFER",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1072.1870138436261,
+          "end": 1085.9998763366257,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P4",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_2"
+        },
+        {
+          "start": 1086.7015615268265,
+          "end": 1123.3543456558255,
+          "op": "spin balanced buckets",
+          "claims": [
+            "vspin"
+          ],
+          "pair": [
+            "P3",
+            "P4"
+          ],
+          "speed_rpm": 1000,
+          "runtime_s": 20
+        },
+        {
+          "start": 1124.0560308460263,
+          "end": 1133.848993178026,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P3",
+          "src": "VSPIN_BUCKET_1",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1124.0560308460263,
+          "end": 1124.1122403040263,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1134.5506783682267,
+          "end": 1142.7114562662264,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "VSPIN_LOADER",
+            "reader",
+            "robot",
+            "vspin"
+          ],
+          "p": "P3",
+          "src": "VSPIN_LOADER",
+          "dst": "READER"
+        },
+        {
+          "start": 1143.4131414564272,
+          "end": 1143.6194092074275,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1167.6964838436234,
+          "end": 1170.8365708486235,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P3",
+          "read": 2,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 1171.5382560388243,
+          "end": 1171.5944654968243,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1172.2961506870251,
+          "end": 1180.4569285850248,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1181.1586137752256,
+          "end": 1181.3648815262259,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1181.1586137752256,
+          "end": 1181.478148572227,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L3",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L3"
+        },
+        {
+          "start": 1182.1798337624277,
+          "end": 1191.9727960944274,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P4",
+          "src": "VSPIN_BUCKET_2",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1182.1798337624277,
+          "end": 1182.2360432204277,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1192.6744812846282,
+          "end": 1200.8352591826279,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "VSPIN_LOADER",
+            "reader",
+            "robot",
+            "vspin"
+          ],
+          "p": "P4",
+          "src": "VSPIN_LOADER",
+          "dst": "READER"
+        },
+        {
+          "start": 1201.5369443728287,
+          "end": 1201.743212123829,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1210.6182525874265,
+          "end": 1213.7583395924266,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P4",
+          "read": 2,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 1214.4600247826274,
+          "end": 1214.5162342406275,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1215.2179194308283,
+          "end": 1223.378697328828,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1224.0803825190287,
+          "end": 1224.286650270029,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1224.0803825190287,
+          "end": 1224.39991731603,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L4",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L4"
+        },
+        {
+          "start": 1225.1016025062308,
+          "end": 1238.885707759231,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 2
+        },
+        {
+          "start": 1239.587392949432,
+          "end": 1247.7481708474315,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "VSPIN_LOADER",
+            "hettich",
+            "robot",
+            "vspin"
+          ],
+          "p": "CW",
+          "src": "HETTICH_POSITION_2",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1248.4498560376323,
+          "end": 1258.4592229716327,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 1248.4498560376323,
+          "end": 1262.262718530632,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "CW",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_2"
+        },
+        {
+          "start": 1338.0846876258256,
+          "end": 1343.5085305058255,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L5",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "STX_C1_L5",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1344.2102156960264,
+          "end": 1352.370993594026,
+          "op": "transfer plate",
+          "claims": [
+            "STX_TRANSFER",
+            "VSPIN_LOADER",
+            "robot",
+            "stx",
+            "vspin"
+          ],
+          "p": "P5",
+          "src": "STX_TRANSFER",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1353.0726787842268,
+          "end": 1366.8855412772264,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P5",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_1"
+        },
+        {
+          "start": 1367.5872264674272,
+          "end": 1404.2400105964261,
+          "op": "spin balanced buckets",
+          "claims": [
+            "vspin"
+          ],
+          "pair": [
+            "P5",
+            "CW"
+          ],
+          "speed_rpm": 1000,
+          "runtime_s": 20
+        },
+        {
+          "start": 1404.941695786627,
+          "end": 1414.7346581186266,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "CW",
+          "src": "VSPIN_BUCKET_2",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1415.4363433088274,
+          "end": 1423.597121206827,
+          "op": "transfer plate",
+          "claims": [
+            "IN_1",
+            "VSPIN_LOADER",
+            "robot",
+            "vspin"
+          ],
+          "p": "CW",
+          "src": "VSPIN_LOADER",
+          "dst": "IN_1"
+        },
+        {
+          "start": 1424.2988063970279,
+          "end": 1434.0917687290275,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P5",
+          "src": "VSPIN_BUCKET_1",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1424.2988063970279,
+          "end": 1424.355015855028,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1434.7934539192283,
+          "end": 1442.954231817228,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "VSPIN_LOADER",
+            "reader",
+            "robot",
+            "vspin"
+          ],
+          "p": "P5",
+          "src": "VSPIN_LOADER",
+          "dst": "READER"
+        },
+        {
+          "start": 1443.6559170074288,
+          "end": 1443.862184758429,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1478.0846876258256,
+          "end": 1481.2247746308258,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P5",
+          "read": 2,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 1481.9264598210266,
+          "end": 1481.9826692790266,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1482.6843544692274,
+          "end": 1490.845132367227,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1491.5468175574279,
+          "end": 1491.7530853084281,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1491.5468175574279,
+          "end": 1491.8663523544292,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L5",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L5"
+        }
+      ]
+    },
+    "stress": {
+      "validation": {
+        "makespan_s": 1610.261,
+        "moves": 65,
+        "wells_per_read": 96,
+        "reads": {
+          "P1": {
+            "1": 359.752,
+            "2": 930.534
+          },
+          "P2": {
+            "1": 410.704,
+            "2": 981.487
+          },
+          "P3": {
+            "1": 692.839,
+            "2": 1253.541
+          },
+          "P4": {
+            "1": 743.792,
+            "2": 1304.494
+          },
+          "P5": {
+            "1": 1030.61,
+            "2": 1591.311
+          }
+        },
+        "second_intervals_s": {
+          "P1": 570.783,
+          "P2": 570.783,
+          "P3": 560.702,
+          "P4": 560.702,
+          "P5": 560.702
+        },
+        "min_early_slack_s": 20.701999999999998,
+        "min_late_slack_s": 89.21699999999998,
+        "min_first_read_deadline_slack_s": 218.873996177592,
+        "final_locations": {
+          "P1": "STX_C1_L1",
+          "P2": "STX_C1_L2",
+          "P3": "STX_C1_L3",
+          "P4": "STX_C1_L4",
+          "P5": "STX_C1_L5",
+          "CW": "IN_1"
+        }
+      },
+      "trace": [
+        {
+          "start": 0,
+          "end": 2.098889057199449,
+          "op": "prewarm and observe temperature",
+          "claims": [
+            "hettich"
+          ],
+          "target_c": 37.0,
+          "required_observed_min_c": 36.5
+        },
+        {
+          "start": 2.8005742474002546,
+          "end": 3.861149793201003,
+          "op": "initialize incubator",
+          "claims": [
+            "stx"
+          ]
+        },
+        {
+          "start": 4.5628349834018085,
+          "end": 5.603476489802415,
+          "op": "set CO2",
+          "claims": [
+            "stx"
+          ],
+          "target_percent": 5.0
+        },
+        {
+          "start": 6.305161680003221,
+          "end": 11.02166250100272,
+          "op": "initialize centrifuge and Access2",
+          "claims": [
+            "vspin"
+          ]
+        },
+        {
+          "start": 11.723347691203525,
+          "end": 15.722283260504446,
+          "op": "home rotor",
+          "claims": [
+            "vspin"
+          ]
+        },
+        {
+          "start": 16.423968450705253,
+          "end": 17.887350916405197,
+          "op": "home PF400",
+          "claims": [
+            "robot"
+          ]
+        },
+        {
+          "start": 18.589036106606002,
+          "end": 25.555263274605934,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L1",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "STX_C1_L1",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 18.589036106606002,
+          "end": 34.75155188490626,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 1
+        },
+        {
+          "start": 35.45323707510707,
+          "end": 45.43009276290668,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "STX_TRANSFER",
+            "hettich",
+            "robot",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "STX_TRANSFER",
+          "dst": "HETTICH_POSITION_1"
+        },
+        {
+          "start": 46.13177795310749,
+          "end": 58.14208158050788,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 58.84376677070868,
+          "end": 65.80999393870862,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L2",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "STX_C1_L2",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 58.84376677070868,
+          "end": 75.00628254900894,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 2
+        },
+        {
+          "start": 75.70796773920975,
+          "end": 85.68482342700936,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "STX_TRANSFER",
+            "hettich",
+            "robot",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "STX_TRANSFER",
+          "dst": "HETTICH_POSITION_2"
+        },
+        {
+          "start": 86.38650861721017,
+          "end": 98.39681224461056,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 99.09849743481136,
+          "end": 101.1973864920108,
+          "op": "prewarm and observe temperature",
+          "claims": [
+            "hettich"
+          ],
+          "target_c": 37.0,
+          "required_observed_min_c": 36.5
+        },
+        {
+          "start": 101.89907168221161,
+          "end": 329.5784954563118,
+          "op": "configure and spin to standstill",
+          "claims": [
+            "hettich"
+          ],
+          "pair": [
+            "P1",
+            "P2"
+          ],
+          "target_rcf": 300,
+          "target_speed": 1600,
+          "runtime_s": 60,
+          "time_at_speed": true,
+          "rcf_mode": true,
+          "ramp": 9,
+          "brake": 9,
+          "brake_cutoff_speed": 50
+        },
+        {
+          "start": 330.28018064651263,
+          "end": 346.4426964248129,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 1
+        },
+        {
+          "start": 330.28018064651263,
+          "end": 337.24640781451257,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L3",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "STX_C1_L3",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 330.28018064651263,
+          "end": 331.34201105031264,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 347.1443816150137,
+          "end": 357.1212373028133,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "READER",
+            "hettich",
+            "reader",
+            "robot"
+          ],
+          "p": "P1",
+          "src": "HETTICH_POSITION_1",
+          "dst": "READER"
+        },
+        {
+          "start": 357.8229224930141,
+          "end": 367.79977818081375,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "STX_TRANSFER",
+            "hettich",
+            "robot",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "STX_TRANSFER",
+          "dst": "HETTICH_POSITION_1"
+        },
+        {
+          "start": 357.8229224930141,
+          "end": 359.0498170191144,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 359.7515022093152,
+          "end": 364.2055979148154,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P1",
+          "read": 1,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 364.90728310501623,
+          "end": 365.96911350881624,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 368.50146337101455,
+          "end": 380.51176699841494,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 368.50146337101455,
+          "end": 378.4783190588142,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 379.180004249015,
+          "end": 380.4068987751153,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 379.180004249015,
+          "end": 380.53149252571643,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L1",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L1"
+        },
+        {
+          "start": 381.23317771591724,
+          "end": 397.3956934942175,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 2
+        },
+        {
+          "start": 381.23317771591724,
+          "end": 388.19940488391717,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L4",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "STX_C1_L4",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 381.23317771591724,
+          "end": 382.29500811971724,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 398.0973786844183,
+          "end": 408.0742343722179,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "READER",
+            "hettich",
+            "reader",
+            "robot"
+          ],
+          "p": "P2",
+          "src": "HETTICH_POSITION_2",
+          "dst": "READER"
+        },
+        {
+          "start": 408.7759195624187,
+          "end": 418.75277525021835,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "STX_TRANSFER",
+            "hettich",
+            "robot",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "STX_TRANSFER",
+          "dst": "HETTICH_POSITION_2"
+        },
+        {
+          "start": 408.7759195624187,
+          "end": 410.002814088519,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 410.7044992787198,
+          "end": 415.15859498422003,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P2",
+          "read": 1,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 415.86028017442084,
+          "end": 416.92211057822084,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 419.45446044041915,
+          "end": 431.46476406781954,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 419.45446044041915,
+          "end": 429.4313161282188,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 430.1330013184196,
+          "end": 431.3598958445199,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 430.1330013184196,
+          "end": 431.48448959512103,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L2",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L2"
+        },
+        {
+          "start": 432.18617478532184,
+          "end": 434.2850638425213,
+          "op": "prewarm and observe temperature",
+          "claims": [
+            "hettich"
+          ],
+          "target_c": 37.0,
+          "required_observed_min_c": 36.5
+        },
+        {
+          "start": 434.9867490327221,
+          "end": 662.6661728068223,
+          "op": "configure and spin to standstill",
+          "claims": [
+            "hettich"
+          ],
+          "pair": [
+            "P3",
+            "P4"
+          ],
+          "target_rcf": 300,
+          "target_speed": 1600,
+          "runtime_s": 60,
+          "time_at_speed": true,
+          "rcf_mode": true,
+          "ramp": 9,
+          "brake": 9,
+          "brake_cutoff_speed": 50
+        },
+        {
+          "start": 663.3678579970231,
+          "end": 679.5303737753234,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 1
+        },
+        {
+          "start": 663.3678579970231,
+          "end": 670.334085165023,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L5",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "STX_C1_L5",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 663.3678579970231,
+          "end": 664.4296884008231,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 680.2320589655242,
+          "end": 690.2089146533237,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "READER",
+            "hettich",
+            "reader",
+            "robot"
+          ],
+          "p": "P3",
+          "src": "HETTICH_POSITION_1",
+          "dst": "READER"
+        },
+        {
+          "start": 690.9105998435246,
+          "end": 700.8874555313241,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "STX_TRANSFER",
+            "hettich",
+            "robot",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "STX_TRANSFER",
+          "dst": "HETTICH_POSITION_1"
+        },
+        {
+          "start": 690.9105998435246,
+          "end": 692.1374943696248,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 692.8391795598257,
+          "end": 697.2932752653259,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P3",
+          "read": 1,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 697.9949604555267,
+          "end": 699.0567908593267,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 701.5891407215249,
+          "end": 713.5994443489253,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 701.5891407215249,
+          "end": 711.5659964093245,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 712.2676815995253,
+          "end": 713.4945761256256,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 712.2676815995253,
+          "end": 713.6191698762268,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L3",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L3"
+        },
+        {
+          "start": 714.3208550664276,
+          "end": 730.4833708447279,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 2
+        },
+        {
+          "start": 714.3208550664276,
+          "end": 715.3826854702277,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 731.1850560349287,
+          "end": 741.1619117227283,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "READER",
+            "hettich",
+            "reader",
+            "robot"
+          ],
+          "p": "P4",
+          "src": "HETTICH_POSITION_2",
+          "dst": "READER"
+        },
+        {
+          "start": 741.8635969129291,
+          "end": 751.8404526007287,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "IN_1",
+            "hettich",
+            "robot"
+          ],
+          "p": "CW",
+          "src": "IN_1",
+          "dst": "HETTICH_POSITION_2"
+        },
+        {
+          "start": 741.8635969129291,
+          "end": 743.0904914390294,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 743.7921766292302,
+          "end": 748.2462723347304,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P4",
+          "read": 1,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 748.9479575249312,
+          "end": 750.0097879287313,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 752.5421377909295,
+          "end": 764.5524414183299,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 752.5421377909295,
+          "end": 762.518993478729,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 763.2206786689298,
+          "end": 764.4475731950301,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 763.2206786689298,
+          "end": 764.5721669456314,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L4",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L4"
+        },
+        {
+          "start": 765.2738521358322,
+          "end": 767.3727411930316,
+          "op": "prewarm and observe temperature",
+          "claims": [
+            "hettich"
+          ],
+          "target_c": 37.0,
+          "required_observed_min_c": 36.5
+        },
+        {
+          "start": 768.0744263832324,
+          "end": 995.7538501573326,
+          "op": "configure and spin to standstill",
+          "claims": [
+            "hettich"
+          ],
+          "pair": [
+            "P5",
+            "CW"
+          ],
+          "target_rcf": 300,
+          "target_speed": 1600,
+          "runtime_s": 60,
+          "time_at_speed": true,
+          "rcf_mode": true,
+          "ramp": 9,
+          "brake": 9,
+          "brake_cutoff_speed": 50
+        },
+        {
+          "start": 780.4531873995161,
+          "end": 787.419414567516,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L1",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "STX_C1_L1",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 788.1210997577168,
+          "end": 798.0979554455164,
+          "op": "transfer plate",
+          "claims": [
+            "STX_TRANSFER",
+            "VSPIN_LOADER",
+            "robot",
+            "stx",
+            "vspin"
+          ],
+          "p": "P1",
+          "src": "STX_TRANSFER",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 798.7996406357172,
+          "end": 814.9937893780167,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P1",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_1"
+        },
+        {
+          "start": 815.6954745682175,
+          "end": 822.6617017362174,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L2",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "STX_C1_L2",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 823.3633869264182,
+          "end": 833.3402426142178,
+          "op": "transfer plate",
+          "claims": [
+            "STX_TRANSFER",
+            "VSPIN_LOADER",
+            "robot",
+            "stx",
+            "vspin"
+          ],
+          "p": "P2",
+          "src": "STX_TRANSFER",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 834.0419278044186,
+          "end": 850.2360765467181,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P2",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_2"
+        },
+        {
+          "start": 850.9377617369189,
+          "end": 892.2558242788177,
+          "op": "spin balanced buckets",
+          "claims": [
+            "vspin"
+          ],
+          "pair": [
+            "P1",
+            "P2"
+          ],
+          "speed_rpm": 1000,
+          "runtime_s": 20
+        },
+        {
+          "start": 905.4531873995161,
+          "end": 917.2254459647157,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P1",
+          "src": "VSPIN_BUCKET_1",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 905.4531873995161,
+          "end": 906.5150178033161,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 917.9271311549165,
+          "end": 927.9039868427161,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "VSPIN_LOADER",
+            "reader",
+            "robot",
+            "vspin"
+          ],
+          "p": "P1",
+          "src": "VSPIN_LOADER",
+          "dst": "READER"
+        },
+        {
+          "start": 928.6056720329169,
+          "end": 929.8325665590172,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 930.534251749218,
+          "end": 934.9883474547182,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P1",
+          "read": 2,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 935.690032644919,
+          "end": 936.7518630487191,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 937.4535482389199,
+          "end": 947.4304039267195,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 948.1320891169203,
+          "end": 949.3589836430206,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 948.1320891169203,
+          "end": 949.4835773936218,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L1",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P1",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L1"
+        },
+        {
+          "start": 956.4061844689206,
+          "end": 968.1784430341203,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P2",
+          "src": "VSPIN_BUCKET_2",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 956.4061844689206,
+          "end": 957.4680148727207,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 968.8801282243211,
+          "end": 978.8569839121207,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "VSPIN_LOADER",
+            "reader",
+            "robot",
+            "vspin"
+          ],
+          "p": "P2",
+          "src": "VSPIN_LOADER",
+          "dst": "READER"
+        },
+        {
+          "start": 979.5586691023215,
+          "end": 980.7855636284218,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 981.4872488186226,
+          "end": 985.9413445241228,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P2",
+          "read": 2,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 986.6430297143236,
+          "end": 987.7048601181236,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 988.4065453083244,
+          "end": 998.383400996124,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 999.0850861863248,
+          "end": 1000.3119807124251,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 999.0850861863248,
+          "end": 1000.4365744630263,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L2",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P2",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L2"
+        },
+        {
+          "start": 1001.1382596532271,
+          "end": 1017.3007754315274,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 1
+        },
+        {
+          "start": 1001.1382596532271,
+          "end": 1002.2000900570272,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1018.0024606217282,
+          "end": 1027.9793163095278,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_1",
+            "READER",
+            "hettich",
+            "reader",
+            "robot"
+          ],
+          "p": "P5",
+          "src": "HETTICH_POSITION_1",
+          "dst": "READER"
+        },
+        {
+          "start": 1028.6810014997286,
+          "end": 1040.691305127129,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 1028.6810014997286,
+          "end": 1029.907896025829,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1030.6095812160297,
+          "end": 1035.0636769215298,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P5",
+          "read": 1,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 1035.7653621117306,
+          "end": 1036.8271925155307,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1037.5288777057315,
+          "end": 1047.505733393531,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1048.2074185837319,
+          "end": 1049.4343131098321,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1048.2074185837319,
+          "end": 1049.5589068604334,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L5",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L5"
+        },
+        {
+          "start": 1113.5408647500265,
+          "end": 1120.5070919180264,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L3",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "STX_C1_L3",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1121.2087771082272,
+          "end": 1131.1856327960268,
+          "op": "transfer plate",
+          "claims": [
+            "STX_TRANSFER",
+            "VSPIN_LOADER",
+            "robot",
+            "stx",
+            "vspin"
+          ],
+          "p": "P3",
+          "src": "STX_TRANSFER",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1131.8873179862276,
+          "end": 1148.0814667285272,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P3",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_1"
+        },
+        {
+          "start": 1148.783151918728,
+          "end": 1155.749379086728,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L4",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "STX_C1_L4",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1156.4510642769287,
+          "end": 1166.4279199647283,
+          "op": "transfer plate",
+          "claims": [
+            "STX_TRANSFER",
+            "VSPIN_LOADER",
+            "robot",
+            "stx",
+            "vspin"
+          ],
+          "p": "P4",
+          "src": "STX_TRANSFER",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1167.129605154929,
+          "end": 1183.3237538972287,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P4",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_2"
+        },
+        {
+          "start": 1184.0254390874295,
+          "end": 1225.3435016293283,
+          "op": "spin balanced buckets",
+          "claims": [
+            "vspin"
+          ],
+          "pair": [
+            "P3",
+            "P4"
+          ],
+          "speed_rpm": 1000,
+          "runtime_s": 20
+        },
+        {
+          "start": 1226.0451868195291,
+          "end": 1237.8174453847287,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P3",
+          "src": "VSPIN_BUCKET_1",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1226.0451868195291,
+          "end": 1227.1070172233292,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1238.5191305749295,
+          "end": 1248.495986262729,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "VSPIN_LOADER",
+            "reader",
+            "robot",
+            "vspin"
+          ],
+          "p": "P3",
+          "src": "VSPIN_LOADER",
+          "dst": "READER"
+        },
+        {
+          "start": 1249.1976714529299,
+          "end": 1250.4245659790301,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1253.5408647500265,
+          "end": 1257.9949604555266,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P3",
+          "read": 2,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 1258.6966456457274,
+          "end": 1259.7584760495274,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1260.4601612397282,
+          "end": 1270.4370169275278,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1271.1387021177286,
+          "end": 1272.365596643829,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1271.1387021177286,
+          "end": 1272.49019039443,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L3",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P3",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L3"
+        },
+        {
+          "start": 1273.191875584631,
+          "end": 1284.9641341498304,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P4",
+          "src": "VSPIN_BUCKET_2",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1273.191875584631,
+          "end": 1274.253705988431,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1285.6658193400312,
+          "end": 1295.6426750278308,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "VSPIN_LOADER",
+            "reader",
+            "robot",
+            "vspin"
+          ],
+          "p": "P4",
+          "src": "VSPIN_LOADER",
+          "dst": "READER"
+        },
+        {
+          "start": 1296.3443602180316,
+          "end": 1297.571254744132,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1304.493861819431,
+          "end": 1308.947957524931,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P4",
+          "read": 2,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 1309.649642715132,
+          "end": 1310.711473118932,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1311.4131583091328,
+          "end": 1321.3900139969323,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1322.0916991871331,
+          "end": 1323.3185937132334,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1322.0916991871331,
+          "end": 1323.4431874638346,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L4",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P4",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L4"
+        },
+        {
+          "start": 1324.1448726540355,
+          "end": 1340.3073884323358,
+          "op": "expose rotor position",
+          "claims": [
+            "hettich"
+          ],
+          "position": 2
+        },
+        {
+          "start": 1341.0090736225366,
+          "end": 1350.9859293103361,
+          "op": "transfer plate",
+          "claims": [
+            "HETTICH_POSITION_2",
+            "VSPIN_LOADER",
+            "hettich",
+            "robot",
+            "vspin"
+          ],
+          "p": "CW",
+          "src": "HETTICH_POSITION_2",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1351.687614500537,
+          "end": 1363.6979181279373,
+          "op": "close rotor door",
+          "claims": [
+            "hettich"
+          ]
+        },
+        {
+          "start": 1351.687614500537,
+          "end": 1367.8817632428365,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "CW",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_2"
+        },
+        {
+          "start": 1451.3112664062305,
+          "end": 1458.2774935742304,
+          "op": "unload incubator slot",
+          "claims": [
+            "STX_C1_L5",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "STX_C1_L5",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1458.9791787644313,
+          "end": 1468.9560344522308,
+          "op": "transfer plate",
+          "claims": [
+            "STX_TRANSFER",
+            "VSPIN_LOADER",
+            "robot",
+            "stx",
+            "vspin"
+          ],
+          "p": "P5",
+          "src": "STX_TRANSFER",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1469.6577196424316,
+          "end": 1485.8518683847312,
+          "op": "load bucket from Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P5",
+          "src": "VSPIN_LOADER",
+          "dst": "VSPIN_BUCKET_1"
+        },
+        {
+          "start": 1486.553553574932,
+          "end": 1527.8716161168309,
+          "op": "spin balanced buckets",
+          "claims": [
+            "vspin"
+          ],
+          "pair": [
+            "P5",
+            "CW"
+          ],
+          "speed_rpm": 1000,
+          "runtime_s": 20
+        },
+        {
+          "start": 1528.5733013070317,
+          "end": 1540.3455598722312,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_2",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "CW",
+          "src": "VSPIN_BUCKET_2",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1541.047245062432,
+          "end": 1551.0241007502316,
+          "op": "transfer plate",
+          "claims": [
+            "IN_1",
+            "VSPIN_LOADER",
+            "robot",
+            "vspin"
+          ],
+          "p": "CW",
+          "src": "VSPIN_LOADER",
+          "dst": "IN_1"
+        },
+        {
+          "start": 1551.7257859404324,
+          "end": 1563.498044505632,
+          "op": "unload bucket onto Access2 stage",
+          "claims": [
+            "VSPIN_BUCKET_1",
+            "VSPIN_LOADER",
+            "vspin"
+          ],
+          "p": "P5",
+          "src": "VSPIN_BUCKET_1",
+          "dst": "VSPIN_LOADER"
+        },
+        {
+          "start": 1551.7257859404324,
+          "end": 1552.7876163442324,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1564.1997296958327,
+          "end": 1574.1765853836323,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "VSPIN_LOADER",
+            "reader",
+            "robot",
+            "vspin"
+          ],
+          "p": "P5",
+          "src": "VSPIN_LOADER",
+          "dst": "READER"
+        },
+        {
+          "start": 1574.878270573833,
+          "end": 1576.1051650999334,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1591.3112664062305,
+          "end": 1595.7653621117306,
+          "op": "read absorbance",
+          "claims": [
+            "reader"
+          ],
+          "p": "P5",
+          "read": 2,
+          "wells": 96,
+          "nm": 492
+        },
+        {
+          "start": 1596.4670473019314,
+          "end": 1597.5288777057315,
+          "op": "extend carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1598.2305628959323,
+          "end": 1608.2074185837319,
+          "op": "transfer plate",
+          "claims": [
+            "READER",
+            "STX_TRANSFER",
+            "reader",
+            "robot",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "READER",
+          "dst": "STX_TRANSFER"
+        },
+        {
+          "start": 1608.9091037739327,
+          "end": 1610.135998300033,
+          "op": "retract carrier",
+          "claims": [
+            "reader"
+          ]
+        },
+        {
+          "start": 1608.9091037739327,
+          "end": 1610.2605920506342,
+          "op": "load incubator slot",
+          "claims": [
+            "STX_C1_L5",
+            "STX_TRANSFER",
+            "stx"
+          ],
+          "p": "P5",
+          "src": "STX_TRANSFER",
+          "dst": "STX_C1_L5"
+        }
+      ]
+    }
+  },
+  "mixed_jitter": {
+    "seeds": "0..499",
+    "min_s": 1488.191,
+    "median_s": 1508.0,
+    "p95_nearest_rank_s": 1550.408,
+    "max_s": 1568.603,
+    "min_early_slack_s": 20.701999999999998,
+    "min_late_slack_s": 49.763000000000034,
+    "min_first_read_deadline_slack_s": 219.60935834303405
+  }
+}
