@@ -85,6 +85,7 @@ type SceneProps = {
   angle: keyof typeof cameras
   mechanisms?: Mechanisms
   interpolate: boolean
+  measuredRail?: Point
   reconstruction?: RouteSample | null
   measured: boolean
   markers: readonly DrawingMarker[]
@@ -98,7 +99,7 @@ type SceneProps = {
   onReady: () => void
   onFailure: () => void
 }
-export default function Scene({ angle, reconstruction, mechanisms, interpolate, measured, markers, arm, grip, arrows, observed, selected, onSelect, active, onReady, onFailure }: SceneProps) {
+export default function Scene({ angle, measuredRail, reconstruction, mechanisms, interpolate, measured, markers, arm, grip, arrows, observed, selected, onSelect, active, onReady, onFailure }: SceneProps) {
   const focus = instruments.find(station => station.group === selected)?.x
   return <Canvas shadows={{ type: PCFShadowMap }} dpr={[1, 1.5]} frameloop={active ? "demand" : "never"}
     gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}>
@@ -118,7 +119,7 @@ export default function Scene({ angle, reconstruction, mechanisms, interpolate, 
       <Assembly parts={fixed} selected={selected === group} />
       {moving.map(({ kind, parts }) => {
         const offset = mechanismOffset(kind, mechanisms)
-        return offset && <MovingAssembly key={kind} parts={parts} offset={offset} animate={interpolate} />
+        return offset && <MovingAssembly key={kind} parts={parts} offset={offset} animate={interpolate && !(group === "shaker" && mechanisms?.orbit?.some(Boolean))} />
       })}
       <StationLabel text={(measured && group === "reader" ? "◆ " : observed.has(group) ? "● " : "") + label}
         highlighted={observed.has(group) || measured && group === "reader"} selected={selected === group}
@@ -133,6 +134,10 @@ export default function Scene({ angle, reconstruction, mechanisms, interpolate, 
         </mesh>
       </group>
     })}
+    {measuredRail && <group position={measuredRail}>
+      <mesh><boxGeometry args={[1.07,.26,.54]}/><meshStandardMaterial color="#91e4c9" emissive="#24756c" emissiveIntensity={.5}/></mesh>
+      <mesh position={[0,.22,0]}><cylinderGeometry args={[.15,.22,.21,18]}/><meshStandardMaterial color="#abead4"/></mesh>
+    </group>}
     {reconstruction && <RouteModel sample={reconstruction}/>}
     {arm && <group position={arm}><Assembly parts={armForGrip(grip)} />
       {typeof grip === "string" && <StationLabel text={"Gripper · " + grip} position={[0, 0.30, 2.0]} highlighted/>}
