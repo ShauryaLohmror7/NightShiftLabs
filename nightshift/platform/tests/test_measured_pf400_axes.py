@@ -155,3 +155,129 @@ def test_feed_accepts_prefix_and_rejects_rewrites(tmp_path):
     feed.publish(root,"b"*40,{rel:json.dumps(doc).encode()})
     with pytest.raises(ValueError):
         feed.publish(root,"c"*40,{rel:json.dumps({**doc,"samples":[]}).encode()})
+class StationaryStream:
+    def __init__(self):
+        self.resume = asyncio.Event()
+        self.waiting = asyncio.Event()
+        self.retired = asyncio.Event()
+        self.entries = 0
+
+    async def __aenter__(self):
+        self.entries += 1
+        return self
+
+    async def __aexit__(self,*args):
+        self.retired.set()
+
+    def __aiter__(self):
+        async def values():
+            yield {"id":"opening","created":1,"action":"positions","source":"connector"}
+            yield NATIVE
+            self.waiting.set()
+            await self.resume.wait()
+            yield {**NATIVE,"Rail":47}
+        return values()
+
+
+def mock_observer(monkeypatch, stream):
+    client = MagicMock()
+    client.__aenter__.return_value = client
+    client.list_devices = AsyncMock(return_value=[type("Arm",(),{"name":DEVICE["display_name"],"id":DEVICE["id"],
+                                                               "server_uuids":[DEVICE["service_id"]]})()])
+    arm = MagicMock()
+    arm.joint_movement_controller.subscribe_joint_positions_with_rail = AsyncMock(return_value=stream)
+    client.get_service = AsyncMock(return_value=arm)
+    api_client = MagicMock()
+    api_client.get.return_value = {"id":REAL["platform_run_id"],"status":"RUNNING","startTime":REAL["start_time"]}
+    monkeypatch.setattr(host,"Client",lambda:client)
+    monkeypatch.setattr(host,"current_device_set",lambda:"sim-1")
+    monkeypatch.setattr(host,"check_device",lambda n:DEVICE["service_id"])
+    monkeypatch.setattr(host,"reserved",lambda *a:True)
+    return api_client
+
+
+async def test_silent_interval_then_motion_uses_one_subscription(tmp_path,monkeypatch):
+    root, stream = tmp_path.resolve(),StationaryStream()
+    api_client = mock_observer(monkeypatch,stream)
+    job = asyncio.create_task(host.observe(seed(),None,root,api_client,10))
+    await asyncio.wait_for(stream.waiting.wait(),1)
+    await asyncio.sleep(3.1)
+    assert not job.done() and not stream.retired.is_set()
+    path = root/api.GROUP/(SESSION+".json")
+    idle = api.read_session(path)
+    assert idle["status"] == "observing" and len(idle["samples"]) == 1
+    assert (datetime.now(UTC) - datetime.fromisoformat(idle["samples"][0]["received_at"])).total_seconds() >= 3
+    assert api_client.get.call_count >= 2
+    stream.resume.set()
+    record = api.read_session(root/await asyncio.wait_for(job,2))
+    assert record["status"]=="stream_closed" and stream.entries==1 and stream.retired.is_set()
+    assert [s["joints"]["rail"] for s in record["samples"]] == [-11,47]
+
+
+@pytest.mark.parametrize("reason",["deadline","finished","cancel"])
+async def test_silent_stream_retires_on_deadline_remote_finish_or_cancellation(tmp_path,monkeypatch,reason):
+    root,stream = tmp_path.resolve(),StationaryStream()
+    api_client = mock_observer(monkeypatch,stream)
+    if reason == "finished":
+        api_client.get.side_effect = [api_client.get.return_value,
+                                     {**api_client.get.return_value,"status":"COMPLETED","endTime":REAL["end_time"]}]
+    job = asyncio.create_task(host.observe(seed(),None,root,api_client,1 if reason=="deadline" else 10))
+    await asyncio.wait_for(stream.waiting.wait(),1)
+    if reason=="cancel":
+        job.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await asyncio.wait_for(job,1)
+    else:
+        await asyncio.wait_for(job,3)
+    record = api.read_session(root/api.GROUP/(SESSION+".json"))
+    assert record["status"]=={"cancel":"unavailable","finished":"scope_lost","deadline":"duration_limit"}[reason]
+    assert record["samples"] == [] and stream.entries==1 and stream.retired.is_set()
+
+
+def test_direct_host_uses_current_files_even_with_active_git_snapshot(tmp_path):
+    root = tmp_path.resolve()
+    preview,url = endpoint(root)
+    doc = seed()
+    host.write(doc,root)
+    snapshot = "a"*40
+    cache = root/"instance/published-evidence"
+    archived = cache/"snapshots"/snapshot
+    saved = archived/CAPTURE.relative_to(ROOT)
+    saved.parent.mkdir(parents=True)
+    shutil.copyfile(CAPTURE,saved)
+    (cache/"ACTIVE").write_text(snapshot)
+    app = FastAPI()
+    app.include_router(api.joint_router(root,designated_host=True))
+    assert preview.get(url).json() == {"sessions":[]}
+    assert TestClient(app).get(url).json()["sessions"][0]["samples"] == doc["samples"][:2]
+
+
+def test_remote_status_get_has_bounded_timeouts_and_rejects_redirects():
+    backend = MagicMock()
+    backend.base = "https://assigned.invalid/v1"
+    result = backend.session.get.return_value
+    result.status_code = 302
+    reader = host.RunStatusReader(backend)
+    with pytest.raises(ValueError):
+        reader.get("/runs/"+REAL["platform_run_id"])
+    backend.session.get.assert_called_once_with(backend.base+"/runs/"+REAL["platform_run_id"],timeout=(2,3),allow_redirects=False)
+
+
+async def test_installed_sensor_delivers_opening_envelope_separately_from_axis_values():
+    from unitelabs.sdk.core.action.sensor import Sensor
+    from unitelabs.sdk.core.subscription.subscription import Subscription
+
+    header = {"id":"opening","created":1,"action":"positions","source":"connector"}
+    async def transport(cancel):
+        yield ("subscription_created",header)
+        yield ("value",{"decoded":NATIVE})
+        await cancel.wait()
+
+    transport_client = MagicMock()
+    transport_client.create_subscription = AsyncMock(return_value=Subscription(subscribe=transport))
+    sensor = Sensor(client=transport_client,id="test-position-stream")
+    sensor._parse_responses = lambda raw:raw["decoded"]
+    sub = await sensor()
+    async with sub:
+        assert await anext(sub) == header
+        assert await anext(sub) == NATIVE

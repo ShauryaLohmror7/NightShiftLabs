@@ -64,6 +64,18 @@ def context(root, local, remote):
     return database,doc
 
 
+class RunStatusReader:
+    """Bound each read on the organizer's already authenticated session."""
+    def __init__(self, api):
+        self.api = api
+
+    def get(self, path):
+        response = self.api.session.get(self.api.base+path, timeout=(2,3), allow_redirects=False)
+        if response.status_code != 200:
+            raise ValueError("Remote status unavailable")
+        return response.json()
+
+
 def active_remote(api, remote):
     # Confirm the authenticated start handle is *still* active after receiving each batch.
     # A terminal or uncertain status discards the unconfirmed tail of the stream.
@@ -101,12 +113,15 @@ async def receive(subscription, samples, admitted, seconds, *, max_samples=MAX_S
     iterator = aiter(subscription)
     while loop.time() < deadline:
         try:
-            async with asyncio.timeout(min(3,max(0,deadline-loop.time()))):
+            # SiLA observables may be silent while the value is stationary.
+            # Await one read until the acquisition deadline; the UI expires the
+            # old sample independently, and the supervisory task checks the run.
+            async with asyncio.timeout_at(deadline):
                 value = await anext(iterator)
         except StopAsyncIteration:
             return "stream_closed"
         except TimeoutError:
-            return "duration_limit" if loop.time() >= deadline else "stale"
+            return "duration_limit" if loop.time() >= deadline else "unavailable"
         stamp, tick = now(), loop.time()
         if first and isinstance(value, dict) and (not value or set(value)=={"id","created","action","source"}):
             first = False
@@ -149,36 +164,46 @@ async def observe(doc, database, root, api, seconds):
         path = write(doc,root)
         pending = []
         status = "unavailable"
-        task = None
-        try:
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + seconds - (datetime.now(UTC)-datetime.fromisoformat(doc["started_at"])).total_seconds()
+
+        async def collect():
             async with asyncio.timeout(12):
                 arm = await client.get_service(service)
                 stream = await arm.joint_movement_controller.subscribe_joint_positions_with_rail()
-            async with asyncio.timeout(seconds):
-                async with stream as subscription:
-                    remaining = seconds-(datetime.now(UTC)-datetime.fromisoformat(doc["started_at"])).total_seconds()
-                    task = asyncio.create_task(receive(subscription,pending,admitted,max(0,remaining)))
-                    while True:
-                        done,_ = await asyncio.wait({task},timeout=2)
-                        stop = len(pending)
-                        if not await confirmed():
-                            status = "scope_lost"
-                            break
-                        if stop > len(doc["samples"]):
-                            doc["samples"] = pending[:stop]
-                            doc["updated_at"] = now()
-                            write(doc, root)
-                        if done:
-                            status = task.result()
-                            break
+                # Sensor.__call__ enables SDK retries. A transport break ends this observer session.
+                stream.retry = False
+            async with stream as subscription:
+                return await receive(subscription,pending,admitted,max(0,deadline-loop.time()))
+
+        task = asyncio.create_task(collect())
+        try:
+            async with asyncio.timeout_at(deadline):
+                while True:
+                    # Waiting for the guard interval must never cancel an outstanding SDK read.
+                    done,_ = await asyncio.wait({task},timeout=2)
+                    stop = len(pending)
+                    if not await confirmed():
+                        status = "scope_lost"
+                        break
+                    if stop > len(doc["samples"]):
+                        update = {**doc,"samples":pending[:stop],"updated_at":now()}
+                        write(update,root)
+                        doc = update
+                    if done:
+                        status = task.result()
+                        break
         except TimeoutError:
-            status = "duration_limit" if task is not None else "unavailable"
+            status = "duration_limit" if loop.time() >= deadline else "unavailable"
         except Exception:
             status = "unavailable"
         finally:
-            if task is not None:
+            task.cancel()
+            finished,_ = await asyncio.wait({task},timeout=2)
+            if task in finished and not task.cancelled():
+                task.exception()
+            elif not finished:
                 task.cancel()
-                await asyncio.gather(task,return_exceptions=True)
             doc.update(status=status, updated_at=now())
             write(doc,root)
         return path
@@ -199,7 +224,7 @@ def main():
         # A separate observer lock never competes with the controller's command reservation.
         with (database.parent/"joint-observer.lock").open("a") as latch:
             fcntl.flock(latch,fcntl.LOCK_EX|fcntl.LOCK_NB)
-            print(asyncio.run(observe(doc,database,ROOT,Api(),args.seconds)))
+            print(asyncio.run(observe(doc,database,ROOT,RunStatusReader(Api()),args.seconds)))
         return 0
     except Exception as error:
         print("Assigned joint observer unavailable ("+type(error).__name__+").",file=sys.stderr)
