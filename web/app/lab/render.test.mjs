@@ -9,7 +9,7 @@ const app = next({ dev: false })
 before(() => app.prepare())
 after(() => app.close())
 
-for (const url of ["/lab", "/lab?run=local-reference"]) {
+for (const url of ["/lab", "/lab?run=local-reference", "/lab?capture=local-capture&level=1", "/lab?capture=missing-level", "/lab?experiment=selected&level=1"]) {
   test(url + " delivers a complete station reference before hydration", async () => {
     const chunks = []
     const { req, res } = mockRequest.createRequestResponseMocks({
@@ -23,6 +23,10 @@ for (const url of ["/lab", "/lab?run=local-reference"]) {
     assert.match(html, /<caption>Documented nest coordinates/)
     assert.equal((html.match(/<th scope="row">/g) ?? []).length, 9)
     assert.doesNotMatch(html, /<canvas/)
-    assert.doesNotMatch(html, /aria-label="Observed positions"/)
+    assert.doesNotMatch(html, /Reduced motion is enabled/)
+    if (url.includes("experiment=selected")) assert.match(html, /No run selected for experiment/)
+    if (url.includes("missing-level")) assert.match(html, /Select one run, or a capture with its level/)
+    if (url.includes("local-capture")) assert.match(html, /Loading capture/)
+    if (url.includes("local-reference")) assert.match(html, /Run stream/)
   })
 }
