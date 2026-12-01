@@ -12,8 +12,8 @@ import css from "./workcell-gantt.module.css"
 
 export type PlannedTiming={plan:WorkflowPlan;schedule:Schedule}
 type Source=ExecutionEvent["source"]
-type Props={run:string;source:Source;version?:string;events:readonly ExecutionEvent[];native?:readonly Observation[];clock?:number;
-  experiment?:string; planned?:PlannedTiming}
+export type WorkcellTimingProps={run:string;source:Source;version?:string;events:readonly ExecutionEvent[];native?:readonly Observation[];clock?:number;
+  experiment?:string; planned?:PlannedTiming; start_time?:string; end_time?:string}
 const noNative:readonly Observation[]=[]
 const format=(ms:number)=>Number((ms/1000).toFixed(3))+" s"
 const utc=(ms:number)=>new Date(ms).toISOString().slice(11,23)
@@ -80,14 +80,19 @@ function estimatedItems(planned:PlannedTiming|undefined,version:string|undefined
   })).sort((a,b)=>a.start.at-b.start.at)
 }
 
-export function WorkcellGantt({run,source,version,events,native=noNative,clock,experiment,planned}:Props){
+export function useObservedTiming({run,source,version,events,native=noNative,start_time,end_time}:WorkcellTimingProps){
+  return useMemo(()=>{
+    const compatible=events.every(e=>e.run_id===run && e.source===source && (!version || e.plan_version===version))
+    return {compatible,observed:compatible ? captureIntervals({source,events,timeline:native,start_time,end_time}) : []}
+  },[run,source,version,events,native,start_time,end_time])
+}
+
+export function WorkcellGantt({run,source,version,events,native=noNative,clock,experiment,planned,observed,compatible}:WorkcellTimingProps & ReturnType<typeof useObservedTiming>){
   const cached=useStoredTiming(run,planned ? undefined : experiment,version,source)
   const [tab,setTab]=useState<"observed"|"planned">("observed")
   const [picked,setPicked]=useState("")
   const [expanded,setExpanded]=useState(true)
   const regionId=useId()
-  const compatible=useMemo(()=>events.every(e=>e.run_id===run && e.source===source && (!version || e.plan_version===version)),[events,run,source,version])
-  const observed=useMemo(()=>compatible ? captureIntervals({source,events,timeline:native}) : [],[compatible,events,native,source])
   const plan=planned ?? cached?.value
   const started=events.find(e=>e.kind==="run.started")
   const candidate=useMemo(()=>{
