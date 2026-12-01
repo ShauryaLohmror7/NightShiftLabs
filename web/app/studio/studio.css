@@ -4,6 +4,10 @@
 .studio-columns > * { min-width: 0; border-top: 1px solid var(--rule); padding-top: 1.4rem; }
 .studio-columns h2 { margin-top: 0; }
 .studio fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }
+.studio-picker { margin-bottom: 1.25rem; }
+.studio-picker select { display: block; width: 100%; margin-top: .5rem; }
+.studio-origin { margin: .25rem 0; color: var(--muted); font: .85rem/1.5 var(--font-mono); }
+.studio .studio-secondary:hover:enabled { color: var(--paper); background: var(--deep); }
 .studio-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
 .studio .studio-secondary { border: 1px solid var(--deep); background: transparent; color: var(--deep); }
 .studio [role="alert"] { border-inline-start: .2rem solid var(--accent); padding-inline-start: 1rem; }

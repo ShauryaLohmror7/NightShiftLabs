@@ -112,6 +112,6 @@ export function ExperimentReview({ id }: { id: string }) {
         </section>
       </div>
     </>}
-    <Link href="/studio">New protocol</Link>
+    <Link href="/studio?new=1">New protocol</Link>
   </>
 }

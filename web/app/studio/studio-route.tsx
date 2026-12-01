@@ -6,7 +6,12 @@ import { ExperimentReview } from "./experiment-review"
 
 export function StudioRoute() {
   const router = useRouter()
-  const id = useSearchParams().get("experiment")
-  if (id) return <ExperimentReview key={id} id={id} />
-  return <Intake onCreated={id => router.push("/studio?" + new URLSearchParams({ experiment: id }))} />
+  const search = useSearchParams()
+  const id = search.get("experiment")
+  if (id && search.get("new") !== "1") return <ExperimentReview key={id} id={id} />
+  return <Intake onCreated={(id, level) => {
+    const query = new URLSearchParams({ experiment: id })
+    if (level !== undefined) query.set("level", String(level))
+    router.push("/studio?" + query)
+  }} />
 }
