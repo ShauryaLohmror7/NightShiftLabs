@@ -1,30 +1,25 @@
 {
   "agent": "A07",
   "branch": "nightshift/A07",
-  "state": "handoff",
+  "state": "level_2_handoff",
   "changes": [
-    "shared/src/shared/steps/bioshake",
-    "shared/src/shared/steps/reader",
-    "shared/src/shared/steps/hettich",
-    "shared/src/shared/steps/vspin",
-    "shared/src/shared/steps/stx",
-    "tests/a07",
+    "w03-spin-down",
     ".brain/status/A07.json",
-    ".brain/handoffs/A07-first-slice-and-workcell.md",
-    ".brain/handoffs/A07-instrument-acceptance.md"
+    ".brain/handoffs/A07-to-A01-level2-spin-down.md"
   ],
   "checks": [
-    "PYTHONPATH=shared/src w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a07 — 98 passed",
-    "PYTHONPATH=shared/src w01-hello-world/.venv/bin/python -m pytest -q --color=no tests w01-hello-world/tests — 128 passed (worker base, includes protected-byte check)",
-    "Ruff 0.15.17 check and format --check — passed, 21 files; exact commands in A07-instrument-acceptance.md"
+    "18 Level 2 tests passed; 181 including primitive, scientific and foundation regression tests",
+    "17 tests passed against built wheel; offline lock, bundle entrypoint, device-set scans, Ruff lint and format passed",
+    "Official check: Level 2 and protected-file checks passed; exit 1 for missing worker .env and SUBMISSION.md",
+    "Exact commands in .brain/handoffs/A07-to-A01-level2-spin-down.md"
   ],
   "dependencies": [
-    "A05 typed command catalog",
-    "A08 current plate occupancy/resource claims and A09 balance evidence",
-    "A15 exclusive controller for assigned-connector verification"
+    "Integrated A07 instrument packages and A14 plate_mean at bc20d62"
   ],
   "blockers": [
-    "Worker Git metadata is outside writable roots. A01 commits the scoped worktree files after review."
+    "Worker Git metadata outside writable roots; lead commits after review",
+    "Sandbox denies localhost listener for a Prefect server; verification used SDK bodies and mocked services"
   ],
-  "next": "A01 review and integrate remaining adapters/tests. e1369b5 already contains first-slice code. A15 verify Hettich config response on assigned connector."
+  "next": "A01 review, commit, register workspace path. Authorized controller owns any platform validation.",
+  "base": "bc20d62"
 }
