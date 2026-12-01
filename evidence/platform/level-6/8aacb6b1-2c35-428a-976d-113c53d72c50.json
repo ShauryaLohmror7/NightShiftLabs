@@ -113,12 +113,698 @@
           }
         }
       }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "20aa93c3-19d0-4646-90d0-9ded7912f584",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 6,
+      "timestamp": "2026-12-01T13:57:36.662078Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "2f299c0b-eb0c-4e1b-8079-724ae2d40c8c/01a231e1-7c27-7387-9d30-26f11b82e3ca",
+        "submitted_at": "2026-12-01T13:57:34.505752Z",
+        "answers": {
+          "barcode": "TEAM-PIPETTE-L6-001"
+        },
+        "controller_sequence": 10
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "41dca4fb-7000-4608-b72d-541f1245fac7",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 7,
+      "timestamp": "2026-12-01T13:57:39.558740Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "RUNNING",
+        "start_time": "2026-12-01T13:53:08.442000Z",
+        "controller_sequence": 11
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "9d1b75ee-6e5e-4fba-bca0-074b9277d7d0",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 8,
+      "timestamp": "2026-12-01T13:57:40.487880Z",
+      "source": "platform",
+      "kind": "workcell.inventory.confirmed",
+      "plan_version": "v2",
+      "action_id": "setup",
+      "device_id": null,
+      "plate_id": "P1",
+      "payload": {
+        "plate_locations": {
+          "P1": "IN_1",
+          "CW": "IN_2"
+        },
+        "barcode": "TEAM-PIPETTE-L6-001",
+        "balanced_pair": [
+          "P1",
+          "CW"
+        ],
+        "log_id": "01a231e5-9b5c-7bf6-84a1-d44dbe9da24c",
+        "logged_at": "2026-12-01T13:57:40.488000Z",
+        "controller_sequence": 12
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "ff828143-93cb-4d11-8099-fe0127cfec5a",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 9,
+      "timestamp": "2026-12-01T13:57:40.532377Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "PF400 750 mm, extended reach, on rail - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "home PF400",
+        "log_id": "01a231e5-9b5c-71d2-99f9-621064f45f0a",
+        "logged_at": "2026-12-01T13:57:40.532000Z",
+        "controller_sequence": 13
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "a36316d5-a6d2-42eb-9aa8-93d4d1bdff5f",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 10,
+      "timestamp": "2026-12-01T13:57:41.533103Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "PF400 750 mm, extended reach, on rail - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "home PF400",
+        "duration_s": 1.0007259779995366,
+        "log_id": "01a231e5-a343-7709-a91f-28a7e004cc01",
+        "logged_at": "2026-12-01T13:57:41.533000Z",
+        "controller_sequence": 14
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "a1cae852-136c-4344-9dc4-65c36fc1ca28",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 11,
+      "timestamp": "2026-12-01T13:57:41.534161Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "PF400 750 mm, extended reach, on rail - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "robot.homed": true,
+          "robot.pose": "HOME"
+        },
+        "log_id": "01a231e5-a343-7b54-b30c-119a45de1f5c",
+        "logged_at": "2026-12-01T13:57:41.534000Z",
+        "controller_sequence": 15
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "ab2cab29-2704-44aa-9ade-173ca2e11ff2",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 12,
+      "timestamp": "2026-12-01T13:57:41.538354Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v2",
+      "action_id": "home-arm",
+      "device_id": "robot",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "robot.homed": true,
+          "robot.pose": "HOME"
+        },
+        "log_id": "01a231e5-a343-7d97-83f1-f775ded13e5e",
+        "logged_at": "2026-12-01T13:57:41.538000Z",
+        "controller_sequence": 16
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "d0ed5009-b3b5-44c6-8d09-c4304edb75ff",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 13,
+      "timestamp": "2026-12-01T13:57:41.721009Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "STX110-HCBT - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "initialize incubator",
+        "log_id": "01a231e5-a343-7b21-b17d-7c9eda5bec34",
+        "logged_at": "2026-12-01T13:57:41.721000Z",
+        "controller_sequence": 17
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "58deefab-5db9-4aa8-a3af-d52bb65e5585",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 14,
+      "timestamp": "2026-12-01T13:57:41.776969Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "STX110-HCBT - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "initialize incubator",
+        "duration_s": 0.05595915200137824,
+        "log_id": "01a231e5-a343-760c-aa19-2ae4f129c6a6",
+        "logged_at": "2026-12-01T13:57:41.777000Z",
+        "controller_sequence": 18
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "2df30591-3e3b-4c3b-8258-c269602ebc5a",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 15,
+      "timestamp": "2026-12-01T13:57:41.782749Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v2",
+      "action_id": "initialize-incubator",
+      "device_id": "stx",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "stx.initialized": true,
+          "stx.handler": "idle"
+        },
+        "log_id": "01a231e5-a343-775b-b8ee-e11e5e784c63",
+        "logged_at": "2026-12-01T13:57:41.782000Z",
+        "controller_sequence": 19
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "c1283362-8bd6-4b8a-99b0-d9cd99c614a7",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 16,
+      "timestamp": "2026-12-01T13:57:41.950679Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "STX110-HCBT - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "set CO2",
+        "log_id": "01a231e5-a344-7197-b0c4-b5e5bde273a2",
+        "logged_at": "2026-12-01T13:57:41.950000Z",
+        "controller_sequence": 20
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "ae2d5648-df36-46e2-a71d-829a3852d6fc",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 17,
+      "timestamp": "2026-12-01T13:57:41.983426Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "STX110-HCBT - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "set CO2",
+        "duration_s": 0.03274584399878222,
+        "log_id": "01a231e5-a344-76af-8711-4a6e1e5dd5a0",
+        "logged_at": "2026-12-01T13:57:41.983000Z",
+        "controller_sequence": 21
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "43cbec58-ae12-4ea9-a855-7074b3baeaee",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 18,
+      "timestamp": "2026-12-01T13:57:41.988320Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v2",
+      "action_id": "set-co2",
+      "device_id": "stx",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "stx.target_co2_percent": 5.0
+        },
+        "log_id": "01a231e5-a344-7af5-bebb-336bb58722f3",
+        "logged_at": "2026-12-01T13:57:41.988000Z",
+        "controller_sequence": 22
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "8617b8e5-ac88-492b-949b-fef4dfef1204",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 19,
+      "timestamp": "2026-12-01T13:57:42.231329Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "Microplate Centrifuge - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "initialize centrifuge and Access2",
+        "log_id": "01a231e5-a344-710d-b02b-05ec7a225c0e",
+        "logged_at": "2026-12-01T13:57:42.231000Z",
+        "controller_sequence": 23
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "758e84a3-cb0d-4ba5-9318-f5d34ac3403e",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 20,
+      "timestamp": "2026-12-01T13:57:45.638876Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "Microplate Centrifuge - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "initialize centrifuge and Access2",
+        "duration_s": 3.4075475520003238,
+        "log_id": "01a231e5-b2ff-70a9-889c-ab68904b1e6e",
+        "logged_at": "2026-12-01T13:57:45.639000Z",
+        "controller_sequence": 24
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "43b427ea-460e-421d-8680-bff5b864146a",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 21,
+      "timestamp": "2026-12-01T13:57:45.645319Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v2",
+      "action_id": "initialize-access2",
+      "device_id": "vspin",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "vspin.initialized": true,
+          "vspin.loader": "idle"
+        },
+        "log_id": "01a231e5-b2ff-788d-b99e-c539083d7828",
+        "logged_at": "2026-12-01T13:57:45.645000Z",
+        "controller_sequence": 25
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "ce330bf8-bbf4-4cde-a64e-18410ec48f36",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 22,
+      "timestamp": "2026-12-01T13:57:45.810346Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "Microplate Centrifuge - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "home rotor",
+        "log_id": "01a231e5-b2ff-70e0-ac16-1ba23ec335c3",
+        "logged_at": "2026-12-01T13:57:45.810000Z",
+        "controller_sequence": 26
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "a4e502f1-a4c7-4b7a-9abd-b0f02e123a40",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 23,
+      "timestamp": "2026-12-01T13:57:48.542219Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "Microplate Centrifuge - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "home rotor",
+        "duration_s": 2.731871535001119,
+        "log_id": "01a231e5-bae3-7c52-accd-3028f7190fd1",
+        "logged_at": "2026-12-01T13:57:48.542000Z",
+        "controller_sequence": 27
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "bf088bc5-29fb-485a-8842-d9b505d74814",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 24,
+      "timestamp": "2026-12-01T13:57:48.547884Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v2",
+      "action_id": "home-vspin",
+      "device_id": "vspin",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "vspin.homed": true,
+          "vspin.standstill": true
+        },
+        "log_id": "01a231e5-bae3-73d0-9ab9-6fb167478d8f",
+        "logged_at": "2026-12-01T13:57:48.548000Z",
+        "controller_sequence": 28
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "c66fb58d-421d-4713-bac9-7256d0e530fe",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 25,
+      "timestamp": "2026-12-01T13:57:49.143393Z",
+      "source": "platform",
+      "kind": "action.requested",
+      "plan_version": "v2",
+      "action_id": "transfer-1",
+      "device_id": "robot",
+      "plate_id": "P1",
+      "payload": {
+        "mover": "robot",
+        "reserved": [
+          "BIOSHAKE",
+          "IN_1",
+          "bioshake",
+          "robot"
+        ],
+        "emitted_kind": "workcell.transfer.started",
+        "log_id": "01a231e5-c2cb-7468-b47f-6f04af11e053",
+        "logged_at": "2026-12-01T13:57:49.143000Z",
+        "controller_sequence": 29
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "8329f653-d7bd-4290-9b41-adf19e51cea6",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 26,
+      "timestamp": "2026-12-01T13:57:49.149609Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "PF400 750 mm, extended reach, on rail - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "transfer plate",
+        "log_id": "01a231e5-c2cb-730b-b516-68aa72fa07cd",
+        "logged_at": "2026-12-01T13:57:49.149000Z",
+        "controller_sequence": 30
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "a7ce1f88-9e84-4848-a580-b0c4e8353b7a",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 27,
+      "timestamp": "2026-12-01T13:57:49.335517Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "prewarm and observe temperature",
+        "log_id": "01a231e5-c2cb-7e5e-a7a6-fb7c6b6ab01b",
+        "logged_at": "2026-12-01T13:57:49.335000Z",
+        "controller_sequence": 31
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "7ddadf74-d39a-43b0-b975-a6545b0a8dc5",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 28,
+      "timestamp": "2026-12-01T13:57:49.729598Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "prewarm and observe temperature",
+        "duration_s": 0.3940816320009617,
+        "log_id": "01a231e5-c2cb-7815-afbf-4d0b6d170c3c",
+        "logged_at": "2026-12-01T13:57:49.729000Z",
+        "controller_sequence": 32
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "17878e44-d630-48d7-8266-bba03cf4e11a",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 29,
+      "timestamp": "2026-12-01T13:57:49.729567Z",
+      "source": "platform",
+      "kind": "temperature.observed",
+      "plan_version": "v2",
+      "action_id": "prewarm",
+      "device_id": "hettich",
+      "plate_id": null,
+      "payload": {
+        "celsius": 37.0,
+        "log_id": "01a231e5-c2cb-7c86-9942-af5d22347c5d",
+        "logged_at": "2026-12-01T13:57:49.736000Z",
+        "controller_sequence": 33
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "82543e39-8814-4105-a3fa-ba1c853630ad",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 30,
+      "timestamp": "2026-12-01T13:57:49.729567Z",
+      "source": "platform",
+      "kind": "device.operation.completed",
+      "plan_version": "v2",
+      "action_id": "prewarm",
+      "device_id": "hettich",
+      "plate_id": null,
+      "payload": {
+        "started_at": "2026-12-01T13:57:49.336971Z",
+        "reached_at": "2026-12-01T13:57:49.729567Z",
+        "target_celsius": 37.0,
+        "log_id": "01a231e5-c2cb-700d-bfe8-21c83a72e3c8",
+        "logged_at": "2026-12-01T13:57:49.737000Z",
+        "controller_sequence": 34
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "fdf05c2a-8942-4af5-9519-cc7216a714dc",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 31,
+      "timestamp": "2026-12-01T13:57:54.833655Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "PF400 750 mm, extended reach, on rail - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "transfer plate",
+        "duration_s": 5.684044725998319,
+        "log_id": "01a231e5-d285-7266-a70d-086dba0de4e2",
+        "logged_at": "2026-12-01T13:57:54.833000Z",
+        "controller_sequence": 35
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "8482367f-5fcc-4055-a6ab-1d825fed37ad",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 32,
+      "timestamp": "2026-12-01T13:57:53.648217Z",
+      "source": "platform",
+      "kind": "plate.location.observed",
+      "plan_version": "v2",
+      "action_id": "transfer-1",
+      "device_id": "PF400 750 mm, extended reach, on rail - Sim 1",
+      "plate_id": "P1",
+      "payload": {
+        "from": "IN_1",
+        "to": "BIOSHAKE",
+        "mover": "robot",
+        "log_id": "01a231e5-d285-7299-98ef-cbd88782fa8f",
+        "logged_at": "2026-12-01T13:57:54.834000Z",
+        "controller_sequence": 36
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "bc2ae69e-b997-4866-904c-198eea0409d7",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 33,
+      "timestamp": "2026-12-01T13:57:53.648217Z",
+      "source": "platform",
+      "kind": "plate.location.observed",
+      "plan_version": "v2",
+      "action_id": "transfer-1",
+      "device_id": "robot",
+      "plate_id": "P1",
+      "payload": {
+        "from": "IN_1",
+        "to": "BIOSHAKE",
+        "mover": "robot",
+        "plate_locations": {
+          "P1": "BIOSHAKE"
+        },
+        "resources": {
+          "robot.pose": "SAFE_BIOSHAKE"
+        },
+        "emitted_kind": "workcell.transfer.completed",
+        "emitted_at": "2026-12-01T13:57:53.648217Z",
+        "log_id": "01a231e5-d286-7b48-895c-e461682e114c",
+        "logged_at": "2026-12-01T13:57:54.838000Z",
+        "controller_sequence": 37
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "bae79ea5-621f-48c6-bd58-1e86b2e0d7a2",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 34,
+      "timestamp": "2026-12-01T13:57:55.027471Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "secure clamp",
+        "log_id": "01a231e5-da71-7173-8d02-50d64ff4b294",
+        "logged_at": "2026-12-01T13:57:55.027000Z",
+        "controller_sequence": 38
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "11e64689-5fb6-4210-9867-d4426ea2e033",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 35,
+      "timestamp": "2026-12-01T13:57:56.196707Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "bioshake.clamp": "secured"
+        },
+        "log_id": "01a231e5-da71-7795-a62c-0e1eeb068777",
+        "logged_at": "2026-12-01T13:57:56.196000Z",
+        "controller_sequence": 39
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "87ea51f1-8cdb-44e7-b1eb-7978c0175ebd",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 36,
+      "timestamp": "2026-12-01T13:57:56.198271Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "secure clamp",
+        "duration_s": 1.1708001730003161,
+        "log_id": "01a231e5-da71-7818-bd2b-f721ce04f58e",
+        "logged_at": "2026-12-01T13:57:56.198000Z",
+        "controller_sequence": 40
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "1493260e-0ff7-4015-9c9b-6637b175d8f9",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 37,
+      "timestamp": "2026-12-01T13:57:56.203887Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v2",
+      "action_id": "secure-clamp",
+      "device_id": "bioshake",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "bioshake.clamp": "secured"
+        },
+        "log_id": "01a231e5-da71-7012-9b3e-be1461a67d54",
+        "logged_at": "2026-12-01T13:57:56.203000Z",
+        "controller_sequence": 41
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "be524472-81cc-49bd-895e-79d03f350c3d",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 38,
+      "timestamp": "2026-12-01T13:57:56.381363Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "timed shake",
+        "log_id": "01a231e5-da71-78fb-8bfe-7c2e25b413fd",
+        "logged_at": "2026-12-01T13:57:56.381000Z",
+        "controller_sequence": 42
+      }
     }
   ],
   "team_name": "team-pipette",
   "device_set": "sim-1",
   "start_time": "2026-12-01T13:53:08.442000Z",
-  "workflow_status": "AWAITING_INPUT",
+  "workflow_status": "RUNNING",
   "terminal_state": null,
   "end_time": null,
   "scientific_verdict": "unverified",
@@ -175,6 +861,406 @@
           ]
         }
       }
+    },
+    {
+      "sequence": 10,
+      "observed_at": "2026-12-01T13:57:36.662078Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "2f299c0b-eb0c-4e1b-8079-724ae2d40c8c/01a231e1-7c27-7387-9d30-26f11b82e3ca",
+      "submitted_at": "2026-12-01T13:57:34.505752Z",
+      "answers": {
+        "barcode": "TEAM-PIPETTE-L6-001"
+      }
+    },
+    {
+      "sequence": 11,
+      "observed_at": "2026-12-01T13:57:39.558740Z",
+      "kind": "run_state",
+      "status": "RUNNING",
+      "start_time": "2026-12-01T13:53:08.442000Z"
+    },
+    {
+      "sequence": 12,
+      "observed_at": "2026-12-01T13:57:48.383755Z",
+      "kind": "workcell.inventory.confirmed",
+      "plate_locations": {
+        "P1": "IN_1",
+        "CW": "IN_2"
+      },
+      "barcode": "TEAM-PIPETTE-L6-001",
+      "balanced_pair": [
+        "P1",
+        "CW"
+      ],
+      "log_id": "01a231e5-9b5c-7bf6-84a1-d44dbe9da24c",
+      "logged_at": "2026-12-01T13:57:40.488000Z",
+      "action_id": "setup",
+      "plate_id": "P1",
+      "timestamp": "2026-12-01T13:57:40.487880Z"
+    },
+    {
+      "sequence": 13,
+      "observed_at": "2026-12-01T13:57:48.383995Z",
+      "kind": "instrument.operation.started",
+      "operation": "home PF400",
+      "log_id": "01a231e5-9b5c-71d2-99f9-621064f45f0a",
+      "logged_at": "2026-12-01T13:57:40.532000Z",
+      "device_id": "PF400 750 mm, extended reach, on rail - Sim 1",
+      "timestamp": "2026-12-01T13:57:40.532377Z"
+    },
+    {
+      "sequence": 14,
+      "observed_at": "2026-12-01T13:57:48.384068Z",
+      "kind": "instrument.operation.completed",
+      "operation": "home PF400",
+      "duration_s": 1.0007259779995366,
+      "log_id": "01a231e5-a343-7709-a91f-28a7e004cc01",
+      "logged_at": "2026-12-01T13:57:41.533000Z",
+      "device_id": "PF400 750 mm, extended reach, on rail - Sim 1",
+      "timestamp": "2026-12-01T13:57:41.533103Z"
+    },
+    {
+      "sequence": 15,
+      "observed_at": "2026-12-01T13:57:48.384102Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "robot.homed": true,
+        "robot.pose": "HOME"
+      },
+      "log_id": "01a231e5-a343-7b54-b30c-119a45de1f5c",
+      "logged_at": "2026-12-01T13:57:41.534000Z",
+      "device_id": "PF400 750 mm, extended reach, on rail - Sim 1",
+      "timestamp": "2026-12-01T13:57:41.534161Z"
+    },
+    {
+      "sequence": 16,
+      "observed_at": "2026-12-01T13:57:48.384141Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "robot.homed": true,
+        "robot.pose": "HOME"
+      },
+      "log_id": "01a231e5-a343-7d97-83f1-f775ded13e5e",
+      "logged_at": "2026-12-01T13:57:41.538000Z",
+      "device_id": "robot",
+      "action_id": "home-arm",
+      "timestamp": "2026-12-01T13:57:41.538354Z"
+    },
+    {
+      "sequence": 17,
+      "observed_at": "2026-12-01T13:57:48.384182Z",
+      "kind": "instrument.operation.started",
+      "operation": "initialize incubator",
+      "log_id": "01a231e5-a343-7b21-b17d-7c9eda5bec34",
+      "logged_at": "2026-12-01T13:57:41.721000Z",
+      "device_id": "STX110-HCBT - Sim 1",
+      "timestamp": "2026-12-01T13:57:41.721009Z"
+    },
+    {
+      "sequence": 18,
+      "observed_at": "2026-12-01T13:57:48.384218Z",
+      "kind": "instrument.operation.completed",
+      "operation": "initialize incubator",
+      "duration_s": 0.05595915200137824,
+      "log_id": "01a231e5-a343-760c-aa19-2ae4f129c6a6",
+      "logged_at": "2026-12-01T13:57:41.777000Z",
+      "device_id": "STX110-HCBT - Sim 1",
+      "timestamp": "2026-12-01T13:57:41.776969Z"
+    },
+    {
+      "sequence": 19,
+      "observed_at": "2026-12-01T13:57:48.384251Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "stx.initialized": true,
+        "stx.handler": "idle"
+      },
+      "log_id": "01a231e5-a343-775b-b8ee-e11e5e784c63",
+      "logged_at": "2026-12-01T13:57:41.782000Z",
+      "device_id": "stx",
+      "action_id": "initialize-incubator",
+      "timestamp": "2026-12-01T13:57:41.782749Z"
+    },
+    {
+      "sequence": 20,
+      "observed_at": "2026-12-01T13:57:48.384268Z",
+      "kind": "instrument.operation.started",
+      "operation": "set CO2",
+      "log_id": "01a231e5-a344-7197-b0c4-b5e5bde273a2",
+      "logged_at": "2026-12-01T13:57:41.950000Z",
+      "device_id": "STX110-HCBT - Sim 1",
+      "timestamp": "2026-12-01T13:57:41.950679Z"
+    },
+    {
+      "sequence": 21,
+      "observed_at": "2026-12-01T13:57:48.384293Z",
+      "kind": "instrument.operation.completed",
+      "operation": "set CO2",
+      "duration_s": 0.03274584399878222,
+      "log_id": "01a231e5-a344-76af-8711-4a6e1e5dd5a0",
+      "logged_at": "2026-12-01T13:57:41.983000Z",
+      "device_id": "STX110-HCBT - Sim 1",
+      "timestamp": "2026-12-01T13:57:41.983426Z"
+    },
+    {
+      "sequence": 22,
+      "observed_at": "2026-12-01T13:57:48.384317Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "stx.target_co2_percent": 5.0
+      },
+      "log_id": "01a231e5-a344-7af5-bebb-336bb58722f3",
+      "logged_at": "2026-12-01T13:57:41.988000Z",
+      "device_id": "stx",
+      "action_id": "set-co2",
+      "timestamp": "2026-12-01T13:57:41.988320Z"
+    },
+    {
+      "sequence": 23,
+      "observed_at": "2026-12-01T13:57:48.384333Z",
+      "kind": "instrument.operation.started",
+      "operation": "initialize centrifuge and Access2",
+      "log_id": "01a231e5-a344-710d-b02b-05ec7a225c0e",
+      "logged_at": "2026-12-01T13:57:42.231000Z",
+      "device_id": "Microplate Centrifuge - Sim 1",
+      "timestamp": "2026-12-01T13:57:42.231329Z"
+    },
+    {
+      "sequence": 24,
+      "observed_at": "2026-12-01T13:57:48.384351Z",
+      "kind": "instrument.operation.completed",
+      "operation": "initialize centrifuge and Access2",
+      "duration_s": 3.4075475520003238,
+      "log_id": "01a231e5-b2ff-70a9-889c-ab68904b1e6e",
+      "logged_at": "2026-12-01T13:57:45.639000Z",
+      "device_id": "Microplate Centrifuge - Sim 1",
+      "timestamp": "2026-12-01T13:57:45.638876Z"
+    },
+    {
+      "sequence": 25,
+      "observed_at": "2026-12-01T13:57:48.384372Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "vspin.initialized": true,
+        "vspin.loader": "idle"
+      },
+      "log_id": "01a231e5-b2ff-788d-b99e-c539083d7828",
+      "logged_at": "2026-12-01T13:57:45.645000Z",
+      "device_id": "vspin",
+      "action_id": "initialize-access2",
+      "timestamp": "2026-12-01T13:57:45.645319Z"
+    },
+    {
+      "sequence": 26,
+      "observed_at": "2026-12-01T13:57:48.384388Z",
+      "kind": "instrument.operation.started",
+      "operation": "home rotor",
+      "log_id": "01a231e5-b2ff-70e0-ac16-1ba23ec335c3",
+      "logged_at": "2026-12-01T13:57:45.810000Z",
+      "device_id": "Microplate Centrifuge - Sim 1",
+      "timestamp": "2026-12-01T13:57:45.810346Z"
+    },
+    {
+      "sequence": 27,
+      "observed_at": "2026-12-01T13:57:55.849655Z",
+      "kind": "instrument.operation.completed",
+      "operation": "home rotor",
+      "duration_s": 2.731871535001119,
+      "log_id": "01a231e5-bae3-7c52-accd-3028f7190fd1",
+      "logged_at": "2026-12-01T13:57:48.542000Z",
+      "device_id": "Microplate Centrifuge - Sim 1",
+      "timestamp": "2026-12-01T13:57:48.542219Z"
+    },
+    {
+      "sequence": 28,
+      "observed_at": "2026-12-01T13:57:55.849807Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "vspin.homed": true,
+        "vspin.standstill": true
+      },
+      "log_id": "01a231e5-bae3-73d0-9ab9-6fb167478d8f",
+      "logged_at": "2026-12-01T13:57:48.548000Z",
+      "device_id": "vspin",
+      "action_id": "home-vspin",
+      "timestamp": "2026-12-01T13:57:48.547884Z"
+    },
+    {
+      "sequence": 29,
+      "observed_at": "2026-12-01T13:57:55.849858Z",
+      "kind": "action.requested",
+      "mover": "robot",
+      "reserved": [
+        "BIOSHAKE",
+        "IN_1",
+        "bioshake",
+        "robot"
+      ],
+      "emitted_kind": "workcell.transfer.started",
+      "log_id": "01a231e5-c2cb-7468-b47f-6f04af11e053",
+      "logged_at": "2026-12-01T13:57:49.143000Z",
+      "device_id": "robot",
+      "action_id": "transfer-1",
+      "plate_id": "P1",
+      "timestamp": "2026-12-01T13:57:49.143393Z"
+    },
+    {
+      "sequence": 30,
+      "observed_at": "2026-12-01T13:57:55.849884Z",
+      "kind": "instrument.operation.started",
+      "operation": "transfer plate",
+      "log_id": "01a231e5-c2cb-730b-b516-68aa72fa07cd",
+      "logged_at": "2026-12-01T13:57:49.149000Z",
+      "device_id": "PF400 750 mm, extended reach, on rail - Sim 1",
+      "timestamp": "2026-12-01T13:57:49.149609Z"
+    },
+    {
+      "sequence": 31,
+      "observed_at": "2026-12-01T13:57:55.849901Z",
+      "kind": "instrument.operation.started",
+      "operation": "prewarm and observe temperature",
+      "log_id": "01a231e5-c2cb-7e5e-a7a6-fb7c6b6ab01b",
+      "logged_at": "2026-12-01T13:57:49.335000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T13:57:49.335517Z"
+    },
+    {
+      "sequence": 32,
+      "observed_at": "2026-12-01T13:57:55.849943Z",
+      "kind": "instrument.operation.completed",
+      "operation": "prewarm and observe temperature",
+      "duration_s": 0.3940816320009617,
+      "log_id": "01a231e5-c2cb-7815-afbf-4d0b6d170c3c",
+      "logged_at": "2026-12-01T13:57:49.729000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T13:57:49.729598Z"
+    },
+    {
+      "sequence": 33,
+      "observed_at": "2026-12-01T13:57:55.849981Z",
+      "kind": "temperature.observed",
+      "celsius": 37.0,
+      "log_id": "01a231e5-c2cb-7c86-9942-af5d22347c5d",
+      "logged_at": "2026-12-01T13:57:49.736000Z",
+      "device_id": "hettich",
+      "action_id": "prewarm",
+      "timestamp": "2026-12-01T13:57:49.729567Z"
+    },
+    {
+      "sequence": 34,
+      "observed_at": "2026-12-01T13:57:55.850004Z",
+      "kind": "device.operation.completed",
+      "started_at": "2026-12-01T13:57:49.336971Z",
+      "reached_at": "2026-12-01T13:57:49.729567Z",
+      "target_celsius": 37.0,
+      "log_id": "01a231e5-c2cb-700d-bfe8-21c83a72e3c8",
+      "logged_at": "2026-12-01T13:57:49.737000Z",
+      "device_id": "hettich",
+      "action_id": "prewarm",
+      "timestamp": "2026-12-01T13:57:49.729567Z"
+    },
+    {
+      "sequence": 35,
+      "observed_at": "2026-12-01T13:57:55.850021Z",
+      "kind": "instrument.operation.completed",
+      "operation": "transfer plate",
+      "duration_s": 5.684044725998319,
+      "log_id": "01a231e5-d285-7266-a70d-086dba0de4e2",
+      "logged_at": "2026-12-01T13:57:54.833000Z",
+      "device_id": "PF400 750 mm, extended reach, on rail - Sim 1",
+      "timestamp": "2026-12-01T13:57:54.833655Z"
+    },
+    {
+      "sequence": 36,
+      "observed_at": "2026-12-01T13:57:55.850045Z",
+      "kind": "plate.location.observed",
+      "from": "IN_1",
+      "to": "BIOSHAKE",
+      "mover": "robot",
+      "log_id": "01a231e5-d285-7299-98ef-cbd88782fa8f",
+      "logged_at": "2026-12-01T13:57:54.834000Z",
+      "device_id": "PF400 750 mm, extended reach, on rail - Sim 1",
+      "action_id": "transfer-1",
+      "plate_id": "P1",
+      "timestamp": "2026-12-01T13:57:53.648217Z"
+    },
+    {
+      "sequence": 37,
+      "observed_at": "2026-12-01T13:57:55.850096Z",
+      "kind": "plate.location.observed",
+      "from": "IN_1",
+      "to": "BIOSHAKE",
+      "mover": "robot",
+      "plate_locations": {
+        "P1": "BIOSHAKE"
+      },
+      "resources": {
+        "robot.pose": "SAFE_BIOSHAKE"
+      },
+      "emitted_kind": "workcell.transfer.completed",
+      "emitted_at": "2026-12-01T13:57:53.648217Z",
+      "log_id": "01a231e5-d286-7b48-895c-e461682e114c",
+      "logged_at": "2026-12-01T13:57:54.838000Z",
+      "device_id": "robot",
+      "action_id": "transfer-1",
+      "plate_id": "P1",
+      "timestamp": "2026-12-01T13:57:53.648217Z"
+    },
+    {
+      "sequence": 38,
+      "observed_at": "2026-12-01T13:58:03.493944Z",
+      "kind": "instrument.operation.started",
+      "operation": "secure clamp",
+      "log_id": "01a231e5-da71-7173-8d02-50d64ff4b294",
+      "logged_at": "2026-12-01T13:57:55.027000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T13:57:55.027471Z"
+    },
+    {
+      "sequence": 39,
+      "observed_at": "2026-12-01T13:58:03.494093Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "bioshake.clamp": "secured"
+      },
+      "log_id": "01a231e5-da71-7795-a62c-0e1eeb068777",
+      "logged_at": "2026-12-01T13:57:56.196000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T13:57:56.196707Z"
+    },
+    {
+      "sequence": 40,
+      "observed_at": "2026-12-01T13:58:03.494132Z",
+      "kind": "instrument.operation.completed",
+      "operation": "secure clamp",
+      "duration_s": 1.1708001730003161,
+      "log_id": "01a231e5-da71-7818-bd2b-f721ce04f58e",
+      "logged_at": "2026-12-01T13:57:56.198000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T13:57:56.198271Z"
+    },
+    {
+      "sequence": 41,
+      "observed_at": "2026-12-01T13:58:03.494156Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "bioshake.clamp": "secured"
+      },
+      "log_id": "01a231e5-da71-7012-9b3e-be1461a67d54",
+      "logged_at": "2026-12-01T13:57:56.203000Z",
+      "device_id": "bioshake",
+      "action_id": "secure-clamp",
+      "timestamp": "2026-12-01T13:57:56.203887Z"
+    },
+    {
+      "sequence": 42,
+      "observed_at": "2026-12-01T13:58:03.494175Z",
+      "kind": "instrument.operation.started",
+      "operation": "timed shake",
+      "log_id": "01a231e5-da71-78fb-8bfe-7c2e25b413fd",
+      "logged_at": "2026-12-01T13:57:56.381000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T13:57:56.381363Z"
     }
   ]
 }
