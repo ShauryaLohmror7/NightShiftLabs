@@ -2,6 +2,7 @@
 
 import json
 import logging
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
@@ -139,6 +140,13 @@ def results(caplog):
     return [json.loads(r.getMessage()[7:]) for r in caplog.records if r.getMessage().startswith("RESULT ")]
 
 
+def spin_receipts(caplog):
+    events = (
+        json.loads(m.removeprefix("NIGHTSHIFT_EVENT ")) for m in caplog.messages if m.startswith("NIGHTSHIFT_EVENT ")
+    )
+    return [event for event in events if event["kind"] == "hettich.spin.completed"]
+
+
 @pytest.mark.parametrize(
     "cycle_error",
     [
@@ -206,6 +214,23 @@ async def test_exact_balance_boundary_and_optional_single_recovery(bench, caplog
             brake_cutoff_speed=50,
             time_at_speed=True,
         )
+    (receipt,) = spin_receipts(caplog)
+    assert receipt["action_id"] == "spin-down"
+    assert receipt["device_id"] == f"SBS 300 Robotic - {devices.DEVICE_SETS[devices.current_device_set()]}"
+    attempts = receipt["payload"]["attempts"]
+    assert [a["settings"] for a in attempts] == [
+        call.kwargs for call in bench.rotor.centrifuge_controller.update.await_args_list
+    ]
+    assert [a["outcome"] for a in attempts] == (["MaxCyclesPassedError"] if cycle_error else []) + ["standstill"]
+    times = [datetime.fromisoformat(a[key]) for a in attempts for key in ("started_at", "ended_at")]
+    assert all(t.utcoffset() == timedelta(0) for t in times) and times == sorted(times)
+    assert receipt["timestamp"] == attempts[-1]["ended_at"]
+    ack = receipt["payload"]["acknowledgement"]
+    if cycle_error:
+        assert ack["outcome"] == "returned"
+        assert times[1] <= datetime.fromisoformat(ack["at"]) <= times[2]
+    else:
+        assert ack is None
     bench.reader.measurement_controller.read_absorbance.assert_awaited_once_with(
         wavelength=492,
         reference_wavelength=0,
@@ -265,7 +290,7 @@ async def test_failed_spin_keeps_door_closed_and_escalates_without_further_motio
     assert [cmd for cmd in bench.trace if cmd in {"open", "close"}] == ["open", "close"] * 2
     assert bench.trace[-2:] == ["start", "confirm"]
     assert "verify standstill" in bench.prompts[-1] and "leave the run paused" in bench.prompts[-1]
-    assert "read" not in bench.trace and not results(caplog)
+    assert "read" not in bench.trace and not results(caplog) and not spin_receipts(caplog)
 
 
 async def test_unknown_shaker_state_requires_reconciliation_before_release(bench, caplog):
@@ -317,4 +342,37 @@ async def test_failed_acknowledgement_never_restarts(bench, caplog):
     assert bench.trace.count("start") == 1
     assert bench.positions == [1, 2]
     assert "verify standstill" in bench.prompts[-1]
+    assert not spin_receipts(caplog)
+
+
+async def test_cycle_identifier_from_configuration_is_not_a_start_refusal(bench, caplog):
+    bench.masses.append((42.0, 42.0))
+    error = defined_fault("MaxCyclesPassedError")
+    rotor = bench.rotor.centrifuge_controller
+    rotor.update.side_effect = error
+    with pytest.raises(ExecutionError) as raised:
+        await workflow.spin_down_flow.fn()
+    assert raised.value is error
+    rotor.start.assert_not_awaited()
+    bench.rotor.error_controller.acknowledge_max_cycles.assert_not_awaited()
+    assert not spin_receipts(caplog) and not results(caplog)
     assert not results(caplog)
+
+
+async def test_receipt_tracks_each_dispatch_independently_of_phase_defaults(bench, caplog, monkeypatch):
+    bench.masses.append((42.0, 42.0))
+    bench.faults.append(defined_fault("MaxCyclesPassedError"))
+    real_step = spin.spin_plates
+    durations = iter([17, 29])
+
+    async def fixture_settings(device, **settings):
+        settings["runtime_s"] = next(durations)
+        return await real_step(device, **settings)
+
+    monkeypatch.setattr(spin, "spin_plates", fixture_settings)
+    await workflow.spin_down_flow.fn()
+    (receipt,) = spin_receipts(caplog)
+    attempts = receipt["payload"]["attempts"]
+    dispatched = [call.kwargs for call in bench.rotor.centrifuge_controller.update.await_args_list]
+    assert [a["settings"] for a in attempts] == dispatched
+    assert [settings["runtime"] for settings in dispatched] == [17, 29]

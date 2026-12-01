@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from math import isfinite
 
 from unitelabs.sdk import Client, get_logger
+from unitelabs.sdk.core.error import ExecutionError
 
 from shared.devices import DEVICE_SETS, check_device, current_device_set, platform_devices
 from shared.utils.evidence import observe_operation
@@ -78,7 +79,17 @@ async def run(
         )
         await rotor.update(**settings)
         started = datetime.now(UTC).isoformat()
-        await rotor.start()
+        try:
+            await rotor.start()
+        except ExecutionError as error:
+            # Preserve the SDK exception and identify the specific command that raised it.
+            # Configuration, connection and teardown errors never acquire this receipt.
+            error.hettich_start_receipt = {
+                "started_at": started,
+                "ended_at": datetime.now(UTC).isoformat(),
+                "settings": settings,
+            }
+            raise
         return {"started_at": started, "ended_at": datetime.now(UTC).isoformat(), "settings": settings}
 
 
