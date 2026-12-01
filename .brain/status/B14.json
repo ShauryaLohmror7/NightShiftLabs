@@ -1,0 +1,56 @@
+{
+  "agent": "B14",
+  "branch": "nightshift/B14",
+  "base": "9b82209573f58a4601223500a080a5d555a57be6",
+  "state": "handoff",
+  "commit": null,
+  "changed_paths": [
+    "tests/platform/README.md",
+    "tests/platform/prepare_clone.py",
+    "tests/platform/test_prepare_clone.py",
+    "tests/platform/timed_evidence.py",
+    "tests/platform/test_timed_evidence.py",
+    "tests/platform/practice_request.py",
+    "tests/platform/test_practice_request.py",
+    ".brain/status/B14.json",
+    ".brain/handoffs/B14-to-A15-B02-B15-benchmark.md"
+  ],
+  "tests": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 ../../NightShiftLabs/w01-hello-world/.venv/bin/python -m pytest -q tests w01-hello-world/tests",
+      "exit": 0,
+      "outcome": "58 passed. Uses the locally installed event workflow environment."
+    },
+    {
+      "command": "stage=$(mktemp -d); runner=\"$PWD/../../NightShiftLabs/w01-hello-world/.venv/bin/python\"; python3 tests/platform/prepare_clone.py 9b82209 \"$stage/rehearsal\" --starter-url \"file://$PWD\" && git -C \"$stage/rehearsal\" diff --cached --check && (cd \"$stage/rehearsal\" && PYTHONDONTWRITEBYTECODE=1 \"$runner\" -m pytest -q tests) && python3 \"$stage/rehearsal/scripts/check.py\"",
+      "exit": 1,
+      "outcome": "Prepared the committed foundation at event-v1 using a local mirror. Staged diff check passed. 32 foundation/fixture tests passed in the new clone. Official preflight confirmed protected files and reported three missing items: .env, a generated level workflow and SUBMISSION.md."
+    },
+    {
+      "command": "PYTHONPATH=.:tests/platform ../../NightShiftLabs/w01-hello-world/.venv/bin/python -c 'from fastapi.testclient import TestClient; from nightshift.api.foundation import create_app; from practice_request import probe; probe(TestClient(create_app()))'",
+      "exit": 1,
+      "outcome": "POST /api/experiments returned HTTP 404 in the committed read-only foundation. Actual planner generalization remains unverified."
+    },
+    {
+      "command": "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py",
+      "exit": 0,
+      "outcome": "All three paths match event-v1."
+    }
+  ],
+  "dependencies": {
+    "B02": "Local runtime intake, plan and validation",
+    "B15": "Browser E2E and submission",
+    "A15": "Exclusive controller, actual conversation and platform run evidence"
+  },
+  "blockers": [
+    "This checkout has only the fixture API. No browser E2E suite or official timed-run evidence is present.",
+    "Repository Git metadata is outside the worker's writable roots. Branch commit, fetch and publication are for the lead."
+  ],
+  "official_evidence": {
+    "state": "awaiting_controller",
+    "attempts": null,
+    "tokens": null,
+    "elapsed_s": null
+  },
+  "next_action": "B01 reviews and commits scoped files. B02 runs practice_request.py against the local runtime, B15 runs browser E2E, and A15 captures every official start, terminal outcome and the timed conversation for reconciliation."
+}
