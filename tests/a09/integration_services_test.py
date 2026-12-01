@@ -2,12 +2,15 @@
 
 import json
 import sys
+from contextlib import closing
 from datetime import UTC, datetime
 from importlib.util import find_spec
+from inspect import signature
+from statistics import mean
 
 import pytest
 
-from nightshift.contracts import LabState
+from nightshift.contracts import ExperimentResult, LabState
 from nightshift.integration import local_mock_services
 
 
@@ -80,7 +83,6 @@ def test_read_and_mean_use_actual_modules_and_isolated_fixture(factory):
     provenance = next(i for i in report.issues if i.rule_id == "integration.local_mock")
     assert provenance.actual["source"] == "local_mock"
     assert provenance.actual["evidence_ids"] == ["local_mock:test:loaded-reader"]
-    assert services.start_mock is services.respond_mock is None
 
 
 @pytest.mark.parametrize(
@@ -151,17 +153,37 @@ def test_stress_response_uses_real_injections_and_accounts_for_missing_handler(f
     assert all(e.payload["observed"] == "unhandled" for e in report.events if e.kind == "resilience.trial_ended")
 
 
-def test_b02_http_plan_validate_persist_and_decline_execution(factory, tmp_path):
-    need("storage")
+@pytest.mark.parametrize("missing", ["storage", "local_execution"])
+def test_missing_execution_dependency_preserves_analysis(factory, monkeypatch, missing):
+    monkeypatch.setitem(sys.modules, f"nightshift.{missing}", None)
+    services = factory()
+    assert services.start_mock is None and services.respond_mock is None
+    spec, plan = candidate(services, CARRIER)
+    assert services.validate(spec, plan).status == "passed"
+
+
+def test_b02_http_from_operator_input_to_verified_scientific_report(factory, tmp_path, monkeypatch):
+    need("storage", "local_execution")
     from fastapi.testclient import TestClient
     from nightshift.api import create_app
+    from nightshift.storage import SQLiteStore
 
-    with TestClient(
-        create_app(db_path=tmp_path / "demo.sqlite3", services=factory()), base_url="http://127.0.0.1:8100"
-    ) as client:
-        created = client.post("/api/experiments", json={"mode": "local_mock", "protocol_text": CARRIER})
+    scope = "sim-6"  # Exercise a non-default synthetic catalog.
+    monkeypatch.setenv("DEVICE_SET", scope)
+    state = loaded_state()
+    protocol = (
+        "Collect lot (text). Read A1, H12 at 492 nm. Calculate the mean absorbance. RESULT keys: lot, readings, mean."
+    )
+    with (
+        closing(SQLiteStore(tmp_path / "demo.sqlite3")) as store,
+        TestClient(
+            create_app(store=store, services=factory(device_set=scope, state=state)), base_url="http://127.0.0.1:8100"
+        ) as client,
+    ):
+        created = client.post("/api/experiments", json={"mode": "local_mock", "protocol_text": protocol})
         assert created.status_code == 201
-        path = "/api/experiments/" + created.json()["experiment_id"]
+        exp_id = created.json()["experiment_id"]
+        path = "/api/experiments/" + exp_id
         response = client.post(path + "/plan", json={})
         assert response.status_code == 201, response.text
         plan = response.json()
@@ -169,8 +191,82 @@ def test_b02_http_plan_validate_persist_and_decline_execution(factory, tmp_path)
         assert client.get(path + "/versions").json()["versions"] == [plan]
         verdict = client.post(path + "/validate", json=version)
         assert verdict.status_code == 200 and verdict.json()["status"] == "passed"
-        res = client.post(path + "/execute", headers={"Idempotency-Key": "dry"}, json=version)
-        assert res.status_code == 503 and res.json()["code"] == "unavailable"
+        reviewed = next(i["actual"] for i in verdict.json()["issues"] if i["rule_id"] == "integration.local_mock")
+        assert reviewed["device_set"] == scope and reviewed["evidence_ids"] == list(state.evidence_ids)
+
+        receipt = client.post(path + "/execute", headers={"Idempotency-Key": "local-start"}, json=version)
+        assert receipt.status_code == 202, receipt.text
+        run = receipt.json()
+        run_id = run["run_id"]
+        assert run == {**version, "run_id": run_id, "status": "awaiting_operator", "source": "local_mock"}
+        run_path = "/api/runs/" + run_id
+        form = client.get(run_path).json()["pending_form"]
+        assert form["fields_schema"]["required"] == ["lot"]
+        assert client.get(run_path + "/report").status_code == 409
+        answered = client.post(
+            run_path + "/operator-responses",
+            headers={"Idempotency-Key": "local-lot"},
+            json={"form_id": form["form_id"], "answers": {"lot": "inert-reference-17"}},
+        )
+        assert answered.status_code == 200 and answered.json()["status"] == "completed", answered.text
+        result = client.get(run_path + "/report")
+        assert result.status_code == 200, result.text
+        report = ExperimentResult.model_validate_json(result.content)
+
+        events = store.read_events(run_id)
+        started, initial = events[:2]
+        assert started.kind == "run.started" and started.payload["device_set"] == reviewed["device_set"]
+        assert initial.kind == "lab_state.observed" and initial.payload == state.model_dump(mode="json")
+        (read,) = [
+            e
+            for e in events
+            if e.kind == "local.action_observed" and e.payload["operation"] == "measurement_controller.read_absorbance"
+        ]
+        assert read.payload["basis"] == "synthetic_fixture" and read.plate_id == "fixture-plate"
+        ods = read.payload["outputs"]["readings"]
+        assert ods == {"A1": 0.0001, "H12": 0.0096}
+        assert report.result == {"lot": "inert-reference-17", "readings": ods, "mean": mean(ods.values())}
+        assert (report.run_id, report.plan_version, report.source, report.verification) == (
+            run_id,
+            plan["plan_version"],
+            "local_mock",
+            "passed",
+        )
+        assert all(e.source == "local_mock" for e in events)
+        actual_ids = {e.event_id for e in events}
+        assert report.evidence_by_requirement and all(
+            ids and set(ids) <= actual_ids for ids in report.evidence_by_requirement.values()
+        )
+        assert store.get_report(run_id) == report
+
+
+def test_b01_routes_platform_experiment_away_from_local_callbacks(factory, tmp_path):
+    need("storage", "local_execution")
+    from fastapi.testclient import TestClient
+    from nightshift.api import create_app
+    from nightshift.api.services import installed_services
+    from nightshift.storage import SQLiteStore
+
+    if "platform_services" not in signature(create_app).parameters:
+        pytest.skip("B01 mode routing is unavailable in this API revision.")
+    platform = installed_services("platform")
+    assert platform.start_mock is None and platform.respond_mock is None
+    with (
+        closing(SQLiteStore(tmp_path / "isolation.sqlite3")) as store,
+        TestClient(create_app(store=store, services=factory()), base_url="http://127.0.0.1:8100") as client,
+    ):
+        created = client.post("/api/experiments", json={"mode": "platform", "protocol_text": CARRIER})
+        assert created.status_code == 201
+        exp_id = created.json()["experiment_id"]
+        path = "/api/experiments/" + exp_id
+        planning = client.post(path + "/plan", json={})
+        assert planning.status_code == 503 and planning.json()["code"] == "unavailable"
+        assert store.list_versions(exp_id) == []
+        execution = client.post(
+            path + "/execute", headers={"Idempotency-Key": "isolation"}, json={"plan_version": "fixture-version"}
+        )
+        assert execution.status_code == 403 and execution.json()["code"] == "unauthorized"
+        assert store.list_runs(exp_id) == []
 
 
 def test_schedule_unavailable_without_worker(factory):
