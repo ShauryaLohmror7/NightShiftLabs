@@ -96,6 +96,8 @@ def replay_ids(capture, rows):
 
 class Audit:
     def __init__(self, capture, rows):
+        self.device_set = capture.get("device_set")
+        self.workflow_slug = capture.get("workflow_slug")
         self.result = capture["reported_result"]
         self.has_original = capture["original_result_line"] is not None
         self.rows = rows
