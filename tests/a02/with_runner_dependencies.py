@@ -1,7 +1,7 @@
 """Run an offline composition gate before the remaining role packages reach this branch.
 
 Usage: python tests/a02/with_runner_dependencies.py {cli|pytest} ...
-Read the integrated role modules, A13 scheduler and B04 store from pinned Git objects.
+Read the integrated role modules and B04 store from a pinned Git revision.
 Only the named packages are overlaid, inside a temporary directory.
 """
 
@@ -33,6 +33,7 @@ def main():
         packages = (
             "capabilities",
             "compiler",
+            "controller",
             "chaos",
             "evidence",
             "guardian",
@@ -43,10 +44,10 @@ def main():
             "recovery",
             "resilience",
             "scheduling",
+            "storage",
             "verification",
         )
-        unpack("513f6ae", ["shared/src/shared", *("nightshift/" + p for p in packages)], sandbox)
-        unpack("0527c17", ["nightshift/storage"], sandbox)
+        unpack("9972997", ["shared/src/shared", *("nightshift/" + p for p in packages)], sandbox)
         overlay = sandbox / "nightshift"
         nightshift.__path__.insert(0, str(overlay))
         shared.__path__.insert(0, str(sandbox / "shared/src/shared"))

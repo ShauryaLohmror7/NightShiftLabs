@@ -1,0 +1,237 @@
+{
+  "schema_version": "1",
+  "source": "platform",
+  "platform_run_id": "677eaf52-cc75-4313-a14a-605fa9659cdd",
+  "level": 4,
+  "workflow_slug": "w05-lights-out",
+  "controller_run_id": "cfc59a0b-ad2f-4620-bd22-fee9eb647b0b",
+  "experiment_id": "level-4",
+  "plan_version": "v1",
+  "events": [
+    {
+      "schema_version": "1",
+      "event_id": "3e88eafe-13f0-472c-951b-e686876bfdca",
+      "run_id": "cfc59a0b-ad2f-4620-bd22-fee9eb647b0b",
+      "sequence": 1,
+      "timestamp": "2026-12-01T12:32:07.321694Z",
+      "source": "platform",
+      "kind": "remote_identity",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "receipt": "started",
+        "controller_sequence": 4
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "988dd1a2-bdf8-49d8-afca-e47e438d4d98",
+      "run_id": "cfc59a0b-ad2f-4620-bd22-fee9eb647b0b",
+      "sequence": 2,
+      "timestamp": "2026-12-01T12:32:15.477426Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "SCHEDULED",
+        "controller_sequence": 5
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "bbd695f6-918f-4eb6-8c65-2c1bd8e0a2d8",
+      "run_id": "cfc59a0b-ad2f-4620-bd22-fee9eb647b0b",
+      "sequence": 3,
+      "timestamp": "2026-12-01T12:32:23.894365Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:32:22.647000Z",
+        "controller_sequence": 6
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "4e0bd285-2c80-4ae2-ad91-cc7b4aef30ec",
+      "run_id": "cfc59a0b-ad2f-4620-bd22-fee9eb647b0b",
+      "sequence": 4,
+      "timestamp": "2026-12-01T12:32:56.994346Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Verify P1 is on IN_1 and its balanced counterweight CW is on IN_2. Check OUT_1, OUT_2, the idle shaker, reader carrier, Access2 stage and both VSpin buckets are empty. Verify the arm is at SAFE_IN_1 with an empty gripper. Enter P1's barcode when the workcell is clear.",
+        "log_id": "01a23197-8be8-7d87-8a85-7d28b99e7c18",
+        "logged_at": "2026-12-01T12:32:23.311000Z",
+        "controller_sequence": 7
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "8d69ec8f-d1aa-40b1-b772-a147e9da2e46",
+      "run_id": "cfc59a0b-ad2f-4620-bd22-fee9eb647b0b",
+      "sequence": 5,
+      "timestamp": "2026-12-01T12:32:56.995581Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:32:22.647000Z",
+        "controller_sequence": 8,
+        "form": {
+          "form_id": "a0f475b0-bfb3-41e6-a09e-b158e75f07c4/01a23197-8be8-7d87-8a85-7d28b99e7c18",
+          "prompt": "OPERATOR ACTION REQUIRED: Verify P1 is on IN_1 and its balanced counterweight CW is on IN_2. Check OUT_1, OUT_2, the idle shaker, reader carrier, Access2 stage and both VSpin buckets are empty. Verify the arm is at SAFE_IN_1 with an empty gripper. Enter P1's barcode when the workcell is clear.",
+          "fields_schema": {
+            "properties": {
+              "barcode": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "type": "object",
+            "required": [
+              "barcode"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "599963c5-bb17-44b3-8b2d-aced51c7706a",
+      "run_id": "cfc59a0b-ad2f-4620-bd22-fee9eb647b0b",
+      "sequence": 6,
+      "timestamp": "2026-12-01T12:33:22.902764Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "a0f475b0-bfb3-41e6-a09e-b158e75f07c4/01a23197-8be8-7d87-8a85-7d28b99e7c18",
+        "submitted_at": "2026-12-01T12:33:20.599373Z",
+        "answers": {
+          "barcode": "TEAM-PIPETTE-L4-001"
+        },
+        "controller_sequence": 10
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "5e25c9cc-95d4-4a4c-8fa5-678b642c7f60",
+      "run_id": "cfc59a0b-ad2f-4620-bd22-fee9eb647b0b",
+      "sequence": 7,
+      "timestamp": "2026-12-01T12:33:26.109299Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "FAILED",
+        "start_time": "2026-12-01T12:32:22.647000Z",
+        "end_time": "2026-12-01T12:33:24.548000Z",
+        "controller_sequence": 11
+      }
+    }
+  ],
+  "team_name": "team-pipette",
+  "device_set": "sim-1",
+  "start_time": "2026-12-01T12:32:22.647000Z",
+  "workflow_status": "FAILED",
+  "terminal_state": "FAILED",
+  "end_time": "2026-12-01T12:33:24.548000Z",
+  "scientific_verdict": "unverified",
+  "reported_result": null,
+  "original_result_line": null,
+  "result_sequence": null,
+  "timeline": [
+    {
+      "sequence": 4,
+      "observed_at": "2026-12-01T12:32:07.321694Z",
+      "kind": "remote_identity",
+      "receipt": "started"
+    },
+    {
+      "sequence": 5,
+      "observed_at": "2026-12-01T12:32:15.477426Z",
+      "kind": "run_state",
+      "status": "SCHEDULED"
+    },
+    {
+      "sequence": 6,
+      "observed_at": "2026-12-01T12:32:23.894365Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:32:22.647000Z"
+    },
+    {
+      "sequence": 7,
+      "observed_at": "2026-12-01T12:32:56.994346Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Verify P1 is on IN_1 and its balanced counterweight CW is on IN_2. Check OUT_1, OUT_2, the idle shaker, reader carrier, Access2 stage and both VSpin buckets are empty. Verify the arm is at SAFE_IN_1 with an empty gripper. Enter P1's barcode when the workcell is clear.",
+      "log_id": "01a23197-8be8-7d87-8a85-7d28b99e7c18",
+      "logged_at": "2026-12-01T12:32:23.311000Z"
+    },
+    {
+      "sequence": 8,
+      "observed_at": "2026-12-01T12:32:56.995581Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:32:22.647000Z",
+      "form": {
+        "form_id": "a0f475b0-bfb3-41e6-a09e-b158e75f07c4/01a23197-8be8-7d87-8a85-7d28b99e7c18",
+        "prompt": "OPERATOR ACTION REQUIRED: Verify P1 is on IN_1 and its balanced counterweight CW is on IN_2. Check OUT_1, OUT_2, the idle shaker, reader carrier, Access2 stage and both VSpin buckets are empty. Verify the arm is at SAFE_IN_1 with an empty gripper. Enter P1's barcode when the workcell is clear.",
+        "fields_schema": {
+          "properties": {
+            "barcode": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "type": "object",
+          "required": [
+            "barcode"
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 10,
+      "observed_at": "2026-12-01T12:33:22.902764Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "a0f475b0-bfb3-41e6-a09e-b158e75f07c4/01a23197-8be8-7d87-8a85-7d28b99e7c18",
+      "submitted_at": "2026-12-01T12:33:20.599373Z",
+      "answers": {
+        "barcode": "TEAM-PIPETTE-L4-001"
+      }
+    },
+    {
+      "sequence": 11,
+      "observed_at": "2026-12-01T12:33:26.109299Z",
+      "kind": "run_state",
+      "status": "FAILED",
+      "start_time": "2026-12-01T12:32:22.647000Z",
+      "end_time": "2026-12-01T12:33:24.548000Z"
+    }
+  ]
+}

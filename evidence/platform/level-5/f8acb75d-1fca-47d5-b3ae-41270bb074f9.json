@@ -1,0 +1,1794 @@
+{
+  "schema_version": "1",
+  "source": "platform",
+  "platform_run_id": "f8acb75d-1fca-47d5-b3ae-41270bb074f9",
+  "level": 5,
+  "workflow_slug": "w06-manual-read",
+  "controller_run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+  "experiment_id": "level-5",
+  "plan_version": "v1",
+  "events": [
+    {
+      "schema_version": "1",
+      "event_id": "1bf53474-b57d-4c62-b59e-ddc715717760",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 1,
+      "timestamp": "2026-12-01T12:35:46.455284Z",
+      "source": "platform",
+      "kind": "remote_identity",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "receipt": "started",
+        "controller_sequence": 4
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "327965aa-3bc0-42e1-a5f7-0c1fcc2cc578",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 2,
+      "timestamp": "2026-12-01T12:35:52.889125Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "SCHEDULED",
+        "controller_sequence": 5
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "ef258706-64a6-4dda-bc5f-e301c0f0e52b",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 3,
+      "timestamp": "2026-12-01T12:36:12.830732Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Keep the plate on the bench. Enter its barcode and your initials, choose full plate or columns 1-6, and indicate whether the lid is off.",
+        "log_id": "01a2319a-f622-7752-9766-ebd8b93a0225",
+        "logged_at": "2026-12-01T12:36:06.842000Z",
+        "controller_sequence": 6
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "55975ee7-8fc6-4588-99ae-ce0af67d90b2",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 4,
+      "timestamp": "2026-12-01T12:36:12.831770Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:36:06.448000Z",
+        "controller_sequence": 7,
+        "form": {
+          "form_id": "5753b47d-fe55-4152-ad92-c18a91cd4109/01a2319a-f622-7752-9766-ebd8b93a0225",
+          "prompt": "OPERATOR ACTION REQUIRED: Keep the plate on the bench. Enter its barcode and your initials, choose full plate or columns 1-6, and indicate whether the lid is off.",
+          "fields_schema": {
+            "properties": {
+              "barcode": {
+                "type": "string",
+                "minLength": 1
+              },
+              "initials": {
+                "type": "string",
+                "minLength": 1
+              },
+              "read_mode": {
+                "type": "string",
+                "enum": [
+                  "full plate",
+                  "columns 1-6"
+                ]
+              },
+              "lid_removed": {
+                "type": "boolean"
+              }
+            },
+            "type": "object",
+            "required": [
+              "barcode",
+              "initials",
+              "read_mode",
+              "lid_removed"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "803d72c8-e0e8-480d-ac9c-c468aefb2028",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 5,
+      "timestamp": "2026-12-01T12:36:20.521775Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "5753b47d-fe55-4152-ad92-c18a91cd4109/01a2319a-f622-7752-9766-ebd8b93a0225",
+        "submitted_at": "2026-12-01T12:36:19.428874Z",
+        "answers": {
+          "barcode": "TEAM-PIPETTE-L5-001",
+          "initials": "NS",
+          "read_mode": "columns 1-6",
+          "lid_removed": false
+        },
+        "controller_sequence": 9
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "23201d38-9545-4939-badc-81cdc6ede16f",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 6,
+      "timestamp": "2026-12-01T12:36:21.995545Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "RUNNING",
+        "start_time": "2026-12-01T12:36:06.448000Z",
+        "controller_sequence": 10
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "04e89d35-8064-488c-a7d1-98fa78ab8fa0",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 7,
+      "timestamp": "2026-12-01T12:36:28.696545Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:36:06.448000Z",
+        "controller_sequence": 11
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "6ca668db-327d-4222-859d-c0db70790218",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 8,
+      "timestamp": "2026-12-01T12:36:38.446073Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Take the lid off plate TEAM-PIPETTE-L5-001 on the bench. Indicate whether the lid is now off.",
+        "log_id": "01a2319b-445e-74c0-829e-b9f1e45b6eb3",
+        "logged_at": "2026-12-01T12:36:26.974000Z",
+        "controller_sequence": 12
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "61df265f-7340-44f8-bf91-8795e8cfe5e7",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 9,
+      "timestamp": "2026-12-01T12:36:38.449357Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:36:06.448000Z",
+        "controller_sequence": 13,
+        "form": {
+          "form_id": "5753b47d-fe55-4152-ad92-c18a91cd4109/01a2319b-445e-74c0-829e-b9f1e45b6eb3",
+          "prompt": "OPERATOR ACTION REQUIRED: Take the lid off plate TEAM-PIPETTE-L5-001 on the bench. Indicate whether the lid is now off.",
+          "fields_schema": {
+            "properties": {
+              "lid_removed": {
+                "type": "boolean"
+              }
+            },
+            "type": "object",
+            "required": [
+              "lid_removed"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "48d6d0b6-939b-4e68-b518-154111cec923",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 10,
+      "timestamp": "2026-12-01T12:36:41.264974Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "5753b47d-fe55-4152-ad92-c18a91cd4109/01a2319b-445e-74c0-829e-b9f1e45b6eb3",
+        "submitted_at": "2026-12-01T12:36:40.375899Z",
+        "answers": {
+          "lid_removed": true
+        },
+        "controller_sequence": 15
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "b5d055b5-6d31-4a67-9315-44e56dae0707",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 11,
+      "timestamp": "2026-12-01T12:36:42.896036Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "RUNNING",
+        "start_time": "2026-12-01T12:36:06.448000Z",
+        "controller_sequence": 16
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "1f489e82-8306-4c0e-b351-373d8eead3ba",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 12,
+      "timestamp": "2026-12-01T12:36:48.448354Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "extend carrier",
+        "log_id": "01a2319b-929a-79cc-bc1f-ec2388d27aab",
+        "logged_at": "2026-12-01T12:36:48.448000Z",
+        "controller_sequence": 17
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "104c703e-7611-4bbd-8676-cdea28e9ed06",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 13,
+      "timestamp": "2026-12-01T12:36:48.507758Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "reader.carrier": "extended"
+        },
+        "log_id": "01a2319b-929a-7516-855a-639558443ad1",
+        "logged_at": "2026-12-01T12:36:48.507000Z",
+        "controller_sequence": 18
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "f7648bbd-00cd-4f17-bd4c-49f571b806ba",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 14,
+      "timestamp": "2026-12-01T12:36:48.509343Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "extend carrier",
+        "duration_s": 0.06099020799956634,
+        "log_id": "01a2319b-929a-7204-9f0d-debdaf0ba95b",
+        "logged_at": "2026-12-01T12:36:48.509000Z",
+        "controller_sequence": 19
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "1454a55e-58a0-41e9-9101-44107893b7b4",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 15,
+      "timestamp": "2026-12-01T12:36:49.303303Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Place lidless plate TEAM-PIPETTE-L5-001 from the bench onto the extended carrier of Infinite 200 Pro - Sim 1, well A1 at the back left. Confirm when the plate is seated and your hands are clear.",
+        "log_id": "01a2319b-929a-7b1e-86f3-2fa9b554bcb6",
+        "logged_at": "2026-12-01T12:36:48.517000Z",
+        "controller_sequence": 20
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "dd738a7c-b80f-4f69-8eba-8262965e6d1c",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 16,
+      "timestamp": "2026-12-01T12:36:49.303952Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:36:06.448000Z",
+        "controller_sequence": 21,
+        "form": {
+          "form_id": "3cee85c0-8756-4e70-9dbc-44b9511da6b5/01a2319b-929a-7b1e-86f3-2fa9b554bcb6",
+          "prompt": "OPERATOR ACTION REQUIRED: Place lidless plate TEAM-PIPETTE-L5-001 from the bench onto the extended carrier of Infinite 200 Pro - Sim 1, well A1 at the back left. Confirm when the plate is seated and your hands are clear.",
+          "fields_schema": {
+            "properties": {
+              "confirmed": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "009167f4-874b-4910-a253-e3f43bd7b0d2",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 17,
+      "timestamp": "2026-12-01T12:36:56.909881Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "3cee85c0-8756-4e70-9dbc-44b9511da6b5/01a2319b-929a-7b1e-86f3-2fa9b554bcb6",
+        "submitted_at": "2026-12-01T12:36:56.023660Z",
+        "answers": {
+          "confirmed": true
+        },
+        "controller_sequence": 23
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "879cda60-84d4-405a-8ecd-c2e1d3c213cb",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 18,
+      "timestamp": "2026-12-01T12:36:58.378094Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "RUNNING",
+        "start_time": "2026-12-01T12:36:06.448000Z",
+        "controller_sequence": 24
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "664fe010-525d-4111-922f-4183788ba1db",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 19,
+      "timestamp": "2026-12-01T12:36:58.840000Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "retract carrier",
+        "log_id": "01a2319b-b9e6-7848-beda-1482ec29c2f9",
+        "logged_at": "2026-12-01T12:36:58.840000Z",
+        "controller_sequence": 25
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "d096249a-e603-4015-baf6-a99d4a5985bf",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 20,
+      "timestamp": "2026-12-01T12:36:58.885051Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "reader.carrier": "retracted"
+        },
+        "log_id": "01a2319b-b9e6-7d79-add7-e530dc3dd908",
+        "logged_at": "2026-12-01T12:36:58.885000Z",
+        "controller_sequence": 26
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "1804b43c-86cd-4a87-be90-7af3f82b763d",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 21,
+      "timestamp": "2026-12-01T12:36:58.886603Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "retract carrier",
+        "duration_s": 0.046603120001236675,
+        "log_id": "01a2319b-b9e6-7a89-b49b-0fe2b0a7f78a",
+        "logged_at": "2026-12-01T12:36:58.886000Z",
+        "controller_sequence": 27
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "815acf9a-5757-4cee-9968-03908c332d26",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 22,
+      "timestamp": "2026-12-01T12:36:59.082961Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "read absorbance",
+        "log_id": "01a2319b-c1cb-7acf-bfc1-3eab925af6dd",
+        "logged_at": "2026-12-01T12:36:59.083000Z",
+        "controller_sequence": 28
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "ce06df88-e896-4217-95c4-28b1b000c5fe",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 23,
+      "timestamp": "2026-12-01T12:37:02.192668Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "read absorbance",
+        "duration_s": 3.1097066220008855,
+        "log_id": "01a2319b-c9b0-7939-ada1-550b9035277a",
+        "logged_at": "2026-12-01T12:37:02.192000Z",
+        "controller_sequence": 29
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "07cf9a06-ff26-423f-bd0e-f7602a64ac6f",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 24,
+      "timestamp": "2026-12-01T12:37:02.196492Z",
+      "source": "platform",
+      "kind": "instrument.measurement",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "read_started_at": "2026-12-01T12:36:59.084436Z",
+        "wavelength_nm": 492,
+        "readings": {
+          "A1": 0.0,
+          "A2": 0.0007367168550425374,
+          "A3": 0.0014746855660056778,
+          "A4": 0.002213910394529728,
+          "A5": 0.0029543956240535405,
+          "A6": 0.0036961455599637317,
+          "B1": 0.0,
+          "B2": 0.0007367168550425374,
+          "B3": 0.0014746855660056778,
+          "B4": 0.002213910394529728,
+          "B5": 0.0029543956240535405,
+          "B6": 0.0036961455599637317,
+          "C1": 0.0,
+          "C2": 0.0007367168550425374,
+          "C3": 0.0014746855660056778,
+          "C4": 0.002213910394529728,
+          "C5": 0.0029543956240535405,
+          "C6": 0.0036961455599637317,
+          "D1": 0.0,
+          "D2": 0.0007367168550425374,
+          "D3": 0.0014746855660056778,
+          "D4": 0.002213910394529728,
+          "D5": 0.0029543956240535405,
+          "D6": 0.0036961455599637317,
+          "E1": 0.0,
+          "E2": 0.0007367168550425374,
+          "E3": 0.0014746855660056778,
+          "E4": 0.002213910394529728,
+          "E5": 0.0029543956240535405,
+          "E6": 0.0036961455599637317,
+          "F1": 0.0,
+          "F2": 0.0007367168550425374,
+          "F3": 0.0014746855660056778,
+          "F4": 0.002213910394529728,
+          "F5": 0.0029543956240535405,
+          "F6": 0.0036961455599637317,
+          "G1": 0.0,
+          "G2": 0.0007367168550425374,
+          "G3": 0.0014746855660056778,
+          "G4": 0.002213910394529728,
+          "G5": 0.0029543956240535405,
+          "G6": 0.0036961455599637317,
+          "H1": 0.0,
+          "H2": 0.0007367168550425374,
+          "H3": 0.0014746855660056778,
+          "H4": 0.002213910394529728,
+          "H5": 0.0029543956240535405,
+          "H6": 0.0036961455599637317
+        },
+        "log_id": "01a2319b-c9b0-776e-b9e1-823a834b44a3",
+        "logged_at": "2026-12-01T12:37:02.196000Z",
+        "controller_sequence": 30
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "b5852cb1-a7ae-4291-b5d2-a933c84fc0a6",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 25,
+      "timestamp": "2026-12-01T12:37:02.607458Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "extend carrier",
+        "log_id": "01a2319b-c9b0-7de5-b372-7d41d8f5477f",
+        "logged_at": "2026-12-01T12:37:02.607000Z",
+        "controller_sequence": 31
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "d82c148a-f644-402f-b09f-c29fc48efa7f",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 26,
+      "timestamp": "2026-12-01T12:37:02.651419Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "reader.carrier": "extended"
+        },
+        "log_id": "01a2319b-c9b0-75c7-9886-8b452c6d12bd",
+        "logged_at": "2026-12-01T12:37:02.651000Z",
+        "controller_sequence": 32
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "9adf5e59-6234-4a16-b35c-bb89d5b0a03e",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 27,
+      "timestamp": "2026-12-01T12:37:02.652923Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "extend carrier",
+        "duration_s": 0.04546469999877445,
+        "log_id": "01a2319b-c9b0-75fa-a346-154db8ebcc6a",
+        "logged_at": "2026-12-01T12:37:02.653000Z",
+        "controller_sequence": 33
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "8695fdb8-0687-4fa1-8172-50efbba0801b",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 28,
+      "timestamp": "2026-12-01T12:37:04.857554Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Take plate TEAM-PIPETTE-L5-001 off the extended carrier of Infinite 200 Pro - Sim 1 and place it on the bench. Indicate whether the plate is off the carrier and whether liquid spilled on the carrier.",
+        "log_id": "01a2319b-c9b0-74e3-9b5b-87c9687c4557",
+        "logged_at": "2026-12-01T12:37:02.659000Z",
+        "controller_sequence": 34
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "d4db787d-3b9a-451b-957b-74b0e4611ab2",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 29,
+      "timestamp": "2026-12-01T12:37:04.858531Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:36:06.448000Z",
+        "controller_sequence": 35,
+        "form": {
+          "form_id": "1eac2274-844c-4c65-8c3e-c03d9fa80ab8/01a2319b-c9b0-74e3-9b5b-87c9687c4557",
+          "prompt": "OPERATOR ACTION REQUIRED: Take plate TEAM-PIPETTE-L5-001 off the extended carrier of Infinite 200 Pro - Sim 1 and place it on the bench. Indicate whether the plate is off the carrier and whether liquid spilled on the carrier.",
+          "fields_schema": {
+            "properties": {
+              "plate_removed": {
+                "type": "boolean"
+              },
+              "spill": {
+                "type": "boolean"
+              }
+            },
+            "type": "object",
+            "required": [
+              "plate_removed",
+              "spill"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "90a93541-9af5-46d2-9e7c-97aa9b8772b0",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 30,
+      "timestamp": "2026-12-01T12:37:12.095776Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "1eac2274-844c-4c65-8c3e-c03d9fa80ab8/01a2319b-c9b0-74e3-9b5b-87c9687c4557",
+        "submitted_at": "2026-12-01T12:37:11.269146Z",
+        "answers": {
+          "plate_removed": true,
+          "spill": true
+        },
+        "controller_sequence": 37
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "5ebc7935-4bf8-4b6b-b87b-b3d494c7d59a",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 31,
+      "timestamp": "2026-12-01T12:37:13.781456Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Clean the empty carrier of Infinite 200 Pro - Sim 1 with 70 % ethanol on a lint-free tissue, then dry it. Indicate whether the carrier is clean and dry and your hands are clear.",
+        "log_id": "01a2319b-f0e0-74b2-848d-5f4fdf0a15ce",
+        "logged_at": "2026-12-01T12:37:12.777000Z",
+        "controller_sequence": 38
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "494a4172-4330-4a3d-93ac-201990d0b98d",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 32,
+      "timestamp": "2026-12-01T12:37:13.782452Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:36:06.448000Z",
+        "controller_sequence": 39,
+        "form": {
+          "form_id": "1eac2274-844c-4c65-8c3e-c03d9fa80ab8/01a2319b-f0e0-74b2-848d-5f4fdf0a15ce",
+          "prompt": "OPERATOR ACTION REQUIRED: Clean the empty carrier of Infinite 200 Pro - Sim 1 with 70 % ethanol on a lint-free tissue, then dry it. Indicate whether the carrier is clean and dry and your hands are clear.",
+          "fields_schema": {
+            "properties": {
+              "cleaned": {
+                "type": "boolean"
+              }
+            },
+            "type": "object",
+            "required": [
+              "cleaned"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "bcb0184c-a4c1-4f8d-8fee-73bfdf097988",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 33,
+      "timestamp": "2026-12-01T12:37:21.047021Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "1eac2274-844c-4c65-8c3e-c03d9fa80ab8/01a2319b-f0e0-74b2-848d-5f4fdf0a15ce",
+        "submitted_at": "2026-12-01T12:37:20.184245Z",
+        "answers": {
+          "cleaned": true
+        },
+        "controller_sequence": 41
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "af6c47de-2491-4421-b9e7-1ee713533dbf",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 34,
+      "timestamp": "2026-12-01T12:37:22.573780Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "RUNNING",
+        "start_time": "2026-12-01T12:36:06.448000Z",
+        "controller_sequence": 42
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "b10fef53-91a9-4578-ba48-4c7db03492bb",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 35,
+      "timestamp": "2026-12-01T12:37:23.096589Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "retract carrier",
+        "log_id": "01a2319c-18d4-7c79-8972-2448c1a886bd",
+        "logged_at": "2026-12-01T12:37:23.096000Z",
+        "controller_sequence": 43
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "2e16b47f-9226-4f5e-b03d-b079edb46898",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 36,
+      "timestamp": "2026-12-01T12:37:23.142122Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "reader.carrier": "retracted"
+        },
+        "log_id": "01a2319c-18d4-7dde-8c40-e23c279bcd8f",
+        "logged_at": "2026-12-01T12:37:23.142000Z",
+        "controller_sequence": 44
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "424968aa-0651-48b6-b410-e8f3b699d628",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 37,
+      "timestamp": "2026-12-01T12:37:23.143552Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "retract carrier",
+        "duration_s": 0.04696336900087772,
+        "log_id": "01a2319c-18d4-7234-99fb-b3d914411c00",
+        "logged_at": "2026-12-01T12:37:23.143000Z",
+        "controller_sequence": 45
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "7f8f4f60-803a-4122-b7b8-4797423682a7",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 38,
+      "timestamp": "2026-12-01T12:37:28.989274Z",
+      "source": "platform",
+      "kind": "reported_result",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "result": {
+          "protocol": "L5",
+          "plate": "TEAM-PIPETTE-L5-001",
+          "initials": "NS",
+          "read_mode": "columns 1-6",
+          "wavelength_nm": 492,
+          "readings": {
+            "A1": 0.0,
+            "A2": 0.0007367168550425374,
+            "A3": 0.0014746855660056778,
+            "A4": 0.002213910394529728,
+            "A5": 0.0029543956240535405,
+            "A6": 0.0036961455599637317,
+            "B1": 0.0,
+            "B2": 0.0007367168550425374,
+            "B3": 0.0014746855660056778,
+            "B4": 0.002213910394529728,
+            "B5": 0.0029543956240535405,
+            "B6": 0.0036961455599637317,
+            "C1": 0.0,
+            "C2": 0.0007367168550425374,
+            "C3": 0.0014746855660056778,
+            "C4": 0.002213910394529728,
+            "C5": 0.0029543956240535405,
+            "C6": 0.0036961455599637317,
+            "D1": 0.0,
+            "D2": 0.0007367168550425374,
+            "D3": 0.0014746855660056778,
+            "D4": 0.002213910394529728,
+            "D5": 0.0029543956240535405,
+            "D6": 0.0036961455599637317,
+            "E1": 0.0,
+            "E2": 0.0007367168550425374,
+            "E3": 0.0014746855660056778,
+            "E4": 0.002213910394529728,
+            "E5": 0.0029543956240535405,
+            "E6": 0.0036961455599637317,
+            "F1": 0.0,
+            "F2": 0.0007367168550425374,
+            "F3": 0.0014746855660056778,
+            "F4": 0.002213910394529728,
+            "F5": 0.0029543956240535405,
+            "F6": 0.0036961455599637317,
+            "G1": 0.0,
+            "G2": 0.0007367168550425374,
+            "G3": 0.0014746855660056778,
+            "G4": 0.002213910394529728,
+            "G5": 0.0029543956240535405,
+            "G6": 0.0036961455599637317,
+            "H1": 0.0,
+            "H2": 0.0007367168550425374,
+            "H3": 0.0014746855660056778,
+            "H4": 0.002213910394529728,
+            "H5": 0.0029543956240535405,
+            "H6": 0.0036961455599637317
+          },
+          "mean": 0.0018459756665992026,
+          "operator_steps": [
+            {
+              "step": "read request",
+              "asked_at": "2026-12-01T12:36:06.842120+00:00",
+              "answered_at": "2026-12-01T12:36:26.973507+00:00",
+              "answer": {
+                "barcode": "TEAM-PIPETTE-L5-001",
+                "initials": "NS",
+                "read_mode": "columns 1-6",
+                "lid_removed": false
+              }
+            },
+            {
+              "step": "lid",
+              "asked_at": "2026-12-01T12:36:26.974281+00:00",
+              "answered_at": "2026-12-01T12:36:47.108382+00:00",
+              "answer": {
+                "lid_removed": true
+              }
+            },
+            {
+              "step": "load plate",
+              "asked_at": "2026-12-01T12:36:48.517354+00:00",
+              "answered_at": "2026-12-01T12:36:58.643286+00:00",
+              "answer": {
+                "confirmed": true
+              }
+            },
+            {
+              "step": "unload plate",
+              "asked_at": "2026-12-01T12:37:02.659719+00:00",
+              "answered_at": "2026-12-01T12:37:12.776743+00:00",
+              "answer": {
+                "plate_removed": true,
+                "spill": true
+              }
+            },
+            {
+              "step": "cleaned",
+              "asked_at": "2026-12-01T12:37:12.777406+00:00",
+              "answered_at": "2026-12-01T12:37:22.894427+00:00",
+              "answer": {
+                "cleaned": true
+              }
+            }
+          ],
+          "spill": true,
+          "carrier": [
+            {
+              "action": "extend",
+              "at": "2026-12-01T12:36:48.516660+00:00"
+            },
+            {
+              "action": "retract",
+              "at": "2026-12-01T12:36:58.892361+00:00"
+            },
+            {
+              "action": "extend",
+              "at": "2026-12-01T12:37:02.659064+00:00"
+            },
+            {
+              "action": "retract",
+              "at": "2026-12-01T12:37:23.148912+00:00"
+            }
+          ],
+          "carrier_retracted": true
+        },
+        "original_line": "RESULT {\"protocol\": \"L5\", \"plate\": \"TEAM-PIPETTE-L5-001\", \"initials\": \"NS\", \"read_mode\": \"columns 1-6\", \"wavelength_nm\": 492, \"readings\": {\"A1\": 0.0, \"A2\": 0.0007367168550425374, \"A3\": 0.0014746855660056778, \"A4\": 0.002213910394529728, \"A5\": 0.0029543956240535405, \"A6\": 0.0036961455599637317, \"B1\": 0.0, \"B2\": 0.0007367168550425374, \"B3\": 0.0014746855660056778, \"B4\": 0.002213910394529728, \"B5\": 0.0029543956240535405, \"B6\": 0.0036961455599637317, \"C1\": 0.0, \"C2\": 0.0007367168550425374, \"C3\": 0.0014746855660056778, \"C4\": 0.002213910394529728, \"C5\": 0.0029543956240535405, \"C6\": 0.0036961455599637317, \"D1\": 0.0, \"D2\": 0.0007367168550425374, \"D3\": 0.0014746855660056778, \"D4\": 0.002213910394529728, \"D5\": 0.0029543956240535405, \"D6\": 0.0036961455599637317, \"E1\": 0.0, \"E2\": 0.0007367168550425374, \"E3\": 0.0014746855660056778, \"E4\": 0.002213910394529728, \"E5\": 0.0029543956240535405, \"E6\": 0.0036961455599637317, \"F1\": 0.0, \"F2\": 0.0007367168550425374, \"F3\": 0.0014746855660056778, \"F4\": 0.002213910394529728, \"F5\": 0.0029543956240535405, \"F6\": 0.0036961455599637317, \"G1\": 0.0, \"G2\": 0.0007367168550425374, \"G3\": 0.0014746855660056778, \"G4\": 0.002213910394529728, \"G5\": 0.0029543956240535405, \"G6\": 0.0036961455599637317, \"H1\": 0.0, \"H2\": 0.0007367168550425374, \"H3\": 0.0014746855660056778, \"H4\": 0.002213910394529728, \"H5\": 0.0029543956240535405, \"H6\": 0.0036961455599637317}, \"mean\": 0.0018459756665992026, \"operator_steps\": [{\"step\": \"read request\", \"asked_at\": \"2026-12-01T12:36:06.842120+00:00\", \"answered_at\": \"2026-12-01T12:36:26.973507+00:00\", \"answer\": {\"barcode\": \"TEAM-PIPETTE-L5-001\", \"initials\": \"NS\", \"read_mode\": \"columns 1-6\", \"lid_removed\": false}}, {\"step\": \"lid\", \"asked_at\": \"2026-12-01T12:36:26.974281+00:00\", \"answered_at\": \"2026-12-01T12:36:47.108382+00:00\", \"answer\": {\"lid_removed\": true}}, {\"step\": \"load plate\", \"asked_at\": \"2026-12-01T12:36:48.517354+00:00\", \"answered_at\": \"2026-12-01T12:36:58.643286+00:00\", \"answer\": {\"confirmed\": true}}, {\"step\": \"unload plate\", \"asked_at\": \"2026-12-01T12:37:02.659719+00:00\", \"answered_at\": \"2026-12-01T12:37:12.776743+00:00\", \"answer\": {\"plate_removed\": true, \"spill\": true}}, {\"step\": \"cleaned\", \"asked_at\": \"2026-12-01T12:37:12.777406+00:00\", \"answered_at\": \"2026-12-01T12:37:22.894427+00:00\", \"answer\": {\"cleaned\": true}}], \"spill\": true, \"carrier\": [{\"action\": \"extend\", \"at\": \"2026-12-01T12:36:48.516660+00:00\"}, {\"action\": \"retract\", \"at\": \"2026-12-01T12:36:58.892361+00:00\"}, {\"action\": \"extend\", \"at\": \"2026-12-01T12:37:02.659064+00:00\"}, {\"action\": \"retract\", \"at\": \"2026-12-01T12:37:23.148912+00:00\"}], \"carrier_retracted\": true}",
+        "log_id": "01a2319c-18d4-7158-b332-e805f2443ec4",
+        "logged_at": "2026-12-01T12:37:23.205000Z",
+        "controller_sequence": 46
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "225c1aab-0e56-4da0-9f7a-08c22b811975",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 39,
+      "timestamp": "2026-12-01T12:37:28.990251Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "COMPLETED",
+        "start_time": "2026-12-01T12:36:06.448000Z",
+        "end_time": "2026-12-01T12:37:23.232000Z",
+        "controller_sequence": 47
+      }
+    }
+  ],
+  "team_name": "team-pipette",
+  "device_set": "sim-1",
+  "start_time": "2026-12-01T12:36:06.448000Z",
+  "workflow_status": "COMPLETED",
+  "terminal_state": "COMPLETED",
+  "end_time": "2026-12-01T12:37:23.232000Z",
+  "scientific_verdict": "unverified",
+  "reported_result": {
+    "protocol": "L5",
+    "plate": "TEAM-PIPETTE-L5-001",
+    "initials": "NS",
+    "read_mode": "columns 1-6",
+    "wavelength_nm": 492,
+    "readings": {
+      "A1": 0.0,
+      "A2": 0.0007367168550425374,
+      "A3": 0.0014746855660056778,
+      "A4": 0.002213910394529728,
+      "A5": 0.0029543956240535405,
+      "A6": 0.0036961455599637317,
+      "B1": 0.0,
+      "B2": 0.0007367168550425374,
+      "B3": 0.0014746855660056778,
+      "B4": 0.002213910394529728,
+      "B5": 0.0029543956240535405,
+      "B6": 0.0036961455599637317,
+      "C1": 0.0,
+      "C2": 0.0007367168550425374,
+      "C3": 0.0014746855660056778,
+      "C4": 0.002213910394529728,
+      "C5": 0.0029543956240535405,
+      "C6": 0.0036961455599637317,
+      "D1": 0.0,
+      "D2": 0.0007367168550425374,
+      "D3": 0.0014746855660056778,
+      "D4": 0.002213910394529728,
+      "D5": 0.0029543956240535405,
+      "D6": 0.0036961455599637317,
+      "E1": 0.0,
+      "E2": 0.0007367168550425374,
+      "E3": 0.0014746855660056778,
+      "E4": 0.002213910394529728,
+      "E5": 0.0029543956240535405,
+      "E6": 0.0036961455599637317,
+      "F1": 0.0,
+      "F2": 0.0007367168550425374,
+      "F3": 0.0014746855660056778,
+      "F4": 0.002213910394529728,
+      "F5": 0.0029543956240535405,
+      "F6": 0.0036961455599637317,
+      "G1": 0.0,
+      "G2": 0.0007367168550425374,
+      "G3": 0.0014746855660056778,
+      "G4": 0.002213910394529728,
+      "G5": 0.0029543956240535405,
+      "G6": 0.0036961455599637317,
+      "H1": 0.0,
+      "H2": 0.0007367168550425374,
+      "H3": 0.0014746855660056778,
+      "H4": 0.002213910394529728,
+      "H5": 0.0029543956240535405,
+      "H6": 0.0036961455599637317
+    },
+    "mean": 0.0018459756665992026,
+    "operator_steps": [
+      {
+        "step": "read request",
+        "asked_at": "2026-12-01T12:36:06.842120+00:00",
+        "answered_at": "2026-12-01T12:36:26.973507+00:00",
+        "answer": {
+          "barcode": "TEAM-PIPETTE-L5-001",
+          "initials": "NS",
+          "read_mode": "columns 1-6",
+          "lid_removed": false
+        }
+      },
+      {
+        "step": "lid",
+        "asked_at": "2026-12-01T12:36:26.974281+00:00",
+        "answered_at": "2026-12-01T12:36:47.108382+00:00",
+        "answer": {
+          "lid_removed": true
+        }
+      },
+      {
+        "step": "load plate",
+        "asked_at": "2026-12-01T12:36:48.517354+00:00",
+        "answered_at": "2026-12-01T12:36:58.643286+00:00",
+        "answer": {
+          "confirmed": true
+        }
+      },
+      {
+        "step": "unload plate",
+        "asked_at": "2026-12-01T12:37:02.659719+00:00",
+        "answered_at": "2026-12-01T12:37:12.776743+00:00",
+        "answer": {
+          "plate_removed": true,
+          "spill": true
+        }
+      },
+      {
+        "step": "cleaned",
+        "asked_at": "2026-12-01T12:37:12.777406+00:00",
+        "answered_at": "2026-12-01T12:37:22.894427+00:00",
+        "answer": {
+          "cleaned": true
+        }
+      }
+    ],
+    "spill": true,
+    "carrier": [
+      {
+        "action": "extend",
+        "at": "2026-12-01T12:36:48.516660+00:00"
+      },
+      {
+        "action": "retract",
+        "at": "2026-12-01T12:36:58.892361+00:00"
+      },
+      {
+        "action": "extend",
+        "at": "2026-12-01T12:37:02.659064+00:00"
+      },
+      {
+        "action": "retract",
+        "at": "2026-12-01T12:37:23.148912+00:00"
+      }
+    ],
+    "carrier_retracted": true
+  },
+  "original_result_line": "RESULT {\"protocol\": \"L5\", \"plate\": \"TEAM-PIPETTE-L5-001\", \"initials\": \"NS\", \"read_mode\": \"columns 1-6\", \"wavelength_nm\": 492, \"readings\": {\"A1\": 0.0, \"A2\": 0.0007367168550425374, \"A3\": 0.0014746855660056778, \"A4\": 0.002213910394529728, \"A5\": 0.0029543956240535405, \"A6\": 0.0036961455599637317, \"B1\": 0.0, \"B2\": 0.0007367168550425374, \"B3\": 0.0014746855660056778, \"B4\": 0.002213910394529728, \"B5\": 0.0029543956240535405, \"B6\": 0.0036961455599637317, \"C1\": 0.0, \"C2\": 0.0007367168550425374, \"C3\": 0.0014746855660056778, \"C4\": 0.002213910394529728, \"C5\": 0.0029543956240535405, \"C6\": 0.0036961455599637317, \"D1\": 0.0, \"D2\": 0.0007367168550425374, \"D3\": 0.0014746855660056778, \"D4\": 0.002213910394529728, \"D5\": 0.0029543956240535405, \"D6\": 0.0036961455599637317, \"E1\": 0.0, \"E2\": 0.0007367168550425374, \"E3\": 0.0014746855660056778, \"E4\": 0.002213910394529728, \"E5\": 0.0029543956240535405, \"E6\": 0.0036961455599637317, \"F1\": 0.0, \"F2\": 0.0007367168550425374, \"F3\": 0.0014746855660056778, \"F4\": 0.002213910394529728, \"F5\": 0.0029543956240535405, \"F6\": 0.0036961455599637317, \"G1\": 0.0, \"G2\": 0.0007367168550425374, \"G3\": 0.0014746855660056778, \"G4\": 0.002213910394529728, \"G5\": 0.0029543956240535405, \"G6\": 0.0036961455599637317, \"H1\": 0.0, \"H2\": 0.0007367168550425374, \"H3\": 0.0014746855660056778, \"H4\": 0.002213910394529728, \"H5\": 0.0029543956240535405, \"H6\": 0.0036961455599637317}, \"mean\": 0.0018459756665992026, \"operator_steps\": [{\"step\": \"read request\", \"asked_at\": \"2026-12-01T12:36:06.842120+00:00\", \"answered_at\": \"2026-12-01T12:36:26.973507+00:00\", \"answer\": {\"barcode\": \"TEAM-PIPETTE-L5-001\", \"initials\": \"NS\", \"read_mode\": \"columns 1-6\", \"lid_removed\": false}}, {\"step\": \"lid\", \"asked_at\": \"2026-12-01T12:36:26.974281+00:00\", \"answered_at\": \"2026-12-01T12:36:47.108382+00:00\", \"answer\": {\"lid_removed\": true}}, {\"step\": \"load plate\", \"asked_at\": \"2026-12-01T12:36:48.517354+00:00\", \"answered_at\": \"2026-12-01T12:36:58.643286+00:00\", \"answer\": {\"confirmed\": true}}, {\"step\": \"unload plate\", \"asked_at\": \"2026-12-01T12:37:02.659719+00:00\", \"answered_at\": \"2026-12-01T12:37:12.776743+00:00\", \"answer\": {\"plate_removed\": true, \"spill\": true}}, {\"step\": \"cleaned\", \"asked_at\": \"2026-12-01T12:37:12.777406+00:00\", \"answered_at\": \"2026-12-01T12:37:22.894427+00:00\", \"answer\": {\"cleaned\": true}}], \"spill\": true, \"carrier\": [{\"action\": \"extend\", \"at\": \"2026-12-01T12:36:48.516660+00:00\"}, {\"action\": \"retract\", \"at\": \"2026-12-01T12:36:58.892361+00:00\"}, {\"action\": \"extend\", \"at\": \"2026-12-01T12:37:02.659064+00:00\"}, {\"action\": \"retract\", \"at\": \"2026-12-01T12:37:23.148912+00:00\"}], \"carrier_retracted\": true}",
+  "result_sequence": 46,
+  "timeline": [
+    {
+      "sequence": 4,
+      "observed_at": "2026-12-01T12:35:46.455284Z",
+      "kind": "remote_identity",
+      "receipt": "started"
+    },
+    {
+      "sequence": 5,
+      "observed_at": "2026-12-01T12:35:52.889125Z",
+      "kind": "run_state",
+      "status": "SCHEDULED"
+    },
+    {
+      "sequence": 6,
+      "observed_at": "2026-12-01T12:36:12.830732Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Keep the plate on the bench. Enter its barcode and your initials, choose full plate or columns 1-6, and indicate whether the lid is off.",
+      "log_id": "01a2319a-f622-7752-9766-ebd8b93a0225",
+      "logged_at": "2026-12-01T12:36:06.842000Z"
+    },
+    {
+      "sequence": 7,
+      "observed_at": "2026-12-01T12:36:12.831770Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:36:06.448000Z",
+      "form": {
+        "form_id": "5753b47d-fe55-4152-ad92-c18a91cd4109/01a2319a-f622-7752-9766-ebd8b93a0225",
+        "prompt": "OPERATOR ACTION REQUIRED: Keep the plate on the bench. Enter its barcode and your initials, choose full plate or columns 1-6, and indicate whether the lid is off.",
+        "fields_schema": {
+          "properties": {
+            "barcode": {
+              "type": "string",
+              "minLength": 1
+            },
+            "initials": {
+              "type": "string",
+              "minLength": 1
+            },
+            "read_mode": {
+              "type": "string",
+              "enum": [
+                "full plate",
+                "columns 1-6"
+              ]
+            },
+            "lid_removed": {
+              "type": "boolean"
+            }
+          },
+          "type": "object",
+          "required": [
+            "barcode",
+            "initials",
+            "read_mode",
+            "lid_removed"
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 9,
+      "observed_at": "2026-12-01T12:36:20.521775Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "5753b47d-fe55-4152-ad92-c18a91cd4109/01a2319a-f622-7752-9766-ebd8b93a0225",
+      "submitted_at": "2026-12-01T12:36:19.428874Z",
+      "answers": {
+        "barcode": "TEAM-PIPETTE-L5-001",
+        "initials": "NS",
+        "read_mode": "columns 1-6",
+        "lid_removed": false
+      }
+    },
+    {
+      "sequence": 10,
+      "observed_at": "2026-12-01T12:36:21.995545Z",
+      "kind": "run_state",
+      "status": "RUNNING",
+      "start_time": "2026-12-01T12:36:06.448000Z"
+    },
+    {
+      "sequence": 11,
+      "observed_at": "2026-12-01T12:36:28.696545Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:36:06.448000Z"
+    },
+    {
+      "sequence": 12,
+      "observed_at": "2026-12-01T12:36:38.446073Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Take the lid off plate TEAM-PIPETTE-L5-001 on the bench. Indicate whether the lid is now off.",
+      "log_id": "01a2319b-445e-74c0-829e-b9f1e45b6eb3",
+      "logged_at": "2026-12-01T12:36:26.974000Z"
+    },
+    {
+      "sequence": 13,
+      "observed_at": "2026-12-01T12:36:38.449357Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:36:06.448000Z",
+      "form": {
+        "form_id": "5753b47d-fe55-4152-ad92-c18a91cd4109/01a2319b-445e-74c0-829e-b9f1e45b6eb3",
+        "prompt": "OPERATOR ACTION REQUIRED: Take the lid off plate TEAM-PIPETTE-L5-001 on the bench. Indicate whether the lid is now off.",
+        "fields_schema": {
+          "properties": {
+            "lid_removed": {
+              "type": "boolean"
+            }
+          },
+          "type": "object",
+          "required": [
+            "lid_removed"
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 15,
+      "observed_at": "2026-12-01T12:36:41.264974Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "5753b47d-fe55-4152-ad92-c18a91cd4109/01a2319b-445e-74c0-829e-b9f1e45b6eb3",
+      "submitted_at": "2026-12-01T12:36:40.375899Z",
+      "answers": {
+        "lid_removed": true
+      }
+    },
+    {
+      "sequence": 16,
+      "observed_at": "2026-12-01T12:36:42.896036Z",
+      "kind": "run_state",
+      "status": "RUNNING",
+      "start_time": "2026-12-01T12:36:06.448000Z"
+    },
+    {
+      "sequence": 17,
+      "observed_at": "2026-12-01T12:36:49.303053Z",
+      "kind": "instrument.operation.started",
+      "operation": "extend carrier",
+      "log_id": "01a2319b-929a-79cc-bc1f-ec2388d27aab",
+      "logged_at": "2026-12-01T12:36:48.448000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:36:48.448354Z"
+    },
+    {
+      "sequence": 18,
+      "observed_at": "2026-12-01T12:36:49.303236Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "reader.carrier": "extended"
+      },
+      "log_id": "01a2319b-929a-7516-855a-639558443ad1",
+      "logged_at": "2026-12-01T12:36:48.507000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:36:48.507758Z"
+    },
+    {
+      "sequence": 19,
+      "observed_at": "2026-12-01T12:36:49.303272Z",
+      "kind": "instrument.operation.completed",
+      "operation": "extend carrier",
+      "duration_s": 0.06099020799956634,
+      "log_id": "01a2319b-929a-7204-9f0d-debdaf0ba95b",
+      "logged_at": "2026-12-01T12:36:48.509000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:36:48.509343Z"
+    },
+    {
+      "sequence": 20,
+      "observed_at": "2026-12-01T12:36:49.303303Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Place lidless plate TEAM-PIPETTE-L5-001 from the bench onto the extended carrier of Infinite 200 Pro - Sim 1, well A1 at the back left. Confirm when the plate is seated and your hands are clear.",
+      "log_id": "01a2319b-929a-7b1e-86f3-2fa9b554bcb6",
+      "logged_at": "2026-12-01T12:36:48.517000Z"
+    },
+    {
+      "sequence": 21,
+      "observed_at": "2026-12-01T12:36:49.303952Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:36:06.448000Z",
+      "form": {
+        "form_id": "3cee85c0-8756-4e70-9dbc-44b9511da6b5/01a2319b-929a-7b1e-86f3-2fa9b554bcb6",
+        "prompt": "OPERATOR ACTION REQUIRED: Place lidless plate TEAM-PIPETTE-L5-001 from the bench onto the extended carrier of Infinite 200 Pro - Sim 1, well A1 at the back left. Confirm when the plate is seated and your hands are clear.",
+        "fields_schema": {
+          "properties": {
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      }
+    },
+    {
+      "sequence": 23,
+      "observed_at": "2026-12-01T12:36:56.909881Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "3cee85c0-8756-4e70-9dbc-44b9511da6b5/01a2319b-929a-7b1e-86f3-2fa9b554bcb6",
+      "submitted_at": "2026-12-01T12:36:56.023660Z",
+      "answers": {
+        "confirmed": true
+      }
+    },
+    {
+      "sequence": 24,
+      "observed_at": "2026-12-01T12:36:58.378094Z",
+      "kind": "run_state",
+      "status": "RUNNING",
+      "start_time": "2026-12-01T12:36:06.448000Z"
+    },
+    {
+      "sequence": 25,
+      "observed_at": "2026-12-01T12:37:04.857169Z",
+      "kind": "instrument.operation.started",
+      "operation": "retract carrier",
+      "log_id": "01a2319b-b9e6-7848-beda-1482ec29c2f9",
+      "logged_at": "2026-12-01T12:36:58.840000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:36:58.840000Z"
+    },
+    {
+      "sequence": 26,
+      "observed_at": "2026-12-01T12:37:04.857318Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "reader.carrier": "retracted"
+      },
+      "log_id": "01a2319b-b9e6-7d79-add7-e530dc3dd908",
+      "logged_at": "2026-12-01T12:36:58.885000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:36:58.885051Z"
+    },
+    {
+      "sequence": 27,
+      "observed_at": "2026-12-01T12:37:04.857367Z",
+      "kind": "instrument.operation.completed",
+      "operation": "retract carrier",
+      "duration_s": 0.046603120001236675,
+      "log_id": "01a2319b-b9e6-7a89-b49b-0fe2b0a7f78a",
+      "logged_at": "2026-12-01T12:36:58.886000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:36:58.886603Z"
+    },
+    {
+      "sequence": 28,
+      "observed_at": "2026-12-01T12:37:04.857406Z",
+      "kind": "instrument.operation.started",
+      "operation": "read absorbance",
+      "log_id": "01a2319b-c1cb-7acf-bfc1-3eab925af6dd",
+      "logged_at": "2026-12-01T12:36:59.083000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:36:59.082961Z"
+    },
+    {
+      "sequence": 29,
+      "observed_at": "2026-12-01T12:37:04.857426Z",
+      "kind": "instrument.operation.completed",
+      "operation": "read absorbance",
+      "duration_s": 3.1097066220008855,
+      "log_id": "01a2319b-c9b0-7939-ada1-550b9035277a",
+      "logged_at": "2026-12-01T12:37:02.192000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:37:02.192668Z"
+    },
+    {
+      "sequence": 30,
+      "observed_at": "2026-12-01T12:37:04.857460Z",
+      "kind": "instrument.measurement",
+      "read_started_at": "2026-12-01T12:36:59.084436Z",
+      "wavelength_nm": 492,
+      "readings": {
+        "A1": 0.0,
+        "A2": 0.0007367168550425374,
+        "A3": 0.0014746855660056778,
+        "A4": 0.002213910394529728,
+        "A5": 0.0029543956240535405,
+        "A6": 0.0036961455599637317,
+        "B1": 0.0,
+        "B2": 0.0007367168550425374,
+        "B3": 0.0014746855660056778,
+        "B4": 0.002213910394529728,
+        "B5": 0.0029543956240535405,
+        "B6": 0.0036961455599637317,
+        "C1": 0.0,
+        "C2": 0.0007367168550425374,
+        "C3": 0.0014746855660056778,
+        "C4": 0.002213910394529728,
+        "C5": 0.0029543956240535405,
+        "C6": 0.0036961455599637317,
+        "D1": 0.0,
+        "D2": 0.0007367168550425374,
+        "D3": 0.0014746855660056778,
+        "D4": 0.002213910394529728,
+        "D5": 0.0029543956240535405,
+        "D6": 0.0036961455599637317,
+        "E1": 0.0,
+        "E2": 0.0007367168550425374,
+        "E3": 0.0014746855660056778,
+        "E4": 0.002213910394529728,
+        "E5": 0.0029543956240535405,
+        "E6": 0.0036961455599637317,
+        "F1": 0.0,
+        "F2": 0.0007367168550425374,
+        "F3": 0.0014746855660056778,
+        "F4": 0.002213910394529728,
+        "F5": 0.0029543956240535405,
+        "F6": 0.0036961455599637317,
+        "G1": 0.0,
+        "G2": 0.0007367168550425374,
+        "G3": 0.0014746855660056778,
+        "G4": 0.002213910394529728,
+        "G5": 0.0029543956240535405,
+        "G6": 0.0036961455599637317,
+        "H1": 0.0,
+        "H2": 0.0007367168550425374,
+        "H3": 0.0014746855660056778,
+        "H4": 0.002213910394529728,
+        "H5": 0.0029543956240535405,
+        "H6": 0.0036961455599637317
+      },
+      "log_id": "01a2319b-c9b0-776e-b9e1-823a834b44a3",
+      "logged_at": "2026-12-01T12:37:02.196000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:37:02.196492Z"
+    },
+    {
+      "sequence": 31,
+      "observed_at": "2026-12-01T12:37:04.857496Z",
+      "kind": "instrument.operation.started",
+      "operation": "extend carrier",
+      "log_id": "01a2319b-c9b0-7de5-b372-7d41d8f5477f",
+      "logged_at": "2026-12-01T12:37:02.607000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:37:02.607458Z"
+    },
+    {
+      "sequence": 32,
+      "observed_at": "2026-12-01T12:37:04.857515Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "reader.carrier": "extended"
+      },
+      "log_id": "01a2319b-c9b0-75c7-9886-8b452c6d12bd",
+      "logged_at": "2026-12-01T12:37:02.651000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:37:02.651419Z"
+    },
+    {
+      "sequence": 33,
+      "observed_at": "2026-12-01T12:37:04.857531Z",
+      "kind": "instrument.operation.completed",
+      "operation": "extend carrier",
+      "duration_s": 0.04546469999877445,
+      "log_id": "01a2319b-c9b0-75fa-a346-154db8ebcc6a",
+      "logged_at": "2026-12-01T12:37:02.653000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:37:02.652923Z"
+    },
+    {
+      "sequence": 34,
+      "observed_at": "2026-12-01T12:37:04.857554Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Take plate TEAM-PIPETTE-L5-001 off the extended carrier of Infinite 200 Pro - Sim 1 and place it on the bench. Indicate whether the plate is off the carrier and whether liquid spilled on the carrier.",
+      "log_id": "01a2319b-c9b0-74e3-9b5b-87c9687c4557",
+      "logged_at": "2026-12-01T12:37:02.659000Z"
+    },
+    {
+      "sequence": 35,
+      "observed_at": "2026-12-01T12:37:04.858531Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:36:06.448000Z",
+      "form": {
+        "form_id": "1eac2274-844c-4c65-8c3e-c03d9fa80ab8/01a2319b-c9b0-74e3-9b5b-87c9687c4557",
+        "prompt": "OPERATOR ACTION REQUIRED: Take plate TEAM-PIPETTE-L5-001 off the extended carrier of Infinite 200 Pro - Sim 1 and place it on the bench. Indicate whether the plate is off the carrier and whether liquid spilled on the carrier.",
+        "fields_schema": {
+          "properties": {
+            "plate_removed": {
+              "type": "boolean"
+            },
+            "spill": {
+              "type": "boolean"
+            }
+          },
+          "type": "object",
+          "required": [
+            "plate_removed",
+            "spill"
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 37,
+      "observed_at": "2026-12-01T12:37:12.095776Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "1eac2274-844c-4c65-8c3e-c03d9fa80ab8/01a2319b-c9b0-74e3-9b5b-87c9687c4557",
+      "submitted_at": "2026-12-01T12:37:11.269146Z",
+      "answers": {
+        "plate_removed": true,
+        "spill": true
+      }
+    },
+    {
+      "sequence": 38,
+      "observed_at": "2026-12-01T12:37:13.781456Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Clean the empty carrier of Infinite 200 Pro - Sim 1 with 70 % ethanol on a lint-free tissue, then dry it. Indicate whether the carrier is clean and dry and your hands are clear.",
+      "log_id": "01a2319b-f0e0-74b2-848d-5f4fdf0a15ce",
+      "logged_at": "2026-12-01T12:37:12.777000Z"
+    },
+    {
+      "sequence": 39,
+      "observed_at": "2026-12-01T12:37:13.782452Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:36:06.448000Z",
+      "form": {
+        "form_id": "1eac2274-844c-4c65-8c3e-c03d9fa80ab8/01a2319b-f0e0-74b2-848d-5f4fdf0a15ce",
+        "prompt": "OPERATOR ACTION REQUIRED: Clean the empty carrier of Infinite 200 Pro - Sim 1 with 70 % ethanol on a lint-free tissue, then dry it. Indicate whether the carrier is clean and dry and your hands are clear.",
+        "fields_schema": {
+          "properties": {
+            "cleaned": {
+              "type": "boolean"
+            }
+          },
+          "type": "object",
+          "required": [
+            "cleaned"
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 41,
+      "observed_at": "2026-12-01T12:37:21.047021Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "1eac2274-844c-4c65-8c3e-c03d9fa80ab8/01a2319b-f0e0-74b2-848d-5f4fdf0a15ce",
+      "submitted_at": "2026-12-01T12:37:20.184245Z",
+      "answers": {
+        "cleaned": true
+      }
+    },
+    {
+      "sequence": 42,
+      "observed_at": "2026-12-01T12:37:22.573780Z",
+      "kind": "run_state",
+      "status": "RUNNING",
+      "start_time": "2026-12-01T12:36:06.448000Z"
+    },
+    {
+      "sequence": 43,
+      "observed_at": "2026-12-01T12:37:28.989009Z",
+      "kind": "instrument.operation.started",
+      "operation": "retract carrier",
+      "log_id": "01a2319c-18d4-7c79-8972-2448c1a886bd",
+      "logged_at": "2026-12-01T12:37:23.096000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:37:23.096589Z"
+    },
+    {
+      "sequence": 44,
+      "observed_at": "2026-12-01T12:37:28.989156Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "reader.carrier": "retracted"
+      },
+      "log_id": "01a2319c-18d4-7dde-8c40-e23c279bcd8f",
+      "logged_at": "2026-12-01T12:37:23.142000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:37:23.142122Z"
+    },
+    {
+      "sequence": 45,
+      "observed_at": "2026-12-01T12:37:28.989210Z",
+      "kind": "instrument.operation.completed",
+      "operation": "retract carrier",
+      "duration_s": 0.04696336900087772,
+      "log_id": "01a2319c-18d4-7234-99fb-b3d914411c00",
+      "logged_at": "2026-12-01T12:37:23.143000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:37:23.143552Z"
+    },
+    {
+      "sequence": 46,
+      "observed_at": "2026-12-01T12:37:28.989274Z",
+      "kind": "reported_result",
+      "result": {
+        "protocol": "L5",
+        "plate": "TEAM-PIPETTE-L5-001",
+        "initials": "NS",
+        "read_mode": "columns 1-6",
+        "wavelength_nm": 492,
+        "readings": {
+          "A1": 0.0,
+          "A2": 0.0007367168550425374,
+          "A3": 0.0014746855660056778,
+          "A4": 0.002213910394529728,
+          "A5": 0.0029543956240535405,
+          "A6": 0.0036961455599637317,
+          "B1": 0.0,
+          "B2": 0.0007367168550425374,
+          "B3": 0.0014746855660056778,
+          "B4": 0.002213910394529728,
+          "B5": 0.0029543956240535405,
+          "B6": 0.0036961455599637317,
+          "C1": 0.0,
+          "C2": 0.0007367168550425374,
+          "C3": 0.0014746855660056778,
+          "C4": 0.002213910394529728,
+          "C5": 0.0029543956240535405,
+          "C6": 0.0036961455599637317,
+          "D1": 0.0,
+          "D2": 0.0007367168550425374,
+          "D3": 0.0014746855660056778,
+          "D4": 0.002213910394529728,
+          "D5": 0.0029543956240535405,
+          "D6": 0.0036961455599637317,
+          "E1": 0.0,
+          "E2": 0.0007367168550425374,
+          "E3": 0.0014746855660056778,
+          "E4": 0.002213910394529728,
+          "E5": 0.0029543956240535405,
+          "E6": 0.0036961455599637317,
+          "F1": 0.0,
+          "F2": 0.0007367168550425374,
+          "F3": 0.0014746855660056778,
+          "F4": 0.002213910394529728,
+          "F5": 0.0029543956240535405,
+          "F6": 0.0036961455599637317,
+          "G1": 0.0,
+          "G2": 0.0007367168550425374,
+          "G3": 0.0014746855660056778,
+          "G4": 0.002213910394529728,
+          "G5": 0.0029543956240535405,
+          "G6": 0.0036961455599637317,
+          "H1": 0.0,
+          "H2": 0.0007367168550425374,
+          "H3": 0.0014746855660056778,
+          "H4": 0.002213910394529728,
+          "H5": 0.0029543956240535405,
+          "H6": 0.0036961455599637317
+        },
+        "mean": 0.0018459756665992026,
+        "operator_steps": [
+          {
+            "step": "read request",
+            "asked_at": "2026-12-01T12:36:06.842120+00:00",
+            "answered_at": "2026-12-01T12:36:26.973507+00:00",
+            "answer": {
+              "barcode": "TEAM-PIPETTE-L5-001",
+              "initials": "NS",
+              "read_mode": "columns 1-6",
+              "lid_removed": false
+            }
+          },
+          {
+            "step": "lid",
+            "asked_at": "2026-12-01T12:36:26.974281+00:00",
+            "answered_at": "2026-12-01T12:36:47.108382+00:00",
+            "answer": {
+              "lid_removed": true
+            }
+          },
+          {
+            "step": "load plate",
+            "asked_at": "2026-12-01T12:36:48.517354+00:00",
+            "answered_at": "2026-12-01T12:36:58.643286+00:00",
+            "answer": {
+              "confirmed": true
+            }
+          },
+          {
+            "step": "unload plate",
+            "asked_at": "2026-12-01T12:37:02.659719+00:00",
+            "answered_at": "2026-12-01T12:37:12.776743+00:00",
+            "answer": {
+              "plate_removed": true,
+              "spill": true
+            }
+          },
+          {
+            "step": "cleaned",
+            "asked_at": "2026-12-01T12:37:12.777406+00:00",
+            "answered_at": "2026-12-01T12:37:22.894427+00:00",
+            "answer": {
+              "cleaned": true
+            }
+          }
+        ],
+        "spill": true,
+        "carrier": [
+          {
+            "action": "extend",
+            "at": "2026-12-01T12:36:48.516660+00:00"
+          },
+          {
+            "action": "retract",
+            "at": "2026-12-01T12:36:58.892361+00:00"
+          },
+          {
+            "action": "extend",
+            "at": "2026-12-01T12:37:02.659064+00:00"
+          },
+          {
+            "action": "retract",
+            "at": "2026-12-01T12:37:23.148912+00:00"
+          }
+        ],
+        "carrier_retracted": true
+      },
+      "original_line": "RESULT {\"protocol\": \"L5\", \"plate\": \"TEAM-PIPETTE-L5-001\", \"initials\": \"NS\", \"read_mode\": \"columns 1-6\", \"wavelength_nm\": 492, \"readings\": {\"A1\": 0.0, \"A2\": 0.0007367168550425374, \"A3\": 0.0014746855660056778, \"A4\": 0.002213910394529728, \"A5\": 0.0029543956240535405, \"A6\": 0.0036961455599637317, \"B1\": 0.0, \"B2\": 0.0007367168550425374, \"B3\": 0.0014746855660056778, \"B4\": 0.002213910394529728, \"B5\": 0.0029543956240535405, \"B6\": 0.0036961455599637317, \"C1\": 0.0, \"C2\": 0.0007367168550425374, \"C3\": 0.0014746855660056778, \"C4\": 0.002213910394529728, \"C5\": 0.0029543956240535405, \"C6\": 0.0036961455599637317, \"D1\": 0.0, \"D2\": 0.0007367168550425374, \"D3\": 0.0014746855660056778, \"D4\": 0.002213910394529728, \"D5\": 0.0029543956240535405, \"D6\": 0.0036961455599637317, \"E1\": 0.0, \"E2\": 0.0007367168550425374, \"E3\": 0.0014746855660056778, \"E4\": 0.002213910394529728, \"E5\": 0.0029543956240535405, \"E6\": 0.0036961455599637317, \"F1\": 0.0, \"F2\": 0.0007367168550425374, \"F3\": 0.0014746855660056778, \"F4\": 0.002213910394529728, \"F5\": 0.0029543956240535405, \"F6\": 0.0036961455599637317, \"G1\": 0.0, \"G2\": 0.0007367168550425374, \"G3\": 0.0014746855660056778, \"G4\": 0.002213910394529728, \"G5\": 0.0029543956240535405, \"G6\": 0.0036961455599637317, \"H1\": 0.0, \"H2\": 0.0007367168550425374, \"H3\": 0.0014746855660056778, \"H4\": 0.002213910394529728, \"H5\": 0.0029543956240535405, \"H6\": 0.0036961455599637317}, \"mean\": 0.0018459756665992026, \"operator_steps\": [{\"step\": \"read request\", \"asked_at\": \"2026-12-01T12:36:06.842120+00:00\", \"answered_at\": \"2026-12-01T12:36:26.973507+00:00\", \"answer\": {\"barcode\": \"TEAM-PIPETTE-L5-001\", \"initials\": \"NS\", \"read_mode\": \"columns 1-6\", \"lid_removed\": false}}, {\"step\": \"lid\", \"asked_at\": \"2026-12-01T12:36:26.974281+00:00\", \"answered_at\": \"2026-12-01T12:36:47.108382+00:00\", \"answer\": {\"lid_removed\": true}}, {\"step\": \"load plate\", \"asked_at\": \"2026-12-01T12:36:48.517354+00:00\", \"answered_at\": \"2026-12-01T12:36:58.643286+00:00\", \"answer\": {\"confirmed\": true}}, {\"step\": \"unload plate\", \"asked_at\": \"2026-12-01T12:37:02.659719+00:00\", \"answered_at\": \"2026-12-01T12:37:12.776743+00:00\", \"answer\": {\"plate_removed\": true, \"spill\": true}}, {\"step\": \"cleaned\", \"asked_at\": \"2026-12-01T12:37:12.777406+00:00\", \"answered_at\": \"2026-12-01T12:37:22.894427+00:00\", \"answer\": {\"cleaned\": true}}], \"spill\": true, \"carrier\": [{\"action\": \"extend\", \"at\": \"2026-12-01T12:36:48.516660+00:00\"}, {\"action\": \"retract\", \"at\": \"2026-12-01T12:36:58.892361+00:00\"}, {\"action\": \"extend\", \"at\": \"2026-12-01T12:37:02.659064+00:00\"}, {\"action\": \"retract\", \"at\": \"2026-12-01T12:37:23.148912+00:00\"}], \"carrier_retracted\": true}",
+      "log_id": "01a2319c-18d4-7158-b332-e805f2443ec4",
+      "logged_at": "2026-12-01T12:37:23.205000Z"
+    },
+    {
+      "sequence": 47,
+      "observed_at": "2026-12-01T12:37:28.990251Z",
+      "kind": "run_state",
+      "status": "COMPLETED",
+      "start_time": "2026-12-01T12:36:06.448000Z",
+      "end_time": "2026-12-01T12:37:23.232000Z"
+    }
+  ]
+}

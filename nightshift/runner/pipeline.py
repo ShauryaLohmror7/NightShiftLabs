@@ -18,6 +18,7 @@ from nightshift.planning import PlanningError, build_plan
 
 from . import _gates
 from ._bench import Bench
+from ._proposal import graph_rejection, independent_reader_plan
 
 
 DEFAULT_LIMITS = Limits()
@@ -48,7 +49,10 @@ class RunResult:
             "run_id": s.run_id,
             "source": s.mode,
             "plan_versions": [p.plan_version for p in s.versions],
+            "plan_attempts": s.plan_attempts,
             "repairs": s.repairs,
+            "tokens_used": s.tokens_used,
+            "rejections": [r.model_dump(mode="json") for r in s.rejections],
             "protocol_path": str(self.protocol_path),
             "state_path": str(self.state_path),
             "requested_output_dir": str(self.requested_output_dir),
@@ -158,6 +162,7 @@ def run_protocol(
     record("initial_state", state.model_dump(mode="json"), source="local_mock")
     started = monotonic()
     composition = None
+    recovered_version = None
     approved_validations = {}
 
     def extract(key, protocol):
@@ -184,20 +189,59 @@ def run_protocol(
                 "model": model,
                 "transport": composition.transport,
                 "status": composition.status,
+                "stage": composition.stage,
+                "protocol_sha256": composition.protocol_sha256,
+                "catalog_sha256": composition.catalog_sha256,
+                "grounding_corrections": [
+                    c.model_dump(mode="json") for c in getattr(composition, "grounding_corrections", ())
+                ],
                 "error_code": composition.error.code if composition.error else None,
                 "requests": [r.model_dump(mode="json") for r in composition.requests],
             },
             source="openai" if composition.transport == "openai_responses" else "development",
         )
+        if composition.stage == "planning" and composition.error is not None:
+            record(
+                "model_proposal_rejection",
+                {
+                    "error": composition.error.model_dump(mode="json"),
+                    "response_id": composition.requests[-1].response_id
+                    if composition.requests and composition.requests[-1].stage == "planning"
+                    else None,
+                },
+            )
         return composition.spec or composition.error
 
     def planner(spec, capabilities, *, previous=None, issues=()):
+        nonlocal recovered_version
+        origin = "a04_guardian_repair" if previous else "a04_source"
+        response_id = None
         if composition is not None and previous is None:
-            return composition.plan or composition.error
-        try:
-            return build_plan(spec, capabilities, previous=previous, issues=issues)
-        except PlanningError as exc:
-            return exc.envelope
+            response_id = composition.requests[-1].response_id if composition.requests else None
+            if composition.status != "candidate":
+                recoverable = graph_rejection(composition)
+                rejected = recoverable or composition.error
+                if not issues:
+                    if rejected.code == "planning.ambiguity":
+                        return rejected.model_copy(update={"code": "ambiguity"})
+                    return rejected
+                if recoverable is None or issues != recoverable.issues:
+                    return rejected
+                plan = independent_reader_plan(spec, capabilities)
+                if isinstance(plan, ErrorEnvelope):
+                    return plan
+                recovered_version = plan.plan_version
+                origin = "a04_source_after_graph_rejection"
+            else:
+                plan = composition.plan
+                origin = "a05_event_planner"
+        else:
+            try:
+                plan = build_plan(spec, capabilities, previous=previous, issues=issues)
+            except PlanningError as exc:
+                return exc.envelope
+        record("plan_origin", {"plan_version": plan.plan_version, "origin": origin, "response_id": response_id})
+        return plan
 
     def guardian(spec, plan, caps, state, *, schedule=None):
         verdict = validate(spec, plan, caps, state, schedule=schedule)
@@ -290,6 +334,7 @@ def run_protocol(
             "repairs": snapshot.repairs,
             "execution_status": snapshot.execution_status,
             "model_requests": len(composition.requests) if composition else 0,
+            "independently_lowered_version": recovered_version,
             "tokens_used": snapshot.tokens_used,
             "source": "local_mock",
         },
