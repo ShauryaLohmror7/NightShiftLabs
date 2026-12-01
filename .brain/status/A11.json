@@ -1,48 +1,56 @@
 {
   "agent": "A11",
   "branch": "nightshift/A11",
-  "base": "4e945c6",
+  "base": "e475b802fc4523ce401157460b67c188603b0208",
   "state": "handoff",
+  "previous_handoff": ".brain/handoffs/A11-to-A01-A02-A12-B02-resilience.md",
   "changed_paths": [
-    "nightshift/resilience/__init__.py",
-    "nightshift/resilience/runner.py",
-    "nightshift/resilience/scenarios.py",
-    "tests/a11/test_resilience.py",
-    ".brain/handoffs/A11-comparison-evidence.json",
-    ".brain/handoffs/A11-to-A01-A02-A12-B02-resilience.md",
+    "tests/a11/test_bench_integration.py",
+    ".brain/handoffs/A11-bench-development/",
+    ".brain/handoffs/A11-to-A01-independent-bench.md",
     ".brain/status/A11.json"
   ],
-  "dependencies": {
-    "foundation": "4e945c6",
-    "A05 catalog": "4945bba",
-    "A10 injection": "571a003",
-    "A12 policy": "8c48bbf"
-  },
+  "dependencies": [
+    "A04 planner",
+    "A09 Guardian",
+    "A10 in-memory injector",
+    "A11 resilience",
+    "A12 recovery and diagnostic ranking",
+    "A13 scheduler (read-only worker source pinned in archive)",
+    "A01 ArtifactArchive",
+    "A02 independent runner suite"
+  ],
   "tests": [
     {
-      "command": "w01-hello-world/.venv/bin/python -B -c 'import nightshift, pytest; nightshift.__path__.extend([\"../A05/nightshift\", \"../A10/nightshift\", \"../A12/nightshift\"]); raise SystemExit(pytest.main([\"-q\", \"--color=no\", \"tests/a11\"]))'",
-      "outcome": "14 passed"
+      "command": "w01-hello-world/.venv/bin/python -B -c 'import nightshift, pytest; nightshift.__path__.append(\"../A13/nightshift\"); raise SystemExit(pytest.main([\"-q\", \"--color=no\", \"-p\", \"no:cacheprovider\", \"tests/a10/test_adapter.py\", \"tests/a11\", \"tests/a12/integration_trial.py\"]))'",
+      "outcome": "35 passed"
     },
     {
-      "command": "w01-hello-world/.venv/bin/python -B -c 'import nightshift, pytest; nightshift.__path__.extend([\"../A05/nightshift\", \"../A10/nightshift\", \"../A12/nightshift\", \"../A04/nightshift\"]); raise SystemExit(pytest.main([\"-q\", \"--color=no\", \"--import-mode=importlib\", \"tests\", \"w01-hello-world/tests\", \"../A05/tests/a05\", \"../A10/tests/a10\", \"../A12/tests/a12\", \"../A12/tests/a12/integration_trial.py\"]))'",
-      "outcome": "155 passed"
+      "command": "w01-hello-world/.venv/bin/python -B ../A02/tests/a02/with_runner_dependencies.py .. pytest -q --color=no -p no:cacheprovider ../A02/tests/a02/runner_integration.py",
+      "outcome": "12 passed"
     },
     {
-      "command": "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff check nightshift/resilience tests/a11",
+      "command": "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff check --no-cache tests/a11/test_bench_integration.py",
       "outcome": "passed"
     },
     {
-      "command": "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff format --check nightshift/resilience tests/a11",
-      "outcome": "4 files already formatted"
+      "command": "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff format --check --no-cache tests/a11/test_bench_integration.py",
+      "outcome": "already formatted"
     },
     {
       "command": "git diff --exit-code event-v1 -- scripts/deploy.py shared/src/shared/devices.py AGENTS.md",
       "outcome": "exit 0"
     }
   ],
-  "evidence": ".brain/handoffs/A11-comparison-evidence.json",
+  "evidence": {
+    "archive": ".brain/handoffs/A11-bench-development",
+    "run_id": "a11-reader-centrifuge",
+    "summary_sha256": "f8c923c6159df7531d99c54b0f34e23458a12b9ac7ba07b97796e872406ea778",
+    "source_manifest_sha256": "ce6d2efd7bccd61cebaa8bd5ceb988f5b410fa76c7fbfa18ab8490e9eb2e891f",
+    "verified_records": 12
+  },
   "blockers": [
-    "A01 must commit the scoped changes. The linked worktree Git metadata is outside A11's writable roots."
+    "Linked Git metadata is outside A11's writable roots."
   ],
-  "next": "A01 reviews and integrates the A11 diff. B02 can persist the returned events and expose the frozen stress-test response."
+  "next": "A01 reviews and commits the scoped tests and evidence with A13 scheduling."
 }
