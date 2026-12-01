@@ -134,6 +134,7 @@ export function applyWorkcellEvent(state: Workcell, event: ExecutionEvent): Work
   const fields = replace ? new Map<string, Field>() : new Map(state.resources)
   if (patch.started?.mover === "robot") {
     fields.delete("robot.gripper")
+    fields.delete("robot.gripper_width_mm")
     fields.delete("robot.pose")
   }
   for (const { key, value } of instrumentFields(resources)) {

@@ -133,7 +133,7 @@ function readInstrumentEvent(event: ExecutionEvent): ObservationPatch | null {
       } else {
         patch.uncertainPlate = event.plate_id
         patch.locations = { [event.plate_id]: null }
-        patch.resources = { "robot.pose": null, "robot.gripper": null }
+        patch.resources = { "robot.pose": null, "robot.gripper": null, "robot.gripper_width_mm": null }
       }
       break
     case "workcell.resources.observed":
@@ -219,7 +219,7 @@ export function readObservation(event: ExecutionEvent, activities: ReadonlyMap<s
 }
 
 const resourceTypes = new Map<string, string>([
-  ["robot.gripper", "string"], ["robot.pose", "string"], ["robot.homed", "boolean"],
+  ["robot.gripper", "string"], ["robot.gripper_width_mm", "number"], ["robot.pose", "string"], ["robot.homed", "boolean"],
   ["reader.carrier", "string"], ["bioshake.clamp", "string"], ["bioshake.idle", "boolean"],
   ["bioshake.eco_mode", "boolean"], ["hettich.standstill", "boolean"], ["hettich.position", "number"], ["hettich.door", "string"],
   ["vspin.homed", "boolean"], ["vspin.initialized", "boolean"], ["vspin.standstill", "boolean"], ["vspin.loader", "string"],
