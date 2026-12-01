@@ -1,0 +1,180 @@
+{
+  "schema_version": "1",
+  "source": "platform",
+  "platform_run_id": "8aacb6b1-2c35-428a-976d-113c53d72c50",
+  "level": 6,
+  "workflow_slug": "w07-kinetic-read",
+  "controller_run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+  "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+  "experiment_id": "level-6",
+  "plan_version": "v2",
+  "events": [
+    {
+      "schema_version": "1",
+      "event_id": "5fbcf499-6f45-42d9-a22a-05ceaab7c537",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 1,
+      "timestamp": "2026-12-01T13:52:48.837251Z",
+      "source": "platform",
+      "kind": "remote_identity",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "receipt": "started",
+        "controller_sequence": 4
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "abd6c713-0161-424c-8ad4-c815670d37dc",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 2,
+      "timestamp": "2026-12-01T13:52:55.508670Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "SCHEDULED",
+        "controller_sequence": 5
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "321ee135-7abe-45c8-83e9-5d8e0c5dd7e7",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 3,
+      "timestamp": "2026-12-01T13:53:10.225603Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T13:53:08.442000Z",
+        "controller_sequence": 6
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "5c049abe-6692-43ea-b1d7-5d49d59d0191",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 4,
+      "timestamp": "2026-12-01T13:53:41.579051Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Confirm the barcoded sample P1 is on IN_1 and its balanced counterweight CW is on IN_2. Enter the barcode of P1 and clear the robot workcell.",
+        "log_id": "01a231e1-7c27-7387-9d30-26f11b82e3ca",
+        "logged_at": "2026-12-01T13:53:08.931000Z",
+        "controller_sequence": 7
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "19f99364-1013-4bc5-bca0-eeea977c7626",
+      "run_id": "ba7847c9-f5e1-44ea-b0c0-a852dd935bd3",
+      "sequence": 5,
+      "timestamp": "2026-12-01T13:53:41.580824Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T13:53:08.442000Z",
+        "controller_sequence": 8,
+        "form": {
+          "form_id": "2f299c0b-eb0c-4e1b-8079-724ae2d40c8c/01a231e1-7c27-7387-9d30-26f11b82e3ca",
+          "prompt": "OPERATOR ACTION REQUIRED: Confirm the barcoded sample P1 is on IN_1 and its balanced counterweight CW is on IN_2. Enter the barcode of P1 and clear the robot workcell.",
+          "fields_schema": {
+            "properties": {
+              "barcode": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "type": "object",
+            "required": [
+              "barcode"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "team_name": "team-pipette",
+  "device_set": "sim-1",
+  "start_time": "2026-12-01T13:53:08.442000Z",
+  "workflow_status": "AWAITING_INPUT",
+  "terminal_state": null,
+  "end_time": null,
+  "scientific_verdict": "unverified",
+  "reported_result": null,
+  "original_result_line": null,
+  "result_sequence": null,
+  "timeline": [
+    {
+      "sequence": 4,
+      "observed_at": "2026-12-01T13:52:48.837251Z",
+      "kind": "remote_identity",
+      "receipt": "started"
+    },
+    {
+      "sequence": 5,
+      "observed_at": "2026-12-01T13:52:55.508670Z",
+      "kind": "run_state",
+      "status": "SCHEDULED"
+    },
+    {
+      "sequence": 6,
+      "observed_at": "2026-12-01T13:53:10.225603Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T13:53:08.442000Z"
+    },
+    {
+      "sequence": 7,
+      "observed_at": "2026-12-01T13:53:41.579051Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Confirm the barcoded sample P1 is on IN_1 and its balanced counterweight CW is on IN_2. Enter the barcode of P1 and clear the robot workcell.",
+      "log_id": "01a231e1-7c27-7387-9d30-26f11b82e3ca",
+      "logged_at": "2026-12-01T13:53:08.931000Z"
+    },
+    {
+      "sequence": 8,
+      "observed_at": "2026-12-01T13:53:41.580824Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T13:53:08.442000Z",
+      "form": {
+        "form_id": "2f299c0b-eb0c-4e1b-8079-724ae2d40c8c/01a231e1-7c27-7387-9d30-26f11b82e3ca",
+        "prompt": "OPERATOR ACTION REQUIRED: Confirm the barcoded sample P1 is on IN_1 and its balanced counterweight CW is on IN_2. Enter the barcode of P1 and clear the robot workcell.",
+        "fields_schema": {
+          "properties": {
+            "barcode": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "type": "object",
+          "required": [
+            "barcode"
+          ]
+        }
+      }
+    }
+  ]
+}
