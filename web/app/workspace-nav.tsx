@@ -44,6 +44,7 @@ function selection(input: URLSearchParams) {
     query.set("level", input.get("level")!)
     query.set("capture", capture)
   } else {
+    if(input.get("demo")==="midnight-express")query.set("demo","midnight-express")
     for (const key of ["experiment", "version", "run"]) {
       const value = input.get(key)
       if (value) query.set(key, value)
@@ -72,6 +73,7 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
   const exp = context.get("experiment") ?? ""
   const run = context.get("run") ?? ""
   const version = context.get("version") ?? ""
+  const customDemo=context.get("demo")==="midnight-express"
   const practice = context.get("practice")
   const [recordings,setRecordings] = useState<PracticeEntry[]>([])
   const capture = context.get("capture")
@@ -216,7 +218,7 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
   else if (capture && level && !["/lab","/reports"].includes(path)) {
     view = <CaptureWorkspace key={path+"/"+level+"/"+capture} path={path} level={level} id={capture}/>
   }
-  else if (exp && !run && ["/operator","/reports"].includes(path)) view = <section className="workspace">
+  else if (exp && !run && (!customDemo || path!=="/reports") && ["/operator","/reports"].includes(path)) view = <section className="workspace">
     <h1>{path === "/operator" ? "Operator console" : "Scientific report"}</h1>
     <p>{runs.id === exp && runs.items.length ? "Choose a run for this experiment above." : "This experiment has no selected run."}</p>
     <Link href={href("/lab",context)}>Open Mission Control</Link></section>
@@ -244,19 +246,19 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
         {runs.id === exp && runs.items.map(r=><option key={r.run_id} value={r.run_id}>{r.run_id.slice(0,9)} · {r.status} · {r.plan_version.slice(0,12)}</option>)}
       </select></label>}
       <div className={styles.actions}>{practice ? <strong>Recorded practice · local mock instruments</strong> : capture ? <strong>Recorded replay · platform source</strong> : active && <strong>{active.mode === "local_mock" ? "Local mock" : "Platform experiment"}{version && <span title={version}> · {version.length>20 ? version.slice(0,12)+"…" : version}</span>}</strong>}
-        {active?.mode === "local_mock" && path === "/lab" && <button type="button" disabled={busy} onClick={startLocal}>{busy ? "Starting…" : "Start local run"}</button>}
+        {!customDemo && active?.mode === "local_mock" && path === "/lab" && <button type="button" disabled={busy} onClick={startLocal}>{busy ? "Starting…" : "Start local run"}</button>}
         {linkedCapture && <Link href={href("/lab",new URLSearchParams({level:String(linkedCapture.level),capture:linkedCapture.id}))}>
           Level {linkedCapture.level} platform recording</Link>}
         <Link className={styles.newExperiment} href="/studio?new=1" aria-label="New experiment"><span aria-hidden="true">＋</span> New experiment</Link></div>
       {error && <p role="alert">{error}</p>}
     </section>
     <main id="content" data-workspace={path}>
-      {path === "/lab" && exp && !run && !capture && active?.mode === "platform" &&
+      {path === "/lab" && exp && !run && !capture && !customDemo && active?.mode === "platform" &&
         <ControllerLaunch key={exp+"/"+version} experiment={exp} version={version}/>}
       {path === "/lab" && run && !runMismatch && selectedRun?.value?.source === "platform" &&
         <ControllerRecording key={run} run={run} report={false}/>}
       {view}
-      {exp && !capture && ["/plan","/chaos"].includes(path) && <ExperimentActivity experiment={exp} version={version} />}
+      {exp && !customDemo && !capture && ["/plan","/chaos"].includes(path) && <ExperimentActivity experiment={exp} version={version} />}
     </main>
   </>
 }

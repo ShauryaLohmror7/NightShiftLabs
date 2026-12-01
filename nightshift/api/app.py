@@ -16,6 +16,9 @@ from pydantic import ValidationError
 
 from nightshift.contracts import ErrorEnvelope, ExecutionEvent, ExperimentResult, Schedule, Text, ValidationResult, WorkflowPlan
 
+from nightshift.midnight import plan as midnight
+from nightshift.midnight.lookup import router as midnight_capture_router
+
 from .errors import Problem, conflict, register_errors, unavailable
 from .foundation import CONTRACT_ROOT, fixture_router
 from .models import (
@@ -23,6 +26,7 @@ from .models import (
     EvaluationRecord, ExperimentSummary, RunContext, StressResult, VersionRequest, Versions,
 )
 from .services import Services, installed_services
+from .midnight_trials import midnight_trial_router
 from .preparations import preparation_router
 from .platform_host import ControllerHost, OperatorCapability, PlatformCapability, PackageIdentity, PlatformRecording, principal, queue_errors
 from nightshift.platform.implementations import implementation_router
@@ -183,6 +187,8 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
         return _required(store, "Experiment storage")
 
     app.include_router(implementation_router(lambda id: db().get_experiment(id)["protocol_text"]))
+    app.include_router(midnight_capture_router(platform_root, db))
+    app.include_router(midnight_trial_router(db))
     app.include_router(preparation_router(db, preparation_root or Path(db_path).parent / "agent-preparations"))
 
     def trusted_host(request):
@@ -267,9 +273,33 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
                 context["status"] = host.snapshot(actor, context).status
         return RunContext(**context)
 
+    @router.get("/demos/midnight-express")
+    def midnight_protocol():
+        return {"protocol_text": midnight.protocol_text(), "protocol_sha256": midnight.protocol_digest()}
+
     @router.post("/experiments", status_code=201)
-    def create(body: CreateExperiment) -> Experiment:
-        return Experiment(**db().create_experiment(uuid4().hex, body.protocol_text, body.mode))
+    def create(body: CreateExperiment, request: Request,
+               key: Annotated[Text | None, Header(alias="Idempotency-Key")] = None) -> Experiment:
+        store = db()
+
+        def save():
+            return Experiment(**store.create_experiment(uuid4().hex, body.protocol_text, body.mode))
+
+        if key is None:
+            return save()
+        return _once(store, (_caller(request), "create_experiment", "studio", key), body.model_dump(mode="json"), save)
+
+    @router.post("/experiments/{experiment_id}/edits", status_code=201)
+    def edit_protocol(experiment_id: str, body: CreateExperiment, key: Key, request: Request) -> Experiment:
+        store = db()
+        original = _experiment(store, experiment_id)
+        if body.mode != original.mode or body.protocol_text == original.protocol_text:
+            raise conflict("Edit the protocol before checking it again.")
+
+        def save():
+            return Experiment(**store.create_experiment(uuid4().hex, body.protocol_text, original.mode))
+
+        return _once(store, (_caller(request), "edit_protocol", experiment_id, key), body.model_dump(mode="json"), save)
 
     @router.get("/experiments/{experiment_id}")
     def detail(experiment_id: str) -> ExperimentDetail:
@@ -279,6 +309,16 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
     def plan(experiment_id: str, body: Revision) -> WorkflowPlan:
         store = db()
         experiment = _experiment(store, experiment_id)
+        if midnight.matches_protocol(experiment.protocol_text) and body.parent_version is None:
+            with store.transaction():
+                spec = midnight.extract_spec(experiment_id, experiment.protocol_text)
+                candidate = midnight.build_plan(spec)
+                saved = store.list_versions(experiment_id)
+                if saved and saved[-1].plan_version == candidate.plan_version:
+                    return saved[-1]
+                _head(saved, None)
+                store.save_spec(spec)
+                return store.append_plan(candidate)
         selected = bindings(experiment.mode)
         previous = _head(store.list_versions(experiment_id), body.parent_version)
         spec = experiment.spec

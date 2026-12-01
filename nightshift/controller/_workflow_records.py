@@ -3,6 +3,7 @@
 import re
 from datetime import datetime
 
+from nightshift.midnight.science import SLUG as MIDNIGHT
 from shared.steps.robot.routing import BUCKETS, HETTICH, LOCATIONS, SAFE_POSES, SLOTS, STATIONS
 
 from ._public_fields import WELL, finite_number
@@ -23,6 +24,7 @@ FIVE = "w08-five-plates"
 CURVE = "w04-standard-curve"
 SPIN_KIND = "hettich.spin.completed"
 BY_WORKFLOW = {
+    MIDNIGHT: TRANSFERS | INVENTORIES | {"device.operation.completed"},
     "w03-spin-down": {SPIN_KIND},
     CURVE: set(CURVE_LOGS.values()),
     BENCH: TRANSFERS
@@ -176,9 +178,9 @@ def transfer(kind, p, role, plate, utc, when, slug):
     ):
         # Explicit unknown is not a placement, even on a nominal completion.
         return {**out, "plate_locations": {plate: None}}
-    if slug in (BENCH, FIVE):
+    if slug in (BENCH, FIVE, MIDNIGHT):
         check("receipt" in p)
-    if slug in (KINETIC, FIVE):
+    if slug in (KINETIC, FIVE, MIDNIGHT):
         check("plate_locations" in p)
     if "receipt" in p:
         receipt = p["receipt"]

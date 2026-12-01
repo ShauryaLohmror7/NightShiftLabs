@@ -10,6 +10,7 @@ import { bundledExample, checkVersion, loadReview, revise, type Review } from ".
 import { ActionDetails, Issues, RevisionDiff } from "./details"
 import { connections, planUrl } from "./model"
 import { RevisionReasonEvidence, readRevisionReason, type RevisionReason } from "../revision-reason"
+import {MidnightReview} from "./midnight-review"
 import { AgentPreparation } from "./preparation"
 import { OfficialImplementation } from "./implementation"
 import "./plan.css"
@@ -192,6 +193,7 @@ function QueryReview() {
   const query = useSearchParams()
   const experiment = query.get("experiment")
   const [attempt, setAttempt] = useState(0)
+  if(query.get("demo")==="midnight-express" && experiment)return <MidnightReview key={experiment+"/"+query.get("version")} experiment={experiment} version={query.get("version")}/>
   return <ReviewPage key={JSON.stringify([experiment, attempt])} experiment={experiment}
     run={query.get("run")} version={query.get("version")} actionId={query.get("action")} retry={() => setAttempt(n => n + 1)} />
 }

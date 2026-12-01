@@ -27,9 +27,9 @@ def finite_number(value):
 
 
 class PublicFields:
-    def __init__(self, protocol: Path, events):
+    def __init__(self, protocol: Path, events, *, declared_inputs=()):
         intake = extract_intake("evidence-export", protocol.read_text())
-        self.inputs = {field.name: field for field in intake.operator_inputs if not CREDENTIAL_NAME.search(field.name)}
+        self.inputs = {field.name: field for field in (*intake.operator_inputs,*declared_inputs) if not CREDENTIAL_NAME.search(field.name)}
         self.examples = [
             json.loads(shape.source.quote) for shape in intake.result_shapes if shape.source.quote.startswith("{")
         ]
