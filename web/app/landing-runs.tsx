@@ -29,7 +29,7 @@ export function LandingRuns(){
       } catch { /* The full register retains its own refresh and error state. */ }
       finally {if(!controller.signal.aborted) timer=setTimeout(read,30000)}
     }
-    void read()
+    timer=setTimeout(read,0)
     return ()=>{controller.abort();clearTimeout(timer)}
   },[])
   if(!runs.length) return null

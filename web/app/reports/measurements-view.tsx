@@ -1,5 +1,6 @@
 "use client"
 
+import { calibrationRows, CalibrationPlot } from "./calibration"
 import { useState } from "react"
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, XAxis, YAxis } from "recharts"
 import { elapsedMinutes, fields, finite, fittedLine, plateColumns, plateRows, readsFor, textValue, wells, type Read } from "./measurements"
@@ -106,13 +107,14 @@ function Kinetics({ reads, rates }: { reads: Read[]; rates: Fields }) {
 
 function Standards({ plate }: { plate: Fields }) {
   const fit = fields(plate.fit)
+  const standards = calibrationRows(plate)
   const data = fittedLine(plate)
   const samples = Object.entries(fields(plate.samples))
   return <section><h3>Standard curve</h3>
     <dl className="report-numbers">{[["Slope", fit.slope], ["Intercept", fit.intercept], ["R²", fit.r2],
       ["Blank (OD)", plate.blank], ["Read used", plate.used], ["Read difference (%)", plate.read_difference_pct]].map(([k, v]) =>
         <div key={String(k)}><dt>{String(k)}</dt><dd>{textValue(v)}</dd></div>)}</dl>
-    {data.length > 0 ? <><p>Fitted OD across the reported sample concentration range.</p>
+    {standards.length ? <CalibrationPlot rows={standards}/> : data.length > 0 ? <><p>Fitted OD across the reported sample concentration range.</p>
       <Plot title="Fitted standard curve over the sample concentration range" data={data} xLabel="Concentration (ng/mL)" yLabel="Fitted OD"/>
       <details><summary>Fitted values at range limits</summary><table><caption>Reported fit evaluated at the sample range limits</caption>
         <thead><tr><th scope="col">Concentration (ng/mL)</th><th scope="col">Fitted OD</th></tr></thead>
