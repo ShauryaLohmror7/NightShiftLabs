@@ -183,7 +183,7 @@ def result_sources(spec, actions, templates):
     return result
 
 
-def generate(spec, plan, pkg, name):
+def generate(spec, plan, pkg, name, *, local_reader_mock=False):
     graph = TopologicalSorter({a.action_id: dependencies(a) for a in plan.actions})
     by_id = {a.action_id: a for a in plan.actions}
     actions = [by_id[i] for i in graph.static_order()]
@@ -201,7 +201,7 @@ def generate(spec, plan, pkg, name):
                 require(guard is None or guard == action.when, "A dependency could be skipped on this path")
             if action.when:
                 check_condition(action.when, templates[action.when.action_id])
-            templates[action.action_id] = template(action, index, templates, by_id)
+            templates[action.action_id] = template(action, index, templates, by_id, local_reader_mock=local_reader_mock)
             if action.repeat_until:
                 check_condition(action.repeat_until, templates[action.action_id])
         except Rejected as error:
