@@ -1,25 +1,26 @@
 {
   "agent": "A15",
   "branch": "nightshift/A15",
-  "base": "e475b80",
-  "state": "structured_replay_ready_for_review",
+  "base": "d893959",
+  "state": "workflow_observation_replay_ready_for_review",
   "changes": [
+    "nightshift/controller/_workflow_records.py",
+    "nightshift/controller/_structured.py",
     "nightshift/controller/observe.py",
     "nightshift/controller/queue.py",
     "nightshift/controller/export.py",
-    "nightshift/controller/_structured.py",
-    "nightshift/controller/_register.py",
-    "tests/a15/test_export.py",
-    ".brain/status/A15.json",
-    ".brain/handoffs/A15-to-B01-structured-live-replay.md"
+    "tests/a15/test_workflow_records.py",
+    "tests/a15/workflow_twin.ts",
+    ".brain/handoffs/A15-to-A01-A14-B01-phase-observation-replay.md",
+    ".brain/status/A15.json"
   ],
   "checks": [
     {
-      "command": "w01-hello-world/.venv/bin/python -m pytest -q tests/a15/test_export.py tests/a15/test_queue.py tests/foundation/test_workflow_evidence.py tests/foundation/test_evidence_archive.py",
-      "result": "49 passed, offline fixtures"
+      "command": "A15_TWIN_DEPS=/var/folders/ys/r20k9fjs4dl_cltth8mkhlf80000gn/T/a15-twin.Ymlzzfin/node_modules w01-hello-world/.venv/bin/python -m pytest --color=no -q tests/a15/test_workflow_records.py tests/a15/test_queue.py tests/a15/test_export.py tests/a14/test_capture.py tests/foundation/test_workflow_evidence.py tests/foundation/test_evidence_archive.py",
+      "result": "90 passed, including the B01 TypeScript twin"
     },
     {
-      "command": "ruff check --select E4,E7,E9,F,I nightshift/controller/{_structured,_register,observe,export,queue}.py tests/a15/test_export.py",
+      "command": "ruff check --select E4,E7,E9,F,I nightshift/controller/{_workflow_records,_structured,export,observe,queue}.py tests/a15/test_workflow_records.py",
       "result": "All checks passed"
     },
     {
@@ -30,12 +31,12 @@
   "platform": {
     "a15_platform_requests_this_task": 0,
     "live_queue_accessed": false,
-    "reported_by_user": "A01 authenticated successfully and has exclusive custody of the original queue."
+    "reported_by_user": "A01 completed Levels 1 and 2. Level 3 was running at assignment."
   },
   "dependencies": [
     "A01 integration, polling and publication from the authenticated controller database",
     "A trusted matching ExperimentResult for independent scientific verification"
   ],
   "blockers": [],
-  "next": "A01 integrates the scoped diff and refreshes the capture and LevelRegister. B01 consumes the per-run events array in controller sequence order."
+  "next": "A01 integrates the uncommitted worktree diff and polls or refreshes before exporting. B01 can consume the canonical replay. A14 can use the new labeled readings and phase records for scientific checks."
 }

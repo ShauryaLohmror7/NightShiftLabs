@@ -185,15 +185,22 @@ class Controller:
             return self._snapshot(job)
 
     def _record_logs(self, db, job, evidence):
-        for log in evidence:
-            if not isinstance(log, dict) or not structured.safe_id(log.get("id")):
-                continue
+        slug = job["slug"]
+        logs = [log for log in evidence if isinstance(log, dict) and structured.safe_id(log.get("id"))]
+        records = [
+            log["observation"]
+            if "observation" in log
+            else structured.log_record(log.get("message"), log.get("at"), slug)
+            for log in logs
+        ]
+        bindings = structured.service_roles(records, slug)
+        for log, record in zip(logs, records, strict=True):
             message = log.get("message")
-            record = log.get("observation")
-            if isinstance(message, str) and message.startswith(structured.PREFIX):
-                record = structured.parse(message)
-                message = None
-            obs = structured.observation(record, self.platform.assignment[1]) if record is not None else None
+            obs = (
+                structured.observation(record, self.platform.assignment[1], slug, bindings)
+                if record is not None
+                else None
+            )
             if not obs and (
                 "observation" in log or not isinstance(message, str) or not message.startswith(structured.LOG_PREFIXES)
             ):

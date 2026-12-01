@@ -166,6 +166,38 @@ def reader_values(p):
     return metadata
 
 
+def _link_acquisitions(timeline, replay):
+    """Link the phase's identity/label to one matching raw observation, never by order or RESULT."""
+    reader_rows = {}
+    phase_rows = {}
+    time_fields = {
+        "curve.read": "at",
+        "plate.read.observed": "at",
+        "device.read.completed": "started_at",
+        "measurement.observed": "started_at",
+    }
+    for row, event in zip(timeline, replay, strict=True):
+        kind = row["kind"]
+        if kind == "instrument.measurement":
+            reader_rows.setdefault(row["read_started_at"], []).append(row)
+        elif kind in time_fields:
+            phase_rows.setdefault(row[time_fields[kind]], []).append((row, event))
+    for at, phases in phase_rows.items():
+        raw = reader_rows.get(at, [])
+        if len(raw) != 1 or len(phases) != 1:
+            continue
+        row, event = phases[0]
+        acquired = raw[0]
+        if (
+            row["wavelength_nm"] != acquired["wavelength_nm"]
+            or row["readings"] != acquired["readings"]
+            or (row.get("device_id") not in (None, "reader", acquired.get("device_id")))
+            or (row.get("plate_id") and acquired.get("plate_id") and row["plate_id"] != acquired["plate_id"])
+        ):
+            continue
+        row["measurement_log_id"] = event["payload"]["measurement_log_id"] = acquired["log_id"]
+
+
 def build_export(database: Path, run_id: str, root: Path):
     job, team, device_set, receipt, events = read_run(database, run_id)
     if SECRET.search(job["slug"]):
@@ -204,11 +236,12 @@ def build_export(database: Path, run_id: str, root: Path):
         )
         replay.append(replay_event.model_dump(mode="json"))
 
+    bindings = structured.service_roles((e.model_dump(mode="json") for e in events), job["slug"])
     record(receipt, "remote_identity", receipt=receipt.kind)
     for event in events:
         p, kind = event.payload, event.kind
         if kind in structured.KINDS:
-            projection = structured.observation(event.model_dump(mode="json"), device_set)
+            projection = structured.observation(event.model_dump(mode="json"), device_set, job["slug"], bindings)
             log_id = p.get("log_id")
             if not projection or not structured.safe_id(log_id) or log_id in seen_logs:
                 continue
@@ -222,6 +255,24 @@ def build_export(database: Path, run_id: str, root: Path):
             public = projection["payload"]
             if "error_type" in public and not fields.public_text(public["error_type"]):
                 del public["error_type"]
+            # Test nested barcode/plate values and map keys against withheld operator text as well.
+            if not fields.public_text(json.dumps(public, ensure_ascii=False)) or (
+                projection.get("device_id") and not fields.public_text(projection["device_id"])
+            ):
+                continue
+            if kind == "workcell.transfer.completed":
+                # B01's sparse placement consumes the receipt time; a completion may be logged later.
+                public["emitted_kind"], public["emitted_at"] = kind, projection["timestamp"]
+                if public.get("plate_locations", {}).get(projection["plate_id"], True) is None:
+                    kind = "workcell.transfer.uncertain"
+                else:
+                    kind = "plate.location.observed"
+                    if "receipt" in public:
+                        projection["timestamp"] = public["receipt"]["at"]
+            elif kind == "workcell.transfer.started":
+                # A reservation is an intent, without B01's reconciled post-event snapshot.
+                public["emitted_kind"] = kind
+                kind = "action.requested"
             public["log_id"] = log_id
             if at := structured.timestamp(p.get("logged_at")):
                 public["logged_at"] = at
@@ -230,7 +281,7 @@ def build_export(database: Path, run_id: str, root: Path):
                 replay[-1][key] = projection.get(key)
                 if projection.get(key) is not None:
                     timeline[-1][key] = projection[key]
-            timeline[-1]["timestamp"] = projection["timestamp"]
+            timeline[-1]["timestamp"] = replay[-1]["timestamp"] = projection["timestamp"]
         elif kind in OBSERVED:
             status = kind
             if p.get("start_time"):
@@ -287,6 +338,7 @@ def build_export(database: Path, run_id: str, root: Path):
                 line = _original_line(p.get("message"), projection)
                 result_sequence = event.sequence
                 record(event, kind, result=projection, original_line=line, **metadata)
+    _link_acquisitions(timeline, replay)
     return {
         "schema_version": "1",
         "source": "platform",
@@ -294,6 +346,7 @@ def build_export(database: Path, run_id: str, root: Path):
         "level": level,
         "workflow_slug": job["slug"],
         "controller_run_id": job["id"],
+        "run_id": job["id"],  # canonical capture importer uses this key
         "experiment_id": job["experiment"],
         "plan_version": job["version"],
         "events": replay,
