@@ -9,6 +9,8 @@ from statistics import mean
 import pytest
 from fastapi.testclient import TestClient
 
+pytest.importorskip("nightshift.api", reason="Combined A/B acceptance requires B02 backend")
+
 from nightshift.api import Services, create_app
 from nightshift.capabilities import catalog
 from nightshift.contracts import Action, Condition, ExperimentResult, LabState, WorkflowPlan

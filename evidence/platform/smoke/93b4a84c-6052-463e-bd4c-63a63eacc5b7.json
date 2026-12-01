@@ -1,0 +1,23 @@
+{
+  "source": "platform",
+  "team_name": "team-pipette",
+  "device_set": "sim-1",
+  "workflow_slug": "w01-hello-world",
+  "platform_run_id": "93b4a84c-6052-463e-bd4c-63a63eacc5b7",
+  "controller_run_id": "28d44df5-d31d-4218-970b-c094721fbb15",
+  "status": "COMPLETED",
+  "start_time": "2026-12-01T12:05:38.635Z",
+  "end_time": "2026-12-01T12:05:38.839Z",
+  "logs": [
+    {
+      "id": "01a2317f-09d4-7b38-ad72-61986087f1ad",
+      "loggedAt": "2026-12-01T12:05:38.782Z",
+      "message": "Hello, world!"
+    },
+    {
+      "id": "01a2317f-09d4-700c-9a65-16032862ca41",
+      "loggedAt": "2026-12-01T12:05:38.783Z",
+      "message": "UniteLabs SDK: 0.23.0"
+    }
+  ]
+}
