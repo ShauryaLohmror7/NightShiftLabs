@@ -3,7 +3,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { chromium } from "@playwright/test"
 
-test("fixture-only captured joint samples take precedence at their clock and disappear from the scene once stale", async () => {
+test("fixture-only captured joint samples take precedence at their clock and remain visible as stale history", async () => {
   const br = await chromium.launch()
   const page = await br.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" })
   try {
@@ -34,6 +34,8 @@ test("fixture-only captured joint samples take precedence at their clock and dis
     assert.match(await panel.innerText(),/fixture-session\/2/)
     await page.getByRole("slider").fill("1")
     await panel.getByText("Last sample · stale",{exact:true}).waitFor()
+    await page.getByText("Last measured rail · stale · 0 mm",{exact:true}).waitFor()
+    assert.equal(await page.locator('[data-pose="last-measured"]').count(),1)
     assert.equal(await page.getByText(/^Measured rail ·/).count(),0)
     assert.equal(await page.locator("canvas").count(),0)
   } finally {await br.close()}

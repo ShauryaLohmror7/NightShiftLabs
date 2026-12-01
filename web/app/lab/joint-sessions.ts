@@ -53,8 +53,11 @@ export function jointSeries(body: unknown, id: JointIdentity): { device: string;
     deviceBinding = binding
     seen.add(session.session_id)
     const start = utc(session.started_at), end = utc(session.updated_at)
-    if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return invalid()
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end < start || typeof session.started_at !== "string") return invalid()
+    const scope = {device:session.device.id, service:session.device.service_id, name:device, team:id.team_name, set:id.device_set,
+      before:start, beforeUtc:session.started_at}
     let last = -Infinity, seq = 0
+    let previousRail: JointSample["previousRail"]
     for (const sample of session.samples) {
       if (!object(sample) || !object(sample.joints) || typeof sample.sequence !== "number" || !Number.isSafeInteger(sample.sequence) ||
           sample.sequence <= seq || typeof sample.received_at !== "string" || sample.sensor_at !== null) return invalid()
@@ -64,8 +67,9 @@ export function jointSeries(body: unknown, id: JointIdentity): { device: string;
       if (jointAxes.some(([axis]) => typeof joints[axis] !== "number" || !Number.isFinite(joints[axis]))) return invalid()
       seq = sample.sequence
       last = time
-      samples.push({ axes: joints as JointAxes, time, utc: sample.received_at, sequence: seq, session: session.session_id,
+      samples.push({ axes: joints as JointAxes, time, utc: sample.received_at, sequence: seq, session: session.session_id, scope, previousRail,
         stoppedAt: session.status === "observing" ? undefined : end })
+      previousRail = {value:(joints as JointAxes).rail,time}
     }
   }
   samples.sort((a,b) => a.time-b.time)

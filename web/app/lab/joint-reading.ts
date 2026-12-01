@@ -1,3 +1,4 @@
+import type { InventoryScope } from "./planar-fit"
 import type { Point } from "./geometry"
 
 export const jointAxes = [
@@ -5,7 +6,7 @@ export const jointAxes = [
   ["elbow", "Elbow", "°"], ["wrist", "Wrist", "°"], ["gripper", "Gripper", "mm"],
 ] as const
 export type JointAxes = Record<typeof jointAxes[number][0], number>
-export type JointSample = { axes: JointAxes; time: number; utc: string; sequence: number; session: string; stoppedAt?: number }
+export type JointSample = { axes: JointAxes; time: number; utc: string; sequence: number; session: string; stoppedAt?: number; previousRail?: {value:number; time:number}; scope?: InventoryScope }
 export type JointCursor = { sample?: JointSample; current: boolean }
 
 export function firstJointAfter(samples: readonly JointSample[], time: number) {
@@ -28,5 +29,5 @@ export function jointAt(samples: readonly JointSample[], time: number, freshMs: 
 // Directly render only this calibrated axis. The other five readings use native units.
 export function measuredCarriage(sample: JointSample): Point | null {
   const rail = sample.axes.rail
-  return Number.isFinite(rail) && Math.abs(rail) <= 500 ? [-rail / 100, 0.16, 1.7] : null
+  return Number.isFinite(rail) && Math.abs(rail) <= 500 ? [rail === 0 ? 0 : -rail / 100, 0.16, 1.7] : null
 }

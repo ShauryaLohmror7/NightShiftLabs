@@ -62,6 +62,27 @@ async def test_scope_and_read_only_projection(sdk,tmp_path):
     assert http.post("/api/workcell/teach-points").status_code == 405
 
 
+async def test_prior_inventory_uses_observer_start_and_matched_ids(sdk,tmp_path):
+    record = await host.assigned_targets("team-pipette","sim-1")
+    root = tmp_path.resolve()
+    route = "/api/workcell/teach-points"
+    http = client(root)
+    def write(at):
+        doc = {**record,"observed_at":at}
+        doc["snapshot_sha256"] = api.content_id({k:v for k,v in doc.items() if k != "snapshot_sha256"})
+        host.write_snapshot(root,doc)
+        return doc
+    early = write("2026-12-01T13:24:36.903629+00:00")
+    later = write("2026-12-01T13:48:00+00:00")
+    query = {"at":"2026-12-01T13:40:00Z","device_id":record["device"]["id"],"service_id":record["device"]["service_id"]}
+    assert http.get(route,params=query).json() == {"snapshot":early}
+    assert http.get(route).json() == {"snapshot":later}
+    assert http.get(route,params={**query,"at":"2026-12-01T13:24:36.903628Z"}).json() == {"snapshot":None}
+    assert http.get(route,params={**query,"device_id":"other"}).json() == {"snapshot":None}
+    assert http.get(route,params={**query,"service_id":"other"}).json() == {"snapshot":None}
+    assert http.get(route,params={**query,"at":"2026-12-01T13:40:00"}).status_code == 422
+
+
 async def test_wrong_device_scope_never_opens_other_points(sdk):
     mock,_,device,point = sdk
     with pytest.raises(PermissionError):

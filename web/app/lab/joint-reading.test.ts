@@ -31,7 +31,7 @@ test("require one matching remote start receipt and the capture's controller, ve
   assert.throws(()=>read({...session,source:"local_mock"}))
 })
 
-test("select a six-axis measured sample without future readings or interpolation, then remove the fix after three seconds",()=>{
+test("select a six-axis measured sample without future readings or interpolation, then retain the last reading as stale history after three seconds",()=>{
   const {samples} = read(session)
   assert.equal(jointAt(samples,Date.parse(at(250)),3000).sample,undefined)
   assert.equal(jointAt(samples,Date.parse(at(251)),3000).sample?.sequence,2)

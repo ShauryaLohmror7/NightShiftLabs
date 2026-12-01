@@ -6,8 +6,9 @@ import { samplePosition } from "../../src/workcell"
 import Diagram, { ArmDrawing } from "./diagram"
 import { carriageAnchor, descriptions, groups, instruments, project, stationAnchor, stations, type DrawingMarker, type Mechanisms, type Group, type Point } from "./geometry"
 import { observedInstruments, transferArrows, type Frame } from "./projection"
-import { measuredCarriage, type JointSample } from "./joint-reading"
-import type { RouteSample } from "./transfer-replay"
+import {ageLabel, robotDisplay} from "./robot-continuity"
+import type {TimedRoute} from "./route-continuity"
+import { type JointSample } from "./joint-reading"
 import styles from "./lab.module.css"
 
 const Scene = dynamic(() => import("./scene"), { ssr: false })
@@ -28,8 +29,8 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
   render() { return this.state.failed ? null : this.props.children }
 }
 
-type ViewerProps = { measured?: JointSample; shake?: import("./shake-playback").ShakeCue; reconstruction?: RouteSample | null; readerMeasurement?: string; reference?: boolean; positions?: Frame; nowMs?: number; interpolate?: boolean }
-export default function Viewer({ measured, shake, reconstruction, reference = false, readerMeasurement, positions, nowMs = 0, interpolate = false }: ViewerProps) {
+type ViewerProps = { lastJoint?: JointSample; poseClockMs?: number; measured?: JointSample; shake?: import("./shake-playback").ShakeCue; reconstruction?: TimedRoute | null; readerMeasurement?: string; reference?: boolean; positions?: Frame; nowMs?: number; interpolate?: boolean }
+export default function Viewer({ measured, lastJoint, poseClockMs, shake, reconstruction, reference = false, readerMeasurement, positions, nowMs = 0, interpolate = false }: ViewerProps) {
   const [requested, setRequested] = useState(true)
   const [angle, setAngle] = useState<"overview" | "rail" | "overhead">("overview")
   const [ready, setReady] = useState(false)
@@ -63,8 +64,15 @@ export default function Viewer({ measured, shake, reconstruction, reference = fa
   const observed = observedInstruments(positions)
   const width = positions?.resources?.find(field => field.key === "robot.gripper_width_mm" && field.status === "observed")
   const grip = width?.value ?? (positions?.gripper?.status === "observed" ? positions.gripper.value : null)
-  const railFix = measured && measuredCarriage(measured)
-  const arm = measured ? null : reference ? restPose : positions && samplePosition(positions.robot, carriageAnchor, nowMs, options)
+  const positionClock = poseClockMs ?? nowMs
+  const pose = robotDisplay(positions, positionClock, options.reducedMotion, measured ?? lastJoint, Boolean(measured), reconstruction)
+  const railFix = pose.kind === "rail" ? pose.point : null
+  const arm = reference ? restPose : pose.kind === "station" ? pose.point : null
+  const route = pose.kind === "route" ? pose.route : null
+  const routeMarker = route && (!motion && route.reducedSite ? carriageAnchor(route.reducedSite) : route.carriage)
+  const routeTip = route && (!motion && route.reducedSite ? stationAnchor(route.reducedSite) : route.tool)
+  const historical = pose.kind !== "unknown" && pose.stale
+  const age = pose.kind === "unknown" ? "" : ageLabel(pose.time, positionClock)
 
   useEffect(() => {
     let inView = !("IntersectionObserver" in window)
@@ -111,21 +119,33 @@ export default function Viewer({ measured, shake, reconstruction, reference = fa
                 const [x,y] = project(position)
                 return <rect key={id} x={x-16} y={y-5} width="32" height="8" fill="#f7995a" stroke="#432d1f" />
               })}
-              {railFix && <circle cx={project(railFix)[0]} cy={project(railFix)[1]} r="6" fill="#9fe7d2" stroke="#092621" strokeWidth="2"/>}
-              {arm && <ArmDrawing position={arm} grip={grip} />}
+              {railFix && <circle data-pose={historical ? "last-measured" : "measured"} cx={project(railFix)[0]} cy={project(railFix)[1]} r="6" fill={historical ? "#ccb18f" : "#9fe7d2"} stroke="#092621" strokeWidth="2"/>}
+              {routeMarker && routeTip && <g opacity={historical ? .65 : 1} data-pose={historical ? "last-reconstructed" : "reconstructed"}>
+                <line x1={project(routeMarker)[0]} y1={project(routeMarker)[1]} x2={project(routeTip)[0]} y2={project(routeTip)[1]} stroke="#ffb57d" strokeWidth="3" strokeDasharray="5 3"/>
+                <rect x={project(routeMarker)[0]-12} y={project(routeMarker)[1]-5} width="24" height="10" rx="3" fill="#d49e71"/>
+                <circle cx={project(routeTip)[0]} cy={project(routeTip)[1]} r="4" fill="#ffd7a7"/></g>}
+              {arm && <g opacity={historical ? .65 : 1}><ArmDrawing position={arm} grip={grip} /></g>}
             </svg>
           </>}
           {show3D && <div className={styles.canvas} role="img" aria-label="Three-dimensional schematic of six workcell station groups">
             <SceneBoundary onFailure={onFailure}>
-              <Scene measuredRail={railFix ?? undefined} reconstruction={motion ? reconstruction : null} angle={angle} mechanisms={mechanisms} interpolate={interpolate} measured={readerMeasurement !== undefined} markers={markers} arm={arm ?? null} grip={grip} arrows={arrows} observed={observed} selected={selected} onSelect={setSelected}
+              <Scene measuredRail={railFix ?? undefined} railStale={historical} reconstruction={motion ? route : null} angle={angle} mechanisms={mechanisms} interpolate={interpolate} measured={readerMeasurement !== undefined} markers={markers} arm={arm ?? null} grip={grip} arrows={arrows} observed={observed} selected={selected} onSelect={setSelected}
                 active={visible} onReady={onReady} onFailure={onFailure} />
             </SceneBoundary>
           </div>}
         </div>
       </div>
+      <div className={styles.poseLegends}>
       {shake && <div className={styles.modelLegend}>BioShake · {shake.rpm} rpm setpoint · schematic orbit · receipt #{shake.sequence}</div>}
-      {measured && <div className={styles.measuredLegend}>Measured rail · {measured.axes.rail} mm{!railFix && " · outside schematic"}</div>}
-      {reconstruction && <div className={styles.modelLegend}>Route reconstruction · {reconstruction.label}</div>}
+      {pose.kind === "rail" && <div className={styles.measuredLegend}><span>{historical ? "Last measured rail · stale" : "Measured rail"} · {pose.sample.axes.rail} mm{!railFix && " · outside schematic"}</span>
+        {pose.easing && <small>Visual easing between reported rail values</small>}
+        {historical && <small>{age} ago · <time dateTime={pose.sample.utc}>{pose.sample.utc}</time></small>}</div>}
+      {pose.kind === "unlocated" && <div className={styles.measuredLegend}>{pose.stale ? "Last pose receipt · stale" : "Pose receipt"} · {pose.named.location}<small>Rail position unreported · {age} ago · {new Date(pose.time).toISOString()}</small></div>}
+      {pose.kind === "station" && <div className={styles.measuredLegend}>{historical ? "Last station receipt · stale" : "Station receipt"} · {pose.named.location}
+        <small>{age} ago · {new Date(pose.time).toISOString()}</small></div>}
+      {route && <div className={styles.modelLegend}>{historical ? "Last reconstructed endpoint · stale" : "Route reconstruction"} · {route.label}
+        {historical && <small>{age} ago · {new Date(route.heldAt!).toISOString()}</small>}</div>}
+      </div>
       {show3D && <div className={styles.cameraBar} role="group" aria-label="Camera presets">
         {(["overview", "rail", "overhead"] as const).map(view => <button key={view} type="button" aria-pressed={angle === view}
           onClick={() => { setSelected(null); setAngle(view) }}>{view === "overview" ? "Overview" : view === "rail" ? "Rail view" : "Overhead"}</button>)}
