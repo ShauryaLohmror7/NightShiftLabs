@@ -1,0 +1,17 @@
+.cycles{margin:1rem 0;color:#e8efe7;overflow-wrap:anywhere}
+.cycle{display:grid;grid-template-columns:130px 1fr;gap:1.3rem;align-items:center;padding:1rem 1.15rem;border:1px solid #49635f;border-radius:8px;background:#1a3235}
+.cutaway{position:relative;display:grid;place-items:center;gap:.45rem;color:#c2d6c9}
+.cutaway small,.eyebrow,.readout{font:500 .72rem/1.5 ui-monospace,monospace}
+.rotor{width:93px;height:93px;display:grid;align-content:center;justify-items:center;gap:6px;border-radius:50%;border:5px solid #77918c;background:radial-gradient(circle,#173d40 49%,#43615b 51%,#264842 60%);box-shadow:0 0 0 1px #0e2426}
+.rotor i{display:block;width:34px;height:15px;border:2px solid #f4ad76;border-radius:3px;background:repeating-linear-gradient(90deg,#724f3d 0 3px,#c38a64 3px 4px)}
+.rotor span{width:10px;height:10px;background:#adcdc0;border:1px solid #d6e5d7;border-radius:50%}
+.info h3{margin:.12rem 0;font:650 1.3rem/1.2 var(--font-sans);color:#f6f1e5}.info>span,.info p{font-size:.84rem;color:#c4d6ca}.info p{margin:.4rem 0}
+.info .eyebrow{display:flex;gap:.35rem;align-items:center;color:#a8e0cb;font-size:.67rem;text-transform:uppercase;letter-spacing:.04em}
+.readout,.actions{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.readout{justify-content:space-between;margin-top:.62rem;color:#b9d1c5}
+.cycle progress{width:100%;height:5px;border:0;accent-color:#eaa06e;background:#48615b;display:block;margin:.2rem 0 .65rem}
+.cycle progress::-webkit-progress-bar{background:#405956;border-radius:3px}.cycle progress::-webkit-progress-value{background:#efa675;border-radius:3px}
+.cycle .actions button {color:#132d2c;background:#ffac73;display:inline-flex;gap:.3rem;align-items:center;border:0;border-radius:4px;padding:.42rem .65rem;font-size:.82rem;cursor:pointer}
+.cycle details{border:none;background:none;padding:0;margin:0;font-size:.8rem;color:#d0dfd4}.cycle summary{cursor:pointer}
+@media(max-width:540px){.cycle{grid-template-columns:1fr;gap:.6rem}.cutaway{justify-content:start;grid-template-columns:70px 1fr}.rotor{width:65px;height:65px;gap:2px}.rotor i{width:25px;height:10px}}
+@media(prefers-reduced-motion:reduce){.rotor{transform:none!important}}

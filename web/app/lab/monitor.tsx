@@ -1,5 +1,6 @@
 "use client"
 
+import {SpinCycle} from "./spin-cycle"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { api } from "../../src/client/api"
 import { terminalCapture, usePublishedCapture } from "../../src/client/use-published-capture"
@@ -250,6 +251,13 @@ export function Playback({ recording }: { recording: Recording }) {
       </details>
       {preview && <output>Reconstructed {preview.label} · {((now-transfer.started)/1000).toFixed(2)} s elapsed</output>}
     </section>}
+    <SpinCycle events={recording.events} now={now} replay={(start,end)=>{
+      seek(indexAt(start))
+      clip.current={ended:end, finalIndex:indexAt(end)}
+      base.current=start
+      setClipRevision(n=>n+1)
+      setPlaying(true)
+    }}/>
     {mixes.length>0 && <details><summary>Recorded mixing operations ({mixes.length})</summary>
       {mixes.map(m=><p key={m.sequence}><button type="button" onClick={()=>{
         revealWorkcell()
