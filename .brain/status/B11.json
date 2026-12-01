@@ -1,0 +1,70 @@
+{
+  "agent": "B11",
+  "branch": "nightshift/B11",
+  "base": "d7f5332",
+  "state": "ready_for_lead_review",
+  "handoff": ".brain/handoffs/B11-to-B01-B02-B15-operator-console.md",
+  "changed_paths": [
+    "web/app/operator/console.tsx",
+    "web/app/operator/fixtures.ts",
+    "web/app/operator/operator.module.css",
+    "web/app/operator/page.tsx",
+    "web/app/operator/prompt.tsx",
+    "web/app/operator/schema.ts",
+    "web/app/operator/tests/console.test.mjs",
+    "web/app/operator/tests/keyboard.browser.mjs",
+    "web/app/operator/tests/schema.test.ts",
+    ".brain/status/B11.json",
+    ".brain/handoffs/B11-to-B01-B02-B15-operator-console.md"
+  ],
+  "dependencies": [
+    "B01 v1 browser client",
+    "B02 snapshot and idempotent local response endpoints",
+    "B05 locked web dependencies",
+    "jsdom 26.1.0 for isolated component tests"
+  ],
+  "tests": [
+    {
+      "command": "cd web && NODE_PATH=/private/tmp/nightshift-b11-dom/node_modules node --require tsx/cjs --test app/operator/tests/console.test.mjs app/operator/tests/schema.test.ts",
+      "result": "11 passed"
+    },
+    {
+      "command": "cd web && node --require tsx/cjs --test src/client/*.test.ts",
+      "result": "20 passed; default npm test launcher cannot create IPC pipe in sandbox"
+    },
+    {
+      "command": "cd web && ./node_modules/.bin/eslint app/operator --max-warnings 0",
+      "result": "passed"
+    },
+    {
+      "command": "npm --prefix web run typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "npm --prefix web run build",
+      "result": "passed including /operator"
+    },
+    {
+      "command": "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py",
+      "result": "passed"
+    },
+    {
+      "command": "npm --prefix web run lint",
+      "result": "exit 1, existing studio/page.tsx line 11; two existing config warnings"
+    },
+    {
+      "command": "npm --prefix web run dev -- --port 3211",
+      "result": "blocked, loopback bind EPERM"
+    },
+    {
+      "command": "cd web && node --test app/operator/tests/keyboard.browser.mjs",
+      "result": "blocked, Chromium startup permission denied"
+    }
+  ],
+  "platform_runs": 0,
+  "blockers": [
+    "Browser keyboard E2E needs permitted loopback and Chromium startup.",
+    "Worker Git index and refs are outside the writable roots."
+  ],
+  "next_action": "B01 review and commit the scoped files. B15 run the keyboard fixture in a browser-enabled checkout."
+}
