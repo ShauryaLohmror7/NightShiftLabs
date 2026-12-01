@@ -1,11 +1,11 @@
 from shared.library.science import kinetic_rates
-from unitelabs.sdk import phase
+from prefect import flow
 
 from .acquisition import acquire_and_store
 from .cell import STAGE, Cell
 
 
-@phase(name="05: Second reads, rates and final slot returns")
+@flow(retries=0, name="05: Second reads, rates and final slot returns")
 async def phase_second_reads(cell: Cell, pair: tuple[str, str]) -> Cell:
     if "CW" in pair:
         await cell.move("CW", STAGE, "vspin")

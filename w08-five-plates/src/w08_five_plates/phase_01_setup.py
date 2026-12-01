@@ -5,7 +5,7 @@ from pydantic import StringConstraints
 from shared.steps import robot, stx, vspin
 from shared.utils.evidence import emit_event
 from shared.utils.operator_input import ask_operator
-from unitelabs.sdk import phase
+from prefect import flow
 
 from .cell import SLOTS, Cell
 
@@ -20,7 +20,7 @@ class Barcodes(RunInput):
     barcode_5: Barcode
 
 
-@phase(name="01: Identify five samples and prepare workcell")
+@flow(retries=0, name="01: Identify five samples and prepare workcell")
 async def phase_setup() -> Cell:
     prompt = (
         "Enter the five distinct plate barcodes in cassette 1 level order (P1 through P5). "

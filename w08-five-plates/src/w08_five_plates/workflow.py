@@ -1,5 +1,6 @@
 import json
 
+from prefect import flow
 from shared.steps.robot.routing import require
 from unitelabs.sdk import get_logger, workflow
 
@@ -12,8 +13,15 @@ from .phase_04_quick import phase_quick
 from .phase_05_second_reads import phase_second_reads
 
 
-@workflow(name="Five plates")
+@flow(name="Workflow: Five plates", retries=0)
 async def five_plates_flow() -> None:
+    # The tenant validates this Prefect entrypoint. Retain the native SDK runtime
+    # context and stop controls around the protocol executed by its child flows.
+    await _protocol.fn()
+
+
+@workflow(name="Five plates")
+async def _protocol() -> None:
     get_logger().info("Starting five-plate kinetic workcell run")
     cell = await phase_setup()
     occupants = [*SLOTS, "CW"]
