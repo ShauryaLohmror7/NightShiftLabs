@@ -32,7 +32,9 @@ result = run_protocol(
 
 The default path uses A03/A04’s deterministic extraction and planning. To use A05’s event-model composition, supply `model` and an injected `create_response` callable, or explicitly enable its server-side model client with `--model MODEL --use-openai`. This runner uses A05 development accounting. The official timed session has separate organizer usage and transcript requirements. The synchronous Python function is suitable for a CLI or a backend worker thread.
 
-A10 executes separate local rehearsal and execution runs. A11’s seeded trials and A12 decisions are archived with evidence IDs. A13 schedules the repaired immutable version, A09 revalidates it, and A06 produces a local-reader-bound package. The check loads its SDK entrypoint and validates the action map. A14 computes the local scientific verdict. For the single-read mean, the verifier also matches the observed settings and wells to an independent lowering of the original request and recomputes from the final run’s readings.
+A10 executes separate local rehearsal and execution runs. A11’s seeded trials and A12 decisions are archived with evidence IDs. A13 schedules the repaired immutable version. A09 revalidates that schedule, and A06 uses its intervals to set the phase completion order in the local-reader-bound package. The check loads the SDK entrypoint and validates the action map. A14 computes the local scientific verdict. For the single-read mean, the verifier also matches the observed settings and wells to an independent lowering of the original request and recomputes from the final run’s readings.
+
+`Services.compile_plan` and `Services.repair_compilation` can each declare a keyword-only `schedule` parameter to receive a detached copy of the revalidated checkpoint schedule. Existing positional callbacks keep their original arguments. Resuming observation uses the stored execution receipt and schedule.
 
 Read the archive with `ArtifactArchive(result.archive_root).read(result.checkpoint.run_id)` from `nightshift.evidence`. It includes checkpoints, revision lineage, original observations, recovery decisions, the schedule, generated source, action mapping, verification, and measured preparation metrics. The local execution store lasts for the call. A15 owns any future platform dispatch and requires a separately reviewed platform package and explicit approval of its immutable version.
 
@@ -65,7 +67,7 @@ An approval names the operator, approval ID, team, device set, experiment ID, ex
 
 ## Isolated A02 checkout
 
-The helper loads the integrated role packages, A05's grounded composition, B04 storage and shared steps from Git revision `9972997` into a temporary directory. It uses the checkout's locked SDK environment. Run this from the A02 root.
+The helper loads the integrated role packages, including the schedule-aware A06 compiler, B04 storage and shared steps from Git revision `35bf282` into a temporary directory. It uses the checkout's locked SDK environment. Run this from the A02 root.
 
 ```sh
 practice_dir=$(mktemp -d)

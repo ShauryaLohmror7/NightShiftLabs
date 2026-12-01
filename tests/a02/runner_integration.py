@@ -293,3 +293,55 @@ def test_grounding_rejection_is_terminal_even_for_reader_mean(paths, tmp_path):
     s = result.checkpoint
     assert s.stage == "BLOCKED" and s.error.code == "grounding.wells"
     assert s.repairs == 0 and not s.versions and s.receipt is None
+
+
+def test_compiled_dispatch_preserves_revalidated_order_of_ready_actions(paths, tmp_path, monkeypatch):
+    import ast
+
+    from nightshift import scheduling
+    from nightshift.planning import plan_from_actions
+    from nightshift.runner import pipeline
+
+    protocol = tmp_path / "ready-actions.txt"
+    protocol.write_text(
+        "Retract the reader carrier.\nRetract the reader carrier.\n" + paths["protocol_path"].read_text()
+    )
+
+    def ready_actions(spec, caps, **kwargs):
+        original = build_plan(spec, caps, **kwargs)
+        first, second, *rest = original.actions
+        assert first.operation == second.operation == "carrier_controller.retract"
+        second = second.model_copy(update={"depends_on": ()})
+        return plan_from_actions(spec, caps, (first, second, *rest))
+
+    # Both retractions are ready and have the same duration and claim. Exercise the
+    # alternate feasible resource order while retaining every other scheduled interval.
+    schedule = scheduling.schedule
+
+    def choose_second_first(plan, state):
+        initial = schedule(plan, state)
+        first, second = plan.actions[:2]
+        order = iter((second.action_id, first.action_id))
+        intervals = tuple(
+            row.model_copy(update={"action_id": next(order)})
+            if row.action_id in (first.action_id, second.action_id)
+            else row
+            for row in initial.intervals
+        )
+        return initial.model_copy(update={"intervals": intervals})
+
+    monkeypatch.setattr(pipeline, "build_plan", ready_actions)
+    monkeypatch.setattr(scheduling, "schedule", choose_second_first)
+    outcome = run_protocol(**(paths | {"protocol_path": protocol}))
+    s = outcome.checkpoint
+    assert s.stage == "REPORT" and s.report.verification == "passed", s.error
+    first, second = (a.action_id for a in s.versions[-1].actions[:2])
+    assert [r.action_id for r in s.schedule.intervals][:2] == [second, first]
+    slug = outcome.compiled_dir.name.replace("-", "_")
+    module = ast.parse((outcome.compiled_dir / "src" / slug / "workflow.py").read_text())
+    parents = {
+        ast.literal_eval(call.args[0]): ast.literal_eval(call.args[2])
+        for call in ast.walk(module)
+        if isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == "PhaseCall"
+    }
+    assert second in parents[first] and not parents[second]

@@ -580,3 +580,90 @@ def test_platform_permission_revoked_at_enqueue(bench):
     assert out.blocked_at == "EXECUTE" and out.error.code == "unauthorized"
     queue.enqueue.assert_not_called()
     bench.runner.submit.assert_not_called()
+
+
+def test_compiler_and_compile_repair_use_revalidated_schedule_then_resume(bench):
+    validated = []
+    compiled = []
+
+    def validate(spec, plan, caps, state, *, schedule=None):
+        if schedule:
+            if schedule.intervals[0].end_s == 1:
+                return rejected(plan, issue("schedule.conflict"))
+            validated.append(schedule)
+        return passed(plan)
+
+    def revise_schedule(plan, state, previous, error):
+        interval = previous.intervals[0].model_copy(update={"end_s": 7.0})
+        return previous.model_copy(update={"intervals": (interval,)})
+
+    def compile_plan(spec, plan, verdict, directory, *, schedule):
+        compiled.append(schedule)
+        return ErrorEnvelope(code="compiler.fixture", message="Compiler fixture requests one repair.")
+
+    def repair_compilation(spec, plan, verdict, directory, error, *, schedule):
+        assert error.code == "compiler.fixture"
+        compiled.append(schedule)
+        return {"repaired": True}
+
+    bench.services = replace(
+        bench.services,
+        validate=validate,
+        repair_schedule=revise_schedule,
+        compile_plan=compile_plan,
+        repair_compilation=repair_compilation,
+    )
+    bench.runner.observe.side_effect = None
+    bench.runner.observe.return_value = ObservationBatch(
+        run_id="local-receipt", plan_version=bench.plan.plan_version, source="local_mock", status="running", events=()
+    )
+    pending = bench.run()
+    assert pending.stage == "OBSERVE" and pending.repairs == 2, pending.error
+    schedule = pending.schedule
+    assert schedule.intervals[0].end_s == 7.0
+    assert validated == [schedule] and compiled == [schedule, schedule]
+    assert compiled[0] is not compiled[1] and compiled[0] is not schedule
+    assert [s.schedule.intervals[0].end_s for s in bench.snapshots if s.stage == "REVALIDATE"] == [1, 7]
+    assert bench.runner.submit.call_args.args[0].schedule == schedule
+
+    restored = Checkpoint.model_validate_json(pending.model_dump_json())
+    bench.runner.observe.side_effect = bench.observe
+    done = observe_run(restored, services=bench.services)
+    assert done.stage == "REPORT" and done.schedule == restored.schedule == schedule
+    assert compiled == [schedule, schedule] and restored.stage == "OBSERVE"
+    bench.runner.submit.assert_called_once()
+
+
+@pytest.mark.parametrize("repair", [False, True])
+def test_stale_schedule_blocks_before_compiler(bench, repair):
+    def stale(*_):
+        return bench.schedule.model_copy(update={"plan_version": "prior-version"})
+
+    def compile_plan(spec, plan, verdict, directory, *, schedule):
+        pytest.fail("A stale schedule reached compilation")
+
+    if repair:
+
+        def reject_schedule(spec, plan, caps, state, *, schedule=None):
+            return rejected(plan, issue("schedule.conflict")) if schedule else passed(plan)
+
+        bench.services = replace(bench.services, validate=reject_schedule, repair_schedule=stale)
+    else:
+        bench.services = replace(bench.services, schedule=stale)
+    bench.services = replace(bench.services, compile_plan=compile_plan)
+    result = bench.run()
+    assert (result.stage, result.blocked_at, result.error.code) == ("BLOCKED", "SCHEDULE", "version_mismatch")
+    assert result.validation is None and all(s.stage != "COMPILE" for s in bench.snapshots)
+    bench.runner.submit.assert_not_called()
+
+
+def test_legacy_compiler_with_positional_name_keeps_its_call_shape(bench):
+    received = []
+
+    def legacy(spec, plan, verdict, schedule, **kwargs):
+        received.append((schedule, kwargs))
+        return {"actions": [a.action_id for a in plan.actions]}
+
+    bench.services = replace(bench.services, compile_plan=legacy)
+    assert bench.run().stage == "REPORT"
+    assert received == [(bench.path, {})]
