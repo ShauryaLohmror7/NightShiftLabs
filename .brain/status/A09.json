@@ -2,28 +2,28 @@
   "agent": "A09",
   "branch": "nightshift/A09",
   "state": "handoff",
-  "base": "bc20d62",
+  "base": "d54cc1c",
   "changes": [
-    "nightshift/integration/__init__.py",
     "nightshift/integration/services.py",
     "tests/a09/integration_services_test.py",
     ".brain/status/A09.json",
-    ".brain/handoffs/A09-to-A01-B01-local-services.md"
+    ".brain/handoffs/A09-to-A01-B01-execution-binding.md"
   ],
   "checks": [
-    "PYTHONDONTWRITEBYTECODE=1 w01-hello-world/.venv/bin/python .pytest_cache/a09-review/run.py -q --color=no -rs tests/a09/integration_services_test.py: 14 passed, 1 skipped (A13 absent)",
-    "PYTHONDONTWRITEBYTECODE=1 w01-hello-world/.venv/bin/python .pytest_cache/a09-review/run.py --import-mode=importlib -q --color=no -rs tests w01-hello-world/tests .pytest_cache/a09-review/nightshift/api/tests: 335 passed, 1 skipped (A13 absent)",
-    "Ruff 0.16.7 check nightshift/integration tests/a09/integration_services_test.py: passed",
-    "git diff --exit-code HEAD -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py: exit 0"
+    "Fixture + B01/B02 HTTP + B04 SQLite focused suite: 17 passed, 1 skipped (A13 absent from crosscheck)",
+    "A09, A10 callbacks, A14, foundation, crosscheck API/storage regression: 175 passed, 34 subtests passed, 1 skipped (same A13 case)",
+    "Same skipped scheduler case using ../A13/nightshift: 1 passed",
+    "Exact commands in .brain/handoffs/A09-to-A01-B01-execution-binding.md",
+    "Scoped Ruff, git diff --check and protected-file diff: passed"
   ],
   "dependencies": [
-    "B02 Services / B04 SQLite",
-    "A03, A04, A05, A09, A10, A11, A13"
+    "Reviewed A10 local_execution cb55951",
+    "B01 mode routing, B02 and B04 read-only crosscheck 28f3c14",
+    "A03/A04/A05/A09/A14 local facades"
   ],
-  "next": "A01 reviews and commits. B01 binds local_mock_services for local-mode analysis only and wires stress evidence persistence. A13 confirms the native scheduler outcome and reruns the real wait test.",
+  "next": "A01 reviews and publishes the scoped files. B01 selects local_mock_services() from installed_services(mode) for local_mock requests.",
   "blockers": [
-    "A13 real scheduling facade was unavailable in the A13 worktree. Contract binding and rejection of an invalid schedule are exercised.",
-    "Git index and objects outside writable roots. Lead commit required."
+    "Worker Git metadata outside writable roots; A01 commits and sends SHA to B01."
   ],
-  "previous_handoff": "Guardian published at 9d6e4c8"
+  "previous_handoff": ".brain/handoffs/A09-to-A01-B01-local-services.md"
 }
