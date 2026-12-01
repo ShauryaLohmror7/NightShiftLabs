@@ -7,7 +7,7 @@ case "$mode" in
   foundation|integration|submission) ;;
   *) echo "usage: $0 [foundation|integration|submission]" >&2; exit 2 ;;
 esac
-uv run --frozen --project w01-hello-world --extra test python -m pytest --import-mode=importlib -q tests w01-hello-world/tests
+uv run --frozen --project w01-hello-world --extra test python -m pytest -q tests nightshift w01-hello-world/tests
 if [ "$mode" != foundation ]; then
   (cd web && npm run lint && npm run typecheck && npm run build)
 fi
