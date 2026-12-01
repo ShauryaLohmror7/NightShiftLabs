@@ -7,6 +7,7 @@ from math import isfinite
 from unitelabs.sdk import Client, get_logger
 
 from shared.devices import DEVICE_SETS, check_device, current_device_set, platform_devices
+from shared.utils.evidence import emit_event, observe_operation, observed_resources
 
 
 @asynccontextmanager
@@ -20,18 +21,21 @@ async def _connect(device: str, action: str):
     logger.info("Starting %s on %s", action, device)
     async with Client() as client:
         service = await client.get_service(service_id)
-        yield service
+        with observe_operation(device, action):
+            yield service
     logger.info("Completed %s on %s", action, device)
 
 
 async def extend(device: str) -> None:
     async with _connect(device, "extend carrier") as reader:
         await reader.carrier_controller.extend()
+        observed_resources(device, **{"reader.carrier": "extended"})
 
 
 async def retract(device: str) -> None:
     async with _connect(device, "retract carrier") as reader:
         await reader.carrier_controller.retract()
+        observed_resources(device, **{"reader.carrier": "retracted"})
 
 
 async def measure(device: str, wells: list[str]) -> dict:
@@ -64,7 +68,10 @@ async def measure(device: str, wells: list[str]) -> dict:
     if any(type(value) not in (int, float) or not isfinite(value) for value in values):
         message = "Reader returned a non-numeric or non-finite absorbance"
         raise ValueError(message)
-    return {"at": at, "readings": dict(zip(ids, values, strict=True))}
+    readings = dict(zip(ids, values, strict=True))
+    emit_event("instrument.measurement", device_id=device,
+               payload={"read_started_at": at, "wavelength_nm": 492, "readings": readings})
+    return {"at": at, "readings": readings}
 
 
 PLATE_WELLS = frozenset(f"{row}{column}" for row in "ABCDEFGH" for column in range(1, 13))

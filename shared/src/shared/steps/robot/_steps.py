@@ -3,6 +3,8 @@
 from prefect.cache_policies import NONE
 from unitelabs.sdk import get_logger, step
 
+from shared.utils.evidence import emit_event, observe_operation, observed_resources
+
 from . import _helpers
 from .routing import CLAIMS, SAFE_POSES, Transfer, reject, require, validate_move
 
@@ -25,7 +27,9 @@ async def home_robot(device: str, state: dict) -> dict:
     if "robot" in resources.get(CLAIMS, []):
         reject("robot", "available", "reserved")
     get_logger().info("Homing PF400 on %s", device)
-    await _helpers.home(device)
+    with observe_operation(device, "home PF400"):
+        await _helpers.home(device)
+    observed_resources(device, **{"robot.homed": True, "robot.pose": "HOME"})
     get_logger().info("PF400 home completed")
     return {"robot.homed": True, "robot.pose": "HOME"}
 
@@ -56,6 +60,16 @@ async def transfer_plate(device: str, reservation: dict, profile: int, grip_spee
     validate_move(move, state["connection"], state["plate_locations"], resources)
     logger = get_logger()
     logger.info("Moving %s from %s to %s", move.plate, move.source, move.destination)
-    at = await _helpers.carry(device, move.stations, profile, grip_speed, reservation["run_id"], seq)
+    with observe_operation(device, "transfer plate"):
+        try:
+            at = await _helpers.carry(device, move.stations, profile, grip_speed, reservation["run_id"], seq)
+        except BaseException:
+            emit_event("plate.location.uncertain", action_id=reservation["action_id"],
+                       device_id=device, plate_id=move.plate,
+                       payload={"from": move.source, "to": move.destination})
+            raise
+    emit_event("plate.location.observed", action_id=reservation["action_id"], device_id=device,
+               plate_id=move.plate, timestamp=at,
+               payload={"from": move.source, "to": move.destination, "mover": "robot"})
     logger.info("Placed %s at %s and retreated to SAFE", move.plate, move.destination)
     return {"plate": move.plate, "from": move.source, "to": move.destination, "at": at}

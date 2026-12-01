@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from unitelabs.sdk import Client, get_logger
 
 from shared.devices import DEVICE_SETS, check_device, current_device_set, platform_devices
+from shared.utils.evidence import observe_operation, observed_resources
 
 
 @asynccontextmanager
@@ -19,13 +20,15 @@ async def _connect(device: str, action: str):
     logger.info("Starting %s on %s", action, device)
     async with Client() as client:
         service = await client.get_service(service_id)
-        yield service
+        with observe_operation(device, action):
+            yield service
     logger.info("Completed %s on %s", action, device)
 
 
 async def secure(device: str) -> None:
     async with _connect(device, "secure clamp") as shaker:
         await shaker.clamp_controller.secure()
+        observed_resources(device, **{"bioshake.clamp": "secured"})
 
 
 async def shake(device: str, speed_rpm: int, duration_s: int, acceleration_s: int) -> dict:
@@ -39,3 +42,4 @@ async def shake(device: str, speed_rpm: int, duration_s: int, acceleration_s: in
 async def release(device: str) -> None:
     async with _connect(device, "release clamp") as shaker:
         await shaker.clamp_controller.release()
+        observed_resources(device, **{"bioshake.clamp": "released"})

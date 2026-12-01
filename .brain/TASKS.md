@@ -34,3 +34,5 @@ One owner per path. Roles may also write their own .brain/status/<ID>.json and u
 | B13 | `web/app/reports` | B01 B02 A14 | Missing/failed/unverified vs pass distinct, graph from real data, accessible table fallback, traceability and report view. |
 | B14 | `tests/platform` | B02 A15 | Unit/integration/E2E gates documented, actual usage and attempts captured, required transcript/usage locations, no fabricated numbers or protected edits. |
 | B15 | `web/e2e`<br>`scripts/nightshift-delivery.sh`<br>`SUBMISSION.md` | B14 A15 | Production build, mock E2E and real run evidence separately labelled, clean clone reproduction, sanitized logs, official ZIP checklist and demo fallback. |
+
+Follow-up assignments and level-specific acceptance gates are in .brain/handoffs/A01-known-level-work.md. The machine-readable owner map includes the added packages.
