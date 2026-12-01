@@ -1,0 +1,59 @@
+"""SDK calls for the Infinite 200 Pro event connector (DEVICES.md)."""
+
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime
+from math import isfinite
+
+from unitelabs.sdk import Client, get_logger
+
+from shared.devices import DEVICE_SETS, check_device, current_device_set, platform_devices
+
+
+@asynccontextmanager
+async def _connect(device: str, action: str):
+    service_id = check_device(device)
+    expected = f"Infinite 200 Pro - {DEVICE_SETS[current_device_set()]}"
+    if not any(name == expected and service_id in ids for name, ids in platform_devices()):
+        raise ValueError(f"Expected {expected} for {action}")
+    logger = get_logger()
+    logger.info("Starting %s on %s", action, device)
+    async with Client() as client:
+        service = await client.get_service(service_id)
+        yield service
+    logger.info("Completed %s on %s", action, device)
+
+
+async def extend(device: str) -> None:
+    async with _connect(device, "extend carrier") as reader:
+        await reader.carrier_controller.extend()
+
+
+async def retract(device: str) -> None:
+    async with _connect(device, "retract carrier") as reader:
+        await reader.carrier_controller.retract()
+
+
+async def measure(device: str, wells: list[str]) -> dict:
+    """Return a timestamp and readings paired with their returned SiLA well identifiers."""
+
+    if not wells or len(wells) != len(set(wells)) or any(well not in PLATE_WELLS for well in wells):
+        raise ValueError("Specify unique 96-well plate identifiers A1 through H12")
+    async with _connect(device, "read absorbance") as reader:
+        at = datetime.now(UTC).isoformat()
+        data = await reader.measurement_controller.read_absorbance(
+            wavelength=492, reference_wavelength=0, bandwidth=10, flashes=10,
+            settle_time=0, plate_layout="96", wells=wells,
+        )
+    if not isinstance(data, dict) or data.get("Wavelength") != 492 or data.get("Bandwidth") != 10:
+        raise ValueError("Reader returned missing or unexpected optical settings")
+    ids, values = data.get("WellIds"), data.get("Absorbances")
+    if not isinstance(ids, list) or not isinstance(values, list) or len(ids) != len(wells) or len(values) != len(ids):
+        raise ValueError("Reader returned incomplete well identifiers or absorbances")
+    if any(not isinstance(well, str) for well in ids) or set(ids) != set(wells):
+        raise ValueError("Reader returned unexpected well identifiers")
+    if any(type(value) not in (int, float) or not isfinite(value) for value in values):
+        raise ValueError("Reader returned a non-numeric or non-finite absorbance")
+    return {"at": at, "readings": dict(zip(ids, values, strict=True))}
+
+
+PLATE_WELLS = frozenset(f"{row}{column}" for row in "ABCDEFGH" for column in range(1, 13))
