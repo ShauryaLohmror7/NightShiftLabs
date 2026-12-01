@@ -8,7 +8,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from nightshift.contracts import ErrorEnvelope, ExperimentSpec, ValidationIssue, ValidationResult, WorkflowPlan
+from nightshift.contracts import (
+    ErrorEnvelope,
+    ExperimentSpec,
+    Schedule,
+    ValidationIssue,
+    ValidationResult,
+    WorkflowPlan,
+)
 
 from ._generate import CodeLocation, generate
 from ._templates import Rejected, require
@@ -66,6 +73,7 @@ def compile_plan(
     *,
     display_name: str | None = None,
     local_reader_mock: bool = False,
+    schedule: Schedule | None = None,
 ) -> CompiledWorkflow | ErrorEnvelope:
     """Write a new or empty workflow directory beside shared/. Never launch or deploy.
 
@@ -73,7 +81,9 @@ def compile_plan(
     organizer's display name independently of the experiment ID. Team tagging and
     assignment injection belong to the unchanged official deploy script. local_reader_mock
     generates a fixture-bound workflow for in-process verification. It requires the
-    compiler's local reader binding at runtime.
+    compiler's local reader binding at runtime. Pass the same optional schedule used
+    in Guardian validation to enforce its completion order. Estimated offsets do
+    not establish real-time deadlines.
     """
     path = Path(output_dir)
     try:
@@ -113,7 +123,7 @@ def compile_plan(
         )
         name = spec.experiment_id if display_name is None else display_name
         require(isinstance(name, str) and name.strip() and name.isprintable(), "Invalid workflow display name")
-        files, action_map = generate(spec, plan, pkg, name, local_reader_mock=local_reader_mock)
+        files, action_map = generate(spec, plan, pkg, name, local_reader_mock=local_reader_mock, schedule=schedule)
         if local_reader_mock:
             files[f"src/{pkg}/_mock_plan.py"] = (
                 '"""Local reader fixture boundary. The deploy bundle has no host fixture."""\n'

@@ -2,7 +2,9 @@
 
 from dataclasses import dataclass
 from graphlib import TopologicalSorter
+from pathlib import Path
 
+from ._ordering import completion_edges, dependencies
 from ._templates import RELEASE, SECURE, SHAKE, Rejected, require, template
 
 
@@ -12,13 +14,6 @@ class CodeLocation:
     function: str
     line: int
     requirement_ids: tuple[str, ...]
-
-
-def dependencies(action):
-    refs = set(action.depends_on)
-    if action.when:
-        refs.add(action.when.action_id)
-    return refs
 
 
 def phase_groups(actions):
@@ -105,32 +100,6 @@ def phase_source(index, group, templates, pkg, mapping):
     return path, "\n".join(lines) + "\n"
 
 
-def batches(groups):
-    """Choose disjoint ready groups. Isolate operator pauses and conditional phases."""
-    done = set()
-    pending = list(enumerate(groups, 1))
-    while pending:
-        selected, claims = [], set()
-        for index, group in pending:
-            first = group[0]
-            if not dependencies(first) <= done:
-                continue
-            resources = {r for action in group for r in action.resources}
-            isolated = first.kind == "operator" or first.when is not None or not resources
-            if isolated:
-                if not selected:
-                    selected.append((index, group))
-                    break
-            elif resources.isdisjoint(claims):
-                claims.update(resources)
-                selected.append((index, group))
-        require(selected, "Unresolvable grouped dependencies")
-        yield selected
-        for item in selected:
-            pending.remove(item)
-            done.update(action.action_id for action in item[1])
-
-
 def result_sources(spec, actions, templates):
     keys = spec.output_keys
     require(len(keys) == len(set(keys)), "Spec has duplicate result keys")
@@ -183,7 +152,7 @@ def result_sources(spec, actions, templates):
     return result
 
 
-def generate(spec, plan, pkg, name, *, local_reader_mock=False):
+def generate(spec, plan, pkg, name, *, local_reader_mock=False, schedule=None):
     graph = TopologicalSorter({a.action_id: dependencies(a) for a in plan.actions})
     by_id = {a.action_id: a for a in plan.actions}
     actions = [by_id[i] for i in graph.static_order()]
@@ -209,8 +178,16 @@ def generate(spec, plan, pkg, name, *, local_reader_mock=False):
             raise
     outputs = result_sources(spec, actions, templates)
     groups = phase_groups(actions)
-    files, mapping = {}, {}
-    workflow = ["import asyncio", "import json", "", "from unitelabs.sdk import get_logger, workflow", ""]
+    parents = completion_edges(plan, groups, schedule)
+    files = {f"src/{pkg}/_dispatch.py": Path(__file__).with_name("_dispatch.py").read_text(encoding="utf-8")}
+    mapping = {}
+    workflow = [
+        "import json",
+        "",
+        "from unitelabs.sdk import get_logger, workflow",
+        "",
+        "from ._dispatch import PhaseCall, dispatch",
+    ]
     for index, group in enumerate(groups, 1):
         path, code = phase_source(index, group, templates, pkg, mapping)
         files[path] = code
@@ -221,30 +198,18 @@ def generate(spec, plan, pkg, name, *, local_reader_mock=False):
         f"@workflow(name={name!r})",
         "async def compiled_flow() -> dict:",
         "    get_logger().info('Starting compiled workflow')",
-        "    observed = {}",
+        "    calls = [",
     ]
-    for batch in batches(groups):
-        if len(batch) == 1:
-            index, group = batch[0]
-            indent = "    "
-            if group[0].when:
-                cond = group[0].when
-                workflow.append(f"    if {matches(cond, f'observed[{cond.action_id!r}]')}:")
-                indent *= 2
-            workflow.append(f"{indent}observed.update(await phase_{index:02d}(observed))")
-        else:
-            workflow.append("    records = await asyncio.gather(")
-            workflow.extend(f"        phase_{index:02d}(observed)," for index, _ in batch)
-            workflow.extend(
-                [
-                    "        return_exceptions=True,",
-                    "    )",
-                    "    for record in records:",
-                    "        if isinstance(record, BaseException):",
-                    "            raise record",
-                    "        observed.update(record)",
-                ]
-            )
+    for index, group in enumerate(groups, 1):
+        first = group[0]
+        condition = ""
+        if first.when:
+            record = f"observed[{first.when.action_id!r}]"
+            condition = ", when=lambda observed: " + matches(first.when, record)
+        workflow.append(
+            f"        PhaseCall({first.action_id!r}, phase_{index:02d}, {parents[first.action_id]!r}{condition}),"
+        )
+    workflow.extend(["    ]", "    observed = await dispatch(calls, get_logger())"])
     workflow.append("    result = {")
     for key, sources in outputs.items():
         if len(sources) == 1:
@@ -253,7 +218,14 @@ def generate(spec, plan, pkg, name, *, local_reader_mock=False):
             value = f"next(observed[src][{key!r}] for src in {sources!r} if src in observed)"
         workflow.append(f"        {key!r}: {value},")
     workflow.extend(
-        ["    }", '    get_logger().info("RESULT " + json.dumps(result, allow_nan=False))', "    return result", ""]
+        [
+            "    }",
+            "    encoded = json.dumps(result, allow_nan=False)",
+            "    get_logger().info('Finished compiled workflow')",
+            '    get_logger().info("RESULT " + encoded)',
+            "    return result",
+            "",
+        ]
     )
     files[f"src/{pkg}/workflow.py"] = "\n".join(workflow)
     return files, mapping
