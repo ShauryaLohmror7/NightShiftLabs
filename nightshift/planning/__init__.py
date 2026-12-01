@@ -6,6 +6,7 @@ from nightshift.contracts import Action, DeviceCapability, ExperimentSpec, Valid
 
 from ._lower import from_prose
 from ._proposal import event_planner
+from ._reviewed import is_package_plan, package_plan, plan_checkpoint, reviewed_manifest, reviewed_plan_verdict
 from ._validation import (
     PlanningError,
     Rule,
@@ -17,7 +18,15 @@ from ._validation import (
     quantity_value,
 )
 
-__all__ = ["PlanningError", "build_plan", "event_planner", "plan_from_actions"]
+__all__ = [
+    "PlanningError",
+    "build_plan",
+    "event_planner",
+    "plan_checkpoint",
+    "plan_from_actions",
+    "reviewed_manifest",
+    "reviewed_plan_verdict",
+]
 
 
 def plan_from_actions(
@@ -189,6 +198,14 @@ def build_plan(
     check_spec(spec)
     catalog = index_catalog(capabilities)
     if previous is not None:
+        if is_package_plan(previous):
+            raise PlanningError(
+                Rule.REVIEW,
+                previous.plan_version,
+                "reviewed package source",
+                "WorkflowPlan",
+                "Review the package change and publish a new source checkpoint.",
+            )
         return _revision(spec, catalog, previous, issues)
     if tuple(issues):
         raise PlanningError(
@@ -198,4 +215,7 @@ def build_plan(
             "WorkflowPlan#parent_version",
             "Supply the version to which the validation issues refer.",
         )
+    manifest = reviewed_manifest(spec)
+    if manifest is not None:
+        return package_plan(spec, manifest)
     return make_plan(spec, from_prose(spec, catalog), catalog)
