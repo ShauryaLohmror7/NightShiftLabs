@@ -6,9 +6,12 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { api } from "../../src/client/api"
 import { RevisionReasonEvidence, readRevisionReason, type RevisionReason } from "../revision-reason"
 import { ApiError } from "../../src/client/transport"
-import exampleFault from "../../../contracts/v1/fixtures/FaultScenario.json"
-import type { FaultScenario, WorkflowPlan } from "../../src/client/contracts.generated"
-import { Fault, Matrix } from "./matrix"
+import { Activity, ArrowUpRight, FlaskConical } from "lucide-react"
+import { wire } from "../../src/client/wire"
+import { FaultTrace } from "./trace"
+import { Recordings } from "./recordings"
+import type { ExecutionEvent, WorkflowPlan } from "../../src/client/contracts.generated"
+import { Matrix } from "./matrix"
 import { checkReport, checkVersions, planHref, type StressReport } from "./scenarios"
 import styles from "./chaos.module.css"
 
@@ -20,26 +23,13 @@ function message(error: unknown) {
   return error instanceof Error ? error.message : "The local service is unavailable."
 }
 
-function Preview() {
-  const [scenario, setScenario] = useState<FaultScenario>()
-  const [error, setError] = useState("")
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    let current = true
-    api.fixture("FaultScenario").then(value => {
-      if (current) setScenario(value)
-    }).catch(cause => { if (current) setError(message(cause)) })
-    return () => { current = false }
-  }, [attempt])
-  return <section>
-    <h2>Scenario preview</h2>
-    <span className={styles.source}>Contract fixture</span>
-    <div className={styles.preview}><Fault scenario={scenario ?? exampleFault as FaultScenario} />
-      <p>Injection site · <code>{(scenario ?? exampleFault).action_id}</code></p></div>
-    {error && <><p role="alert">Showing the packaged fixture. {error}</p>
-      <button onClick={() => { setError(""); setAttempt(attempt + 1) }}>Reload fixture</button></>}
-    <p>Open an experiment from <Link href="/studio">Protocol Studio</Link> to test a plan and collect evidence.</p>
-  </section>
+function readReport(value: Record<string,unknown>, version:string):StressReport | null {
+  if(value.source !== "local_mock" || value.plan_version !== version || !Array.isArray(value.scenarios)) return null
+  return checkReport({source:"local_mock",plan_version:version,scenarios:value.scenarios.map(row=>{
+    if(!row || !["passed","failed","blocked"].includes(row.outcome) || !Array.isArray(row.evidence_ids) ||
+        !row.evidence_ids.every((id:unknown)=>typeof id === "string")) throw Error("The stored fault report is invalid.")
+    return {scenario:wire("FaultScenario")(row.scenario), outcome:row.outcome, evidence_ids:row.evidence_ids}
+  })},version)
 }
 
 function selectVersion(version: string) {
@@ -53,6 +43,38 @@ function Experiment({ experiment, version }: { experiment: string; version: stri
   const [loadError, setLoadError] = useState("")
   const [reload, setReload] = useState(0)
   const [reports, setReports] = useState(new Map<string, StressReport>())
+  const [historyTick,setHistoryTick] = useState(0)
+  const [history,setHistory] = useState(new Map<string,{id:number;time:string}>())
+  const [events,setEvents] = useState<{id:number;rows:ExecutionEvent[]}>()
+  const [historyError,setHistoryError] = useState("")
+  const activeVersion = version ?? plans?.at(-1)?.plan_version
+  const latestTrial = activeVersion ? history.get(activeVersion) : undefined
+  const activeEvaluation = latestTrial?.id
+  useEffect(()=>{
+    let current = true
+    let timer:ReturnType<typeof setTimeout>
+    function read(){api.evaluations(experiment).then(records=>{
+      if(!current)return
+      const versions = new Map<string,{id:number;time:string}>(), restored = new Map<string,StressReport>()
+      for(const row of records.sort((a,b)=>a.evaluation_id-b.evaluation_id)) {
+        if(row.kind!=="stress_test" || row.experiment_id!==experiment)continue
+        const report = readReport(row.result,row.plan_version)
+        if(report) {versions.set(row.plan_version,{id:row.evaluation_id,time:row.recorded_at});restored.set(row.plan_version,report)}
+      }
+      setHistory(versions)
+      setReports(previous=>new Map([...previous,...restored]))
+      setHistoryError("")
+    }).catch(cause=>{if(current)setHistoryError(message(cause))}).finally(()=>{if(current)timer=setTimeout(read,15000)})}
+    read()
+    return ()=>{current=false;clearTimeout(timer)}
+  },[experiment,historyTick,reload])
+  useEffect(()=>{
+    let current=true
+    if(activeEvaluation!==undefined) api.evaluationEvents(experiment,activeEvaluation).then(rows=>{
+      if(current)setEvents({id:activeEvaluation,rows})
+    }).catch(cause=>{if(current)setHistoryError(message(cause))})
+    return ()=>{current=false}
+  },[experiment,activeEvaluation,historyTick])
   const [reason, setReason] = useState("")
   const [suggestion, setSuggestion] = useState<RevisionReason | null>(null)
   const [error, setError] = useState("")
@@ -100,6 +122,7 @@ function Experiment({ experiment, version }: { experiment: string; version: stri
       const report = checkReport(await api.stressTest(experiment, target), target)
       if (!mounted.current) return
       setReports(previous => new Map(previous).set(target, report))
+      setHistoryTick(tick=>tick+1)
       setNotice("Received local test results for " + target + ".")
     })
   }
@@ -143,13 +166,17 @@ function Experiment({ experiment, version }: { experiment: string; version: stri
         setReason(""); setNotice(""); setError(""); setSuggestion(null)
       }}>
         {!selected && <option value="" disabled>Choose an available version</option>}
-        {plans.map(plan => <option key={plan.plan_version}>{plan.plan_version}</option>)}
+        {plans.map(plan => <option key={plan.plan_version} value={plan.plan_version} title={plan.plan_version}>{short(plan.plan_version)}</option>)}
       </select></label>
       <button className={styles.secondary} disabled={busy} onClick={refresh}>Refresh versions</button>
     </div>
     {!selected || !baseline ? <p role="alert">Requested version {version} is unavailable for this experiment.</p> : <>
+      {reports.has(selected.plan_version) && <FaultTrace key={selected.plan_version} report={reports.get(selected.plan_version)!}
+        events={events && events.id===activeEvaluation ? events.rows : []}/>}
+      {latestTrial && <small className={styles.receipt}>Latest completed stress test · #{latestTrial.id} · <time dateTime={latestTrial.time}>{latestTrial.time}</time></small>}
+      {historyError && <p role="status">Saved trial evidence · {historyError}</p>}
       <section className={styles.plan}>
-        <h2>{parent ? "Plan revision" : "Baseline plan"} <code>{selected.plan_version}</code></h2>
+        <h2>{parent ? "Plan revision" : "Baseline plan"} <code title={selected.plan_version}>{short(selected.plan_version)}</code></h2>
         {parent && <p>Parent version · <code>{parent}</code></p>}
         <p>{selected.reason}</p>
         {!!selected.changed_action_ids?.length && <p>Changed actions · {selected.changed_action_ids.map(id =>
@@ -157,39 +184,41 @@ function Experiment({ experiment, version }: { experiment: string; version: stri
         {!!selected.evidence_ids?.length && <p>Plan evidence · <code>{selected.evidence_ids.join(", ")}</code></p>}
         <div className={styles.controls}>
           {parent && plans.some(plan => plan.plan_version === parent) &&
-            <button disabled={busy} className={styles.secondary} onClick={() => run(parent)}>Test baseline {parent}</button>}
-          <button disabled={busy} onClick={() => run(selected.plan_version)}>
-            {parent ? "Test revision" : "Test baseline"} {selected.plan_version}</button>
+            <button disabled={busy} className={styles.secondary} aria-label={"Test baseline "+parent} onClick={() => run(parent)}>Test baseline {short(parent)}</button>}
+          <button disabled={busy} aria-label={(parent ? "Test revision " : "Test baseline ")+selected.plan_version} onClick={() => run(selected.plan_version)}>
+            {parent ? "Test revision" : "Test baseline"} {short(selected.plan_version)}</button>
           <Link href={planHref(experiment, selected.plan_version)}>Inspect plan</Link>
         </div>
         {parent && !plans.some(plan => plan.plan_version === parent) && <p>Parent version unavailable for testing.</p>}
       </section>
       {error && <p role="alert" className={styles.error}>{error}</p>}
       <p role="status" className={styles.status}>{error ? "" : notice}</p>
-      <Matrix experiment={experiment} baseline={baseline} revised={parent ? selected.plan_version : undefined} reports={reports} />
-      {selected.plan_version === plans.at(-1)?.plan_version && <form className={styles.revise} onSubmit={event => revise(event, selected.plan_version)}>
+      <details open className={styles.secondaryGroup}><summary>Compare plan revisions</summary><Matrix experiment={experiment} baseline={baseline} revised={parent ? selected.plan_version : undefined} reports={reports} /></details>
+      {selected.plan_version === plans.at(-1)?.plan_version && <details open className={styles.secondaryGroup}><summary>Revise this plan</summary><form className={styles.revise} onSubmit={event => revise(event, selected.plan_version)}>
         <h2>Revise this plan</h2>
         {!!selected.evidence_ids?.length && <p>Evidence cited by this version · <code>{selected.evidence_ids.join(", ")}</code></p>}
         <label htmlFor="chaos-reason">Reason for revision</label>
         <textarea id="chaos-reason" rows={2} required value={reason} disabled={busy}
           onChange={event => setReason(event.target.value)} />
-        <button disabled={busy || !reason.trim()}>Create revision from {selected.plan_version}</button>
+        <button disabled={busy || !reason.trim()} aria-label={"Create revision from "+selected.plan_version}>Create revision from {short(selected.plan_version)}</button>
         {suggestion?.parent === selected.plan_version && <RevisionReasonEvidence result={suggestion} value={reason} change={setReason} disabled={busy}/>}
-      </form>}
+      </form></details>}
     </>}
   </>
 }
+
+function short(value:string){return value.length>22 ? value.slice(0,14)+"…"+value.slice(-5) : value}
 
 export function ChaosLab() {
   const query = useSearchParams()
   const experiment = query.get("experiment")
   return <article className={`workspace ${styles.lab}`}>
     <header className={styles.header}>
-      <h1>ChaosLab</h1>
-      <span className={styles.source}>Local mock</span>
-      <p>Inject faults into a local plan simulation. Platform execution stays separate.</p>
-      {experiment && <small>Experiment · <code>{experiment}</code></small>}
+      <div><span className={styles.eyebrow}><Activity size={17}/> Experiment resilience</span><h1>ChaosLab</h1></div>
+
+      <p>{experiment ? "Run controlled fault trials against this plan and inspect how each action responds." : "Explore fault injection, recovery decisions and published workcell incidents."}</p>
+      {experiment ? <small><FlaskConical size={14}/> Experiment · <code title={experiment}>{short(experiment)}</code></small> : <Link href="/studio">Protocol Studio <ArrowUpRight size={14}/></Link>}
     </header>
-    {experiment ? <Experiment key={experiment} experiment={experiment} version={query.get("version")} /> : <Preview />}
+    {experiment ? <Experiment key={experiment} experiment={experiment} version={query.get("version")} /> : <Recordings />}
   </article>
 }
