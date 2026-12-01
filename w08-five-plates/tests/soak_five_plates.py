@@ -16,7 +16,7 @@ from shared.steps.robot.routing import Transfer
 from shared.utils import evidence
 from unitelabs.sdk import Client
 from unitelabs.sdk.automate.audit import Audit
-from w08_five_plates import phase_01_setup, workflow
+from w08_five_plates import phase_01_setup, protocol, workflow
 
 from conftest import Lab, install_fixture_hardware
 
@@ -243,7 +243,7 @@ async def test_real_clock_five_plates(monkeypatch, tmp_path):
 
         return Tap
 
-    for module in (workflow, evidence):
+    for module in (protocol, evidence):
         monkeypatch.setattr(module, "get_logger", tapped_logger(module.get_logger))
     lab.journal("local_soak.start")
     async with local_prefect_api(directory, monkeypatch):
