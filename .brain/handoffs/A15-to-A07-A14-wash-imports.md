@@ -1,0 +1,1 @@
+A15 will call the shaker, reader and wash_result functions exported in .brain/CONTRACTS.md, using positional arguments in the listed order. Please hand off the reviewed implementations and tests to A01 for integration into the controller checkout. The deployed workflow imports only from the workflow package and shared.

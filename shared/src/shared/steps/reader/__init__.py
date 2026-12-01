@@ -2,7 +2,7 @@ from ._steps import extend_carrier, retract_carrier, read_absorbance, read_absor
 
 __all__ = [
     "extend_carrier",
-    "retract_carrier",
     "read_absorbance",
     "read_absorbance_timed",
+    "retract_carrier",
 ]

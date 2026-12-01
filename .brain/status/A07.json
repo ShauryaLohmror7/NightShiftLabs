@@ -1,0 +1,30 @@
+{
+  "agent": "A07",
+  "branch": "nightshift/A07",
+  "state": "handoff",
+  "changes": [
+    "shared/src/shared/steps/bioshake",
+    "shared/src/shared/steps/reader",
+    "shared/src/shared/steps/hettich",
+    "shared/src/shared/steps/vspin",
+    "shared/src/shared/steps/stx",
+    "tests/a07",
+    ".brain/status/A07.json",
+    ".brain/handoffs/A07-first-slice-and-workcell.md",
+    ".brain/handoffs/A07-instrument-acceptance.md"
+  ],
+  "checks": [
+    "PYTHONPATH=shared/src w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a07 — 98 passed",
+    "PYTHONPATH=shared/src w01-hello-world/.venv/bin/python -m pytest -q --color=no tests w01-hello-world/tests — 128 passed (worker base, includes protected-byte check)",
+    "Ruff 0.15.17 check and format --check — passed, 21 files; exact commands in A07-instrument-acceptance.md"
+  ],
+  "dependencies": [
+    "A05 typed command catalog",
+    "A08 current plate occupancy/resource claims and A09 balance evidence",
+    "A15 exclusive controller for assigned-connector verification"
+  ],
+  "blockers": [
+    "Worker Git metadata is outside writable roots. A01 commits the scoped worktree files after review."
+  ],
+  "next": "A01 review and integrate remaining adapters/tests. e1369b5 already contains first-slice code. A15 verify Hettich config response on assigned connector."
+}

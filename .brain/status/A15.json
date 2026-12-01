@@ -1,0 +1,17 @@
+{
+  "agent": "A15",
+  "branch": "nightshift/A15",
+  "base": "4e945c6",
+  "state": "blocked_on_live_assignment",
+  "changes": ["nightshift/controller/", "w02-wash-check/", "workflow-template.code-workspace", "tests/a15/", ".brain/status/A15.json", ".brain/handoffs/A15-*"],
+  "checks": [
+    {"command": "PREFECT_HOME=$(mktemp -d) PREFECT_SERVER_ANALYTICS_ENABLED=false w01-hello-world/.venv/bin/python -m pytest -q tests w01-hello-world/tests", "result": "46 passed, including the actual decorated starter against local in-process Prefect, workflow fixtures and controller concurrency/recovery"},
+    {"command": "UV_CACHE_DIR=/private/tmp/nightshift-a15-uv uv lock --offline --check --directory w02-wash-check", "result": "exit 0, lock matches 143 packages"},
+    {"command": "UV_CACHE_DIR=/private/tmp/nightshift-a15-uv uv run --offline scripts/check.py", "result": "worker exit 1: no local .env, A07 calls not integrated in this base, no SUBMISSION.md"},
+    {"command": "UV_CACHE_DIR=/private/tmp/nightshift-a15-uv uv run --offline /Users/shaur/NightShiftLabs/scripts/check.py", "result": "controller checkout e1369b5 exit 1: all Level 1, protected-file and assignment checks passed; missing SUBMISSION.md"}
+  ],
+  "dependencies": ["A01 integrated first workflow with A07 and A14 at e1369b5", "B02 authenticates/authorizes the facade, B15 owns SUBMISSION.md"],
+  "platform": {"commands_sent": 0, "hello_world_run_id": null, "level_1_run_id": null, "level_1_result": null},
+  "blockers": ["Official team/device assignment has not been confirmed to A15; do not copy credentials into A15", "Remaining controller/evidence changes require lead integration into the designated checkout"],
+  "next": "A01 review scoped diff; human confirm official team/device set; A15 run Hello World then Level 1 before organizer cutoff, with actual human answers at each pause."
+}

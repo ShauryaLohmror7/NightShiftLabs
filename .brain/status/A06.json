@@ -1,0 +1,27 @@
+{
+  "agent": "A06",
+  "branch": "nightshift/A06",
+  "base": "4e945c6",
+  "integration_checked": "bc20d62",
+  "state": "handoff",
+  "changes": [
+    "nightshift/compiler/",
+    "tests/a06/",
+    ".brain/status/A06.json",
+    ".brain/handoffs/A06-to-A04-compiler-v1.md"
+  ],
+  "checks": [
+    {"command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests w01-hello-world/tests", "result": "54 passed, including 24 compiler tests"},
+    {"command": "python -m pytest -q --color=no tests/a06/integrated_entrypoint.py -k 'not prefect' --tb=short", "result": "2 passed, 1 deselected against bc20d62 in an isolated Git archive; see handoff for exact setup"},
+    {"command": "ruff check nightshift/compiler tests/a06", "result": "passed with cached Ruff 0.15.17"},
+    {"command": "ruff format --check nightshift/compiler tests/a06", "result": "6 files formatted"},
+    {"command": "w01-hello-world/.venv/bin/python scripts/check.py", "result": "exit 1; protected checks passed; this isolated base lacks .env, scored workflow and SUBMISSION.md"}
+  ],
+  "dependencies": ["A04 non-device operation agreement", "A07 reader/shaker steps", "A14 wash_result", "A08/A09/A15 fresh runtime state/dispatch guard"],
+  "blockers": [
+    "A09 requires guard.recheck on device dispatch. No bundled snapshot/guard adapter is agreed. compile_plan returns unbound_runtime_guard with the original issue.",
+    "Full Prefect test harness cannot bind its local server socket in the managed worker.",
+    "Git metadata is read-only. Scoped files are in the A06 worktree for lead review and commit."
+  ],
+  "next": "A01 reviews the four owned paths, confirms planner operation bindings and arranges a loopback-enabled SDK integration test. Wire the A09 runtime guard before device deployment."
+}

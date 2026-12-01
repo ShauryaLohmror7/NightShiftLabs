@@ -1,0 +1,22 @@
+{
+  "agent": "A14",
+  "branch": "nightshift/A14",
+  "base": "4e945c6",
+  "state": "handoff",
+  "changes": [
+    "shared/src/shared/library/science", "nightshift/verification", "tests/a14",
+    ".brain/status/A14.json", ".brain/handoffs/A14-to-A15-wash-result.md",
+    ".brain/handoffs/A14-to-A01-B02-B13-scientific-verification.md"
+  ],
+  "checks": [
+    {"command": "w01-hello-world/.venv/bin/python -m pytest -q tests/a14", "result": "36 passed"},
+    {"command": "w01-hello-world/.venv/bin/python -m pytest -q tests w01-hello-world/tests", "result": "66 passed"}
+  ],
+  "dependencies": [
+    "A07 well-to-OD and actual read-start records",
+    "A03/A04 protocol output shapes, requirement IDs and action mapping",
+    "A15/B02/B03 observed event bindings for run reports"
+  ],
+  "blockers": ["Worker Git metadata is outside writable roots. Remaining changes are available in the A14 working tree."],
+  "next": "A01 already integrated wash_result at 70fb27e. Review and integrate remaining numerical and verification paths, then bind persisted observations to the report adapter."
+}

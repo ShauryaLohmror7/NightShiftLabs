@@ -1,0 +1,106 @@
+{
+  "initial": {
+    "schema_version": "1",
+    "timestamp": "2026-12-01T00:00:00Z",
+    "source": "local_mock",
+    "connection": "connected",
+    "plate_locations": {
+      "fixture-carrier": "IN_2"
+    },
+    "resource_states": {
+      "workcell.empty_locations": [
+        "OUT_2"
+      ],
+      "robot.homed": true,
+      "robot.pose": "SAFE_IN_2",
+      "robot.gripper": "empty"
+    },
+    "evidence_ids": [
+      "mock-inventory"
+    ]
+  },
+  "events": [
+    {
+      "schema_version": "1",
+      "event_id": "fixture-move-1",
+      "run_id": "fixture-workcell",
+      "sequence": 1,
+      "timestamp": "2026-12-01T00:00:01Z",
+      "source": "local_mock",
+      "kind": "workcell.transfer.started",
+      "plan_version": "v1",
+      "action_id": "mock-carry",
+      "device_id": "robot",
+      "plate_id": "fixture-carrier",
+      "payload": {
+        "mover": "robot",
+        "from": "IN_2",
+        "to": "OUT_2",
+        "state": {
+          "schema_version": "1",
+          "timestamp": "2026-12-01T00:00:01Z",
+          "source": "local_mock",
+          "connection": "connected",
+          "plate_locations": {
+            "fixture-carrier": "IN_2"
+          },
+          "resource_states": {
+            "workcell.empty_locations": [
+              "OUT_2"
+            ],
+            "robot.homed": true,
+            "robot.pose": "SAFE_IN_2",
+            "robot.gripper": "empty",
+            "workcell.claims": [
+              "IN_2",
+              "OUT_2",
+              "robot"
+            ]
+          },
+          "evidence_ids": [
+            "mock-inventory",
+            "fixture-move-1"
+          ]
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "fixture-move-2",
+      "run_id": "fixture-workcell",
+      "sequence": 2,
+      "timestamp": "2026-12-01T00:00:02Z",
+      "source": "local_mock",
+      "kind": "workcell.transfer.uncertain",
+      "plan_version": "v1",
+      "action_id": "mock-carry",
+      "device_id": "robot",
+      "plate_id": "fixture-carrier",
+      "payload": {
+        "start_event_id": "fixture-move-1",
+        "reason": "synthetic missing acknowledgement",
+        "state": {
+          "schema_version": "1",
+          "timestamp": "2026-12-01T00:00:02Z",
+          "source": "local_mock",
+          "connection": "stale",
+          "plate_locations": {
+            "fixture-carrier": null
+          },
+          "resource_states": {
+            "workcell.empty_locations": [],
+            "robot.homed": null,
+            "robot.pose": null,
+            "robot.gripper": null,
+            "workcell.claims": []
+          },
+          "evidence_ids": [
+            "mock-inventory",
+            "fixture-move-1",
+            "fixture-move-2"
+          ]
+        }
+      }
+    }
+  ]
+}

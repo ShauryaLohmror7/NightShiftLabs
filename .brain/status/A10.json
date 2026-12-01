@@ -1,0 +1,22 @@
+{
+  "agent": "A10",
+  "branch": "nightshift/A10",
+  "base": "4e945c6",
+  "state": "handoff",
+  "changes": [
+    "nightshift/chaos/__init__.py",
+    "nightshift/chaos/adapter.py",
+    "tests/a10/test_adapter.py",
+    ".brain/status/A10.json",
+    ".brain/handoffs/A10-to-A01-A11-A12-seeded-adapter.md"
+  ],
+  "checks": [
+    "w01-hello-world/.venv/bin/python -m pytest -q tests/a10 — 15 passed",
+    "w01-hello-world/.venv/bin/python -m pytest -q tests w01-hello-world/tests — 45 passed",
+    "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff check nightshift/chaos tests/a10 — passed",
+    "Read-only integration smoke with A05's offline Hettich lookup — declared error, explicit acknowledgement and mock retry observed"
+  ],
+  "dependencies": ["v1 FaultScenario, WorkflowPlan, DeviceCapability and ExecutionEvent", "A05 capability lookup or v1 fixture", "locked SDK 0.23.0 exceptions, Pydantic and jsonschema"],
+  "blockers": ["Worker Git metadata lies outside the permitted write roots. Lead commit required."],
+  "next": "A01 reviews and commits the five files. A11/A12 consume the adapter and local evidence using the handoff."
+}

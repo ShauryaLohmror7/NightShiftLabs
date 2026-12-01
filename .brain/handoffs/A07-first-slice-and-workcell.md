@@ -1,0 +1,9 @@
+# A07 interface for A05, A06, A08 and A15
+
+Base 4e945c6, branch nightshift/A07. A07 owns the five instrument packages in shared.steps. Steps take the assigned display name or service ID as device. A15 uses the six signatures in .brain/CONTRACTS.md directly. In the calling phase secure the clamp, then use try/finally around shake_plate to release_clamp. Extend the carrier before the handoff, wait for the operator or arm to finish, retract, then read. After unload retract the empty carrier. An uncertain transfer needs operator reconciliation.
+
+A08 owns per-run, per-device occupancy and the resource lock. Hold the lock across multi-step sequences, verify source identity and a free destination before every transfer, and commit a move only after the hardware step returns. For Hettich use open_position(device, position), transfer at that position, close_door(device). For Access2 use load_bucket / unload_bucket(device, bucket_number), with VSPIN_LOADER as the stage. For STX use load_slot / unload_slot(device, cassette, level), with STX_TRANSFER as the handoff. The simulator token synchronizer is internal to the slot step. It supplies no identity evidence.
+
+Both centrifuge start steps require the observed two distinct occupant IDs in position/bucket order plus balanced=True from current accepted measurements or the protocol's balanced-pair evidence. A failed movement invalidates the affected state until reconciled. The A07 adapter neither acquires the global robot lock nor records speculative moves.
+
+A15 positional call order is verified. Mock wash suite passed 25 tests on SDK 0.23.0. The optional read_absorbance_timed(device, wells) returns {at, readings} from one device read. Each shake and spin returns recorded command timing. A15 can review the first slice in this worktree while advanced tests run.
