@@ -14,7 +14,8 @@ async def _connect(device: str, action: str):
     service_id = check_device(device)
     expected = f"Infinite 200 Pro - {DEVICE_SETS[current_device_set()]}"
     if not any(name == expected and service_id in ids for name, ids in platform_devices()):
-        raise ValueError(f"Expected {expected} for {action}")
+        message = f"Expected {expected} for {action}"
+        raise ValueError(message)
     logger = get_logger()
     logger.info("Starting %s on %s", action, device)
     async with Client() as client:
@@ -37,22 +38,32 @@ async def measure(device: str, wells: list[str]) -> dict:
     """Return a timestamp and readings paired with their returned SiLA well identifiers."""
 
     if not wells or len(wells) != len(set(wells)) or any(well not in PLATE_WELLS for well in wells):
-        raise ValueError("Specify unique 96-well plate identifiers A1 through H12")
+        message = "Specify unique 96-well plate identifiers A1 through H12"
+        raise ValueError(message)
     async with _connect(device, "read absorbance") as reader:
         at = datetime.now(UTC).isoformat()
         data = await reader.measurement_controller.read_absorbance(
-            wavelength=492, reference_wavelength=0, bandwidth=10, flashes=10,
-            settle_time=0, plate_layout="96", wells=wells,
+            wavelength=492,
+            reference_wavelength=0,
+            bandwidth=10,
+            flashes=10,
+            settle_time=0,
+            plate_layout="96",
+            wells=wells,
         )
     if not isinstance(data, dict) or data.get("Wavelength") != 492 or data.get("Bandwidth") != 10:
-        raise ValueError("Reader returned missing or unexpected optical settings")
+        message = "Reader returned missing or unexpected optical settings"
+        raise ValueError(message)
     ids, values = data.get("WellIds"), data.get("Absorbances")
     if not isinstance(ids, list) or not isinstance(values, list) or len(ids) != len(wells) or len(values) != len(ids):
-        raise ValueError("Reader returned incomplete well identifiers or absorbances")
+        message = "Reader returned incomplete well identifiers or absorbances"
+        raise ValueError(message)
     if any(not isinstance(well, str) for well in ids) or set(ids) != set(wells):
-        raise ValueError("Reader returned unexpected well identifiers")
+        message = "Reader returned unexpected well identifiers"
+        raise ValueError(message)
     if any(type(value) not in (int, float) or not isfinite(value) for value in values):
-        raise ValueError("Reader returned a non-numeric or non-finite absorbance")
+        message = "Reader returned a non-numeric or non-finite absorbance"
+        raise ValueError(message)
     return {"at": at, "readings": dict(zip(ids, values, strict=True))}
 
 

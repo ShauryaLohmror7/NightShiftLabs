@@ -13,7 +13,8 @@ async def _connect(device: str, action: str):
     service_id = check_device(device)
     expected = f"BioShake 3000-T elm - {DEVICE_SETS[current_device_set()]}"
     if not any(name == expected and service_id in ids for name, ids in platform_devices()):
-        raise ValueError(f"Expected {expected} for {action}")
+        message = f"Expected {expected} for {action}"
+        raise ValueError(message)
     logger = get_logger()
     logger.info("Starting %s on %s", action, device)
     async with Client() as client:
