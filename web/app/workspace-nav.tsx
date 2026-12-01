@@ -3,7 +3,10 @@
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
-import { api } from "../src/client/api"
+import { ControllerRecording } from "./lab/controller-recording"
+import { ControllerLaunch } from "./lab/controller-launch"
+import { api, type ApprovedPackage } from "../src/client/api"
+import { request } from "../src/client/transport"
 import { CaptureWorkspace } from "./capture-workspace"
 import { ExperimentActivity } from "./workspace-activity"
 import styles from "./workspace-nav.module.css"
@@ -64,6 +67,9 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
   const version = context.get("version") ?? ""
   const capture = context.get("capture")
   const level = context.get("level")
+  const [captures,setCaptures] = useState<{id:string;level:number;title:string;status:string}[]>([])
+  const [official,setOfficial]=useState<{id:string;level:number|null}>()
+  const [packages,setPackages] = useState<ApprovedPackage[]>([])
   const [inventory, setInventory] = useState<Experiment[]>([])
   const [runs, setRuns] = useState<{id: string; items: Run[]}>({id:"",items:[]})
   const [lookup, setLookup] = useState<{id:string; value: Awaited<ReturnType<typeof api.runContext>> | null; error?: string}>()
@@ -92,11 +98,15 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
 
   useEffect(() => {
     let current = true
+    const approved = () => api.platformPackages().then(items => { if (current) setPackages(items) })
+      .catch(() => { if (current) setPackages([]) })
+    void approved()
+    window.addEventListener("focus", approved)
     const load = () => api.experiments().then(items => { if (current) setInventory(items) })
       .catch(() => { /* Keep explicit experiment links available offline. */ })
     void load()
     window.addEventListener("focus", load)
-    return () => { current = false; window.removeEventListener("focus", load) }
+    return () => { current = false; window.removeEventListener("focus", load); window.removeEventListener("focus", approved) }
   }, [exp, refresh])
   useEffect(() => {
     let current = true
@@ -119,8 +129,44 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
     return () => { current = false }
   }, [exp, path, refresh, router, run, search, version])
 
+  useEffect(() => {
+    const controller = new AbortController()
+    async function refreshCaptures() {
+      try {
+        const options = await request("/api/levels", value=>{
+          if (!value || typeof value !== "object" || !("levels" in value) || !Array.isArray(value.levels)) throw Error("Register unavailable")
+          return value.levels.flatMap(row=>Array.isArray(row.captures) ? row.captures.filter((c:{source?:string})=>c.source==="platform")
+            .map((c:{platform_run_id:string;status:string})=>({id:c.platform_run_id,level:row.level as number,title:row.title as string,status:c.status})) : [])
+        },{signal:controller.signal})
+        if(!controller.signal.aborted) setCaptures(options)
+      } catch { /* The local experiment list remains independently available. */ }
+    }
+    void refreshCaptures()
+    window.addEventListener("focus",refreshCaptures)
+    return ()=>{controller.abort();window.removeEventListener("focus",refreshCaptures)}
+  },[refresh])
+  useEffect(()=>{
+    const controller=new AbortController()
+    if(exp) request("/api/experiments/"+encodeURIComponent(exp)+"/official-level",v=>{
+      if(!v || typeof v!=="object" || !("experiment_id" in v) || v.experiment_id!==exp ||
+        !("level" in v) || !(v.level===null || typeof v.level==="number")) throw Error("Protocol lookup unavailable")
+      return v.level
+    },{signal:controller.signal}).then(level=>{if(!controller.signal.aborted)setOfficial({id:exp,level})}).catch(()=>{})
+    return ()=>controller.abort()
+  },[exp])
+  const linkedCapture=official?.id===exp ? captures.find(c=>c.level===official.level) : undefined
   function chooseExperiment(id: string) {
     setError("")
+    const pkg = packages.find(p => "approved/"+p.revision+"/"+p.experiment_id+"/"+p.plan_version===id)
+    if (pkg) {
+      router.push(href(path,new URLSearchParams({experiment:pkg.experiment_id,version:pkg.plan_version})))
+      return
+    }
+    const platform = captures.find(c=>"capture/"+c.level+"/"+c.id===id)
+    if(platform){
+      router.push(href(path,new URLSearchParams({level:String(platform.level),capture:platform.id})))
+      return
+    }
     router.push(id ? href(path, new URLSearchParams({experiment:id})) : "/studio?new=1")
   }
   function chooseRun(id: string) {
@@ -151,6 +197,9 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
   else if (run && exp && (!selectedRun || selectedRun.error || runMismatch)) view = <p className="workspace" role="status">
     {runMismatch ? "This run belongs to a different experiment or plan version." : selectedRun?.error || "Checking the run and its experiment…"}
     {selectedRun?.error && <button onClick={() => setRefresh(v => v+1)}>Retry</button>}</p>
+  else if (run && selectedRun?.value?.source === "platform" && path === "/reports") {
+    view = <ControllerRecording key={run} run={run} report/>
+  }
   else if (capture && level && !["/lab","/reports"].includes(path)) {
     view = <CaptureWorkspace key={path+"/"+level+"/"+capture} path={path} level={level} id={capture}/>
   }
@@ -161,25 +210,39 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
   return <>
     <section className={styles.bar} aria-label="Experiment selection">
       <label className={styles.picker}><span>Active experiment</span>
-        <select aria-label="Active experiment" value={exp} onChange={e => chooseExperiment(e.target.value)}>
-          <option value="">{capture ? "Level " + level + " · recorded platform run" : "Choose an experiment"}</option>
+        <select aria-label="Active experiment" value={capture ? "capture/"+level+"/"+capture : exp} onChange={e => chooseExperiment(e.target.value)}>
+          <option value="">Choose an experiment</option>
+          {capture && !captures.some(c=>c.id===capture && String(c.level)===level) && <option value={"capture/"+level+"/"+capture}>Level {level} · {capture}</option>}
+          {captures.length>0 && <optgroup label="Recorded UniteLabs runs">{captures.map(c=><option key={c.id} value={"capture/"+c.level+"/"+c.id}>
+            Level {c.level} · {c.title} · {c.status} · {c.id.slice(0,8)}</option>)}</optgroup>}
+          {packages.length>0 && <optgroup label="A15 approved packages">{packages.map(p=>{
+            const id = "approved/"+p.revision+"/"+p.experiment_id+"/"+p.plan_version
+            return <option key={id} value={id}>{p.slug} · {p.device_set} · {p.revision.slice(0,8)}</option>
+          })}</optgroup>}
           {exp && !active && <option value={exp}>{exp}</option>}
           {inventory.map(e => <option key={e.experiment_id} value={e.experiment_id}>{e.title} · {e.experiment_id.slice(0,7)}</option>)}
         </select></label>
       {exp && <label className={styles.picker}><span>Run</span><select aria-label="Active run" value={run} onChange={e=>chooseRun(e.target.value)}>
         <option value="">Plan workspace</option>
         {run && (runs.id !== exp || !runs.items.some(r=>r.run_id===run)) && <option value={run}>{run}</option>}
-        {runs.id === exp && runs.items.map(r=><option key={r.run_id} value={r.run_id}>{r.run_id.slice(0,9)} · {r.status} · {r.plan_version}</option>)}
+        {runs.id === exp && runs.items.map(r=><option key={r.run_id} value={r.run_id}>{r.run_id.slice(0,9)} · {r.status} · {r.plan_version.slice(0,12)}</option>)}
       </select></label>}
-      <div className={styles.actions}>{capture ? <strong>Recorded replay · platform source</strong> : active && <strong>{active.mode === "local_mock" ? "Local mock" : "Platform experiment"}{version && " · " + version}</strong>}
+      <div className={styles.actions}>{capture ? <strong>Recorded replay · platform source</strong> : active && <strong>{active.mode === "local_mock" ? "Local mock" : "Platform experiment"}{version && <span title={version}> · {version.length>20 ? version.slice(0,12)+"…" : version}</span>}</strong>}
         {active?.mode === "local_mock" && path === "/lab" && <button type="button" disabled={busy} onClick={startLocal}>{busy ? "Starting…" : "Start local run"}</button>}
+        {linkedCapture && <Link href={href("/lab",new URLSearchParams({level:String(linkedCapture.level),capture:linkedCapture.id}))}>
+          Level {linkedCapture.level} platform recording</Link>}
         <Link href="/studio?new=1">New experiment</Link></div>
       {error && <p role="alert">{error}</p>}
     </section>
     <nav className={styles.nav} aria-label="Experiment workflow">{sections.map(([url,name]) =>
       <Link key={url} href={href(url,context)} aria-current={path === url ? "page" : undefined}>{name}</Link>
     )}</nav>
-    <main id="content">{view}
+    <main id="content">
+      {path === "/lab" && exp && !run && !capture && active?.mode === "platform" &&
+        <ControllerLaunch key={exp+"/"+version} experiment={exp} version={version}/>}
+      {path === "/lab" && run && !runMismatch && selectedRun?.value?.source === "platform" &&
+        <ControllerRecording key={run} run={run} report={false}/>}
+      {view}
       {exp && !capture && ["/plan","/chaos"].includes(path) && <ExperimentActivity experiment={exp} version={version} />}
     </main>
   </>

@@ -79,3 +79,14 @@ test("native redacted rows preserve sparse controller sequence and collection ti
   ] }, "2", "remote")
   assert.equal(indexRecording(sparse).stateAt(1).sequence, 9)
 })
+
+test("pairs independent replay and controller cursors only by explicit mapping", () => {
+  const ms = (n: number) => new Date(n * 1000).toISOString()
+  const events = [1, 2, 3].map((n) => ({ ...observation(n, "IN_1", ms(n)), kind: "reader_measurement", payload:
+    n === 3 ? {} : { controller_sequence: n === 1 ? 4 : 7 } }))
+  const timeline = [1, 4, 7].map(n => ({ sequence: n, observed_at: ms(n), kind: "reader_measurement" }))
+  const result = indexRecording({ ...fileRecording(events), timeline })
+  assert.deepEqual(result.entries.map(e => [e.sequence, e.native?.sequence]), [[1,4],[2,7],[3,undefined]])
+  assert.deepEqual(result.unpairedRows.map(row => row.sequence), [1])
+  assert.equal(result.stateAt(2).sequence, 3)
+})

@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { after, before, test } from "node:test"
 import { chromium } from "@playwright/test"
 
-const url = "http://127.0.0.1:3109/lab"
+const url = process.env.NIGHTSHIFT_LAB_URL ?? "http://127.0.0.1:3109/lab"
 let browser
 before(async () => { browser = await chromium.launch() })
 after(async () => { await browser?.close() })

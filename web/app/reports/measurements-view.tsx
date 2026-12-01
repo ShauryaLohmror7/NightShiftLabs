@@ -1,5 +1,6 @@
 "use client"
 
+import { calibrationRows, CalibrationPlot } from "./calibration"
 import { useState } from "react"
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, XAxis, YAxis } from "recharts"
 import { elapsedMinutes, fields, finite, fittedLine, plateColumns, plateRows, readsFor, textValue, wells, type Read } from "./measurements"
@@ -26,11 +27,49 @@ function Plot({ title, data, xLabel, yLabel, join = true }: {
 
 function Heatmap({ values, label, unit, flagged }: { values: Fields; label: string; unit: string; flagged: Set<string> }) {
   const measured = wells.map(well => values[well]).filter(finite)
+  const [picked,setPicked] = useState<string>()
   if (!measured.length) return <p>No numeric well values reported for {label.toLowerCase()}.</p>
   const low = Math.min(...measured)
   const high = Math.max(...measured)
-  return <>
-    <p>{measured.length} measured wells · {low}–{high} {unit}.{low !== high && " Darker wells have higher values."}</p>
+  const current = picked && finite(values[picked]) ? picked : wells.find(w=>finite(values[w]))!
+  const format = (number:number) => Number(number.toPrecision(5)).toString()
+  function moveFocus(e: React.KeyboardEvent<HTMLButtonElement>,i:number) {
+    const stride:Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowUp:-12,ArrowDown:12}
+    const step = stride[e.key]
+    if(!step) return
+    e.preventDefault()
+    for(let n=i+step;n>=0 && n<wells.length;n+=step){
+      if(finite(values[wells[n]])){
+        setPicked(wells[n])
+        e.currentTarget.closest("section")?.querySelector<HTMLButtonElement>('[data-well="'+wells[n]+'"]')?.focus()
+        break
+      }
+    }
+  }
+  return <section className="plate-explorer" aria-label={label+" interactive plate"}>
+    <div className="plate-reading"><strong>{current}</strong>
+      <output>{String(values[current])} {unit}</output><span>{flagged.has(current) ? "Above limit" : "Measured"}</span>
+    </div>
+    <div className="plate-case" role="group" aria-label="Select a measured well">
+      <div className="plate-grid">
+        <span/>{plateColumns.map(col=><span className="plate-axis" key={col}>{col}</span>)}
+        {plateRows.map((row,r)=><div className="plate-grid-row" key={row}><span className="plate-axis">{row}</span>
+          {plateColumns.map((col,c)=>{
+            const well=row+col, value=values[well]
+            if(!finite(value)) return <span className="well-missing" title={well+" · missing"} key={well}/>
+            const amount = high===low ? 0 : (value-low)/(high-low)
+            return <button type="button" className="well-disc" key={well} data-well={well}
+              data-flagged={flagged.has(well) || undefined} aria-pressed={current===well}
+              aria-label={well+" · "+value+" "+unit+(flagged.has(well) ? " · above limit" : "")}
+              style={{backgroundColor:"hsl(173 44% "+(87-amount*65)+"%)"}}
+              tabIndex={current===well ? 0 : -1} onClick={()=>setPicked(well)} onFocus={()=>setPicked(well)}
+              onKeyDown={e=>moveFocus(e,r*12+c)}/>
+          })}</div>)}
+      </div>
+    </div>
+    <p className="plate-legend">{measured.length} measured wells · {format(low)} <span aria-hidden="true"/> {format(high)} {unit}
+      {flagged.size>0 && <em>Orange ring · above limit</em>}</p>
+    <details><summary>Exact values by well</summary>
     <div className="report-scroll" tabIndex={0} role="region" aria-label={label + " well table"}>
       <table className="report-plate"><caption>{label} ({unit})</caption>
         <thead><tr><th scope="col">Row</th>{plateColumns.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead>
@@ -43,8 +82,8 @@ function Heatmap({ values, label, unit, flagged }: { values: Fields; label: stri
           return <td key={col} data-tone={tone}>{v}{flagged.has(well) && <small>Above limit</small>}</td>
         })}</tr>)}</tbody>
       </table>
-    </div>
-  </>
+    </div></details>
+  </section>
 }
 
 function Kinetics({ reads, rates }: { reads: Read[]; rates: Fields }) {
@@ -68,13 +107,14 @@ function Kinetics({ reads, rates }: { reads: Read[]; rates: Fields }) {
 
 function Standards({ plate }: { plate: Fields }) {
   const fit = fields(plate.fit)
+  const standards = calibrationRows(plate)
   const data = fittedLine(plate)
   const samples = Object.entries(fields(plate.samples))
   return <section><h3>Standard curve</h3>
     <dl className="report-numbers">{[["Slope", fit.slope], ["Intercept", fit.intercept], ["R²", fit.r2],
       ["Blank (OD)", plate.blank], ["Read used", plate.used], ["Read difference (%)", plate.read_difference_pct]].map(([k, v]) =>
         <div key={String(k)}><dt>{String(k)}</dt><dd>{textValue(v)}</dd></div>)}</dl>
-    {data.length > 0 ? <><p>Fitted OD across the reported sample concentration range.</p>
+    {standards.length ? <CalibrationPlot rows={standards}/> : data.length > 0 ? <><p>Fitted OD across the reported sample concentration range.</p>
       <Plot title="Fitted standard curve over the sample concentration range" data={data} xLabel="Concentration (ng/mL)" yLabel="Fitted OD"/>
       <details><summary>Fitted values at range limits</summary><table><caption>Reported fit evaluated at the sample range limits</caption>
         <thead><tr><th scope="col">Concentration (ng/mL)</th><th scope="col">Fitted OD</th></tr></thead>

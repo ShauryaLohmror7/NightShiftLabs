@@ -79,13 +79,20 @@ export function decodeCapture(value: unknown, level: string, id: string): Record
 export function indexRecording({ events, timeline, source, run }: Recording) {
   const checkpoints: Workcell[] = []
   const times: number[] = []
-  const bySequence = new Map(events.map(event => [event.sequence, canonicalEntry(event)]))
-  for (const native of timeline ?? []) {
-    const entry = bySequence.get(native.sequence)
-    if (entry) entry.native = native
-    else bySequence.set(native.sequence, { sequence: native.sequence, timestamp: native.observed_at, native })
-  }
-  const entries = [...bySequence.values()].sort((a,b) => a.sequence - b.sequence)
+  // The canonical replay cursor and the original sparse controller sequence
+  // are different namespaces. Only the exporter's explicit mapping joins them.
+  const unpaired = new Map((timeline ?? []).map(row => [row.sequence, row]))
+  const entries: Entry[] = events.length ? events.map(event => {
+    const entry = canonicalEntry(event)
+    const controllerId = event.payload.controller_sequence
+    const row = typeof controllerId === "number" ? unpaired.get(controllerId) : undefined
+    if (row && row.kind === event.kind) {
+      entry.native = row
+      unpaired.delete(row.sequence)
+    }
+    return entry
+  }) : (timeline ?? []).map(native => ({ sequence: native.sequence, timestamp: native.observed_at, native }))
+  const unpairedRows = events.length ? [...unpaired.values()] : []
   let state = createWorkcell(run, source)
   function apply(current: Workcell, entry: Entry) {
     // Redaction gaps sever observation continuity. A controller projection has
@@ -115,5 +122,5 @@ export function indexRecording({ events, timeline, source, run }: Recording) {
     }
     return Math.max(0, lo - 1)
   }
-  return { entries, times, stateAt, indexAt }
+  return { entries, times, stateAt, indexAt, unpairedRows }
 }

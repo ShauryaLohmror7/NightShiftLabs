@@ -1,5 +1,5 @@
 import { memo } from "react"
-import { armForGrip, benchParts, finishes, instruments, project, type Group, type Part, type Point } from "./geometry"
+import { armForGrip, benchParts, finishes, instruments, mechanismOffset, type Mechanisms, project, type Group, type Part, type Point } from "./geometry"
 
 function Solid({ part }: { part: Part }) {
   const { center: [x, y, z], size: [w, h, d], finish } = part
@@ -32,8 +32,8 @@ const Assembly = memo(function Assembly({ parts }: { parts: Part[] }) {
   return <>{parts.map((part, i) => <Solid key={i} part={part} />)}</>
 })
 
-export default memo(function Diagram({ observed, selected, onSelect }: {
-  observed?: Set<Group>; selected?: Group | null; onSelect?: (group: Group) => void
+export default memo(function Diagram({ mechanisms, measured = false, observed, selected, onSelect }: {
+  mechanisms?: Mechanisms; measured?: boolean; observed?: Set<Group>; selected?: Group | null; onSelect?: (group: Group) => void
 }) {
   const [bench, rail] = benchParts
   const railLabel: Point = [0, 0, 1.7]
@@ -42,12 +42,19 @@ export default memo(function Diagram({ observed, selected, onSelect }: {
     <title id="lab-diagram-title">Workcell schematic seen from the PF400 rail</title>
     <desc id="lab-diagram-desc">Six station groups on one side of the rail. The station register lists the nine nest coordinates.</desc>
     <Solid part={bench} />
-    {instruments.map(({ group, x, label, parts }) => {
+    {instruments.map(({ group, x, label, parts, fixed, moving }) => {
       const highest = Math.max(...parts.map(p => p.center[1] + p.size[1] / 2))
       const [lx, ly] = project([x, highest, -0.55])
       return <g key={group} onClick={() => onSelect?.(group)} style={{ cursor: onSelect ? "pointer" : undefined }}>
-        <Assembly parts={parts} />
+        <Assembly parts={fixed} />
+        {moving.map(({ kind, parts }) => {
+          const offset = mechanismOffset(kind, mechanisms)
+          if (!offset) return null
+          const [sx, sy] = project(offset)
+          return <g key={kind} transform={`translate(${sx-540} ${sy-204})`}><Assembly parts={parts}/></g>
+        })}
         {selected === group && <path d={`M${lx-22},45 h44`} stroke="#e2ece4" />}
+        {measured && group === "reader" && <path d={`M${lx},42 l5,5 -5,5 -5,-5 z`} fill="#ffb57d" />}
         {observed?.has(group) && <circle cx={lx} cy="48" r="3" fill="#ffb57d" />}
         <path d={`M${lx},52 V${ly - 8}`} stroke="#72938b" strokeWidth="1" strokeDasharray="2 4" />
         <text x={lx} y="39" textAnchor="middle" fill="#ecf1e7" fontSize="16">{label}</text>

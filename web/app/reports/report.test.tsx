@@ -6,6 +6,7 @@ import type { ExperimentResult } from "../../src/client/contracts.generated"
 import { wire } from "../../src/client/wire"
 import { ApiError } from "../../src/client/transport"
 import { elapsedMinutes, fittedLine, readsFor } from "./measurements"
+import { calibrationRows } from "./calibration"
 import { Measurements } from "./measurements-view"
 import { ReportView } from "./report"
 import { loadReport, reportError } from "./report-source"
@@ -98,4 +99,41 @@ test("trace joins source, action and cited events; reports missing output keys a
   const html = renderToStaticMarkup(<TraceView report={report} data={{ spec, plan, events: { [event.event_id]: event }, stream: "Contract fixture", notices: [] }}/>)
   for (const s of [spec.requirements[0].source.quote, plan.actions[0].action_id, event.kind, event.timestamp,
     'href="#report-evidence-0"', 'id="report-evidence-0"', "Referenced record unavailable", "Missing evidence", "Missing required outputs", "carrier_retracted"]) assert.ok(html.includes(s), s)
+})
+
+test("Level 3 uses the selected read, the official well map, and the reported blank and coefficients", () => {
+  const raw = { A: { A2: 1, B2: 3, A9: 5, B9: 9, A10: 100 }, B: { A2: 3, B2: 9, A9: 13, B9: 17 } }
+  const plate = { protocol: "L3", raw, blank: 2, fit: { slope: 0.125, intercept: -1 } }
+  const means = calibrationRows({ ...plate, used: "mean" })
+  assert.equal(means.length, 8)
+  assert.deepEqual(means[0], { concentration: 10, column: 2, rowA: 0, rowB: 4, fitted: 0.25 })
+  assert.deepEqual(means[7], { concentration: 80, column: 9, rowA: 7, rowB: 11, fitted: 9 })
+  assert.equal(means[1].rowA, undefined)
+  assert.equal(calibrationRows({ ...plate, used: "A" })[0].rowA, -1)
+  assert.equal(calibrationRows({ ...plate, used: "B" })[0].rowB, 7)
+  const incomplete = { ...plate, used: "mean", fit: {}, raw: { A: { A2: 0, B2: 0 }, B: { A2: 0 } } }
+  assert.deepEqual(calibrationRows(incomplete)[0], { concentration: 10, column: 2, rowA: -2, rowB: undefined, fitted: undefined })
+  for (const invalid of [{ ...plate, used: "unknown" }, { ...plate, used: "A", blank: null },
+    { ...plate, used: "A", protocol: "L2" }, { ...plate, used: "mean", raw: {} }]) assert.deepEqual(calibrationRows(invalid), [])
+})
+
+test("published Level 3 shows all 16 corrected measurements and reproduces its reported regression", () => {
+  const path = "../../../evidence/platform/level-3/284c8156-23b4-4280-adc2-397b3638ee56.json"
+  const { reported_result: plate } = JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"))
+  const standards = calibrationRows(plate)
+  assert.equal(standards.length, 8)
+  const points = standards.flatMap(row => [row.rowA, row.rowB].map(value => {
+    assert.equal(typeof value, "number")
+    return { x: row.concentration, y: value! }
+  }))
+  const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
+  const mx = mean(points.map(p => p.x)), my = mean(points.map(p => p.y))
+  const slope = mean(points.map(p => (p.x - mx) * (p.y - my))) / mean(points.map(p => (p.x - mx) ** 2))
+  const intercept = my - slope * mx
+  const residual = mean(points.map(p => (p.y - slope * p.x - intercept) ** 2))
+  const r2 = 1 - residual / mean(points.map(p => (p.y - my) ** 2))
+  assert.ok(Math.abs(slope - plate.fit.slope) < 1e-12 && Math.abs(intercept - plate.fit.intercept) < 1e-12)
+  assert.ok(Math.abs(r2 - plate.fit.r2) < 1e-12)
+  for (const row of standards) assert.ok(Math.abs(row.fitted! - (slope * row.concentration + intercept)) < 1e-12)
+  assert.match(renderToStaticMarkup(<Measurements result={plate}/>), /Calibration wells and exact values/)
 })

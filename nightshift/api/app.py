@@ -23,9 +23,10 @@ from .models import (
     EvaluationRecord, ExperimentSummary, RunContext, StressResult, VersionRequest, Versions,
 )
 from .services import Services, installed_services
+from .platform_host import ControllerHost, OperatorCapability, PlatformCapability, PackageIdentity, PlatformRecording, principal, queue_errors
 from nightshift.platform.implementations import implementation_router
 from nightshift.platform.smoke import smoke_router
-from nightshift.platform.levels import level_router
+from nightshift.platform.levels import ROOT as PLATFORM_ROOT, level_router
 
 Key = Annotated[Text, Header(alias="Idempotency-Key")]
 _LOOPBACK = {"localhost", "127.0.0.1", "::1"}
@@ -62,6 +63,17 @@ def _experiment(store, experiment_id):
     return ExperimentDetail.model_validate_json(json.dumps(store.get_experiment(experiment_id)))
 
 
+def _review_verdict(spec, plan):
+    # Earlier platform branches can still serve user-injected local adapters.
+    try:
+        from nightshift.planning import reviewed_plan_verdict
+    except ModuleNotFoundError as error:
+        if error.name != "nightshift.planning":
+            raise
+        return None
+    return reviewed_plan_verdict(spec, plan)
+
+
 def _answers_match(schema, answers):
     try:
         Draft202012Validator.check_schema(schema)
@@ -74,10 +86,12 @@ def _answers_match(schema, answers):
         raise Problem(422, "invalid_answers", "The answers do not match the pending form.")
 
 
-def _once(store, scope, payload, mutate: Callable):
+def _once(store, scope, payload, mutate: Callable, *, authorize_replay=None):
     with store.transaction():
         receipt = store.get_receipt(*scope, payload)
         if receipt is not None:
+            if authorize_replay is not None:
+                authorize_replay(receipt)
             return receipt
         response = mutate().model_dump(mode="json")
         return store.save_receipt(*scope, payload, response)
@@ -89,14 +103,9 @@ def _caller(request):
     return getattr(request.state, "nightshift_caller", "local-workbench")
 
 
-def _platform_gate(request):
-    if getattr(request.state, "nightshift_controller", False) is not True:
-        raise Problem(403, "unauthorized", "Platform actions require the designated execution controller.")
-    raise unavailable("The approved-version controller queue")
-
-
 def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3",
                services: Services | None = None, platform_services: Services | None = None,
+               controller_host: ControllerHost | None = None, platform_root: Path = PLATFORM_ROOT,
                fixture_root: Path = CONTRACT_ROOT,
                web_origins: tuple[str, ...] = _WEB_ORIGINS) -> FastAPI:
     """Supply a B04 store and local service bindings for tests or server composition."""
@@ -158,8 +167,8 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
         return response
 
     app.include_router(fixture_router(fixture_root))
-    app.include_router(level_router())
-    app.include_router(smoke_router())
+    app.include_router(level_router(platform_root))
+    app.include_router(smoke_router(platform_root))
     errors = {status: {"model": ErrorEnvelope} for status in (403, 404, 409, 422, 503)}
     router = APIRouter(prefix="/api", responses=errors)
 
@@ -168,13 +177,70 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
 
     app.include_router(implementation_router(lambda id: db().get_experiment(id)["protocol_text"]))
 
+    def trusted_host(request):
+        actor = principal(request)
+        return actor, _required(controller_host, "The approved-version controller queue")
+
+    @router.get("/experiments/{experiment_id}/platform-capability", response_model=PlatformCapability)
+    def platform_capability(experiment_id: str, plan_version: Annotated[Text, Query()], request: Request):
+        data = {"experiment_id": experiment_id, "plan_version": plan_version, "available": False, "package": None}
+        experiment = _experiment(db(), experiment_id)
+        if experiment.mode != "platform":
+            return {**data, "state": "wrong_mode"}
+        if controller_host is None:
+            return {**data, "state": "read_only"}
+        try:
+            actor = principal(request)
+        except Problem:
+            return {**data, "state": "authentication_required"}
+        if not any(p.plan_version == plan_version for p in db().list_versions(experiment_id)):
+            return {**data, "state": "stale_version"}
+        try:
+            with queue_errors():
+                identity = controller_host.preflight(actor, experiment_id, plan_version, db())
+        except Problem as error:
+            return {**data, "state": "unavailable" if error.status >= 500 else "not_approved"}
+        return {**data, "available": True, "state": "ready", "package": identity.model_dump(mode="json")}
+
+    @router.get("/platform/packages", response_model=list[PackageIdentity])
+    def platform_packages(request: Request):
+        if controller_host is None:
+            return []
+        actor = principal(request)
+        accepted = []
+        with queue_errors():
+            for exp, version in controller_host.list_approved(actor):
+                try:
+                    identity = controller_host.preflight(actor, exp, version, db())
+                except (PermissionError, KeyError, NotFound):
+                    continue
+                accepted.append(identity.model_dump(mode="json"))
+        return accepted
+
     @router.get("/experiments")
     def experiments() -> list[ExperimentSummary]:
         return [ExperimentSummary(**item) for item in db().list_experiments()]
 
     @router.get("/experiments/{experiment_id}/runs")
-    def experiment_runs(experiment_id: str) -> list[RunReceipt]:
-        return [RunReceipt(**item) for item in db().list_runs(experiment_id)]
+    def experiment_runs(experiment_id: str, request: Request) -> list[RunReceipt]:
+        rows = db().list_runs(experiment_id)
+        results = []
+        for row in rows:
+            if row["source"] != "platform":
+                results.append(RunReceipt(**row))
+                continue
+            if controller_host is None:
+                continue
+            try:
+                actor = principal(request)
+                with queue_errors():
+                    snapshot = controller_host.snapshot(actor, row)
+            except Problem as error:
+                if error.status in (403, 404):
+                    continue
+                raise
+            results.append(RunReceipt(**snapshot.model_dump(exclude={"pending_form"})))
+        return results
 
     @router.get("/experiments/{experiment_id}/evaluations")
     def evaluations(experiment_id: str, plan_version: Annotated[Text | None, Query()] = None) -> list[EvaluationRecord]:
@@ -185,8 +251,13 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
         return db().evaluation_events(experiment_id, evaluation_id)
 
     @router.get("/runs/{run_id}/context")
-    def run_context(run_id: str) -> RunContext:
-        return RunContext(**db().run_context(run_id))
+    def run_context(run_id: str, request: Request) -> RunContext:
+        context = db().run_context(run_id)
+        if context["source"] == "platform":
+            actor, host = trusted_host(request)
+            with queue_errors():
+                context["status"] = host.snapshot(actor, context).status
+        return RunContext(**context)
 
     @router.post("/experiments", status_code=201)
     def create(body: CreateExperiment) -> Experiment:
@@ -233,9 +304,14 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
             raise conflict("The requested plan version is unavailable for this experiment.")
         events = []
         selected = bindings(detail.mode, stress_events=events if kind == "stress_test" else None)
-        callback = _required(getattr(selected, method), service)
         try:
-            result = callback(detail.spec, plan)
+            review = _review_verdict(detail.spec, plan) if detail.mode == "local_mock" else None
+            if review is None:
+                result = _required(getattr(selected, method), service)(detail.spec, plan)
+            elif kind == "validation":
+                result = review
+            else:
+                raise Problem(422, "validation.blocked", "This source package requires controller review.", review.issues)
         except Problem as error:
             if error.status in (409, 422):
                 record = {"plan_version": version, "http_status": error.status,
@@ -268,10 +344,32 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
         store = db()
         experiment = _experiment(store, experiment_id)
         if experiment.mode == "platform":
-            _platform_gate(request)
+            actor, host = trusted_host(request)
+            def offer():
+                with queue_errors():
+                    receipt = host.offer(actor, experiment_id, body.plan_version, store)
+                try:
+                    existing = store.run_context(receipt.run_id)
+                except NotFound:
+                    # Only the ownership link is stored in this database. The
+                    # A15 queue remains the source of status, forms and events.
+                    store.create_run(receipt.run_id, experiment_id, body.plan_version, "platform")
+                else:
+                    if (existing["experiment_id"], existing["plan_version"], existing["source"]) != (
+                            experiment_id, body.plan_version, "platform"):
+                        raise conflict("The controller receipt belongs to a different experiment.")
+                return RunReceipt(**receipt.model_dump(exclude={"pending_form"}))
+            scope = (actor, "execute", experiment_id, key)
+            def check_replay(receipt):
+                with queue_errors():
+                    host.allow_run(actor, receipt["run_id"], "read")
+            return _once(store, scope, body.model_dump(mode="json"), offer, authorize_replay=check_replay)
 
         def start():
             plan = _head(store.list_versions(experiment_id), body.plan_version)
+            review = _review_verdict(experiment.spec, plan)
+            if review is not None:
+                raise Problem(422, "validation.blocked", "This source package requires controller review.", review.issues)
             start_mock = _required(bindings("local_mock").start_mock, "Local mock execution")
             run_id = uuid4().hex
             store.create_run(run_id, experiment_id, plan.plan_version, "local_mock")
@@ -283,26 +381,71 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
         return _once(store, scope, body.model_dump(mode="json"), start)
 
     @router.get("/runs/{run_id}")
-    def snapshot(run_id: str) -> RunSnapshot:
+    def snapshot(run_id: str, request: Request) -> RunSnapshot:
+        context = db().run_context(run_id)
+        if context["source"] == "platform":
+            actor, host = trusted_host(request)
+            with queue_errors():
+                return host.snapshot(actor, context)
         return RunSnapshot(**db().get_run(run_id))
+
+    @router.get("/runs/{run_id}/platform-recording", response_model=PlatformRecording)
+    def platform_recording(run_id: str, request: Request):
+        context = db().run_context(run_id)
+        if context["source"] != "platform":
+            return {"run_id": run_id, "platform_run_id": None, "level": None}
+        actor, host = trusted_host(request)
+        with queue_errors():
+            return host.recording(actor, context, platform_root)
+
+    @router.get("/runs/{run_id}/operator-capability", response_model=OperatorCapability)
+    def operator_capability(run_id: str, request: Request):
+        context = db().run_context(run_id)
+        result = {"run_id": run_id, "available": False, "form_id": None}
+        if context["source"] == "replay" or (context["source"] == "platform" and controller_host is None):
+            return {**result, "state": "read_only"}
+        if context["source"] == "platform":
+            try:
+                actor = principal(request)
+            except Problem:
+                return {**result, "state": "authentication_required"}
+            try:
+                with queue_errors():
+                    run = controller_host.snapshot(actor, context)
+                    controller_host.allow_run(actor, run_id, "respond")
+            except Problem as error:
+                return {**result, "state": "unavailable" if error.status >= 500 else "not_authorized"}
+        else:
+            run = RunSnapshot(**db().get_run(run_id))
+        if run.pending_form is None:
+            return {**result, "state": "no_pending_form"}
+        return {**result, "available": True, "state": "ready", "form_id": run.pending_form.form_id}
 
     @router.post("/runs/{run_id}/operator-responses")
     def respond(run_id: str, body: OperatorResponse, request: Request, key: Key) -> RunSnapshot:
         store = db()
-        source = snapshot(run_id).source
+        context = store.run_context(run_id)
+        source = context["source"]
         if source == "platform":
-            _platform_gate(request)
+            actor, host = trusted_host(request)
+            with queue_errors():
+                host.snapshot(actor, context)
+                host.allow_run(actor, run_id, "respond")
+                response = RunSnapshot(**host.queue.respond(actor, run_id, body.form_id, body.answers, key))
+                if (response.run_id, response.plan_version, response.source) != (run_id, context["plan_version"], source):
+                    raise PermissionError("Mismatched controller response")
+                return response
         if source == "replay":
             raise conflict("A recorded run cannot accept operator answers.")
 
         def consume():
-            form = snapshot(run_id).pending_form
+            form = snapshot(run_id, request).pending_form
             if form is None or form.form_id != body.form_id:
                 raise conflict("This form is no longer pending.")
             _answers_match(form.fields_schema, body.answers)
             accept = _required(bindings("local_mock").respond_mock, "The local operator response handler")
             accept(store, run_id, body.form_id, body.answers)
-            result = snapshot(run_id)
+            result = snapshot(run_id, request)
             if result.pending_form and result.pending_form.form_id == form.form_id:
                 raise unavailable("Consumption of this operator form")
             return result
@@ -312,10 +455,21 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
 
     @router.get("/runs/{run_id}/events", response_class=StreamingResponse,
                 responses={200: {"content": {"text/event-stream": {}}}})
-    def events(run_id: str, last_event_id: Annotated[str | None, Header()] = None,
+    def events(run_id: str, request: Request, last_event_id: Annotated[str | None, Header()] = None,
                after: str | None = None):
         store = db()
-        store.get_run(run_id)
+        context = store.run_context(run_id)
+        reader = store.read_events
+        if context["source"] == "platform":
+            actor, host = trusted_host(request)
+            with queue_errors():
+                host.snapshot(actor, context)
+            def reader(run, cursor):
+                host.allow_run(actor, run, "read")
+                rows = host.queue.events(run, after=cursor)
+                if any(e.source != "platform" or e.plan_version != context["plan_version"] for e in rows):
+                    raise PermissionError("Mismatched controller event")
+                return rows
         try:
             from nightshift.events import parse_cursor, stream_events
         except ModuleNotFoundError:
@@ -324,11 +478,16 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
             cursor = parse_cursor(last_event_id if last_event_id is not None else after)
         except ValueError:
             raise Problem(422, "invalid_cursor", "Expected a nonnegative event sequence.") from None
-        return StreamingResponse(stream_events(store.read_events, run_id, cursor), media_type="text/event-stream",
+        return StreamingResponse(stream_events(reader, run_id, cursor), media_type="text/event-stream",
                                  headers={"X-Accel-Buffering": "no"})
 
     @router.get("/runs/{run_id}/report")
-    def report(run_id: str) -> ExperimentResult:
+    def report(run_id: str, request: Request) -> ExperimentResult:
+        context = db().run_context(run_id)
+        if context["source"] == "platform":
+            actor, host = trusted_host(request)
+            with queue_errors():
+                host.snapshot(actor, context)
         result = db().get_report(run_id)
         if result is None:
             raise conflict("The run report is pending.")

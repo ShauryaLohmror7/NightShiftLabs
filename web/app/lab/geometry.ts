@@ -58,7 +58,16 @@ export const finishes: Record<Finish, [string, string, string]> = {
   metal: ["#668a83", "#365952", "#274a47"],
   nest: ["#305451", "#426760", "#385950"],
 }
-export type Part = { center: Point; size: Point; finish: Finish; round?: boolean; yaw?: number }
+export type Mechanism = "reader carrier" | "left clamp" | "right clamp"
+export type Mechanisms = { carrier?: "extended" | "retracted"; clamp?: "secured" | "released" }
+
+export function mechanismOffset(kind: Mechanism, state?: Mechanisms): Point | null {
+  if (!state) return [0, 0, 0] // Station reference only.
+  if (kind === "reader carrier") return state.carrier ? [0, 0, state.carrier === "extended" ? 0 : -1.05] : null
+  return state.clamp ? [state.clamp === "released" ? (kind === "left clamp" ? -0.13 : 0.13) : 0, 0, 0] : null
+}
+
+export type Part = { mechanism?: Mechanism; center: Point; size: Point; finish: Finish; round?: boolean; yaw?: number }
 
 // Distinctive schematic envelopes, access openings and fixed empty nest pads.
 const box = (center: Point, size: Point, finish: Finish): Part => ({ center, size, finish })
@@ -125,7 +134,10 @@ const bodies: Record<Group, Part[]> = {
   shaker: [
     box([0, 0.23, -0.09], [1.38, 0.46, 1.85], "trim"),
     box([0, 0.52, -0.38], [1.20, 0.12, 1.11], "panel"),
-    ...[-1, 1].map(side => box([side * 0.49, 0.58, 0.61], [0.13, 0.22, 0.63], "metal")),
+    ...([-1, 1] as const).map((side): Part => ({
+      ...box([side * 0.49, 0.58, 0.61], [0.13, 0.22, 0.63], "metal"),
+      mechanism: side < 0 ? "left clamp" : "right clamp",
+    })),
   ],
   stand: [box([0, 0.18, 0.50], [5.20, 0.36, 1.38], "trim")],
   stx: [
@@ -145,8 +157,13 @@ export const instruments = (Object.keys(groups) as Group[]).map(group => {
   }))
   for (const nest of nests) {
     const [nx, , nz] = nestAnchor(nest.benchY)
+    const offset = parts.length
     parts.push(box([nx, 0.23, nz], [1.05, 0.46, 0.79], "trim"))
     parts.push(box([nx, 0.495, nz], [0.85, 0.07, 0.59], "nest"))
+    if (group === "reader") for (const part of parts.slice(offset)) part.mechanism = "reader carrier"
   }
-  return { group, x, parts, ...groups[group] }
+  const fixed = parts.filter(part => !part.mechanism)
+  const moving = (["reader carrier", "left clamp", "right clamp"] as const)
+    .map(kind => ({ kind, parts: parts.filter(part => part.mechanism === kind) })).filter(item => item.parts.length)
+  return { group, x, parts, fixed, moving, ...groups[group] }
 })

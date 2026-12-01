@@ -1,12 +1,13 @@
 "use client"
 
-import { Canvas, useThree } from "@react-three/fiber"
+import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei/core/OrbitControls"
 import { OrthographicCamera } from "@react-three/drei/core/OrthographicCamera"
 import { Html } from "@react-three/drei/web/Html"
-import { memo, useEffect, useMemo } from "react"
+import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react"
+import { Group as ObjectGroup } from "three"
 import { buildAssembly } from "./mesh"
-import { armForGrip, benchParts, instruments, type DrawingMarker, type Group, type Part, type Point } from "./geometry"
+import { armForGrip, benchParts, instruments, mechanismOffset, type Mechanisms, type DrawingMarker, type Group, type Part, type Point } from "./geometry"
 import type { Arrow } from "./projection"
 import styles from "./lab.module.css"
 
@@ -19,6 +20,28 @@ const Assembly = memo(function Assembly({ parts, selected = false }: { parts: Pa
       emissive={selected ? "#22625c" : "#000000"} emissiveIntensity={0.28} />
   </mesh>
 })
+
+function MovingAssembly({ offset, parts, animate }: { offset: Point; parts: Part[]; animate: boolean }) {
+  const mesh = useRef<ObjectGroup>(null)
+  const initialized = useRef(false)
+  const invalidate = useThree(state => state.invalidate)
+  const [x, y, z] = offset
+  useLayoutEffect(() => {
+    if (!mesh.current) return
+    if (!initialized.current || !animate) mesh.current.position.set(x, y, z)
+    initialized.current = true
+    invalidate()
+  }, [x, y, z, animate, invalidate])
+  useFrame((_, dt) => {
+    if (!mesh.current) return
+    const p = mesh.current.position
+    if (Math.abs(x-p.x) + Math.abs(y-p.y) + Math.abs(z-p.z) < 0.001) return
+    const fraction = 1 - Math.exp(-Math.min(dt, 0.06) * 17)
+    p.set(p.x + (x-p.x)*fraction, p.y + (y-p.y)*fraction, p.z + (z-p.z)*fraction)
+    invalidate()
+  })
+  return <group ref={mesh}><Assembly parts={parts} /></group>
+}
 
 function CameraFit({ onReady, onFailure }: { onReady: () => void; onFailure: () => void }) {
   const { gl, size } = useThree()
@@ -33,6 +56,9 @@ function CameraFit({ onReady, onFailure }: { onReady: () => void; onFailure: () 
 }
 
 type SceneProps = {
+  mechanisms?: Mechanisms
+  interpolate: boolean
+  measured: boolean
   markers: readonly DrawingMarker[]
   grip: unknown
   arrows: Arrow[]
@@ -44,7 +70,7 @@ type SceneProps = {
   onReady: () => void
   onFailure: () => void
 }
-export default function Scene({ markers, arm, grip, arrows, observed, selected, onSelect, active, onReady, onFailure }: SceneProps) {
+export default function Scene({ mechanisms, interpolate, measured, markers, arm, grip, arrows, observed, selected, onSelect, active, onReady, onFailure }: SceneProps) {
   return <Canvas dpr={[1, 1.5]} frameloop={active ? "demand" : "never"}
     gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}>
     <CameraFit onReady={onReady} onFailure={onFailure} />
@@ -52,11 +78,15 @@ export default function Scene({ markers, arm, grip, arrows, observed, selected, 
     <directionalLight position={[-6, 9, 6]} intensity={2.2} />
     <directionalLight position={[5, 3, -6]} intensity={1.2} color="#c2e6df" />
     <Assembly parts={benchParts} />
-    {instruments.map(({ group, label, x, parts }) => <group key={group}
+    {instruments.map(({ group, label, x, fixed, moving }) => <group key={group}
       onClick={event => { if (event.delta < 4) { event.stopPropagation(); onSelect(group) } }}>
-      <Assembly parts={parts} selected={selected === group} />
+      <Assembly parts={fixed} selected={selected === group} />
+      {moving.map(({ kind, parts }) => {
+        const offset = mechanismOffset(kind, mechanisms)
+        return offset && <MovingAssembly key={kind} parts={parts} offset={offset} animate={interpolate} />
+      })}
       <Html center position={[x, 3.65, -0.5]} zIndexRange={[2, 1]} pointerEvents="none">
-        <span className={styles.label}>{observed.has(group) && "● "}{label}</span>
+        <span className={styles.label}>{measured && group === "reader" ? "◆ " : observed.has(group) && "● "}{label}</span>
       </Html>
     </group>)}
     {arrows.map(({ id, from, to }) => {

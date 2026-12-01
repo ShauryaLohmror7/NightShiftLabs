@@ -29,6 +29,13 @@ function experiment(value: unknown) {
   const x = object(value)
   return { experiment_id: string(x.experiment_id), protocol_text: string(x.protocol_text), mode: oneOf(x.mode, ["local_mock", "platform"]) }
 }
+function packageIdentity(value: unknown) {
+  const x = object(value)
+  return { experiment_id: string(x.experiment_id), plan_version: string(x.plan_version),
+    slug: string(x.slug), revision: string(x.revision), team: string(x.team), device_set: string(x.device_set) }
+}
+export type ApprovedPackage = ReturnType<typeof packageIdentity>
+
 function receipt(value: unknown) {
   const x = object(value)
   return { run_id: string(x.run_id), plan_version: string(x.plan_version), status: oneOf(x.status, statuses),
@@ -50,6 +57,31 @@ const post = (body: unknown, key?: string) => ({
 })
 
 export const api = {
+  platformPackages: () => request("/api/platform/packages", value => array(value).map(packageIdentity)),
+  platformCapability: (id: string, version: string) => request(exp(id) + "/platform-capability?plan_version=" + encodeURIComponent(version), value => {
+    const x = object(value)
+    if (x.experiment_id !== id || x.plan_version !== version) throw Error("Controller returned a different experiment")
+    const state = oneOf(x.state, ["read_only","authentication_required","not_approved","stale_version","unavailable","ready","wrong_mode"])
+    const pkg = x.package == null ? null : packageIdentity(x.package)
+    if (x.available !== (state === "ready") || (state === "ready" && (!pkg || pkg.experiment_id !== id || pkg.plan_version !== version))) {
+      throw Error("Controller approval and package identity disagree")
+    }
+    return {state, package: pkg}
+  }),
+  platformRecording: (id: string) => request(run(id) + "/platform-recording", value => {
+    const x = object(value)
+    const level = x.level
+    const platform_run_id = x.platform_run_id === null ? null : string(x.platform_run_id)
+    if (x.run_id !== id || (level !== null && (typeof level !== "number" || !Number.isInteger(level) || level < 1 || level > 8 || !platform_run_id))) {
+      throw Error("Controller recording identity is invalid")
+    }
+    return {platform_run_id,level}
+  }),
+  operatorCapability: (id: string) => request(run(id) + "/operator-capability", value => {
+    const x = object(value)
+    if (x.run_id !== id) throw Error("Controller returned a different run")
+    return x.available === true && x.state === "ready" ? string(x.form_id) : null
+  }),
   experiments: () => request("/api/experiments", value => array(value).map(item => {
     const x = object(item)
     return { experiment_id: string(x.experiment_id), title: string(x.title), mode: oneOf(x.mode, ["local_mock", "platform"]) }

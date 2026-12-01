@@ -1,6 +1,7 @@
 """Controller-host binding for offers to A15's existing queue."""
 
 from collections.abc import Callable
+from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Annotated, Literal
 
@@ -89,7 +90,8 @@ class PlatformHandoff:
             raise PermissionError(message)
         return actual
 
-    def offer(self, queue: Controller, *, actor: str, approval: OperatorApproval) -> dict:
+    @contextmanager
+    def _checked_offer(self, queue: Controller, actor: str, approval: OperatorApproval):
         if not isinstance(approval, OperatorApproval):
             message = "An explicit operator approval is required."
             raise PermissionError(message)
@@ -109,11 +111,20 @@ class PlatformHandoff:
         try:
             self(identity.experiment_id, identity.plan_version)
             self._verify_package(identity)
+            yield identity
+        finally:
+            self._expected.reset(token)
+
+    def preflight(self, queue: Controller, *, actor: str, approval: OperatorApproval) -> PackageIdentity:
+        """Review the actual scoped package and observation without creating a queue job."""
+        with self._checked_offer(queue, actor, approval) as identity:
+            return identity
+
+    def offer(self, queue: Controller, *, actor: str, approval: OperatorApproval) -> dict:
+        with self._checked_offer(queue, actor, approval) as identity:
             receipt = queue.enqueue(
                 actor, identity.experiment_id, identity.plan_version, "offer:" + approval.approval_id
             )
-        finally:
-            self._expected.reset(token)
         # Replayed idempotency receipts take A15's early-return path. Match their durable
         # queued event to the approved digest before exposing them as this offer's receipt.
         if (receipt["source"], receipt["plan_version"]) != ("platform", identity.plan_version) or not any(

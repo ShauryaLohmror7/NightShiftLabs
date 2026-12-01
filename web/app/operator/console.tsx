@@ -22,6 +22,7 @@ function verify(runId: string, snapshot: Snapshot) {
 export function RunConsole({ runId }: { runId: string }) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [error, setError] = useState("")
+  const [authorizedForm, setAuthorizedForm] = useState<string | null>(null)
   const [reading, setReading] = useState(true)
   const [sending, setSending] = useState(false)
   const revision = useRef(0)
@@ -42,7 +43,11 @@ export function RunConsole({ runId }: { runId: string }) {
     setReading(true)
     try {
       const next = await api.run(runId)
-      if (revision.current === version) accept(next)
+      if (revision.current !== version) return
+      accept(next)
+      const allowed = next.source === "platform" && next.pending_form
+        ? await api.operatorCapability(runId).catch(() => null) : null
+      if (revision.current === version) setAuthorizedForm(allowed)
     } catch (issue) {
       if (revision.current === version) setError(issue instanceof Error ? issue.message : "Could not load this run.")
     } finally {
@@ -69,7 +74,7 @@ export function RunConsole({ runId }: { runId: string }) {
 
   const send: SendAnswer = async (answers, key) => {
     const form = snapshot?.pending_form
-    if (!snapshot || snapshot.source !== "local_mock" || snapshot.status !== "awaiting_operator" || !form ||
+    if (!snapshot || !canRespond || snapshot.status !== "awaiting_operator" || !form ||
         error || current.current !== snapshot || posting.current) throw new Error("Refresh the pending prompt.")
     posting.current = true
     const version = ++revision.current
@@ -88,6 +93,7 @@ export function RunConsole({ runId }: { runId: string }) {
     }
   }
   const form = snapshot?.pending_form
+  const canRespond = snapshot?.source === "local_mock" || (snapshot?.source === "platform" && Boolean(form) && authorizedForm === form?.form_id)
   return <>
     <dl className={styles.context}>
       <div><dt>Run</dt><dd>{runId}</dd></div>
@@ -104,10 +110,11 @@ export function RunConsole({ runId }: { runId: string }) {
       snapshot?.status === "completed" ? "The run has ended." : "Waiting for the next operator prompt."}</div>
     {error && <p role="alert" className={styles.warning}>Run state unavailable. {error} Refresh to verify the current prompt.</p>}
     {form && <>
-      {snapshot.source === "platform" && <p>Platform responses go through the designated execution controller. Give the controller this run ID and the form ID <code>{form.form_id}</code>.</p>}
+      {snapshot.source === "platform" && canRespond && <p>Your response will be submitted to the A15 controller for this run.</p>}
+      {snapshot.source === "platform" && !canRespond && <p>Only the designated execution controller can answer this prompt. Give the controller this run ID and the form ID <code>{form.form_id}</code>.</p>}
       {snapshot.source === "replay" && <p>This recorded prompt is read-only.</p>}
       <Prompt key={form.form_id} form={form} send={send} runId={runId}
-        disabled={Boolean(error) || snapshot.source !== "local_mock"}/>
+        disabled={Boolean(error) || !canRespond}/>
     </>}
     <button className={styles.secondary} type="button" disabled={reading || sending} onClick={() => void refresh()}>Refresh run</button>
   </>

@@ -70,3 +70,10 @@
   .sources label, .sources input { max-width: 100%; }
 }
 .gripper { color: #ffbf90; background: #103c3c; padding: .15rem .3rem; font: .75rem var(--font-mono); white-space: nowrap; }
+
+.feed { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem 1.25rem; padding: .8rem 0; font-size: .86rem; }
+.follow, .feed button { padding: .38rem .72rem; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); }
+.follow { display: inline-flex; gap: .55rem; align-items: center; }
+.follow::before { content: ''; width: .6rem; height: .6rem; border: 1px solid currentColor; border-radius: 50%; }
+.follow[aria-pressed=true] { border-color: var(--teal); color: var(--teal); }
+.follow[aria-pressed=true]::before { background: currentColor; }

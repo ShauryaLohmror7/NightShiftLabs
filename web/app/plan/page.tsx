@@ -9,6 +9,7 @@ import type { ValidationResult, WorkflowPlan } from "../../src/client/contracts.
 import { bundledExample, checkVersion, loadReview, revise, type Review } from "./data"
 import { ActionDetails, Issues, RevisionDiff } from "./details"
 import { connections, planUrl } from "./model"
+import { RevisionReasonEvidence, readRevisionReason, type RevisionReason } from "../revision-reason"
 import { OfficialImplementation } from "./implementation"
 import "./plan.css"
 
@@ -34,6 +35,7 @@ function message(error: unknown) {
 
 function RevisionRequest({ plan, accept }: { plan: WorkflowPlan, accept: (child: WorkflowPlan) => void }) {
   const [reason, setReason] = useState("")
+  const [suggestion, setSuggestion] = useState<RevisionReason | null>(null)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState("")
   const mounted = useRef(false)
@@ -48,13 +50,19 @@ function RevisionRequest({ plan, accept }: { plan: WorkflowPlan, accept: (child:
     lock.current = true
     setPending(true)
     setError("")
+    setSuggestion(null)
     try {
       const child = await revise(plan, reason)
       accept(child)
       if (mounted.current) {
         window.history.pushState(null, "", planUrl(plan.experiment_id, child.plan_version))
       }
-    } catch (e) { setError(message(e)) }
+    } catch (e) {
+      if (mounted.current) {
+        setError(message(e))
+        setSuggestion(readRevisionReason(e, plan.plan_version, reason.trim()))
+      }
+    }
     finally { lock.current = false; setPending(false) }
   }
   return <form className="plan-form" onSubmit={submit}>
@@ -62,6 +70,7 @@ function RevisionRequest({ plan, accept }: { plan: WorkflowPlan, accept: (child:
     <textarea id="plan-reason" value={reason} onChange={event => setReason(event.target.value)} required rows={2} />
     <button disabled={pending || !reason.trim()}>{pending ? "Requesting…" : "Request revision"}</button>
     {error && <p role="alert">{error}</p>}
+    {suggestion?.parent === plan.plan_version && <RevisionReasonEvidence result={suggestion} value={reason} change={setReason} disabled={pending}/>}
   </form>
 }
 

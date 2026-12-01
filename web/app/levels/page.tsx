@@ -3,10 +3,11 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { request } from "../../src/client/transport"
 import { CaptureLinks, DevelopmentRecord, RunEvidence, type Development, type RecordedRun } from "./evidence"
+import { DevelopmentArtifacts, type ArtifactIndex } from "./artifacts"
 import styles from "./levels.module.css"
 
 type Level = { level: number; title: string; protocol: string; purpose: string; workflows: string[];
-  captures: RecordedRun[]; unreadable_captures: number; development: Development | null; unreadable_development: boolean }
+  artifacts?: ArtifactIndex | null; unreadable_artifacts?: boolean; captures: RecordedRun[]; unreadable_captures: number; development: Development | null; unreadable_development: boolean }
 function catalog(input: unknown): Level[] {
   if (!input || typeof input !== "object" || !("levels" in input) || !Array.isArray(input.levels) ||
       input.levels.length !== 8 || input.levels.some((v, i) =>
@@ -39,15 +40,24 @@ export default function Levels() {
   }, [revision])
 
   const completed = rows?.filter(row => row.captures.some(run => run.status === "completed")).length
-  return <section className="workspace"><p className="overline">Challenge register</p><h1>Eight levels</h1>
+  const verified=rows?.filter(row=>row.captures.some(run=>run.verification==="passed")).length
+  const awaiting=rows?.filter(row=>row.captures[0]?.status==="awaiting_operator").length
+  return <section className="workspace"><p className="overline">Eight challenge levels</p><h1>Benchmark center</h1>
     <p>Browse local workflow packages and the platform runs recorded by the execution controller.</p>
     <div className={styles.summary}><strong>{completed ?? "…"} / 8 levels with a recorded completion</strong>
+      <span>{verified ?? "…"} with verified results</span><span>{awaiting ?? "…"} awaiting operator</span>
       <button onClick={() => setRevision(n => n + 1)}>Refresh evidence</button></div>
+    {rows && <nav className={styles.registerNav} aria-label="Challenge level status">{rows.map(row=>{
+      const stage = row.captures[0]?.status ?? row.development?.stage ?? "not_started"
+      return <a key={row.level} href={"#level-"+row.level} data-stage={stage}>
+        <b>L{row.level}</b><span>{stage.replaceAll("_"," ")}</span></a>
+    })}</nav>}
     {error && <p role="alert">{error}</p>}{!rows && !error && <p role="status">Loading challenge records…</p>}
-    {rows?.map(row => <article className={styles.row} key={row.level}>
+    {rows?.map(row => <article id={"level-"+row.level} className={styles.row} key={row.level}>
       <div className={styles.level}>Level {row.level}</div>
       <div><h2>{row.title}</h2><p>{row.purpose}</p><small>{row.workflows.length ? row.workflows.join(", ") : "No local workflow package"}</small>
         <DevelopmentRecord record={row.development} unreadable={row.unreadable_development}/>
+        <DevelopmentArtifacts index={row.artifacts} unreadable={row.unreadable_artifacts}/>
         <p className={styles.pending}>Organizer gate and submission review pending</p>
       </div>
       <div className={styles.evidence}>{row.unreadable_captures > 0 && <p role="alert">{row.unreadable_captures} recording(s) could not be verified.</p>}

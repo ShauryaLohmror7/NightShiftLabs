@@ -26,3 +26,31 @@ scripts/nightshift-verify.sh integration
 uv run --frozen --project w01-hello-world --extra test python -m pytest -q nightshift/api/tests nightshift/storage/tests nightshift/events/tests
 npm --prefix web test
 ```
+
+## Published controller evidence
+
+From the repository root, start the optional read-only feed in a third terminal to keep the benchmark, smoke receipts, and recorded platform runs current during development.
+
+```sh
+uv run --frozen --project w01-hello-world --extra test python scripts/nightshift-evidence-feed.py --interval 45
+```
+
+The feed uses the existing GitHub CLI login for this repository. It follows `origin/codex/a01-foundation`, validates team-pipette / sim-1 records and publishes an atomic snapshot under the ignored `instance/published-evidence/` directory. Per-level development status, reviewed plans, operator-input receipts, independent verification, source manifests and directly referenced JSON evidence objects travel with the platform recordings. The app keeps serving the last accepted snapshot through a network failure. Without a snapshot it serves the evidence present in the checkout.
+
+Check [feed status](http://127.0.0.1:8100/api/platform/feed) for the last poll, source commit, and record count. Use `--once` for one refresh. The backend and frontend start independently of the feed.
+
+## Optional authenticated controller host
+
+The inspection app defaults to loopback FastAPI. It strips cookies, authorization headers and browser-supplied identity headers from both ordinary API requests and EventSource connections.
+
+On the designated A15 host, the existing HTTPS ingress can serve the Next frontend and the controller's existing sign-in and session-renewal endpoints on **one browser origin**. Supply these server environment settings to Next before starting it.
+
+| Setting | Value |
+|---|---|
+| `NIGHTSHIFT_API_ORIGIN` | Fixed loopback origin of the session-verifying ASGI application, for example `http://127.0.0.1:8100`. |
+| `NIGHTSHIFT_CONTROLLER_WEB_ORIGIN` | Exact public HTTPS origin of that ingress, including any nondefault port. |
+| `NIGHTSHIFT_CONTROLLER_SESSION_COOKIE` | Name of the existing controller session cookie, for example `__Host-nightshift_session`. |
+
+Configure the ingress to preserve the canonical public Host, Origin and Sec-Fetch-Site on requests to Next, send the host's login/renewal routes to its authentication application, and disable buffering for `/api/runs/*/events`. Keep Next and ASGI bound to loopback. Assign the signed or opaque session cookie on the public host with HttpOnly, Secure, SameSite and a Path covering `/api`. A `__Host-` cookie uses Path=/ and no Domain attribute. The host's authentication routes own cookie issuance and renewal.
+
+The proxy forwards only the named cookie, the API's request headers, and SSE resume cursors to the fixed loopback origin. It checks the public Host and browser origin, requires an exact Origin on writes, and maps the accepted Origin to the loopback API origin. The ASGI session middleware validates session expiry and operator authorization and supplies the trusted request state to the A15 host adapter. Platform credentials stay on that host. See [the backend controller binding](../nightshift/api/README.md).
