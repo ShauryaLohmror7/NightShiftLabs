@@ -1,0 +1,560 @@
+{
+  "schema_version": "1",
+  "source": "platform",
+  "platform_run_id": "1c2a016f-1b7e-45af-b524-b15af25438e6",
+  "level": 2,
+  "workflow_slug": "w03-spin-down",
+  "controller_run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+  "experiment_id": "level-2",
+  "plan_version": "v1",
+  "events": [
+    {
+      "schema_version": "1",
+      "event_id": "8c03d4e5-12d2-49df-b63a-58fcc074c513",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 1,
+      "timestamp": "2026-12-01T12:14:02.031366Z",
+      "source": "platform",
+      "kind": "remote_identity",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "receipt": "started",
+        "controller_sequence": 4
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "fbd0cbdf-37e8-4d72-82ea-fefcaf98b373",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 2,
+      "timestamp": "2026-12-01T12:14:09.611363Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "SCHEDULED",
+        "controller_sequence": 5
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "083e862a-12dd-4d4c-bdd0-0396be40f6b7",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 3,
+      "timestamp": "2026-12-01T12:14:25.880126Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Put the developed sample plate on BioShake 3000-T elm - Sim 1. Confirm when seated and your hands are clear.",
+        "log_id": "01a23187-036f-70d2-9adf-0cb3b582df47",
+        "logged_at": "2026-12-01T12:14:19.893000Z",
+        "controller_sequence": 6
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "659ac766-4abb-45a7-9c2f-089f76dfeb44",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 4,
+      "timestamp": "2026-12-01T12:14:25.880844Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "controller_sequence": 7,
+        "form": {
+          "form_id": "139f1f3e-d759-4aaf-b8ad-ecf35ead5039/01a23187-036f-70d2-9adf-0cb3b582df47",
+          "prompt": "OPERATOR ACTION REQUIRED: Put the developed sample plate on BioShake 3000-T elm - Sim 1. Confirm when seated and your hands are clear.",
+          "fields_schema": {
+            "properties": {
+              "confirmed": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "10f657d9-484d-4673-b729-4eefe1ab1741",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 5,
+      "timestamp": "2026-12-01T12:14:56.382993Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "139f1f3e-d759-4aaf-b8ad-ecf35ead5039/01a23187-036f-70d2-9adf-0cb3b582df47",
+        "submitted_at": "2026-12-01T12:14:54.343307Z",
+        "answers": {
+          "confirmed": true
+        },
+        "controller_sequence": 9
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "49b6e234-7b4a-499c-b64c-af01ddc681f1",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 6,
+      "timestamp": "2026-12-01T12:14:59.829784Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "RUNNING",
+        "controller_sequence": 10
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "541e1a3f-ff5f-4f07-841f-aab488d638e0",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 7,
+      "timestamp": "2026-12-01T12:17:17.182506Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Remove the sample plate from the released clamp on BioShake 3000-T elm - Sim 1. Scan its barcode, weigh it and the counterweight separately, and enter both masses in grams. Keep both plates at the balance.",
+        "log_id": "01a23189-8c5a-7077-963d-bc5691aedddc",
+        "logged_at": "2026-12-01T12:17:07.461000Z",
+        "controller_sequence": 11
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "76999bdf-0eb8-4fce-8002-494519caeacc",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 8,
+      "timestamp": "2026-12-01T12:17:17.183739Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "controller_sequence": 12,
+        "form": {
+          "form_id": "53bb9955-8a57-4396-9f6e-070827a0c1d6/01a23189-8c5a-7077-963d-bc5691aedddc",
+          "prompt": "OPERATOR ACTION REQUIRED: Remove the sample plate from the released clamp on BioShake 3000-T elm - Sim 1. Scan its barcode, weigh it and the counterweight separately, and enter both masses in grams. Keep both plates at the balance.",
+          "fields_schema": {
+            "properties": {
+              "sample_plate_g": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "counterweight_g": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "barcode": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "type": "object",
+            "required": [
+              "sample_plate_g",
+              "counterweight_g",
+              "barcode"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "eefa0bbb-5631-47cd-9b6b-4b87f4ee5da7",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 9,
+      "timestamp": "2026-12-01T12:18:03.363790Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "53bb9955-8a57-4396-9f6e-070827a0c1d6/01a23189-8c5a-7077-963d-bc5691aedddc",
+        "submitted_at": "2026-12-01T12:18:00.736182Z",
+        "answers": {
+          "barcode": "TEAM-PIPETTE-L2-001",
+          "counterweight_g": 92.4,
+          "sample_plate_g": 92.4
+        },
+        "controller_sequence": 14
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "80dacc79-b1e8-458a-aa8c-e88764ebaa58",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 10,
+      "timestamp": "2026-12-01T12:18:12.230852Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "RUNNING",
+        "controller_sequence": 15
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "48c27910-6d20-44ba-9ccc-47fa387f9d47",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 11,
+      "timestamp": "2026-12-01T12:18:20.886123Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Move the sample plate TEAM-PIPETTE-L2-001 from the balance to position 1 of SBS 300 Robotic - Sim 1. Confirm when the plate is seated and your hands are clear.",
+        "log_id": "01a2318a-a600-7347-9f36-7291f880989b",
+        "logged_at": "2026-12-01T12:18:19.029000Z",
+        "controller_sequence": 16
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "f5cabb50-0112-4936-8f68-c8e8cc7318e4",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 12,
+      "timestamp": "2026-12-01T12:18:20.887016Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "controller_sequence": 17,
+        "form": {
+          "form_id": "283b7a33-3df7-4a5b-b776-45b2ab969eaa/01a2318a-a600-7347-9f36-7291f880989b",
+          "prompt": "OPERATOR ACTION REQUIRED: Move the sample plate TEAM-PIPETTE-L2-001 from the balance to position 1 of SBS 300 Robotic - Sim 1. Confirm when the plate is seated and your hands are clear.",
+          "fields_schema": {
+            "properties": {
+              "confirmed": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "5bdadd1c-85cf-4965-8e82-5135ac8f2bde",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 13,
+      "timestamp": "2026-12-01T12:18:28.756910Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "283b7a33-3df7-4a5b-b776-45b2ab969eaa/01a2318a-a600-7347-9f36-7291f880989b",
+        "submitted_at": "2026-12-01T12:18:25.867362Z",
+        "answers": {
+          "confirmed": true
+        },
+        "controller_sequence": 19
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "4c5f754d-cdca-432e-9407-b1a6b44d346f",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 14,
+      "timestamp": "2026-12-01T12:18:38.027754Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "RUNNING",
+        "controller_sequence": 20
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "8d9d48a5-3aeb-4cde-9229-da6ba1bb56f2",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 15,
+      "timestamp": "2026-12-01T12:18:52.621113Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Move the accepted counterweight from the balance to position 2 of SBS 300 Robotic - Sim 1. Confirm when the plate is seated and your hands are clear.",
+        "log_id": "01a2318b-2352-7b56-adcd-9b848d4495c7",
+        "logged_at": "2026-12-01T12:18:51.374000Z",
+        "controller_sequence": 21
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "5fa9219d-5d0e-4565-92ab-8e0752c0b449",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 16,
+      "timestamp": "2026-12-01T12:18:52.622102Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "controller_sequence": 22,
+        "form": {
+          "form_id": "283b7a33-3df7-4a5b-b776-45b2ab969eaa/01a2318b-2352-7b56-adcd-9b848d4495c7",
+          "prompt": "OPERATOR ACTION REQUIRED: Move the accepted counterweight from the balance to position 2 of SBS 300 Robotic - Sim 1. Confirm when the plate is seated and your hands are clear.",
+          "fields_schema": {
+            "properties": {
+              "confirmed": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "team_name": "team-pipette",
+  "device_set": "sim-1",
+  "start_time": null,
+  "workflow_status": "AWAITING_INPUT",
+  "terminal_state": null,
+  "end_time": null,
+  "scientific_verdict": "unverified",
+  "reported_result": null,
+  "original_result_line": null,
+  "result_sequence": null,
+  "timeline": [
+    {
+      "sequence": 4,
+      "observed_at": "2026-12-01T12:14:02.031366Z",
+      "kind": "remote_identity",
+      "receipt": "started"
+    },
+    {
+      "sequence": 5,
+      "observed_at": "2026-12-01T12:14:09.611363Z",
+      "kind": "run_state",
+      "status": "SCHEDULED"
+    },
+    {
+      "sequence": 6,
+      "observed_at": "2026-12-01T12:14:25.880126Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Put the developed sample plate on BioShake 3000-T elm - Sim 1. Confirm when seated and your hands are clear.",
+      "log_id": "01a23187-036f-70d2-9adf-0cb3b582df47",
+      "logged_at": "2026-12-01T12:14:19.893000Z"
+    },
+    {
+      "sequence": 7,
+      "observed_at": "2026-12-01T12:14:25.880844Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "form": {
+        "form_id": "139f1f3e-d759-4aaf-b8ad-ecf35ead5039/01a23187-036f-70d2-9adf-0cb3b582df47",
+        "prompt": "OPERATOR ACTION REQUIRED: Put the developed sample plate on BioShake 3000-T elm - Sim 1. Confirm when seated and your hands are clear.",
+        "fields_schema": {
+          "properties": {
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      }
+    },
+    {
+      "sequence": 9,
+      "observed_at": "2026-12-01T12:14:56.382993Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "139f1f3e-d759-4aaf-b8ad-ecf35ead5039/01a23187-036f-70d2-9adf-0cb3b582df47",
+      "submitted_at": "2026-12-01T12:14:54.343307Z",
+      "answers": {
+        "confirmed": true
+      }
+    },
+    {
+      "sequence": 10,
+      "observed_at": "2026-12-01T12:14:59.829784Z",
+      "kind": "run_state",
+      "status": "RUNNING"
+    },
+    {
+      "sequence": 11,
+      "observed_at": "2026-12-01T12:17:17.182506Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Remove the sample plate from the released clamp on BioShake 3000-T elm - Sim 1. Scan its barcode, weigh it and the counterweight separately, and enter both masses in grams. Keep both plates at the balance.",
+      "log_id": "01a23189-8c5a-7077-963d-bc5691aedddc",
+      "logged_at": "2026-12-01T12:17:07.461000Z"
+    },
+    {
+      "sequence": 12,
+      "observed_at": "2026-12-01T12:17:17.183739Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "form": {
+        "form_id": "53bb9955-8a57-4396-9f6e-070827a0c1d6/01a23189-8c5a-7077-963d-bc5691aedddc",
+        "prompt": "OPERATOR ACTION REQUIRED: Remove the sample plate from the released clamp on BioShake 3000-T elm - Sim 1. Scan its barcode, weigh it and the counterweight separately, and enter both masses in grams. Keep both plates at the balance.",
+        "fields_schema": {
+          "properties": {
+            "sample_plate_g": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "counterweight_g": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "barcode": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "type": "object",
+          "required": [
+            "sample_plate_g",
+            "counterweight_g",
+            "barcode"
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 14,
+      "observed_at": "2026-12-01T12:18:03.363790Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "53bb9955-8a57-4396-9f6e-070827a0c1d6/01a23189-8c5a-7077-963d-bc5691aedddc",
+      "submitted_at": "2026-12-01T12:18:00.736182Z",
+      "answers": {
+        "barcode": "TEAM-PIPETTE-L2-001",
+        "counterweight_g": 92.4,
+        "sample_plate_g": 92.4
+      }
+    },
+    {
+      "sequence": 15,
+      "observed_at": "2026-12-01T12:18:12.230852Z",
+      "kind": "run_state",
+      "status": "RUNNING"
+    },
+    {
+      "sequence": 16,
+      "observed_at": "2026-12-01T12:18:20.886123Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Move the sample plate TEAM-PIPETTE-L2-001 from the balance to position 1 of SBS 300 Robotic - Sim 1. Confirm when the plate is seated and your hands are clear.",
+      "log_id": "01a2318a-a600-7347-9f36-7291f880989b",
+      "logged_at": "2026-12-01T12:18:19.029000Z"
+    },
+    {
+      "sequence": 17,
+      "observed_at": "2026-12-01T12:18:20.887016Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "form": {
+        "form_id": "283b7a33-3df7-4a5b-b776-45b2ab969eaa/01a2318a-a600-7347-9f36-7291f880989b",
+        "prompt": "OPERATOR ACTION REQUIRED: Move the sample plate TEAM-PIPETTE-L2-001 from the balance to position 1 of SBS 300 Robotic - Sim 1. Confirm when the plate is seated and your hands are clear.",
+        "fields_schema": {
+          "properties": {
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      }
+    },
+    {
+      "sequence": 19,
+      "observed_at": "2026-12-01T12:18:28.756910Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "283b7a33-3df7-4a5b-b776-45b2ab969eaa/01a2318a-a600-7347-9f36-7291f880989b",
+      "submitted_at": "2026-12-01T12:18:25.867362Z",
+      "answers": {
+        "confirmed": true
+      }
+    },
+    {
+      "sequence": 20,
+      "observed_at": "2026-12-01T12:18:38.027754Z",
+      "kind": "run_state",
+      "status": "RUNNING"
+    },
+    {
+      "sequence": 21,
+      "observed_at": "2026-12-01T12:18:52.621113Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Move the accepted counterweight from the balance to position 2 of SBS 300 Robotic - Sim 1. Confirm when the plate is seated and your hands are clear.",
+      "log_id": "01a2318b-2352-7b56-adcd-9b848d4495c7",
+      "logged_at": "2026-12-01T12:18:51.374000Z"
+    },
+    {
+      "sequence": 22,
+      "observed_at": "2026-12-01T12:18:52.622102Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "form": {
+        "form_id": "283b7a33-3df7-4a5b-b776-45b2ab969eaa/01a2318b-2352-7b56-adcd-9b848d4495c7",
+        "prompt": "OPERATOR ACTION REQUIRED: Move the accepted counterweight from the balance to position 2 of SBS 300 Robotic - Sim 1. Confirm when the plate is seated and your hands are clear.",
+        "fields_schema": {
+          "properties": {
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  ]
+}

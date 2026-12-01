@@ -1,25 +1,24 @@
 {
   "agent": "A07",
   "branch": "nightshift/A07",
-  "state": "level_2_handoff",
+  "base": "e475b80",
+  "state": "level_7_handoff",
   "changes": [
-    "w03-spin-down",
+    "w08-five-plates",
     ".brain/status/A07.json",
-    ".brain/handoffs/A07-to-A01-level2-spin-down.md"
-  ],
-  "checks": [
-    "18 Level 2 tests passed; 181 including primitive, scientific and foundation regression tests",
-    "17 tests passed against built wheel; offline lock, bundle entrypoint, device-set scans, Ruff lint and format passed",
-    "Official check: Level 2 and protected-file checks passed; exit 1 for missing worker .env and SUBMISSION.md",
-    "Exact commands in .brain/handoffs/A07-to-A01-level2-spin-down.md"
+    ".brain/handoffs/A07-to-A01-level7-five-plates.md"
   ],
   "dependencies": [
-    "Integrated A07 instrument packages and A14 plate_mean at bc20d62"
+    "A07 instrument steps, A08 guarded transfers and A14 kinetic_rates on the integrated base"
   ],
+  "checks": [
+    "24 Level 7 tests passed; 268 including A07/A08/A14/foundation regressions",
+    "23 workflow tests passed from built wheel; offline lock, official bundle, strict reservation schemas and device-set scans passed",
+    "Ruff lint and format passed; official check passed Level 7 and protected files, exits 1 for missing worker .env and SUBMISSION.md",
+    "Commands and virtual timings in .brain/handoffs/A07-to-A01-level7-five-plates.md"
+  ],
+  "next": "A01 review and register w08-five-plates. A15 exclusively owns assigned-connector and platform timing validation.",
   "blockers": [
-    "Worker Git metadata outside writable roots; lead commits after review",
-    "Sandbox denies localhost listener for a Prefect server; verification used SDK bodies and mocked services"
-  ],
-  "next": "A01 review, commit, register workspace path. Authorized controller owns any platform validation.",
-  "base": "bc20d62"
+    "Worker Git metadata outside writable roots. A01 commits scoped files and registers the workspace entry."
+  ]
 }

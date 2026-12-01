@@ -29,6 +29,10 @@
       "path": "w07-kinetic-read"
     },
     {
+      "name": "Workflow: w08-five-plates",
+      "path": "w08-five-plates"
+    },
+    {
       "name": "Shared",
       "path": "shared"
     },

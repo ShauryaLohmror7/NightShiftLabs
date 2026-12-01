@@ -1,0 +1,3 @@
+Run reader.measurement_controller.read_absorbance with {"wavelength":492,"reference_wavelength":0,"bandwidth":10,"flashes":10,"settle_time":0,"plate_layout":"96","wells":["A2","H11"]}.
+Calculate the mean absorbance.
+RESULT keys: readings, mean.
