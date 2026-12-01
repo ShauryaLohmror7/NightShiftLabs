@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 
 from nightshift.platform.development import development_status
 from nightshift.platform.feed import cache_dir, feed_status, snapshot_root
+from nightshift.platform.inventory import FILENAME as INVENTORY_NAME, MAX_SIZE as INVENTORY_SIZE, read_inventory
 from nightshift.platform.levels import load_capture
 from nightshift.storage._data import check_content
 
@@ -26,7 +27,7 @@ BRANCH = "codex/a01-foundation"
 BASE = f"repos/{REPO}"
 SHA = re.compile(r"[a-f0-9]{40}")
 LEVEL = re.compile(r"level-[1-8]")
-FORMAT = 3
+FORMAT = 4
 OBJECT = re.compile(r"objects/([a-f0-9]{2})/([a-f0-9]{64})\.json")
 MAX_BYTES = 16 * 1024 * 1024
 TERMINAL = {"completed", "stopped", "failed", "cancelled", "crashed"}
@@ -50,6 +51,8 @@ def commit_sha():
 
 
 def allowed(area, group, name):
+    if area == "platform" and group == "inventory":
+        return bool(INVENTORY_NAME.fullmatch(name))
     if area == "development":
         return bool(LEVEL.fullmatch(group) and (
             name in ("status.json", "operator-inputs.json", "verification.json")
@@ -128,12 +131,14 @@ def remote_records(commit, cached):
                 continue
             if area == "development" and group == "objects":
                 objects = folder["sha"]
-            if not (LEVEL.fullmatch(group) or (area == "platform" and group == "smoke")):
+            if not (LEVEL.fullmatch(group) or (area == "platform" and group in ("smoke", "inventory"))):
                 continue
             for item in tree_rows(folder["sha"]):
                 name = item["path"]
                 if not allowed(area, group, name):
                     continue
+                if group == "inventory" and item["size"] > INVENTORY_SIZE:
+                    raise ValueError("Connector inventory exceeds size limit")
                 rel = Path("evidence", area, group, name)
                 output[rel] = blob(item, cached.get(rel))
                 if area == "development" and name != "status.json":
@@ -154,7 +159,7 @@ def local_records(root):
         for path in (root / "evidence" / area).glob("*/*.json"):
             rel = path.relative_to(root)
             if (allowed(area, path.parent.name, path.name) and path.resolve() == root.resolve() / rel
-                    and path.is_file() and path.stat().st_size <= MAX_BYTES):
+                    and path.is_file() and path.stat().st_size <= (INVENTORY_SIZE if path.parent.name == "inventory" else MAX_BYTES)):
                 records[rel] = path.read_bytes()
                 if area == "development" and rel.name != "status.json":
                     for obj in descriptor_refs(rel, json.loads(records[rel])):
@@ -166,6 +171,8 @@ def local_records(root):
 
 def validated(root, rel):
     path = root / rel
+    if rel.parts[1:3] == ("platform", "inventory"):
+        return read_inventory(path)
     raw = json.loads(path.read_bytes())
     check_content(raw)
     if len(rel.parts) == 5:
@@ -204,6 +211,10 @@ def preserves(previous, current):
 
 
 def assert_advance(rel, old, new):
+    if rel.parts[1:3] == ("platform", "inventory"):
+        if old != new:
+            raise ValueError("Published inventory observation changed")
+        return
     if rel.parts[1] == "development" and rel.name != "status.json":
         if (rel.name in {"verification.json", "operator-inputs.json"} and old["run_id"] == new["run_id"]
                 and old["sequence"] > new["sequence"]):

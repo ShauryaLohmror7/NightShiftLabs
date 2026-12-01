@@ -5,6 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter
 
+from .inventory import inventory_router
 from .feed import feed_status, snapshot_root
 
 
@@ -33,4 +34,5 @@ def smoke_router(root: Path = Path(__file__).resolve().parents[2]) -> APIRouter:
                 continue
         return records
 
+    router.include_router(inventory_router(root))
     return router

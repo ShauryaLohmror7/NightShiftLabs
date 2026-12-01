@@ -24,3 +24,13 @@
 .registerNav [data-stage=running],.registerNav [data-stage=executing] {border-color:var(--teal)}
 .summary {flex-wrap:wrap}.row:target {outline:1px solid var(--teal);outline-offset:.25rem}
 @media(max-width:780px){.registerNav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.inventory { border: 1px solid var(--rule); border-left: 4px solid var(--teal); padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+.inventory h2 { margin: .25rem 0; font-size: 1.4rem; }
+.inventory p { margin: .5rem 0; }
+.inventory summary { cursor: pointer; color: var(--teal); }
+.inventory ul { padding-left: 1.25rem; display: grid; gap: .55rem; }
+.inventory li { overflow-wrap: anywhere; }
+.failed { color: #984020; }
+.previous { border-top: 1px solid var(--rule); margin-top: .8rem; padding-top: .55rem; }
+.previous h3 { margin: 0; font-size: .95rem; }
+.previous ul { margin: .35rem 0; }

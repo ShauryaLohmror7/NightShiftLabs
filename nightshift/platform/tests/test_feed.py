@@ -83,3 +83,23 @@ def test_content_addressed_source_metadata_rejects_a_modified_object(tmp_path):
     with pytest.raises(ValueError, match="digest"):
         feed.publish(tmp_path, "a" * 40, {path: b'{"a":1}'})
     assert snapshot_root(tmp_path) == tmp_path
+
+
+def test_timestamped_inventory_is_synced_as_an_immutable_separate_observation(tmp_path):
+    directory = ROOT / "evidence/platform/inventory"
+    file = next(directory.glob("2026-12-01T12-40-26*.json"))
+    rel = file.relative_to(ROOT)
+    assert feed.allowed("platform", "inventory", file.name)
+    assert not feed.allowed("platform", "inventory", "latest.json")
+    data = file.read_bytes()
+    item = {"type": "blob", "mode": "100644", "path": file.name, "size": len(data), "sha": feed.blob_id(data)}
+    tree = "a" * 40
+    with patch.object(feed, "github", side_effect=[[{"name": "inventory", "type": "dir", "sha": tree}], {"tree": [item]}, []]):
+        records = feed.remote_records("b" * 40, {rel: data})
+    assert records == {rel: data}
+    feed.publish(tmp_path, "b" * 40, records)
+    changed = json.loads(data)
+    changed["devices"] = []
+    with pytest.raises(ValueError, match="inventory observation changed"):
+        feed.publish(tmp_path, "c" * 40, {rel: encoded(changed)})
+    assert feed.local_records(snapshot_root(tmp_path)) == records
