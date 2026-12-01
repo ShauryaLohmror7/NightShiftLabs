@@ -1,44 +1,53 @@
 {
   "agent": "A08",
+  "assignment": "Real elapsed-time Level 6 soak",
   "branch": "nightshift/A08",
-  "base": "95e0855",
-  "state": "handoff",
-  "assignment": "Official Level 6 kinetic read",
+  "base": "57a4d81",
+  "state": "completed",
+  "source": "local_mock",
+  "started_at": "2026-12-01T12:14:32.078557+00:00",
+  "finished_at": "2026-12-01T12:40:26.492364+00:00",
+  "handoff_at": "2026-12-01T12:40:38+00:00",
+  "elapsed_s": 1554.497,
+  "reads_observed": 5,
+  "max_utc_error_ms": 2.5829999999999997,
+  "native_mix_prewarm_overlap_s": 61.961717,
+  "final_plates": {
+    "P1": "OUT_1",
+    "CW": "OUT_2"
+  },
   "changes": [
-    "w07-kinetic-read/",
-    ".brain/status/A08.json",
-    ".brain/handoffs/A08-level6-kinetic-read.md"
+    "w07-kinetic-read/tests/soak_kinetic_read.py",
+    ".brain/handoffs/A08-level6-realtime-soak.json",
+    ".brain/handoffs/A08-level6-realtime-soak.md",
+    ".brain/status/A08.json"
   ],
   "checks": [
     {
-      "command": "PYTHONPATH=/tmp/a08-654aeeb/shared/src w07-kinetic-read/.venv/bin/python -m pytest -q --color=no w07-kinetic-read/tests",
-      "outcome": "11 passed"
+      "command": "env -i HOME=/tmp/a08-soak-home PATH=/usr/bin:/bin LANG=en_US.UTF-8 NIGHTSHIFT_L6_SOAK=1 NIGHTSHIFT_SOAK_REPORT=\"$PWD/.brain/handoffs/A08-level6-realtime-soak.json\" PREFECT_SERVER_ANALYTICS_ENABLED=false w07-kinetic-read/.venv/bin/python -m pytest -q --color=no --tb=short w07-kinetic-read/tests/soak_kinetic_read.py > /tmp/a08-soak-pytest.log 2>&1",
+      "outcome": "1 passed in 1560.89s (0:26:00)"
     },
     {
-      "command": "PYTHONPATH=/tmp/a08-654aeeb/shared/src w07-kinetic-read/.venv/bin/python -m pytest -q --color=no w07-kinetic-read/tests tests/a07 tests/a08 tests/a14 tests/foundation/test_event_rules.py",
-      "outcome": "222 passed"
+      "command": "env -i HOME=/tmp/a08-soak-home PATH=/usr/bin:/bin LANG=en_US.UTF-8 PREFECT_SERVER_ANALYTICS_ENABLED=false w07-kinetic-read/.venv/bin/python -m pytest -q --color=no --tb=short w07-kinetic-read/tests/soak_kinetic_read.py w07-kinetic-read/tests/test_kinetic_read.py tests/a08",
+      "outcome": "86 passed, 1 intentional skip (elapsed-time opt-in)"
     },
     {
-      "command": "UV_CACHE_DIR=/tmp/a08-kinetic-uv uv lock --offline --check --project w07-kinetic-read",
-      "outcome": "passed; offline frozen sync also passed"
+      "command": "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff check w07-kinetic-read/tests/soak_kinetic_read.py && /Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff format --check w07-kinetic-read/tests/soak_kinetic_read.py",
+      "outcome": "passed"
     },
     {
-      "command": "ruff check w07-kinetic-read/src w07-kinetic-read/tests",
-      "outcome": "passed; formatting check also passed"
-    },
-    {
-      "command": "w07-kinetic-read/.venv/bin/python scripts/check.py",
-      "outcome": "Level 6 and protected files passed; exit 1 for missing worker .env and SUBMISSION.md"
+      "command": "git diff --check && git diff --exit-code HEAD -- scripts/deploy.py shared/src/shared/devices.py AGENTS.md",
+      "outcome": "passed"
     }
   ],
   "dependencies": [
-    "A01 shared.utils.evidence and integrated adapters at 654aeeb",
-    "A07 device steps and STX sync, A08 guarded robot transport, A14 kinetic_rates"
+    "A06 in-process Prefect test API",
+    "A07 device steps and STX sync",
+    "A08 guarded robot transport",
+    "A14 kinetic_rates",
+    "A01 shared event emitter and integrated w07 lock"
   ],
-  "blockers": [
-    "Worker Git metadata is outside writable roots. A01 commits and registers the package.",
-    "Platform timeline, timing and final state require A15 execution."
-  ],
-  "next": "A01 reviews the scoped workflow and integrates with the evidence helper. A15 owns exclusive platform verification.",
-  "previous_handoff": ".brain/handoffs/A08-workcell-transfers-v1.md"
+  "blockers": [],
+  "next": "A01 can collect the scoped files. Platform validation belongs to the authorized controller.",
+  "handoff": ".brain/handoffs/A08-level6-realtime-soak.md"
 }

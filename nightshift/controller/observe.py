@@ -10,7 +10,9 @@ from scripts import run
 from . import _structured as structured
 
 
-def observe(api, platform_id: str, run_id: str, slug: str, receipt: str = "strict", *, device_set: str | None = None) -> dict:
+def observe(
+    api, platform_id: str, run_id: str, slug: str, receipt: str = "strict", *, device_set: str | None = None
+) -> dict:
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", platform_id):
         raise ValueError("Invalid platform run ID")
     item = api.get(f"/runs/{platform_id}")
@@ -34,12 +36,19 @@ def observe(api, platform_id: str, run_id: str, slug: str, receipt: str = "stric
     form = None
     evidence = []
     prompts = []
-    for line in run.logs_after(api, platform_id, set()):
+    lines = run.logs_after(api, platform_id, set())
+    records = {
+        line["id"]: structured.log_record(line.get("message"), line.get("loggedAt"), slug)
+        for line in lines
+        if structured.safe_id(line.get("id"))
+    }
+    roles = structured.service_roles(records.values(), slug)
+    for line in lines:
         message = line.get("message")
         if not isinstance(message, str) or not structured.safe_id(line.get("id")):
             continue
-        if message.startswith(structured.PREFIX):
-            obs = structured.observation(structured.parse(message), device_set or os.environ.get("DEVICE_SET"))
+        if records[line["id"]] is not None:
+            obs = structured.observation(records[line["id"]], device_set or os.environ.get("DEVICE_SET"), slug, roles)
             if obs:
                 evidence.append(
                     {"id": line["id"], "at": structured.timestamp(line.get("loggedAt")), "observation": obs}
