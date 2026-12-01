@@ -3,10 +3,11 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { request } from "../../src/client/transport"
 import { CaptureLinks, DevelopmentRecord, RunEvidence, type Development, type RecordedRun } from "./evidence"
+import { DevelopmentArtifacts, type ArtifactIndex } from "./artifacts"
 import styles from "./levels.module.css"
 
 type Level = { level: number; title: string; protocol: string; purpose: string; workflows: string[];
-  captures: RecordedRun[]; unreadable_captures: number; development: Development | null; unreadable_development: boolean }
+  artifacts?: ArtifactIndex | null; unreadable_artifacts?: boolean; captures: RecordedRun[]; unreadable_captures: number; development: Development | null; unreadable_development: boolean }
 function catalog(input: unknown): Level[] {
   if (!input || typeof input !== "object" || !("levels" in input) || !Array.isArray(input.levels) ||
       input.levels.length !== 8 || input.levels.some((v, i) =>
@@ -48,6 +49,7 @@ export default function Levels() {
       <div className={styles.level}>Level {row.level}</div>
       <div><h2>{row.title}</h2><p>{row.purpose}</p><small>{row.workflows.length ? row.workflows.join(", ") : "No local workflow package"}</small>
         <DevelopmentRecord record={row.development} unreadable={row.unreadable_development}/>
+        <DevelopmentArtifacts index={row.artifacts} unreadable={row.unreadable_artifacts}/>
         <p className={styles.pending}>Organizer gate and submission review pending</p>
       </div>
       <div className={styles.evidence}>{row.unreadable_captures > 0 && <p role="alert">{row.unreadable_captures} recording(s) could not be verified.</p>}
