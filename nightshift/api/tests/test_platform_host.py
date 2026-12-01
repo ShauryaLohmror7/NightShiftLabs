@@ -1,7 +1,7 @@
 """Exercise the actual A02 package boundary and A15 queue with an inert in-process transport."""
 import json
-import runpy
 from pathlib import Path
+from runpy import run_path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from uuid import uuid4
@@ -15,8 +15,8 @@ from nightshift.controller.queue import Controller
 from nightshift.events import stream_events
 from nightshift.storage import SQLiteStore
 
-# The organizer workflow ships its own top-level tests package in a full run.
-case = runpy.run_path(str(Path(__file__).resolve().parents[3] / "tests/a02/test_platform_offer.py"))["case"]
+# The starter workflow has its own top-level tests package in the combined suite.
+case = run_path(str(Path(__file__).resolve().parents[3] / "tests/a02/test_platform_offer.py"))["case"]
 
 
 @pytest.fixture

@@ -1,12 +1,12 @@
 from shared.steps import hettich
 from shared.steps.robot.routing import require
 from shared.utils.evidence import emit_event
-from unitelabs.sdk import phase
+from prefect import flow
 
 from .cell import PORT, SLOTS, Cell
 
 
-@phase(name="02: Settle a balanced pair")
+@flow(retries=0, name="02: Settle a balanced pair")
 async def phase_settle(cell: Cell, pair: tuple[str, str]) -> Cell:
     for position, plate in enumerate(pair, 1):
         require(cell.locations, plate, "IN_1" if plate == "CW" else SLOTS[plate])

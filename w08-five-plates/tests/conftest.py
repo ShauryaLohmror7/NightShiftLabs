@@ -12,7 +12,7 @@ from shared.steps import hettich, reader, robot, stx, vspin
 from shared.utils.evidence import PREFIX
 from unitelabs.sdk.automate.audit import Audit
 from unitelabs.sdk.core.error import OutcomeUnknownError
-from w08_five_plates import clock, phase_01_setup, workflow
+from w08_five_plates import clock, phase_01_setup, protocol, workflow
 
 
 class VirtualClock:
@@ -295,7 +295,7 @@ def run_fixture(monkeypatch, tmp_path, caplog):
         return execute
 
     for name in ("phase_setup", "phase_settle", "phase_first_reads", "phase_quick", "phase_second_reads"):
-        monkeypatch.setattr(workflow, name, checkpointed(getattr(workflow, name)))
+        monkeypatch.setattr(protocol, name, checkpointed(getattr(protocol, name)))
     for module in (robot, reader, hettich, stx, vspin):
         for name in module.__all__:
             monkeypatch.setattr(module, name, getattr(module, name).fn)

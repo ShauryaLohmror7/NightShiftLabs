@@ -3,13 +3,13 @@ from datetime import timedelta
 from shared.steps import vspin
 from shared.steps.robot.routing import require
 from shared.utils.evidence import emit_event
-from unitelabs.sdk import phase
+from prefect import flow
 
 from . import clock
 from .cell import PORT, SLOTS, STAGE, Cell
 
 
-@phase(name="04: Incubate and quick-spin a balanced pair")
+@flow(retries=0, name="04: Incubate and quick-spin a balanced pair")
 async def phase_quick(cell: Cell, pair: tuple[str, str]) -> Cell:
     first = min(clock.utc(cell.plates[p]["read_1"]["at"]) for p in pair if p != "CW")
     # Keep samples incubated, allowing three minutes for two transfers, two loads and the quick spin
