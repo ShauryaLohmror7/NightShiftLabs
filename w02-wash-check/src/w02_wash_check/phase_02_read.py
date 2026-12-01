@@ -20,8 +20,9 @@ async def phase_read(reader: str) -> tuple[str, dict[str, float]]:
         "well A1 at the back left. Enter its barcode after your hands are clear."
     )
     loaded = await ask_operator(prompt, LoadedPlate, description=prompt)
+    get_logger().info("OPERATOR_BARCODE " + json.dumps({"barcode": loaded.barcode}))
     await retract_carrier(reader)
     wells = [f"{row}{column}" for row in "ABCDEFGH" for column in range(1, 13)]
     readings = await read_absorbance(reader, wells)
-    get_logger().info("WASH_READINGS " + json.dumps(readings, allow_nan=False))
+    get_logger().info("WASH_READINGS " + json.dumps({"readings": readings, "wavelength_nm": 492}, allow_nan=False))
     return loaded.barcode, readings
