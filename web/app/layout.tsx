@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import type { ReactNode } from "react"
+import { Suspense, type ReactNode } from "react"
+import { WorkspaceNav } from "./workspace-nav"
 import "./platform.css"
 
 export const metadata: Metadata = {
@@ -14,6 +15,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <header className="mast"><Link className="brand" href="/">Nightshift <span>Labs</span></Link>
       <nav aria-label="Workspace"><Link href="/studio">Protocol studio</Link><Link href="/lab">Workcell</Link><Link href="/demo">Evidence</Link></nav>
     </header>
+    <Suspense fallback={null}><WorkspaceNav/></Suspense>
     <main id="content">{children}</main>
   </body></html>
 }
