@@ -50,9 +50,20 @@ def test_official_export_matches_transcript_and_attempts(capture):
     summary = json.loads(run.stdout)
     assert summary == {
         "completed_run_id": "second", "observed_run_ids": ["first", "second"], "observed_attempts": 2,
+        "attempts": [{"platform_run_id": rid, "status": state, "start_time_utc": None, "end_time_utc": END,
+                      "duration_s": None} for rid, state in (("first", "FAILED"), ("second", "COMPLETED"))],
         "requests": 1, "input_plus_output_tokens": 15, "first_request_utc": FIRST, "end_time_utc": END, "elapsed_s": 60,
     }
     assert reconcile(level, receipts, 3)["elapsed_s"] is None
+
+
+def test_observed_run_duration_is_independent_of_conversation_timer(capture):
+    level, receipts = capture
+    path = receipts / "statuses/first.json"
+    path.write_text(json.dumps(json.loads(path.read_text()) | {"startTime": RESPONSE}))
+    report = reconcile(level, receipts, 3)
+    assert report["attempts"][0]["duration_s"] == 57
+    assert report["attempts"][1]["duration_s"] is None and report["elapsed_s"] is None
 
 
 @pytest.mark.parametrize(("filename", "key", "value"), [

@@ -49,6 +49,10 @@ def test_fixture_practice_request():
     lambda p, s, v: s.update(output_keys=["barcode"]),
     lambda p, s, v: p["actions"][-1].update(depends_on=["input"]),
     lambda p, s, v: p["actions"][-1].update(operation="read_absorbance"),
+    lambda p, s, v: p["actions"][-1].update(resources=["centrifuge"]),
+    lambda p, s, v: p["actions"][0].update(expected_effects={"plate_move": {"from": "bench", "to": "reader"}}),
+    lambda p, s, v: p["actions"].append({"action_id": "result", "kind": "compute", "operation": "result.project",
+                                         "parameters": {"fields": {"asset_tag": "constant"}}, "requirement_ids": ["r"]}),
     lambda p, s, v: p["actions"][0]["form"]["fields_schema"].update(required=[]),
     lambda p, s, v: v.update(plan_version="stale"),
 ])

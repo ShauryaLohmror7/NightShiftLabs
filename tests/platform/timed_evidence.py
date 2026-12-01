@@ -45,6 +45,8 @@ def read_usage(directory, level):
     transcripts = [p for p in directory.glob("transcript.*") if p.is_file() and p.stat().st_size]
     if len(transcripts) != 1:
         raise ValueError("expected one nonempty reviewed transcript")
+    if transcripts[0].suffix.lower() not in {".json", ".jsonl", ".md"}:
+        raise ValueError("expected a JSON, JSONL or Markdown transcript")
     return usage, total, transcripts[0]
 
 
@@ -105,6 +107,7 @@ def reconcile(directory, receipts, level, *, codex=False, first_request=None):
 
     start = utc(first_request) if first_request is not None else None
     previous_end = start
+    attempts = []
     for run_id in ids:
         status = json.loads((receipts / "statuses" / f"{run_id}.json").read_text())
         if status["id"] != run_id or status["status"] not in TERMINAL:
@@ -117,6 +120,10 @@ def reconcile(directory, receipts, level, *, codex=False, first_request=None):
                 if previous_end is not None and observed < previous_end:
                     raise ValueError("run timestamps disagree with serialized session order")
                 previous_end = observed
+        began, ended = status.get("startTime"), status.get("endTime")
+        attempts.append({"platform_run_id": run_id, "status": status["status"],
+                         "start_time_utc": began, "end_time_utc": ended,
+                         "duration_s": (utc(ended) - utc(began)).total_seconds() if began and ended else None})
     end = utc(status["endTime"])
     # Both organizer loggers may stamp a response, later than request dispatch.
     # Only independently observed request-start evidence supports elapsed time.
@@ -126,7 +133,7 @@ def reconcile(directory, receipts, level, *, codex=False, first_request=None):
             raise ValueError("first request start exceeds the response or completion")
         elapsed = (end - start).total_seconds()
     return {
-        "completed_run_id": ids[-1], "observed_run_ids": ids, "observed_attempts": len(ids),
+        "completed_run_id": ids[-1], "observed_run_ids": ids, "observed_attempts": len(ids), "attempts": attempts,
         "requests": len(usage["requests"]), "input_plus_output_tokens": total,
         "end_time_utc": status["endTime"], "first_request_utc": first_request, "elapsed_s": elapsed,
     }
