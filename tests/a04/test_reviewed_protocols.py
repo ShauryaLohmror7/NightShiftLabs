@@ -219,11 +219,11 @@ def test_local_api_persists_official_versions(tmp_path, monkeypatch):
     pytest.importorskip("nightshift.storage", reason="B04 SQLite storage is installed in the combined checkout")
     from fastapi.testclient import TestClient
     from nightshift.api import create_app
-    from nightshift.integration import local_mock_services
 
     monkeypatch.setattr(_reviewed, "ROOT", CHECKOUT)
+    monkeypatch.setenv("DEVICE_SET", "sim-2")
     with TestClient(
-        create_app(db_path=tmp_path / "review.sqlite3", services=local_mock_services(device_set="sim-2")),
+        create_app(db_path=tmp_path / "review.sqlite3"),
         base_url="http://127.0.0.1:8100",
     ) as client:
         for doc, slug in zip(DOCS, PACKAGES, strict=True):
@@ -267,3 +267,68 @@ def test_changed_actions_under_an_existing_dynamic_id_block_review():
     assert reviewed_plan_verdict(spec, mutated).issues[0].rule_id == "planning.lineage"
     with pytest.raises(PlanningError, match="immutable plan"):
         plan_checkpoint(spec, mutated)
+
+
+def test_level_seven_delegate_checkpoints_cite_the_actual_package():
+    spec = spec_for(DOCS[6])
+    manifest = reviewed_manifest(spec, root=CHECKOUT)
+    wrapper = "w08-five-plates/src/w08_five_plates/workflow.py"
+    protocol = wrapper.replace("workflow.py", "protocol.py")
+    assert manifest["entrypoint_ref"].startswith(wrapper + ":")
+    delegate = manifest["protocol_delegate"]
+
+    def line(ref):
+        path, number = ref.rsplit(":", 1)
+        return (CHECKOUT / path).read_text().splitlines()[int(number) - 1].strip()
+
+    assert line(delegate["import_ref"]) == "from .protocol import run_five_plates"
+    assert line(delegate["call_ref"]) == "await run_five_plates.fn()"
+    assert line(delegate["definition_ref"]) == "async def run_five_plates() -> None:"
+    assert delegate["phase_decorator"] == "prefect.flow"
+    assert [c["symbol"] for c in manifest["checkpoints"]] == [
+        "phase_setup",
+        "phase_settle",
+        "phase_first_reads",
+        "phase_quick",
+        "phase_second_reads",
+    ]
+    assert all(c["call_ref"].startswith(protocol + ":") for c in manifest["checkpoints"])
+    assert manifest["entrypoint_result_logs"][0]["ref"].startswith(protocol + ":")
+
+
+@pytest.mark.parametrize(
+    ("filename", "before", "after"),
+    [
+        ("workflow.py", "from .protocol", "from other.protocol"),
+        ("workflow.py", "from .protocol", "from ..protocol"),
+        ("workflow.py", "from .protocol", "from .replacement"),
+        ("workflow.py", "run_five_plates.fn()", "run_five_plates()"),
+        ("workflow.py", "await run_five_plates", "extra_call()\n    await run_five_plates"),
+        ("protocol.py", "from .phase_03_first_reads", "from other.phase_03_first_reads"),
+        ("protocol.py", "from unitelabs.sdk import get_logger, workflow", "from other import get_logger, workflow"),
+        ("phase_01_setup.py", "from prefect import flow", "from other import flow"),
+        ("phase_01_setup.py", "@flow(retries=0", "@flow(retries=1"),
+    ],
+)
+def test_reviewed_wrapper_rejects_replacements(monkeypatch, tmp_path, filename, before, after):
+    slug = PACKAGES[6]
+    package = tmp_path / slug
+    shutil.copytree(CHECKOUT / slug, package, ignore=shutil.ignore_patterns(".venv", "tests", "__pycache__", ".*"))
+    monkeypatch.setattr(_reviewed, "ROOT", tmp_path)
+    spec = spec_for(DOCS[6])
+    original = build_plan(spec, CAPS)
+    path = package / "src/w08_five_plates" / filename
+    source = path.read_text()
+    assert before in source
+    path.write_text(source.replace(before, after))
+
+    with pytest.raises(PlanningError, match="changed workflow") as changed:
+        build_plan(spec, CAPS)
+    assert reviewed_plan_verdict(spec, original).status == "blocked"
+    # Isolate the extractor guard from the preceding content pin check on this temporary copy.
+    key = hashlib.sha256(spec.protocol_text.encode()).hexdigest()
+    protocol, _, _ = _reviewed.REVIEWED[key]
+    monkeypatch.setitem(_reviewed.REVIEWED, key, (protocol, slug, changed.value.envelope.issues[0].actual))
+    with pytest.raises(PlanningError, match="unsupported source path") as unsupported:
+        build_plan(spec, CAPS)
+    assert unsupported.value.envelope.code == "planning.reviewed_package"
