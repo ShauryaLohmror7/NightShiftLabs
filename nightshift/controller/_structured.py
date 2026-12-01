@@ -195,7 +195,10 @@ def _observation(record, device_set, slug, bindings):
         if record.get(key) is not None:
             out[key] = ident(record[key])
     plate = out.get("plate_id")
-    if kind in OPERATING:
+    if kind == wf.SPIN_KIND:
+        wf.check(role == "hettich" and out.get("action_id") == "spin-down" and plate is None)
+        payload = wf.hettich_receipt(p, record["timestamp"], utc)
+    elif kind in OPERATING:
         payload = {"operation": wf.member(p["operation"], OPERATIONS[role])}
         if kind != "instrument.operation.started":
             duration = wf.number(p["duration_s"])

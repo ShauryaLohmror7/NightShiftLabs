@@ -3,11 +3,13 @@
 import argparse
 import fcntl
 import json
+import math
 import os
 import re
 import sqlite3
 import sys
 import tempfile
+import time
 from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
@@ -31,6 +33,10 @@ PROMPT = "OPERATOR ACTION REQUIRED: "
 
 class ExportError(ValueError):
     """Public diagnostic without the contents of rejected data."""
+
+
+class PendingObservation(ExportError):
+    """An existing nonterminal job is awaiting authenticated platform identity."""
 
 
 def _refuse(public_reason: str) -> Never:
@@ -85,8 +91,10 @@ def read_run(database, run_id):
         ):
             _refuse("Expected an assigned platform controller")
         job = db.execute(
-            "SELECT id, version, experiment, slug, remote FROM controller_jobs WHERE id=?", (run_id,)
+            "SELECT id, version, experiment, slug, remote, status FROM controller_jobs WHERE id=?", (run_id,)
         ).fetchone()
+        if job and not job["remote"] and job["status"] in ("queued", "running", "blocked", "awaiting_operator"):
+            raise PendingObservation("Waiting for this job's authenticated start receipt")
         if not job or not job["remote"] or not REMOTE_ID.fullmatch(job["remote"]) or SECRET.search(job["remote"]):
             _refuse("Missing or invalid platform run identity")
         events = []
@@ -102,7 +110,7 @@ def read_run(database, run_id):
     # attach requires observe() to have checked workflow ownership. For normal starts, require
     # a subsequent status emitted only after observe() checked the remote ID and unique local run name.
     if receipts[0].kind == "started" and not any(e.kind in OBSERVED for e in observed):
-        _refuse("Start receipt is awaiting remote identity observation")
+        raise PendingObservation("Start receipt is awaiting remote identity observation")
     return job, team, device_set, receipts[0], observed
 
 
@@ -375,6 +383,44 @@ def export_run(
     update_register: bool = False,
     verification: ExperimentResult | None = None,
 ) -> Path:
+    path, _ = _export_snapshot(database, run_id, root, update_register, verification)
+    return path
+
+
+def _includes(current, prior):
+    """Existing observations may acquire fields, but keep their values and ordered positions."""
+    if type(current) is not type(prior):
+        return False
+    if isinstance(prior, dict):
+        return all(k in current and _includes(current[k], v) for k, v in prior.items())
+    if isinstance(prior, list):
+        return len(current) == len(prior) and all(_includes(a, b) for a, b in zip(current, prior))
+    return current == prior
+
+
+def _check_history(previous, latest):
+    required = ("platform_run_id", "level", "team_name", "device_set", "workflow_slug", "source")
+    if any(previous.get(key) != latest[key] for key in required):
+        _refuse("Existing file belongs to a different run scope")
+    for key in ("controller_run_id", "run_id", "experiment_id", "plan_version"):
+        if key in previous and previous[key] != latest[key]:
+            _refuse("Existing file belongs to a different run scope")
+    for key in ("timeline", "events"):
+        old = previous.get(key, [])
+        new = latest[key]
+        if len(old) > len(new) or any(not _includes(a, b) for a, b in zip(new, old)):
+            _refuse("A newer, richer or conflicting replay has already been published")
+
+    for key in ("start_time", "end_time", "terminal_state"):
+        if previous.get(key) is not None and latest[key] != previous[key]:
+            _refuse("Conflicting recorded run times or terminal state")
+    if previous.get("result_sequence") == latest["result_sequence"]:
+        for key in ("reported_result", "original_result_line"):
+            if previous.get(key) is not None and not _includes(latest[key], previous[key]):
+                _refuse("Existing capture contains a richer RESULT")
+
+
+def _export_snapshot(database, run_id, root, update_register, verification, *, expected_path=None):
     # All publishers acquire this advisory directory lock before taking the SQLite snapshot.
     # The controller never takes it. No lock file or database write is needed.
     fd = os.open(root, os.O_RDONLY)
@@ -383,27 +429,31 @@ def export_run(
         latest = build_export(database, run_id, root)
         directory = root / "evidence" / "platform" / f"level-{latest['level']}"
         path = directory / (latest["platform_run_id"] + ".json")
+        if expected_path is not None and path != expected_path:
+            _refuse("The followed job changed platform identity or level")
         if path.resolve() != path.absolute():
             _refuse("Evidence destination must be inside the repository")
         directory.mkdir(parents=True, exist_ok=True)
-        prior = previous = None
-        if path.exists():
-            prior = path.read_bytes()
-            previous = json.loads(prior)
-            if any(
-                previous[key] != latest[key]
-                for key in ("platform_run_id", "level", "team_name", "device_set", "workflow_slug", "source")
-            ):
-                _refuse("Existing file belongs to a different run scope")
-            if previous["timeline"][-1]["sequence"] > latest["timeline"][-1]["sequence"]:
-                _refuse("A newer controller snapshot has already been published")
+        previous = json.loads(path.read_bytes()) if path.exists() else None
         bind_verification(latest, verification)
-        data = (json.dumps(latest, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
-        if prior != data:
+        if previous is not None:
+            _check_history(previous, latest)
+            if (
+                previous.get("scientific_verdict") in ("passed", "failed")
+                and latest["scientific_verdict"] == "unverified"
+            ):
+                # Only a fresh independent report may replace a verified capture. Never import its verdict.
+                if previous.get("events") != latest["events"]:
+                    _refuse("Fresh verification required to change the verified capture")
+                return path, latest
+            if previous.keys() - latest.keys():
+                _refuse("Existing capture contains additional published fields")
+        if previous != latest:
+            data = (json.dumps(latest, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
             _publish(directory, path, data)
         if update_register:
             sync_register(root, database, latest)
-        return path
+        return path, latest
     finally:
         os.close(fd)
 
@@ -418,6 +468,47 @@ def _publish(directory, path, data):
             Path(tmp.name).replace(path)
         finally:
             Path(tmp.name).unlink(missing_ok=True)
+
+
+def _job_cursor(database, run_id):
+    # Fresh read-only connections see commits in WAL and replacement snapshot files.
+    inode = database.stat().st_ino
+    with closing(_reader(database)) as db:
+        row = db.execute(
+            "SELECT remote, status, (SELECT MAX(seq) FROM controller_events WHERE run=?) "
+            "FROM controller_jobs WHERE id=?",
+            (run_id, run_id),
+        ).fetchone()
+    if row is None:
+        _refuse("Unknown local controller run")
+    return (inode, *row)
+
+
+def follow_run(database, run_id, *, root=ROOT, interval=1.0, after=0, update_register=False):
+    """Publish one run and yield its sanitized events in dense replay order through terminal."""
+    if not math.isfinite(interval) or interval < 0.25 or type(after) is not int or after < 0:
+        raise ValueError("Invalid follow interval or cursor")
+    previous_cursor = None
+    path = None
+    while True:
+        try:
+            cursor = _job_cursor(database, run_id)
+            if cursor != previous_cursor:
+                path, capture = _export_snapshot(database, run_id, root, update_register, None, expected_path=path)
+                previous_cursor = cursor
+                for event in capture["events"][after:]:
+                    after = event["sequence"]
+                    yield event
+                if capture["terminal_state"]:
+                    if after > len(capture["events"]):
+                        _refuse("Replay cursor is ahead of the terminal capture")
+                    return
+        except PendingObservation:
+            previous_cursor = cursor
+        except sqlite3.OperationalError as exc:
+            if (getattr(exc, "sqlite_errorcode", 0) & 255) not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                raise
+        time.sleep(interval)
 
 
 def main(argv=None):
@@ -437,8 +528,34 @@ def main(argv=None):
     parser.add_argument(
         "--verification-report", type=Path, help="Trusted independently generated ExperimentResult JSON"
     )
+    parser.add_argument(
+        "--follow", action="store_true", help="Publish local changes and stream canonical JSON lines until terminal"
+    )
+    parser.add_argument(
+        "--interval", type=float, help="Local follow poll interval in seconds (default 1, minimum 0.25)"
+    )
+    parser.add_argument("--after", type=int, help="Resume after this public replay sequence (default 0)")
     args = parser.parse_args(argv)
+    if args.follow:
+        if args.list or args.verification_report:
+            parser.error("--follow requires one local run ID; bind verification separately")
+        interval = 1.0 if args.interval is None else args.interval
+        if not math.isfinite(interval) or interval < 0.25 or (args.after or 0) < 0:
+            parser.error("--interval must be finite and at least 0.25 seconds; --after must be nonnegative")
+    elif args.interval is not None or args.after is not None:
+        parser.error("--interval and --after require --follow")
     try:
+        if args.follow:
+            for event in follow_run(
+                args.db,
+                args.run_id,
+                root=ROOT,
+                interval=interval,
+                after=args.after or 0,
+                update_register=args.update_register,
+            ):
+                print(json.dumps(event, allow_nan=False), flush=True)
+            return 0
         if args.list:
             sys.stdout.write(json.dumps(list_jobs(args.db), indent=2) + "\n")
             return 0
