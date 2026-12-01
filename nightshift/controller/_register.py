@@ -42,7 +42,8 @@ def bind_verification(capture, report: ExperimentResult | None):
     if not ids or not ids.issubset(observations):
         raise ValueError("Independent verdict lacks matching run observations")
     capture["scientific_verdict"] = report.verification
-    capture["verification"] = {
+    capture["verification"] = report.verification
+    capture["verification_evidence"] = {
         "capture_sha256": basis,
         "report_sha256": digest(report.model_dump(mode="json")),
         "evidence_ids": sorted(ids),
@@ -88,7 +89,7 @@ def sync_register(root, database, capture):
             level, stage, reason=f"Controller observed {status}", expected_revision=old["revision"], **args
         )
     if verified:
-        args["evidence_refs"].append("sha256:" + capture["verification"]["report_sha256"])
+        args["evidence_refs"].append("sha256:" + capture["verification_evidence"]["report_sha256"])
         register.update(
             level,
             "verified",
