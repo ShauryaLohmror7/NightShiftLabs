@@ -4,6 +4,7 @@ import localFont from "next/font/local"
 import spec from "../../contracts/v1/fixtures/ExperimentSpec.json"
 import plan from "../../contracts/v1/fixtures/WorkflowPlan.json"
 import snapshot from "../../contracts/v1/fixtures/LabState.json"
+import { LandingRuns } from "./landing-runs"
 import { PlateOptics } from "./plate-optics"
 
 const lobster = localFont({ src: "../public/landing/lobster.ttf", display: "swap", weight: "400" })
@@ -37,6 +38,7 @@ export default function Home() {
           </figure>
         </div>
       </section>
+      <LandingRuns />
       <section id="field-notes" className="method" aria-labelledby="method-title">
         <div className="method-heading">
           <p className="overline">Method notes <span aria-hidden="true">/</span> Local mock</p>

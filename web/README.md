@@ -26,3 +26,15 @@ scripts/nightshift-verify.sh integration
 uv run --frozen --project w01-hello-world --extra test python -m pytest -q nightshift/api/tests nightshift/storage/tests nightshift/events/tests
 npm --prefix web test
 ```
+
+## Published controller evidence
+
+From the repository root, start the optional read-only feed in a third terminal to keep the benchmark, smoke receipts, and recorded platform runs current during development.
+
+```sh
+uv run --frozen --project w01-hello-world --extra test python scripts/nightshift-evidence-feed.py --interval 45
+```
+
+The feed uses the existing GitHub CLI login for this repository. It follows `origin/codex/a01-foundation`, validates team-pipette / sim-1 records and publishes an atomic snapshot under the ignored `instance/published-evidence/` directory. Per-level development status, reviewed plans, operator-input receipts, independent verification, source manifests and directly referenced JSON evidence objects travel with the platform recordings. The app keeps serving the last accepted snapshot through a network failure. Without a snapshot it serves the evidence present in the checkout.
+
+Check [feed status](http://127.0.0.1:8100/api/platform/feed) for the last poll, source commit, and record count. Use `--once` for one refresh. The backend and frontend start independently of the feed.

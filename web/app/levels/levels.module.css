@@ -12,3 +12,15 @@
 .row details {margin-top:.7rem;overflow-wrap:anywhere}
 .row summary {cursor:pointer}.row h3 {margin:0 0 .4rem}
 .output {display:contents}
+
+.registerNav {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.35rem;margin:1.5rem 0 2.4rem}
+.registerNav a {padding:.6rem .45rem;border-top:4px solid #bdc9bb;background:#e8ebe2;color:var(--ink);text-decoration:none}
+.registerNav a:hover {background:#dce7df}
+.registerNav b,.registerNav span {display:block}
+.registerNav b {font:600 .94rem var(--font-mono)}
+.registerNav span {margin-top:.25rem;font-size:.73rem}
+.registerNav [data-stage=completed],.registerNav [data-stage=verified] {border-color:#137977;background:#d7e9e1}
+.registerNav [data-stage=failed],.registerNav [data-stage=awaiting_operator] {border-color:var(--accent);background:#f4e3d4}
+.registerNav [data-stage=running],.registerNav [data-stage=executing] {border-color:var(--teal)}
+.summary {flex-wrap:wrap}.row:target {outline:1px solid var(--teal);outline-offset:.25rem}
+@media(max-width:780px){.registerNav{grid-template-columns:repeat(4,minmax(0,1fr))}}

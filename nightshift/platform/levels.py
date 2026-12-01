@@ -7,14 +7,16 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from fastapi import APIRouter
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from .wash_check import reconcile_wash
 from nightshift.contracts import ErrorEnvelope, ExecutionEvent
 from nightshift.events.mapping import RUN_STATUS
 from nightshift.storage._data import check_content
 
+from .artifacts import SHA256, catalog_artifacts, published_artifacts
 from .development import development_status
+from .feed import snapshot_root
 
 ROOT = Path(__file__).resolve().parents[2]
 RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,199}")
@@ -176,6 +178,7 @@ def level_router(root: Path = ROOT) -> APIRouter:
 
     @router.get("")
     def levels():
+        evidence = snapshot_root(root)
         workflows: dict[str, list[str]] = {}
         for path in sorted(root.glob("w[0-9][0-9]-*/pyproject.toml")):
             config = tomllib.loads(path.read_text())
@@ -192,7 +195,7 @@ def level_router(root: Path = ROOT) -> APIRouter:
             purpose = re.search(r"^## Purpose\s*\n(.*?)(?=\n## |\Z)", tail, re.S | re.M)
             captures = []
             unreadable = 0
-            directory = root / "evidence" / "platform" / f"level-{number}"
+            directory = evidence / "evidence" / "platform" / f"level-{number}"
             for path in sorted(directory.glob("*.json")):
                 try:
                     capture = load_capture(path, number)
@@ -206,13 +209,29 @@ def level_router(root: Path = ROOT) -> APIRouter:
                 capture["has_result"] = capture.pop("reported_result") is not None
                 captures.append(capture)
             captures.sort(key=lambda c: c["event_window"]["latest_at"] or "", reverse=True)
-            development, unreadable_development = development_status(root, number)
+            development, unreadable_development = development_status(evidence, number)
+            artifacts, unreadable_artifacts = catalog_artifacts(evidence, number)
             rows.append({"level": number, "title": title.partition(":")[2].strip(), "protocol": files[0].name,
                          "purpose": " ".join(purpose[1].split()) if purpose else "",
                          "workflows": workflows.get(f"Level {number}", []), "captures": captures,
                          "unreadable_captures": unreadable, "development": development,
-                         "unreadable_development": unreadable_development})
+                         "unreadable_development": unreadable_development, "artifacts": artifacts,
+                         "unreadable_artifacts": unreadable_artifacts})
         return {"levels": rows}
+
+    @router.get("/{level}/artifacts/{digest}")
+    def artifact(level: int, digest: str):
+        if not SHA256.fullmatch(digest) or not 1 <= level <= 7:
+            return _error(404, "not_found", "Unknown development artifact.")
+        try:
+            _, blobs = published_artifacts(snapshot_root(root), level)
+        except FileNotFoundError:
+            return _error(404, "not_found", "Development artifact unavailable.")
+        except (ValueError, KeyError, TypeError, OSError, AttributeError):
+            return _error(422, "invalid_artifact", "The development manifest failed validation.")
+        if digest not in blobs:
+            return _error(404, "not_found", "Unknown development artifact.")
+        return Response(blobs[digest], media_type="application/json")
 
     @router.get("/{level}/protocol")
     def protocol(level: int):
@@ -229,7 +248,7 @@ def level_router(root: Path = ROOT) -> APIRouter:
     def capture(level: int, run_id: str):
         if not 1 <= level <= 8 or not RUN_ID.fullmatch(run_id):
             return _error(404, "not_found", "Unknown platform recording.")
-        path = root / "evidence" / "platform" / f"level-{level}" / (run_id + ".json")
+        path = snapshot_root(root) / "evidence" / "platform" / f"level-{level}" / (run_id + ".json")
         try:
             return load_capture(path, level)
         except FileNotFoundError:

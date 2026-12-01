@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { api } from "../../src/client/api"
+import { RevisionReasonEvidence, readRevisionReason, type RevisionReason } from "../revision-reason"
 import { ApiError } from "../../src/client/transport"
 import exampleFault from "../../../contracts/v1/fixtures/FaultScenario.json"
 import type { FaultScenario, WorkflowPlan } from "../../src/client/contracts.generated"
@@ -53,6 +54,7 @@ function Experiment({ experiment, version }: { experiment: string; version: stri
   const [reload, setReload] = useState(0)
   const [reports, setReports] = useState(new Map<string, StressReport>())
   const [reason, setReason] = useState("")
+  const [suggestion, setSuggestion] = useState<RevisionReason | null>(null)
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
   const [busy, setBusy] = useState(false)
@@ -72,14 +74,20 @@ function Experiment({ experiment, version }: { experiment: string; version: stri
     return () => { current = false }
   }, [experiment, reload])
 
-  async function perform(action: () => Promise<void>) {
+  async function perform(action: () => Promise<void>, revision?: {parent: string; submitted: string}) {
     if (inFlight.current) return
     inFlight.current = true
     setBusy(true)
+    setSuggestion(null)
     setError("")
     setNotice("")
     try { await action() }
-    catch (cause) { if (mounted.current) setError(message(cause)) }
+    catch (cause) {
+      if (mounted.current) {
+        setError(message(cause))
+        if (revision) setSuggestion(readRevisionReason(cause, revision.parent, revision.submitted))
+      }
+    }
     finally {
       inFlight.current = false
       if (mounted.current) setBusy(false)
@@ -118,7 +126,7 @@ function Experiment({ experiment, version }: { experiment: string; version: stri
       setReason("")
       selectVersion(child.plan_version)
       setNotice("Created " + child.plan_version + ". Run its local stress test to compare outcomes.")
-    })
+    }, {parent, submitted: reason.trim()})
   }
 
   if (loadError) return <><p role="alert">{loadError}</p><button onClick={refresh}>Reload versions</button></>
@@ -132,7 +140,7 @@ function Experiment({ experiment, version }: { experiment: string; version: stri
     <div className={styles.controls}>
       <label>Plan version <select value={selected?.plan_version ?? ""} disabled={busy} onChange={event => {
         selectVersion(event.target.value)
-        setReason(""); setNotice(""); setError("")
+        setReason(""); setNotice(""); setError(""); setSuggestion(null)
       }}>
         {!selected && <option value="" disabled>Choose an available version</option>}
         {plans.map(plan => <option key={plan.plan_version}>{plan.plan_version}</option>)}
@@ -161,10 +169,12 @@ function Experiment({ experiment, version }: { experiment: string; version: stri
       <Matrix experiment={experiment} baseline={baseline} revised={parent ? selected.plan_version : undefined} reports={reports} />
       {selected.plan_version === plans.at(-1)?.plan_version && <form className={styles.revise} onSubmit={event => revise(event, selected.plan_version)}>
         <h2>Revise this plan</h2>
+        {!!selected.evidence_ids?.length && <p>Evidence cited by this version · <code>{selected.evidence_ids.join(", ")}</code></p>}
         <label htmlFor="chaos-reason">Reason for revision</label>
         <textarea id="chaos-reason" rows={2} required value={reason} disabled={busy}
           onChange={event => setReason(event.target.value)} />
         <button disabled={busy || !reason.trim()}>Create revision from {selected.plan_version}</button>
+        {suggestion?.parent === selected.plan_version && <RevisionReasonEvidence result={suggestion} value={reason} change={setReason} disabled={busy}/>}
       </form>}
     </>}
   </>
