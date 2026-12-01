@@ -1,0 +1,115 @@
+{
+  "origin": "reviewed_installed_package",
+  "scope": "workflow source and lock",
+  "protocol_ref": "challenges/level-1-wash-check.md",
+  "protocol_sha256": "3f226b029f72915fba1712949adbc100f5497a965aca1ad808562b29ff4f1c44",
+  "package": "w02-wash-check",
+  "package_sha256": "c4b73dda130560db02c7e2dd596b6b01487c95e5392fa50728ab7a9d691e7e32",
+  "display_name": "Level 1",
+  "workflow_name": "Wash Check",
+  "entrypoint": "wash_check_flow",
+  "entrypoint_ref": "w02-wash-check/src/w02_wash_check/workflow.py:12",
+  "entrypoint_result_logs": [
+    {
+      "ref": "w02-wash-check/src/w02_wash_check/workflow.py:19",
+      "expression": "'RESULT ' + json.dumps(result, allow_nan=False)",
+      "enclosing_control": []
+    }
+  ],
+  "checkpoints": [
+    {
+      "name": "01: Mix washed plate",
+      "symbol": "phase_mix",
+      "definition_ref": "w02-wash-check/src/w02_wash_check/phase_01_mix.py:7",
+      "source_sha256": "955de05e49208b8a79c5bcd469533434293e50a22289959f2c537ffdd69c4aa1",
+      "call_ref": "w02-wash-check/src/w02_wash_check/workflow.py:16",
+      "call": "phase_mix(f'BioShake 3000-T elm - {suffix}')",
+      "enclosing_control": [],
+      "awaited_calls": [
+        {
+          "call": "operator_confirm(f'Move the washed plate from the bench onto {shaker}. Confirm when it is seated.')",
+          "ref": "w02-wash-check/src/w02_wash_check/phase_01_mix.py:8",
+          "enclosing_control": []
+        },
+        {
+          "call": "secure_clamp(shaker)",
+          "ref": "w02-wash-check/src/w02_wash_check/phase_01_mix.py:9",
+          "enclosing_control": []
+        },
+        {
+          "call": "shake_plate(shaker, speed_rpm=500, duration_s=60, acceleration_s=5)",
+          "ref": "w02-wash-check/src/w02_wash_check/phase_01_mix.py:11",
+          "enclosing_control": [
+            "try"
+          ]
+        },
+        {
+          "call": "release_clamp(shaker)",
+          "ref": "w02-wash-check/src/w02_wash_check/phase_01_mix.py:14",
+          "enclosing_control": [
+            "finally"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02: Load and read plate",
+      "symbol": "phase_read",
+      "definition_ref": "w02-wash-check/src/w02_wash_check/phase_02_read.py:16",
+      "source_sha256": "69d4144c38ea5357ff0c5d7381deee785bca6bcd71e9f8c3c76b1b036139d404",
+      "call_ref": "w02-wash-check/src/w02_wash_check/workflow.py:17",
+      "call": "phase_read(reader)",
+      "enclosing_control": [],
+      "awaited_calls": [
+        {
+          "call": "extend_carrier(reader)",
+          "ref": "w02-wash-check/src/w02_wash_check/phase_02_read.py:17",
+          "enclosing_control": []
+        },
+        {
+          "call": "ask_operator(prompt, LoadedPlate, description=prompt)",
+          "ref": "w02-wash-check/src/w02_wash_check/phase_02_read.py:22",
+          "enclosing_control": []
+        },
+        {
+          "call": "retract_carrier(reader)",
+          "ref": "w02-wash-check/src/w02_wash_check/phase_02_read.py:24",
+          "enclosing_control": []
+        },
+        {
+          "call": "read_absorbance(reader, wells)",
+          "ref": "w02-wash-check/src/w02_wash_check/phase_02_read.py:26",
+          "enclosing_control": []
+        }
+      ]
+    },
+    {
+      "name": "03: Return plate and evaluate wash",
+      "symbol": "phase_return",
+      "definition_ref": "w02-wash-check/src/w02_wash_check/phase_03_return.py:8",
+      "source_sha256": "b62775fed59dc759a8e7dac43b1b2ab5e0d21071a0274fc2e3f81eb677313161",
+      "call_ref": "w02-wash-check/src/w02_wash_check/workflow.py:18",
+      "call": "phase_return(reader, barcode, readings)",
+      "enclosing_control": [],
+      "awaited_calls": [
+        {
+          "call": "extend_carrier(reader)",
+          "ref": "w02-wash-check/src/w02_wash_check/phase_03_return.py:9",
+          "enclosing_control": []
+        },
+        {
+          "call": "operator_confirm(f'Remove washed plate {barcode} from the extended carrier of {reader} and keep it. Confirm when the carrier is empty and your hands are clear.')",
+          "ref": "w02-wash-check/src/w02_wash_check/phase_03_return.py:10",
+          "enclosing_control": []
+        },
+        {
+          "call": "retract_carrier(reader)",
+          "ref": "w02-wash-check/src/w02_wash_check/phase_03_return.py:14",
+          "enclosing_control": []
+        }
+      ]
+    }
+  ],
+  "manifest_sha256": "c42900a87782a27538a261009dcd6e6f0c2d4e9c0c6f74e7e6af02afc36800cb",
+  "plan_version": "p1-5589d7737f7ebad651167c85a6a024d43f8771e387b83fb1535f55ab4a2c7b4f-3c7021ef4e68fd1fe5fe327598fde0337d0cd82c610e7a53d9b15cb518ca8cb1"
+}

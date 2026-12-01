@@ -1,0 +1,264 @@
+"""Reconstruct source-review checkpoints from a pinned, installed workflow without importing it."""
+
+import ast
+import hashlib
+import json
+import tomllib
+from pathlib import Path
+
+from nightshift.contracts import Action, ValidationIssue, ValidationResult, WorkflowPlan
+
+from ._pins import REVIEWED
+from ._validation import PlanningError, Rule, version_id
+
+ROOT = Path(__file__).resolve().parents[2]
+PACKAGE = "review.installed_workflow"
+PHASE = "review.phase_source"
+
+
+def _sha(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _digest(obj):
+    # Same representation as ArtifactArchive.record_workflow and record.
+    return _sha(json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False))
+
+
+def _sources(package):
+    source = package / "src"
+    if package.is_symlink() or source.is_symlink() or not source.is_dir():
+        msg = "Missing or linked workflow source directory"
+        raise ValueError(msg)
+    files = {}
+    for path in [package / "pyproject.toml", package / "uv.lock", *sorted(source.rglob("*.py"))]:
+        if path.is_symlink() or path.resolve() != package.resolve() / path.relative_to(package):
+            msg = "Linked workflow source file"
+            raise ValueError(msg)
+        files[path.relative_to(package).as_posix()] = path.read_text(encoding="utf-8")
+    return files
+
+
+def _definition(module, name, decorator):
+    for node in module.body:
+        if isinstance(node, ast.AsyncFunctionDef) and node.name == name:
+            for dec in node.decorator_list:
+                if isinstance(dec, ast.Call) and ast.unparse(dec.func) == decorator:
+                    label = next((kw.value for kw in dec.keywords if kw.arg == "name"), None)
+                    if isinstance(label, ast.Constant) and isinstance(label.value, str):
+                        return node, label.value
+    msg = f"Missing decorated {decorator} definition {name}"
+    raise ValueError(msg)
+
+
+def _calls(node, context=()):
+    """Yield syntactic call sites with enclosing arms. A call site is never a runtime receipt."""
+    if isinstance(node, ast.Call):
+        yield node, list(context)
+    for field, children in ast.iter_fields(node):
+        scopes = context
+        if isinstance(node, ast.If) and field in {"body", "orelse"}:
+            scopes += (f"{'if' if field == 'body' else 'else of'} {ast.unparse(node.test)}",)
+        elif isinstance(node, ast.For) and field == "body":
+            scopes += (f"for {ast.unparse(node.target)} in {ast.unparse(node.iter)}",)
+        elif isinstance(node, (ast.With, ast.AsyncWith)) and field == "body":
+            scopes += ("with " + ", ".join(ast.unparse(item) for item in node.items),)
+        elif isinstance(node, ast.While) and field == "body":
+            scopes += (f"while {ast.unparse(node.test)}",)
+        elif isinstance(node, ast.Try) and field in {"body", "orelse", "finalbody"}:
+            scopes += ({"body": "try", "orelse": "try else", "finalbody": "finally"}[field],)
+        elif isinstance(node, ast.ExceptHandler) and field == "body":
+            scopes += (f"except {ast.unparse(node.type) if node.type else '*'}",)
+        elif isinstance(node, ast.Call) and ast.unparse(node.func) == "asyncio.gather" and field == "args":
+            scopes += ("asyncio.gather",)
+        for child in children if isinstance(children, list) else [children]:
+            if isinstance(child, ast.AST):
+                yield from _calls(child, scopes)
+
+
+def _ref(package, path, node):
+    return f"{package}/{path}:{node.lineno}"
+
+
+def _introspect(slug, files):
+    metadata = tomllib.loads(files["pyproject.toml"])["tool"]["unitelabs"]["workflow"]
+    filename, entry = metadata["entrypoint"].split(":")
+    directory = Path("src") / slug.replace("-", "_")
+    path = (directory / filename).as_posix()
+    module = ast.parse(files[path])
+    flow, name = _definition(module, entry, "workflow")
+    phases = {}
+    for imp in module.body:
+        if isinstance(imp, ast.ImportFrom) and imp.level == 1 and imp.module and imp.module.startswith("phase_"):
+            for alias in imp.names:
+                if alias.name.startswith("phase_"):
+                    phases[alias.asname or alias.name] = (alias.name, (directory / f"{imp.module}.py").as_posix())
+
+    checkpoints = []
+    result_logs = []
+    for call, context in _calls(flow):
+        target = ast.unparse(call.func)
+        if isinstance(call.func, ast.Attribute) and call.func.attr == "info" and call.args:
+            message = call.args[0]
+            if (
+                isinstance(message, ast.BinOp)
+                and isinstance(message.left, ast.Constant)
+                and message.left.value == "RESULT "
+            ):
+                result_logs.append(
+                    {"ref": _ref(slug, path, call), "expression": ast.unparse(message), "enclosing_control": context}
+                )
+        if target not in phases:
+            continue
+        symbol, phase_path = phases[target]
+        phase, label = _definition(ast.parse(files[phase_path]), symbol, "phase")
+        # Record awaited calls as written, including delegation to local workcell helpers.
+        # A definition reference covers synchronous computation, returns and control flow too.
+        awaited = {id(n.value) for n in ast.walk(phase) if isinstance(n, ast.Await)}
+        checkpoints.append(
+            {
+                "name": label,
+                "symbol": symbol,
+                "definition_ref": _ref(slug, phase_path, phase),
+                "source_sha256": _sha(files[phase_path]),
+                "call_ref": _ref(slug, path, call),
+                "call": ast.unparse(call),
+                "enclosing_control": context,
+                "awaited_calls": [
+                    {"call": ast.unparse(c), "ref": _ref(slug, phase_path, c), "enclosing_control": scope}
+                    for c, scope in _calls(phase)
+                    if id(c) in awaited
+                ],
+            }
+        )
+    if not checkpoints:
+        msg = "Entrypoint has no resolved phase calls"
+        raise ValueError(msg)
+    return {
+        "display_name": metadata["display_name"],
+        "workflow_name": name,
+        "entrypoint": entry,
+        "entrypoint_ref": _ref(slug, path, flow),
+        "entrypoint_result_logs": result_logs,
+        "checkpoints": checkpoints,
+    }
+
+
+def reviewed_manifest(spec, *, root=None):
+    """Return a verified source manifest for exact organizer text, or None for a new protocol.
+
+    root selects an installed checkout for offline inspection. Missing/changed packages fail closed.
+    """
+    digest = _sha(spec.protocol_text)
+    pin = REVIEWED.get(digest)
+    if pin is None:
+        return None
+    from nightshift.intake import extract_spec
+
+    protocol, slug, expected = pin
+    if extract_spec(spec.experiment_id, spec.protocol_text) != spec:
+        raise PlanningError(Rule.LINEAGE, digest, "original intake", protocol, "Re-extract the full protocol.")
+    try:
+        files = _sources((ROOT if root is None else Path(root)) / slug)
+        actual = _digest({"slug": slug, "files": files})
+    except (OSError, ValueError) as exc:
+        raise PlanningError(
+            Rule.PACKAGE, slug, expected, protocol, "Install the reviewed workflow package and lock."
+        ) from exc
+    if actual != expected:
+        raise PlanningError(Rule.PACKAGE, actual, expected, slug, "Review the changed workflow source and lock.")
+    return {
+        "origin": "reviewed_installed_package",
+        "scope": "workflow source and lock",
+        "protocol_ref": protocol,
+        "protocol_sha256": digest,
+        "package": slug,
+        "package_sha256": actual,
+        **_introspect(slug, files),
+    }
+
+
+def package_plan(spec, manifest):
+    header = {k: v for k, v in manifest.items() if k != "checkpoints"}
+    digest = _digest(manifest)
+    root = Action(
+        action_id="review-package",
+        kind="compute",
+        operation=PACKAGE,
+        requirement_ids=tuple(r.requirement_id for r in spec.requirements),
+        parameters={**header, "manifest_sha256": digest, "requested_output_keys": list(spec.output_keys)},
+    )
+    # Each source inspection depends on package verification. These edges express review dependencies only.
+    phases = [
+        Action(
+            action_id=f"review-call-{index}",
+            kind="compute",
+            operation=PHASE,
+            depends_on=(root.action_id,),
+            requirement_ids=(),
+            parameters=checkpoint,
+        )
+        for index, checkpoint in enumerate(manifest["checkpoints"], 1)
+    ]
+    plan = WorkflowPlan(
+        experiment_id=spec.experiment_id,
+        plan_version="draft",
+        reason=f"Review installed package {manifest['package']} and its phase call sites.",
+        evidence_ids=(manifest["protocol_ref"], f"sha256:{manifest['package_sha256']}", f"sha256:{digest}"),
+        actions=(root, *phases),
+    )
+    return plan.model_copy(update={"plan_version": version_id(spec, plan)})
+
+
+def is_package_plan(plan):
+    return any(a.operation in {PACKAGE, PHASE} for a in plan.actions)
+
+
+def plan_checkpoint(spec, plan, *, root=None):
+    """Identify a persisted candidate and verify its version, origin and current package source."""
+    if spec.experiment_id != plan.experiment_id or plan.plan_version != version_id(spec, plan):
+        raise PlanningError(
+            Rule.LINEAGE, plan.plan_version, "original candidate", "WorkflowPlan", "Reload the immutable plan."
+        )
+    if is_package_plan(plan):
+        manifest = reviewed_manifest(spec, root=root)
+        if manifest is None or package_plan(spec, manifest) != plan:
+            raise PlanningError(
+                Rule.LINEAGE,
+                plan.plan_version,
+                "reviewed manifest",
+                "WorkflowPlan",
+                "Rebuild from the installed package.",
+            )
+        return {**manifest, "manifest_sha256": _digest(manifest), "plan_version": plan.plan_version}
+    return {
+        "origin": "dynamic_action_plan",
+        "plan_version": plan.plan_version,
+        "protocol_sha256": _sha(spec.protocol_text),
+        "action_ids": [a.action_id for a in plan.actions],
+    }
+
+
+def reviewed_plan_verdict(spec, plan, *, root=None):
+    """A09 preflight hook. None delegates a dynamic plan to normal Guardian validation."""
+    if not is_package_plan(plan) and not plan.plan_version.startswith("p1-"):
+        return None  # Legacy dynamic versions have store-assigned identifiers.
+    try:
+        checkpoint = plan_checkpoint(spec, plan, root=root)
+    except PlanningError as exc:
+        issues = exc.envelope.issues
+    else:
+        if checkpoint["origin"] == "dynamic_action_plan":
+            return None
+        issues = (
+            ValidationIssue(
+                rule_id=Rule.REVIEW,
+                severity="unknown",
+                action_id="review-package",
+                actual=checkpoint["package_sha256"],
+                expected="validated device action graph",
+                source_ref=checkpoint["entrypoint_ref"],
+                remediation="Inspect the package checkpoints. Device dispatch requires separate controller review.",
+            ),
+        )
+    return ValidationResult(plan_version=plan.plan_version, status="blocked", issues=issues)
