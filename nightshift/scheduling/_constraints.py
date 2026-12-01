@@ -206,6 +206,16 @@ def elapsed(a, minimum, estimates, observed, samples):
 
 
 def build_jobs(plan: WorkflowPlan, state: LabState, observed: dict):
+    for action in plan.actions:
+        if action.operation in {"review.installed_workflow", "review.phase_source"}:
+            reject(
+                "source_review_only",
+                action.action_id,
+                "concrete device action graph",
+                action.operation,
+                "Use the package's platform capture for observed timing or supply a concrete action graph.",
+                unknown=True,
+            )
     if state.connection != "connected" or not state.evidence_ids:
         reject(
             "state",
