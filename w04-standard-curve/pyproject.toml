@@ -1,0 +1,41 @@
+[project]
+name = "w04-standard-curve"
+version = "0.1.0"
+description = "Quantify duplicate samples against a standard curve from two absorbance reads."
+requires-python = ">=3.12"
+dependencies = [
+    "shared",
+    "unitelabs-sdk[automate]~=0.23.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest", "pytest-asyncio", "pytest-cov"]
+dev = ["ruff", "pre-commit", "commitizen"]
+
+[project.scripts]
+workflow = "w04_standard_curve.__main__:main"
+
+# Workflow-product metadata: display name, entrypoint.
+# `entrypoint` is `<file>:<func>` relative to the workflow's source dir.
+# scripts/deploy.py prefixes the bundle path (<wf-dir>/src/<pkg>/) at deploy time.
+[tool.unitelabs.workflow]
+display_name = "Level 3"
+entrypoint = "workflow.py:standard_curve_flow"
+tags = []
+
+[tool.uv]
+default-groups = "all"
+prerelease = "if-necessary-or-explicit"
+
+[[tool.uv.index]]
+name = "unitelabs"
+url = "https://gitlab.com/api/v4/groups/1009252/-/packages/pypi/simple"
+authenticate = "auto"
+
+[tool.uv.sources]
+shared = { path = "../shared", editable = true }
+unitelabs-sdk = { index = "unitelabs" }
+
+[build-system]
+requires = ["uv_build>=0.4,<0.10"]
+build-backend = "uv_build"

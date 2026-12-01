@@ -10,7 +10,7 @@ The development workers keep their existing sessions. A15 owns all platform muta
 | 4 | A04 | w05-lights-out | Integrate guarded A08 transfers, balanced VSpin, reader, plate and counterweight history. |
 | 5 | A03 | w06-manual-read | Test exact official forms, lid stop, read selection, spill cleanup and teardown. |
 | 6 | A08 | w07-kinetic-read | Verify parallel phases, prewarm stream, five actual-time reads, incubator moves and rates. |
-| 7 | A13 | w08-five-plates | Finish A13 scheduler first, then construct the five-plate timed protocol and exercise hard windows with a virtual clock. |
+| 7 | A07 | w08-five-plates | Construct the five-plate timed protocol while A13 finishes the general scheduler and exercise hard windows with a virtual clock. |
 | 8 | Fresh timed agent | Organizer request at 15:15 Berlin | Exact request, event key, isolated official transcript/usage, 16:00 stop. Development swarm does not author the unseen solution. |
 
 A02 provides the closed-loop runner and checkpoint sink. A05 provides optional authenticated model composition. A09 provides B02 Services composition. A10 supplies mock execution. A11/A12 cover local fault trials, deterministic recovery and assumption-labelled diagnosis. A06 compiles the supported action graph and reports unsupported actions. B04 owns server transactions. B14/B15 own timed-run and delivery records.

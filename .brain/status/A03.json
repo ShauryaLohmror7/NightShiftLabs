@@ -1,20 +1,39 @@
 {
   "agent": "A03",
   "branch": "nightshift/A03",
-  "base": "4e945c6",
+  "base": "bc20d62",
   "state": "handoff",
   "changes": [
-    "nightshift/intake/",
-    "tests/a03/",
+    "w06-manual-read/",
     ".brain/status/A03.json",
-    ".brain/handoffs/A03-to-A01-A02-A04-intake-v1.md"
+    ".brain/handoffs/A03-to-A01-A15-level5-manual-read.md"
   ],
   "checks": [
-    {"command": "w01-hello-world/.venv/bin/python -m pytest -q tests/a03", "result": "38 passed"},
-    {"command": "w01-hello-world/.venv/bin/python -m pytest -q tests w01-hello-world/tests", "result": "68 passed"}
+    {
+      "command": "UV_CACHE_DIR=/private/tmp/nightshift-a03-uv uv lock --offline --check --directory w06-manual-read",
+      "result": "Passed"
+    },
+    {
+      "command": "UV_CACHE_DIR=/private/tmp/nightshift-a03-uv uv run --offline --frozen --extra test --directory w06-manual-read python -m pytest -q -c ../pytest.ini tests",
+      "result": "8 passed"
+    },
+    {
+      "command": "w06-manual-read/.venv/bin/python -m pytest -q w06-manual-read/tests tests/a03 tests/a07 tests/a14 tests/foundation",
+      "result": "209 passed"
+    },
+    {
+      "command": "UV_CACHE_DIR=/private/tmp/nightshift-a03-uv uv run --offline scripts/check.py",
+      "result": "Exit 1. Level 5 and protected-file checks pass. Missing .env and SUBMISSION.md."
+    }
   ],
-  "dependencies": ["A01 v1 ExperimentSpec", "Caller-supplied event client and usage recorder for optional model assistance"],
-  "blockers": ["Lead commit required because the worker's shared Git metadata is outside its writable roots"],
-  "verification_scope": "Local protocol fixtures and mock model responses. Live API behavior unverified.",
-  "next": "A01 reviews and commits the scoped worktree changes. A02/A04 integrate the two-argument facade and route ambiguities to intake."
+  "dependencies": [
+    "shared.steps.reader",
+    "shared.library.science.WELLS and plate_mean",
+    "shared.utils.operator_input"
+  ],
+  "verification_scope": "Mocked console entrypoint and SDK bodies, including lid stop, spill, prompt caps and both well modes.",
+  "blockers": [
+    "Worker Git metadata is read-only. Lead owns commit and merge."
+  ],
+  "next": "A01 reviews and integrates the scoped work, then registers w06-manual-read in the workspace."
 }

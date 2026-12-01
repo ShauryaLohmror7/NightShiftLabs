@@ -1,28 +1,27 @@
 {
   "agent": "A12",
   "branch": "nightshift/A12",
-  "base": "4e945c6",
+  "base": "95e0855",
   "state": "handoff",
   "changed_paths": [
+    "nightshift/recovery/diagnosis.py",
     "nightshift/recovery/__init__.py",
-    "nightshift/recovery/policy.py",
-    "tests/a12/test_policy.py",
-    "tests/a12/integration_trial.py",
+    "tests/a12/test_diagnosis.py",
     ".brain/status/A12.json",
-    ".brain/handoffs/A12-to-A10-A11-A02-recovery-policy.md"
+    ".brain/handoffs/A12-to-A01-A02-A11-diagnostic-ranking.md"
   ],
   "tests": [
     {
       "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a12",
-      "outcome": "30 passed"
+      "outcome": "53 passed, including 23 diagnosis cases"
     },
     {
-      "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests w01-hello-world/tests",
-      "outcome": "60 passed including the A12 unit tests and protected-byte check"
+      "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests nightshift w01-hello-world/tests",
+      "outcome": "554 passed"
     },
     {
-      "command": "w01-hello-world/.venv/bin/python -B -c 'import nightshift, pytest; nightshift.__path__.extend([\"../A05/nightshift\", \"../A10/nightshift\", \"../A11/nightshift\"]); raise SystemExit(pytest.main([\"-q\", \"--color=no\", \"tests/a12/integration_trial.py\"]))'",
-      "outcome": "2 passed, using the local A05/A10/A11 packages read-only"
+      "command": "w01-hello-world/.venv/bin/python -B -c 'import nightshift, pytest; nightshift.__path__.append(\"../A11/nightshift\"); raise SystemExit(pytest.main([\"-q\", \"--color=no\", \"tests/a12/integration_trial.py\"]))'",
+      "outcome": "2 passed with the read-only local A11 package"
     },
     {
       "command": "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff check nightshift/recovery tests/a12",
@@ -30,18 +29,20 @@
     },
     {
       "command": "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff format --check nightshift/recovery tests/a12",
-      "outcome": "4 files already formatted"
+      "outcome": "6 files formatted"
+    },
+    {
+      "command": "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py",
+      "outcome": "empty diff"
     }
   ],
   "dependencies": [
-    "v1 wire contracts",
-    "A05 capability catalog",
-    "A10 local fault evidence",
-    "A11 trial handler",
-    "A02 orchestration"
+    "v1 DeviceCapability declared errors from the scoped A05 catalog",
+    "caller-supplied priors, likelihoods, and incident evidence IDs",
+    "existing RecoveryPolicy for authoritative decisions"
   ],
   "blockers": [
-    "A01 must commit the six scoped files. The linked worktree's Git metadata is outside the permitted write roots."
+    "Commit requires A01 because this linked worktree's Git metadata is outside the permitted write roots."
   ],
-  "next": "A01 reviews and commits on nightshift/A12. A11 binds policy.handle per approved revision. A02 retains decision evidence and routes operator prompts."
+  "next": "A01 reviews and commits the five scoped changes. A02/A11 and UI/archive consumers can use the JSON report and evidence IDs as documented in the diagnosis handoff."
 }
