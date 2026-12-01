@@ -110,7 +110,11 @@ async def test_reader_mean_pipeline(tmp_path, monkeypatch, scenario):
     if importlib.util.find_spec("nightshift.scheduling") is not None:
         from nightshift.scheduling import schedule
 
-        candidate = schedule(plan, state)
+        # These fixture durations supply an explicit prediction for the virtual bench.
+        # The completed Prefect intervals collected below remain independent measurements.
+        estimates = {retract.action_id: 2, read.action_id: 5}
+        prediction_state = state.model_copy(update={"resource_states": {**state.resource_states, "duration_estimates_s": estimates}})
+        candidate = schedule(plan, prediction_state)
         assert isinstance(candidate, Schedule), candidate
         verdict = validate(spec, plan, caps, state, schedule=candidate)
         assert verdict.status == "passed", verdict

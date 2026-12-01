@@ -25,6 +25,10 @@
       "path": "w06-manual-read"
     },
     {
+      "name": "Workflow: w07-kinetic-read",
+      "path": "w07-kinetic-read"
+    },
+    {
       "name": "Shared",
       "path": "shared"
     },
