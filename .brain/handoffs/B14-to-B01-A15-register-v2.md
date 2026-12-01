@@ -1,0 +1,7 @@
+# Benchmark capture handoff for B01, B09, B13 and A15
+
+The read-only route remains `GET /api/levels/{level}/captures/{platform_run_id}`. The temporary SQLite-to-HTTP round trip passed against A15's published exporter at 9767362, integrated in c863659. Canonical-only exports remain supported. Both public projections preserve the exact remote ID, recorded sequence numbers, timestamps and redacted content.
+
+- B09 can use `events` for canonical workcell evidence. A projection-only export has an empty canonical array and the original `timeline` entries. Timeline entries use `sequence`, `observed_at`, `kind` and the producer's reviewed payload fields. Gaps are valid. Local run ID and plan version can be null. A redacted timeline can support a recording even with no observed motion.
+- B13 can consume `reported_result`, `original_result_line` when published, scientific `verification` and normalized execution `status`. `start_time` and `end_time` are platform observations. `duration_s` requires both endpoints. `event_window` describes recorded observations only. The two deep links use the real remote ID in `capture` and level number in `level`.
+- A15 owns the serialized official runs. The benchmark register counts readable exports per level. B14's private receipt reconciler counts distinct timed starts for one selected conversation and indexes each attempt's outcome and observed duration. Include the reviewed transcript and organizer usage under `timed-runs/level-N/`. No official timed metrics were supplied to B14.

@@ -42,11 +42,18 @@ def check_plan(spec, plan):
                 forms.append(action.action_id)
         if action.kind == "device":
             move = operations.get(action.operation)
-            if not move or move in movements or action.when or action.repeat_until:
+            if not move or move in movements or action.when or action.repeat_until or "reader" not in action.resources:
                 raise ValueError("unexpected, repeated or conditional device operation")
             movements[move] = action.action_id
     if len(forms) != 1 or set(movements) != {"extend", "retract"}:
         raise ValueError("plan must collect the tag and operate the empty carrier")
+    for action in plan.actions:
+        if action.expected_effects.get("plate_move"):
+            raise ValueError("the reference plate must remain on the bench")
+        if action.operation == "result.project":
+            expected = {"asset_tag": {"action_id": forms[0], "field": "asset_tag"}}
+            if action.parameters.get("fields") != expected or forms[0] not in action.depends_on:
+                raise ValueError("result must preserve the operator's asset tag")
 
     dependencies = {a.action_id: a.depends_on for a in plan.actions}
 
