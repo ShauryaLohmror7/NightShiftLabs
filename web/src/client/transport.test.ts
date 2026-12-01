@@ -15,7 +15,7 @@ test("request decodes data and preserves typed errors", async (t) => {
   }, { method: "POST", body: { protocol: "abc" } })
   assert.equal(id, "local")
   assert.equal(fetchMock.mock.calls[0].arguments[1].credentials, "same-origin")
-  fetchMock.mock.mockImplementation(async () => Response.json({ message: "Invalid" }, { status: 422 }))
+  fetchMock.mock.mockImplementation(async () => Response.json({ code: "invalid_input", message: "Invalid" }, { status: 422 }))
   await assert.rejects(request("/api/runs", String), (err: unknown) =>
-    err instanceof ApiError && err.status === 422 && err.body !== undefined)
+    err instanceof ApiError && err.status === 422 && err.code === "invalid_input" && err.message === "Invalid")
 })

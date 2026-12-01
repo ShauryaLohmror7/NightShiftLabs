@@ -12,7 +12,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return <html lang="en"><body>
     <a className="skip" href="#content">Skip to content</a>
     <header className="mast"><Link className="brand" href="/">Nightshift <span>Labs</span></Link>
-      <nav aria-label="Workspace"><Link href="/studio">Protocol studio</Link><Link href="/lab">Workcell</Link></nav>
+      <nav aria-label="Workspace"><Link href="/studio">Protocol studio</Link><Link href="/lab">Workcell</Link><Link href="/demo">Evidence</Link></nav>
     </header>
     <main id="content">{children}</main>
   </body></html>

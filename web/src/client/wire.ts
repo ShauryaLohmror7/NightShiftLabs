@@ -8,6 +8,10 @@ addFormats(schemas)
 const catalogId = "urn:nightshift:contracts:v1"
 schemas.addSchema(catalog, catalogId)
 
+export function isModelName(value: unknown): value is keyof WireModels {
+  return typeof value === "string" && Object.hasOwn(catalog.$defs, value)
+}
+
 export function wire<K extends keyof WireModels>(name: K) {
   return (value: unknown): WireModels[K] => {
     const validate = schemas.getSchema<WireModels[K]>(catalogId + "#/$defs/" + name)

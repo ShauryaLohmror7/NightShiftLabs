@@ -1,7 +1,11 @@
 export class ApiError extends Error {
+  readonly code?: string
   constructor(public readonly status: number, message: string, public readonly body?: unknown) {
     super(message)
     this.name = "ApiError"
+    if (body && typeof body === "object" && "code" in body && typeof body.code === "string") {
+      this.code = body.code
+    }
   }
 }
 
@@ -23,7 +27,9 @@ export async function request<T>(
   const json = response.headers.get("content-type")?.includes("json")
   const body: unknown = json ? await response.json() : undefined
   if (!response.ok) {
-    throw new ApiError(response.status, `Request failed (HTTP ${response.status})`, body)
+    const message = body && typeof body === "object" && "message" in body && typeof body.message === "string"
+      ? body.message : `Request failed (HTTP ${response.status})`
+    throw new ApiError(response.status, message, body)
   }
   if (!json) throw new ApiError(response.status, "The service returned an unexpected response")
   return decode(body)
