@@ -1,10 +1,13 @@
 "use client"
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { api } from "../../src/client/api"
-import { DRAFT_KEY, MAX_PROTOCOL_BYTES, readProtocolFile } from "../../src/client/drafts"
+import { MAX_PROTOCOL_BYTES, readProtocolFile } from "../../src/client/drafts"
+import { restoreDraft, saveDraft, storedDraft, type Draft } from "./draft"
 import { errorMessage } from "./errors"
 import { FixturePreview } from "./fixture-preview"
+import { ProtocolPicker } from "./protocol-picker"
+import { publishedProtocol, type ProtocolOption } from "./published-protocols"
 
 function invalidProtocol(text: string) {
   if (!text.trim()) return "Enter protocol text before submitting."
@@ -13,20 +16,20 @@ function invalidProtocol(text: string) {
   return ""
 }
 
-function storedDraft() {
-  try { return sessionStorage.getItem(DRAFT_KEY) ?? "" }
-  catch { return null }
-}
-
 function subscribeToStorage(notify: () => void) {
   window.addEventListener("storage", notify)
   return () => window.removeEventListener("storage", notify)
 }
 
-export function Intake({ onCreated }: { onCreated: (id: string) => void }) {
+export function Intake({ onCreated }: { onCreated: (id: string, level?: number) => void }) {
   const saved = useSyncExternalStore(subscribeToStorage, storedDraft, () => "")
-  const [edited, setProtocol] = useState<string>()
-  const protocol = edited ?? saved ?? ""
+  const restored = useMemo(() => restoreDraft(saved), [saved])
+  const [edited, setDraft] = useState<Draft>()
+  const draft = edited ?? restored
+  const { custom, source, copy } = draft
+  const protocol = source ? copy ?? source.protocol_text : custom
+  const editedCopy = !!source && protocol !== source.protocol_text
+  const [failedImport, setFailedImport] = useState<ProtocolOption>()
   const [busy, setBusy] = useState("")
   const [notice, setNotice] = useState("")
   const [error, setError] = useState("")
@@ -41,22 +44,46 @@ export function Intake({ onCreated }: { onCreated: (id: string) => void }) {
     return () => { active.current = false }
   }, [])
 
-  function edit(value: string) {
-    setProtocol(value)
+  function clearFeedback() {
     setNotice("")
     setError("")
     setInputError(false)
     setRetrySubmit(false)
+    setFailedImport(undefined)
+  }
+
+  function edit(value: string) {
+    clearFeedback()
+    setDraft(source ? { ...draft, copy: value } : { custom: value })
+  }
+
+  async function selectSource(option?: ProtocolOption) {
+    clearFeedback()
+    if (!option) {
+      setDraft({ custom })
+      return
+    }
+    setBusy("Loading " + option.title + "…")
+    try {
+      const document = await publishedProtocol(option)
+      const message = invalidProtocol(document.protocol_text)
+      if (message) throw new Error(message)
+      setDraft({ custom, source: document })
+    } catch (cause) {
+      setError("Could not import " + option.title + ". " + errorMessage(cause))
+      setFailedImport(option)
+    } finally {
+      setBusy("")
+    }
   }
 
   async function importFile(file?: File) {
     if (!file) return
     setBusy("Reading file…")
-    setError("")
-    setNotice("")
+    clearFeedback()
     try {
       const text = await readProtocolFile(file)
-      edit(text)
+      setDraft({ custom: text })
       setNotice(`Imported ${file.name}.`)
     } catch (cause) {
       setError(errorMessage(cause))
@@ -66,6 +93,7 @@ export function Intake({ onCreated }: { onCreated: (id: string) => void }) {
   }
 
   function valid() {
+    setFailedImport(undefined)
     const message = invalidProtocol(protocol)
     setInputError(!!message)
     setError(message)
@@ -77,7 +105,7 @@ export function Intake({ onCreated }: { onCreated: (id: string) => void }) {
   function save() {
     if (!valid()) return
     try {
-      sessionStorage.setItem(DRAFT_KEY, protocol)
+      saveDraft(draft)
       setNotice("Draft saved in this tab.")
     } catch {
       setError("Browser storage is unavailable. Keep a copy of your draft.")
@@ -90,7 +118,7 @@ export function Intake({ onCreated }: { onCreated: (id: string) => void }) {
     setBusy("Submitting protocol…")
     try {
       const receipt = await api.createExperiment(protocol, "local_mock")
-      if (active.current) onCreated(receipt.experiment_id)
+      if (active.current) onCreated(receipt.experiment_id, editedCopy ? undefined : source?.level)
     } catch (cause) {
       submitting.current = false
       setBusy("")
@@ -105,7 +133,11 @@ export function Intake({ onCreated }: { onCreated: (id: string) => void }) {
     <div className="studio-columns">
       <form noValidate onSubmit={event => { event.preventDefault(); void submit() }}>
         <fieldset disabled={!!busy}>
+          <ProtocolPicker selected={source} onSelect={option => void selectSource(option)} />
           <label htmlFor="protocol">Protocol text</label>
+          {source && <p className="studio-origin" role="status">
+            {editedCopy ? "Edited copy" : "Published protocol"} · {source.filename}
+          </p>}
           <textarea ref={textRef} id="protocol" rows={10} value={protocol}
             aria-describedby={inputError ? "protocol-help intake-error" : "protocol-help"} aria-invalid={inputError}
             onChange={event => edit(event.target.value)} />
@@ -124,6 +156,8 @@ export function Intake({ onCreated }: { onCreated: (id: string) => void }) {
         </fieldset>
         <p role="status">{busy || notice || (saved === null && "Browser storage is unavailable. Keep a copy of your draft.")}</p>
         {error && <p id="intake-error" role="alert">{error}</p>}
+        {failedImport && <button className="studio-secondary" disabled={!!busy} type="button"
+          onClick={() => void selectSource(failedImport)}>Retry protocol import</button>}
       </form>
       <FixturePreview />
     </div>
