@@ -1,0 +1,33 @@
+{
+  "agent": "A13",
+  "branch": "nightshift/A13",
+  "base": "4e945c6",
+  "state": "handoff",
+  "changes": [
+    "nightshift/scheduling/__init__.py",
+    "nightshift/scheduling/_constraints.py",
+    "nightshift/scheduling/_events.py",
+    "nightshift/scheduling/_timeline.py",
+    "tests/a13/__init__.py",
+    "tests/a13/integration_smoke.py",
+    "tests/a13/test_batch_windows.py",
+    "tests/a13/test_scheduler.py",
+    ".brain/status/A13.json",
+    ".brain/handoffs/A13-to-A01-A02-A09-B12-scheduler-v1.md"
+  ],
+  "checks": [
+    "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a13 — 35 passed",
+    "w01-hello-world/.venv/bin/python -m pytest -q --color=no -p no:cacheprovider tests w01-hello-world/tests — 65 passed",
+    "Ruff 0.16.7 check --no-cache nightshift/scheduling tests/a13 — passed",
+    "tests/a13/integration_smoke.py with A01 read-only imports — exit 0 for A08 receipts and A09 revalidation",
+    "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py — exit 0"
+  ],
+  "dependencies": [
+    "A04 supplies the immutable concrete action graph and claims",
+    "A08 supplies observed plate occupancy and quiescent resource claims",
+    "A09 revalidates the candidate and checks interlocks at dispatch",
+    "B03/A15 supply authoritative action boundaries and timestamped checkpoints"
+  ],
+  "blockers": ["The shared Git index, object store and fetch refs are outside the worker writable roots. A01 must commit after review."],
+  "next": "A01 reviews and integrates the scoped changes, reruns the integration smoke, and binds duration estimates with A02/B02. The deployable Level 7 package is a separate follow-on."
+}
