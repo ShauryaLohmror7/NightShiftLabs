@@ -6,6 +6,10 @@ import { terminalCapture, usePublishedCapture } from "../../src/client/use-publi
 import type { StreamStatus } from "../../src/client/events"
 import type { ExecutionEvent } from "../../src/client/contracts.generated"
 import { applyWorkcellEvent, applyWorkcellTransport, createWorkcell, selectWorkcell, type Workcell } from "../../src/workcell"
+import { JointReadout } from "./joint-readout"
+import { firstJointAfter, jointAt, type JointSample } from "./joint-reading"
+import { useLiveJointScope } from "./use-live-joint-scope"
+import { useJointSessions } from "./use-joint-sessions"
 import { shakeIntervals, shakeCueAt, type ShakeCue } from "./shake-playback"
 import { recordedTransfers, sampleRoute, type RecordedTransfer, type RouteSample } from "./transfer-replay"
 import { canonicalEntry, decodeCapture, readEventFile, indexRecording, sourceNames, type Entry, type Recording } from "./recording"
@@ -41,13 +45,13 @@ function measurementLabel(entry?: Entry) {
     .filter(Boolean).join(" · ")
 }
 
-function Monitor({ frame, entries, now, interpolate, extended, controls, nativeOnly, reconstruction, shake }: {
-  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean; controls?: ReactNode; nativeOnly?: boolean; shake?: ShakeCue; reconstruction?: RouteSample | null
+function Monitor({ frame, entries, now, interpolate, extended, controls, nativeOnly, reconstruction, shake, measured, axisReadout }: {
+  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean; controls?: ReactNode; nativeOnly?: boolean; shake?: ShakeCue; reconstruction?: RouteSample | null; measured?: JointSample; axisReadout?: ReactNode
 }) {
   const hasPositions = !nativeOnly && (!extended || Boolean(frame.resources))
-  return <><Viewer shake={shake} reconstruction={reconstruction} readerMeasurement={measurementLabel(entries.at(-1))} positions={hasPositions ? frame : undefined}
+  return <><Viewer measured={measured} shake={shake} reconstruction={measured ? undefined : reconstruction} readerMeasurement={measurementLabel(entries.at(-1))} positions={hasPositions ? frame : undefined}
     nowMs={now} interpolate={interpolate} />
-    {controls}
+    {controls}{axisReadout}
     {hasPositions ? <div className={styles.evidence}><ObservationPanel frame={frame} /><EventList entries={entries} /></div> : <>
       <p>{nativeOnly ? "Plate and robot positions are unavailable in this controller timeline." :
         "Position and instrument details require the extended workcell selector."}</p><EventList entries={entries}/></>}
@@ -56,6 +60,10 @@ function Monitor({ frame, entries, now, interpolate, extended, controls, nativeO
 
 function Live({ id }: { id: string }) {
   const [state, setState] = useState<Workcell | null>(null)
+  const [platformVersion, setPlatformVersion] = useState<string>()
+  const scope = useLiveJointScope(id,platformVersion)
+  const jointFeed = useJointSessions(scope, scope?.until === undefined)
+  const axes = jointAt(jointFeed?.data?.samples ?? [], jointFeed?.wall ?? NaN, 3000)
   const [transport, setTransport] = useState<StreamStatus>("connecting")
   const [error, setError] = useState("")
   const [attempt, setAttempt] = useState(0)
@@ -68,6 +76,7 @@ function Live({ id }: { id: string }) {
     api.run(id).then(receipt => {
       if (cancelled) return
       if (receipt.run_id !== id) throw new Error("The run receipt identifies another run.")
+      setPlatformVersion(receipt.source === "platform" ? receipt.plan_version : undefined)
       setNow(Date.now())
       setState(createWorkcell(id, receipt.source))
       close = api.events(id, 0, event => {
@@ -108,15 +117,25 @@ function Live({ id }: { id: string }) {
   return <>
     <p className={styles.mode}>Run stream · {state ? sourceNames[state.source] + " · " : ""}{id} · {transport}</p>
     {(error || transport === "invalid") && <p role="alert">{error || "The event stream failed validation."} <button onClick={() => { setError(""); setTransport("connecting"); setState(null); setEvents([]); setExtended(false); setAttempt(n => n + 1) }}>Retry run</button></p>}
-    {state ? <Monitor frame={selectWorkcell(state, { nowMs: now })} entries={events.map(canonicalEntry)} extended={extended} now={now} interpolate /> : <Viewer />}
+    {state ? <Monitor measured={!jointFeed?.failed && axes.current && scope?.until === undefined ? axes.sample : undefined}
+      axisReadout={platformVersion && <JointReadout cursor={{ ...axes, current: Boolean(!jointFeed?.failed && axes.current && scope?.until === undefined) }}
+        device={jointFeed?.data?.device} unavailable={!scope || Boolean(jointFeed && !jointFeed.data?.samples.length)}
+        waiting={Boolean(scope && !jointFeed)} count={jointFeed?.data?.samples.length ?? 0} error={jointFeed?.failed}/>}
+      frame={selectWorkcell(state, { nowMs: now })} entries={events.map(canonicalEntry)} extended={extended} now={now} interpolate /> : <Viewer />}
   </>
 }
+
+const noSamples: JointSample[] = []
 
 export function Playback({ recording }: { recording: Recording }) {
   const { source, run } = recording
   const extended = useMemo(() => recording.events.some(needsExtendedSelector), [recording])
+  const activeCapture = Boolean(recording.platformId && !terminalCapture(recording.status))
+  const jointFeed = useJointSessions(recording.jointScope, activeCapture)
+  const samples = jointFeed?.data?.samples ?? noSamples
   const indexed = useMemo(() => indexRecording(recording), [recording])
   const { stateAt, indexAt, times, entries, unpairedRows } = indexed
+  const playbackEnd = Math.max(times.at(-1) ?? 0, samples.at(-1)?.time ?? 0)
   const mixes = useMemo(() => shakeIntervals(recording.events),[recording.events])
   const transfers = useMemo(() => recordedTransfers(indexed), [indexed])
   const [chosenTransfer, setChosenTransfer] = useState("")
@@ -144,6 +163,8 @@ export function Playback({ recording }: { recording: Recording }) {
     cursor ? Math.max(0, entries.findIndex(matches)) : 0
   const index = follow ? Math.max(0, entries.length - 1) : storedIndex
   const now = follow ? (times[index] ?? 0) : (cursor?.time ?? times[index] ?? 0)
+  const joint = jointAt(samples, follow && activeCapture ? jointFeed?.wall ?? NaN : now, 3000)
+  const measured = !jointFeed?.failed && joint.current ? joint.sample : undefined
   const state = useMemo(() => entries.length ? stateAt(index) : createWorkcell(run, source), [entries, stateAt, index, run, source])
   function seek(i: number) {
     clip.current = null
@@ -167,7 +188,7 @@ export function Playback({ recording }: { recording: Recording }) {
     const offset = base.current
     let timer: ReturnType<typeof setTimeout>
     function advance() {
-      const time = Math.min(times[times.length - 1], offset + (performance.now() - start) * speed)
+      const time = Math.min(playbackEnd, offset + (performance.now() - start) * speed)
       const excerpt = clip.current
       if (excerpt && time >= excerpt.ended) {
         const last = entries[excerpt.finalIndex]
@@ -180,19 +201,35 @@ export function Playback({ recording }: { recording: Recording }) {
       const i = indexAt(time)
       base.current = time
       setCursor({ index: i, eventId: entries[i].event?.event_id, controllerSequence: entries[i].native?.sequence, time })
-      if (i === times.length - 1) { setPlaying(false); return }
+      if (time >= playbackEnd) { setPlaying(false); return }
       // Smooth a newly evidenced move. During quiet intervals update the clock
       // at most once per second, waking at the next recorded event.
       const delay = (showRoute && transfer && time >= transfer.started && time <= transfer.ended) || shakeCueAt(mixes,time) || time - times[i] < 300 ? 32 : 1000
-      timer = setTimeout(advance, Math.min(delay, (times[i + 1] - time) / speed))
+      const nextSample = samples[firstJointAfter(samples,time)]?.time ?? Infinity
+      const next = Math.min(times[i + 1] ?? playbackEnd, nextSample)
+      timer = setTimeout(advance, Math.min(delay, Math.max(1,(next - time) / speed)))
     }
     timer = setTimeout(advance, 0)
     return () => clearTimeout(timer)
-  }, [playing, speed, times, indexAt, entries, showRoute, transfer, clipRevision, mixes])
+  }, [playing, speed, times, indexAt, entries, samples, playbackEnd, showRoute, transfer, clipRevision, mixes])
   const recent = entries.slice(Math.max(0, index - 7), index + 1)
   const clock = { nowMs: now, replay: true }
   const preview = showRoute && transfer && !follow && index < transfer.finalIndex ? sampleRoute(transfer, now) : null
+  function playAxes() {
+    if (!samples.length || !entries.length) return
+    const sample = samples[0], i = indexAt(sample.time), entry = entries[i]
+    setCursor({ index: i, eventId: entry.event?.event_id, controllerSequence: entry.native?.sequence, time: sample.time })
+    setFollow(false); setShowRoute(false); clip.current = null
+    base.current = sample.time
+    setClipRevision(n => n + 1)
+    setPlaying(samples.length > 1)
+    revealWorkcell()
+  }
+  const readout = recording.platformId && <JointReadout cursor={{ ...joint, current: Boolean(measured) }}
+    device={jointFeed?.data?.device} unavailable={!recording.jointScope || Boolean(jointFeed && !samples.length)}
+    waiting={Boolean(recording.jointScope && !jointFeed)} count={samples.length} error={jointFeed?.failed}/>
   const controls = <div className={styles.controls}>
+    {samples.length > 0 && <button type="button" onClick={playAxes}>Replay measured joints</button>}
     {transfer && <section className={styles.transferClip} aria-label="Recorded robot transfer">
       <div><small>Recorded PF400 transfer</small><strong>{transfer.plate} · {transfer.from} → {transfer.to}</strong></div>
       {transfers.length > 1 && <label>Transfer <select value={transfer.action} onChange={event => {
@@ -250,7 +287,7 @@ export function Playback({ recording }: { recording: Recording }) {
   </div>
   return <div ref={content}>
     <p className={styles.mode}>Replay · {sourceNames[source]} · {recording.platformId ?? run}{recording.status && " · " + recording.status}</p>
-    <Monitor shake={follow ? undefined : shakeCueAt(mixes,now)} reconstruction={preview} controls={controls} frame={selectWorkcell(state, clock)} entries={recent} extended={extended}
+    <Monitor measured={measured} axisReadout={readout} shake={follow ? undefined : shakeCueAt(mixes,now)} reconstruction={preview} controls={controls} frame={selectWorkcell(state, clock)} entries={recent} extended={extended}
       nativeOnly={Boolean(recording.timeline?.length && !recording.events.length)} now={now} interpolate={playing} />
   </div>
 }

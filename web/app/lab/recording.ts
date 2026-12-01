@@ -1,3 +1,4 @@
+import { jointIdentity, type JointIdentity } from "./joint-sessions"
 import type { ExecutionEvent } from "../../src/client/contracts.generated"
 import { wire } from "../../src/client/wire"
 import { applyWorkcellEvent, createWorkcell, type Workcell } from "../../src/workcell"
@@ -7,7 +8,7 @@ export type Entry = { sequence: number; timestamp: string; event?: ExecutionEven
 export const canonicalEntry = (event: ExecutionEvent): Entry => ({ sequence: event.sequence, timestamp: event.timestamp, event })
 
 export type Recording = {
-  run: string; source: ExecutionEvent["source"]; events: readonly ExecutionEvent[]; status?: string; timeline?: NativeRow[]; platformId?: string
+  run: string; source: ExecutionEvent["source"]; events: readonly ExecutionEvent[]; status?: string; timeline?: NativeRow[]; platformId?: string; jointScope?: JointIdentity
 }
 export const sourceNames = { local_mock: "Local mock", platform: "Platform simulation", replay: "Replay" }
 
@@ -71,7 +72,7 @@ export function decodeCapture(value: unknown, level: string, id: string): Record
     previous = row.sequence
     return row as NativeRow
   })
-  return { run, platformId: id, source: "platform", events, status: value.status, timeline }
+  return { run, platformId: id, source: "platform", events, status: value.status, timeline, jointScope: jointIdentity(value, events) }
 }
 
 // Sequence is the authoritative order. Preserve original event timestamps in

@@ -6,6 +6,7 @@ import { samplePosition } from "../../src/workcell"
 import Diagram, { ArmDrawing } from "./diagram"
 import { carriageAnchor, descriptions, groups, instruments, project, stationAnchor, stations, type DrawingMarker, type Mechanisms, type Group, type Point } from "./geometry"
 import { observedInstruments, transferArrows, type Frame } from "./projection"
+import { measuredCarriage, type JointSample } from "./joint-reading"
 import type { RouteSample } from "./transfer-replay"
 import styles from "./lab.module.css"
 
@@ -27,8 +28,8 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
   render() { return this.state.failed ? null : this.props.children }
 }
 
-type ViewerProps = { shake?: import("./shake-playback").ShakeCue; reconstruction?: RouteSample | null; readerMeasurement?: string; reference?: boolean; positions?: Frame; nowMs?: number; interpolate?: boolean }
-export default function Viewer({ shake, reconstruction, reference = false, readerMeasurement, positions, nowMs = 0, interpolate = false }: ViewerProps) {
+type ViewerProps = { measured?: JointSample; shake?: import("./shake-playback").ShakeCue; reconstruction?: RouteSample | null; readerMeasurement?: string; reference?: boolean; positions?: Frame; nowMs?: number; interpolate?: boolean }
+export default function Viewer({ measured, shake, reconstruction, reference = false, readerMeasurement, positions, nowMs = 0, interpolate = false }: ViewerProps) {
   const [requested, setRequested] = useState(true)
   const [angle, setAngle] = useState<"overview" | "rail" | "overhead">("overview")
   const [ready, setReady] = useState(false)
@@ -62,7 +63,8 @@ export default function Viewer({ shake, reconstruction, reference = false, reade
   const observed = observedInstruments(positions)
   const width = positions?.resources?.find(field => field.key === "robot.gripper_width_mm" && field.status === "observed")
   const grip = width?.value ?? (positions?.gripper?.status === "observed" ? positions.gripper.value : null)
-  const arm = reference ? restPose : positions && samplePosition(positions.robot, carriageAnchor, nowMs, options)
+  const railFix = measured && measuredCarriage(measured)
+  const arm = measured ? null : reference ? restPose : positions && samplePosition(positions.robot, carriageAnchor, nowMs, options)
 
   useEffect(() => {
     let inView = !("IntersectionObserver" in window)
@@ -109,18 +111,20 @@ export default function Viewer({ shake, reconstruction, reference = false, reade
                 const [x,y] = project(position)
                 return <rect key={id} x={x-16} y={y-5} width="32" height="8" fill="#f7995a" stroke="#432d1f" />
               })}
+              {railFix && <circle cx={project(railFix)[0]} cy={project(railFix)[1]} r="6" fill="#9fe7d2" stroke="#092621" strokeWidth="2"/>}
               {arm && <ArmDrawing position={arm} grip={grip} />}
             </svg>
           </>}
           {show3D && <div className={styles.canvas} role="img" aria-label="Three-dimensional schematic of six workcell station groups">
             <SceneBoundary onFailure={onFailure}>
-              <Scene reconstruction={motion ? reconstruction : null} angle={angle} mechanisms={mechanisms} interpolate={interpolate} measured={readerMeasurement !== undefined} markers={markers} arm={arm ?? null} grip={grip} arrows={arrows} observed={observed} selected={selected} onSelect={setSelected}
+              <Scene measuredRail={railFix ?? undefined} reconstruction={motion ? reconstruction : null} angle={angle} mechanisms={mechanisms} interpolate={interpolate} measured={readerMeasurement !== undefined} markers={markers} arm={arm ?? null} grip={grip} arrows={arrows} observed={observed} selected={selected} onSelect={setSelected}
                 active={visible} onReady={onReady} onFailure={onFailure} />
             </SceneBoundary>
           </div>}
         </div>
       </div>
       {shake && <div className={styles.modelLegend}>BioShake · {shake.rpm} rpm setpoint · schematic orbit · receipt #{shake.sequence}</div>}
+      {measured && <div className={styles.measuredLegend}>Measured rail · {measured.axes.rail} mm{!railFix && " · outside schematic"}</div>}
       {reconstruction && <div className={styles.modelLegend}>Route reconstruction · {reconstruction.label}</div>}
       {show3D && <div className={styles.cameraBar} role="group" aria-label="Camera presets">
         {(["overview", "rail", "overhead"] as const).map(view => <button key={view} type="button" aria-pressed={angle === view}
