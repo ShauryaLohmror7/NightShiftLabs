@@ -8,7 +8,7 @@ test("workcell Gantt scopes both chart bases, aligns the cursor and exposes abse
   const dom=new JSDOM("<div id='root'></div>")
   global.window=global.self=dom.window;global.document=dom.window.document;global.IS_REACT_ACT_ENVIRONMENT=true
   const load=createRequire(import.meta.url);load.extensions[".css"]=m=>{m.exports={}}
-  const {WorkcellGantt}=load("./workcell-gantt.tsx"),{createRoot}=await import("react-dom/client")
+  const {WorkcellGantt,useObservedTiming}=load("./workcell-gantt.tsx"),{createRoot}=await import("react-dom/client")
   const host=document.getElementById("root"),root=createRoot(host)
   const base=Date.parse("2026-12-01T10:00:00Z")
   const ev=(sequence,kind,ms,payload,device_id=null)=>({sequence,kind,payload,device_id,source:"local_mock",
@@ -19,7 +19,8 @@ test("workcell Gantt scopes both chart bases, aligns the cursor and exposes abse
   const planned={plan:{experiment_id:"experiment",plan_version:"v1",actions:[{action_id:"read"}]},
     schedule:{plan_version:"v1",basis:"estimated",baseline:[interval],intervals:[interval]}}
   const props={run:"run",source:"local_mock",version:"v1",events,planned,clock:base+500}
-  const draw=patch=>React.act(()=>root.render(React.createElement(WorkcellGantt,{...props,...patch})))
+  function Chart(props){return React.createElement(WorkcellGantt,{...props,...useObservedTiming(props)})}
+  const draw=patch=>React.act(()=>root.render(React.createElement(Chart,{...props,...patch})))
   const button=label=>[...host.querySelectorAll("button")].find(b=>b.textContent===label || b.getAttribute("aria-label")===label)
   try{
     await draw({})
@@ -38,4 +39,26 @@ test("workcell Gantt scopes both chart bases, aligns the cursor and exposes abse
     assert.match(host.textContent,/No timestamped actions/)
     await React.act(()=>button("Collapse Gantt").click());assert.ok(host.querySelector("[hidden]"))
   }finally{await React.act(()=>root.unmount());dom.window.close()}
+})
+
+test("the workcell clock requires a platform start and keeps observation age separate from elapsed time",async()=>{
+  const load=createRequire(import.meta.url)
+  load.extensions[".css"]=m=>{m.exports={}}
+  const {PlatformClock}=load("../lab/platform-clock.tsx")
+  const {renderToStaticMarkup}=await import("react-dom/server")
+  const render=(items,at,mode)=>renderToStaticMarkup(React.createElement(PlatformClock,{items,at,mode}))
+  const mark=at=>({at,stamp:new Date(at).toISOString(),ref:"platform"})
+  const start={lane:"Platform clock",name:"Workflow start",start:mark(1000)}
+  const wait={lane:"Controller state",name:"AWAITING_INPUT",start:mark(4000)}
+  assert.equal(render([],5000,"latest"),"")
+  assert.equal(render([start],undefined,"latest"),"")
+  assert.match(render([start,wait],500,"paused"),/Before platform start/)
+  assert.doesNotMatch(render([start,wait],2000,"playing"),/awaiting input/)
+  const latest=render([start,wait],91000,"latest")
+  assert.match(latest,/01:30/)
+  assert.match(latest,/awaiting input/)
+  assert.match(latest,/Latest observation/)
+  const ended=render([{...start,name:"Workflow execution",end:mark(11100)}],60000,"paused")
+  assert.match(ended,/00:10/)
+  assert.match(ended,/Recorded end/)
 })

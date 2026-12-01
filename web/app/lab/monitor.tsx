@@ -1,7 +1,8 @@
 "use client"
 
-import {WorkcellGantt,liveTimingRecord,type PlannedTiming} from "../schedule/workcell-gantt"
+import {WorkcellGantt,liveTimingRecord,useObservedTiming,type PlannedTiming,type WorkcellTimingProps} from "../schedule/workcell-gantt"
 import {retainedRoute} from "./route-continuity"
+import {PlatformClock,type ClockMode} from "./platform-clock"
 import {SpinCycle} from "./spin-cycle"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { api } from "../../src/client/api"
@@ -49,14 +50,16 @@ function measurementLabel(entry?: Entry) {
     .filter(Boolean).join(" · ")
 }
 
-function Monitor({ frame, entries, now, interpolate, extended, controls, nativeOnly, reconstruction, shake, measured, lastJoint, axisReadout, gantt, poseClockMs }: {
-  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean; controls?: ReactNode; nativeOnly?: boolean; shake?: ShakeCue; reconstruction?: RouteSample | null; measured?: JointSample; lastJoint?: JointSample; axisReadout?: ReactNode; gantt?: ReactNode; poseClockMs?:number
+function Monitor({ frame, entries, now, interpolate, extended, controls, nativeOnly, reconstruction, shake, measured, lastJoint, axisReadout, timing, clockMode, poseClockMs }: {
+  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean; controls?: ReactNode; nativeOnly?: boolean; shake?: ShakeCue; reconstruction?: RouteSample | null; measured?: JointSample; lastJoint?: JointSample; axisReadout?: ReactNode; timing: WorkcellTimingProps; clockMode: ClockMode; poseClockMs?:number
 }) {
+  const observed = useObservedTiming(timing)
+  const clock = timing.source === "platform" && <PlatformClock items={observed.observed} at={timing.clock} mode={clockMode}/>
   const visibleFrame = useMemo(() => reconcileJointFrame(frame,lastJoint),[frame,lastJoint])
   const hasPositions = !nativeOnly && (!extended || Boolean(frame.resources))
-  return <><Viewer measured={measured} lastJoint={lastJoint} poseClockMs={poseClockMs} shake={shake} reconstruction={measured ? undefined : reconstruction} readerMeasurement={measurementLabel(entries.at(-1))} positions={hasPositions ? visibleFrame : undefined}
+  return <><Viewer platformClock={clock} measured={measured} lastJoint={lastJoint} poseClockMs={poseClockMs} shake={shake} reconstruction={measured ? undefined : reconstruction} readerMeasurement={measurementLabel(entries.at(-1))} positions={hasPositions ? visibleFrame : undefined}
     nowMs={now} interpolate={interpolate} />
-    {gantt}{controls}{axisReadout}
+    <WorkcellGantt {...timing} {...observed}/>{controls}{axisReadout}
     {hasPositions ? <div className={styles.evidence}><ObservationPanel frame={visibleFrame} measured={measured} /><EventList entries={entries} /></div> : <>
       <p>{nativeOnly ? "Plate and robot positions are unavailable in this controller timeline." :
         "Position and instrument details require the extended workcell selector."}</p><EventList entries={entries}/></>}
@@ -128,8 +131,8 @@ function Live({ id,experiment }: { id: string;experiment?:string }) {
   return <>
     <p className={styles.mode}>Run stream · {state ? sourceNames[state.source] + " · " : ""}{id} · {transport}</p>
     {(error || transport === "invalid") && <p role="alert">{error || "The event stream failed validation."} <button onClick={() => { setError(""); setTransport("connecting"); setState(null); setEvents([]); setTiming([]); setExtended(false); setAttempt(n => n + 1) }}>Retry run</button></p>}
-    {state ? <Monitor poseClockMs={jointFeed?.wall} gantt={<WorkcellGantt run={id} source={state.source} version={runVersion} experiment={experiment ?? (typeof declared==="string" ? declared : undefined)}
-        events={timing} clock={events.length ? Date.parse(events[events.length-1].timestamp) : undefined}/>} lastJoint={axes.sample} measured={!jointFeed?.failed && axes.current && scope?.until === undefined ? axes.sample : undefined}
+    {state ? <Monitor poseClockMs={jointFeed?.wall} clockMode="latest" timing={{run:id,source:state.source,version:runVersion,experiment:experiment ?? (typeof declared==="string" ? declared : undefined),
+        events:timing,clock:events.length ? Date.parse(events[events.length-1].timestamp) : undefined}} lastJoint={axes.sample} measured={!jointFeed?.failed && axes.current && scope?.until === undefined ? axes.sample : undefined}
       axisReadout={platformVersion && <JointReadout cursor={{ ...axes, current: Boolean(!jointFeed?.failed && axes.current && scope?.until === undefined) }}
         device={jointFeed?.data?.device} unavailable={!scope || Boolean(jointFeed && !jointFeed.data?.samples.length)}
         waiting={Boolean(scope && !jointFeed)} count={jointFeed?.data?.samples.length ?? 0} error={jointFeed?.failed}/>}
@@ -306,8 +309,9 @@ export function Playback({ recording,planned }: { recording: Recording;planned?:
   </div>
   return <div ref={content}>
     <p className={styles.mode}>Replay · {sourceNames[source]} · {recording.platformId ?? run}{recording.status && " · " + recording.status}</p>
-    <Monitor poseClockMs={follow && activeCapture ? jointFeed?.wall : now} gantt={<WorkcellGantt run={run} source={source} version={recording.events[0]?.plan_version}
-      events={recording.events} native={recording.timeline} clock={entries.length ? now : undefined} planned={planned}/>} lastJoint={joint.sample} measured={measured} axisReadout={readout} shake={follow ? undefined : shakeCueAt(mixes,now)} reconstruction={preview} controls={controls} frame={selectWorkcell(state, clock)} entries={recent} extended={extended}
+    <Monitor poseClockMs={follow && activeCapture ? jointFeed?.wall : now} clockMode={follow && activeCapture ? "latest" : playing ? "playing" : "paused"}
+      timing={{run,source,version:recording.events[0]?.plan_version,events:recording.events,native:recording.timeline,start_time:recording.start_time,
+        end_time:recording.end_time,clock:entries.length ? now : undefined,planned}} lastJoint={joint.sample} measured={measured} axisReadout={readout} shake={follow ? undefined : shakeCueAt(mixes,now)} reconstruction={preview} controls={controls} frame={selectWorkcell(state, clock)} entries={recent} extended={extended}
       nativeOnly={Boolean(recording.timeline?.length && !recording.events.length)} now={now} interpolate={playing} />
   </div>
 }

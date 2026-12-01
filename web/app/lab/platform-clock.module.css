@@ -1,0 +1,14 @@
+.clock{display:flex;align-items:center;gap:.55rem;margin-inline-start:auto;color:#f6eee0;line-height:1.15}
+.clock svg{flex:none;fill:none;stroke:#80a99e;stroke-width:1.35}
+.clock .hand{stroke:#ffac74;stroke-width:2.2;stroke-linecap:round}
+.clock .pin{fill:#ffac74;stroke:none}
+.clock small,.context span{display:block;color:#b9cfc5;font-size:.7rem}
+.readout{font:600 1.15rem/1.2 var(--font-mono),monospace;font-variant-numeric:tabular-nums;letter-spacing:.025em}
+.context{margin-inline-start:.26rem;padding-inline-start:.7rem;border-inline-start:1px solid #45655e}
+.context strong{display:block;font:550 .77rem/1.4 var(--font-sans),sans-serif;color:#efc29d}
+.context strong::first-letter{text-transform:uppercase}
+@media(max-width:640px){
+  :global(figure) > div:has(> .clock){flex-wrap:wrap;row-gap:.55rem}
+  .clock{order:1;flex:0 0 100%;margin:0;padding-top:.45rem;border-top:1px solid #36554f}
+}
+@media(prefers-reduced-motion:reduce){.hand{transform:rotate(0deg)}}

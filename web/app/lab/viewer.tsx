@@ -29,8 +29,8 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
   render() { return this.state.failed ? null : this.props.children }
 }
 
-type ViewerProps = { lastJoint?: JointSample; poseClockMs?: number; measured?: JointSample; shake?: import("./shake-playback").ShakeCue; reconstruction?: TimedRoute | null; readerMeasurement?: string; reference?: boolean; positions?: Frame; nowMs?: number; interpolate?: boolean }
-export default function Viewer({ measured, lastJoint, poseClockMs, shake, reconstruction, reference = false, readerMeasurement, positions, nowMs = 0, interpolate = false }: ViewerProps) {
+type ViewerProps = { platformClock?: ReactNode; lastJoint?: JointSample; poseClockMs?: number; measured?: JointSample; shake?: import("./shake-playback").ShakeCue; reconstruction?: TimedRoute | null; readerMeasurement?: string; reference?: boolean; positions?: Frame; nowMs?: number; interpolate?: boolean }
+export default function Viewer({ platformClock, measured, lastJoint, poseClockMs, shake, reconstruction, reference = false, readerMeasurement, positions, nowMs = 0, interpolate = false }: ViewerProps) {
   const [requested, setRequested] = useState(true)
   const [angle, setAngle] = useState<"overview" | "rail" | "overhead">("overview")
   const [ready, setReady] = useState(false)
@@ -97,6 +97,7 @@ export default function Viewer({ measured, lastJoint, poseClockMs, shake, recons
       <div className={styles.bar}>
         <div className={styles.figureTitle}><span className={styles.twinMark} aria-hidden="true">⌬</span>
           <div><small>Digital twin</small><strong>UniteLabs workcell</strong></div></div>
+        {platformClock}
         <div role="group" aria-label="Workcell view" className={styles.switch}>
           <button type="button" aria-pressed={!show3D} onClick={() => { setRequested(false); setReady(false) }}>2D</button>
           <button type="button" aria-pressed={show3D} disabled={motion !== true}

@@ -8,6 +8,7 @@ export type Entry = { sequence: number; timestamp: string; event?: ExecutionEven
 export const canonicalEntry = (event: ExecutionEvent): Entry => ({ sequence: event.sequence, timestamp: event.timestamp, event })
 
 export type Recording = {
+  start_time?: string; end_time?: string
   run: string; source: ExecutionEvent["source"]; events: readonly ExecutionEvent[]; status?: string; timeline?: NativeRow[]; platformId?: string; jointScope?: JointIdentity
 }
 export const sourceNames = { local_mock: "Local mock", platform: "Platform simulation", replay: "Replay" }
@@ -72,7 +73,9 @@ export function decodeCapture(value: unknown, level: string, id: string): Record
     previous = row.sequence
     return row as NativeRow
   })
-  return { run, platformId: id, source: "platform", events, status: value.status, timeline, jointScope: jointIdentity(value, events) }
+  const start_time = "start_time" in value && typeof value.start_time === "string" ? value.start_time : undefined
+  const end_time = "end_time" in value && typeof value.end_time === "string" ? value.end_time : undefined
+  return { run, start_time, end_time, platformId: id, source: "platform", events, status: value.status, timeline, jointScope: jointIdentity(value, events) }
 }
 
 // Sequence is the authoritative order. Preserve original event timestamps in
