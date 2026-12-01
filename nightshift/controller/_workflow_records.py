@@ -1,5 +1,6 @@
 """Public fields of the reviewed workflow-phase log emitters."""
 
+import re
 from datetime import datetime
 
 from shared.steps.robot.routing import BUCKETS, HETTICH, LOCATIONS, SAFE_POSES, SLOTS, STATIONS
@@ -20,7 +21,9 @@ BENCH = "w05-lights-out"
 KINETIC = "w07-kinetic-read"
 FIVE = "w08-five-plates"
 CURVE = "w04-standard-curve"
+SPIN_KIND = "hettich.spin.completed"
 BY_WORKFLOW = {
+    "w03-spin-down": {SPIN_KIND},
     CURVE: set(CURVE_LOGS.values()),
     BENCH: TRANSFERS
     | {"operator.setup.confirmed", "device.shake.completed", "device.spin.completed", "device.read.completed"},
@@ -239,6 +242,57 @@ def inventory(kind, p, ident, utc):
                 )
             out[key]["balanced_pairs"] = pairs
     return out
+
+
+def hettich_receipt(payload, timestamp, utc):
+    """Project actual rotor.update arguments and the returned start/ack sequence."""
+
+    def source_time(value):
+        check(
+            isinstance(value, str)
+            and re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:\+00:00|Z)", value)
+        )
+        utc(value)
+        return datetime.fromisoformat(value)
+
+    raw = payload["attempts"]
+    check(isinstance(raw, list) and len(raw) in (1, 2))
+    outcomes = ("standstill",) if len(raw) == 1 else ("MaxCyclesPassedError", "standstill")
+    attempts = []
+    intervals = []
+    for attempt, outcome in zip(raw, outcomes, strict=True):
+        check(isinstance(attempt, dict) and attempt["outcome"] == outcome)
+        start, end = attempt["started_at"], attempt["ended_at"]
+        bounds = source_time(start), source_time(end)
+        check(bounds[0] <= bounds[1])
+        intervals.append(bounds)
+        settings = attempt["settings"]
+        check(isinstance(settings, dict))
+        sent = {}
+        for field in (
+            "rcf_mode",
+            "target_rcf",
+            "target_speed",
+            "radius",
+            "runtime",
+            "ramp",
+            "brake",
+            "brake_cutoff_speed",
+            "time_at_speed",
+        ):
+            value = settings[field]
+            check(type(value) is (bool if field in ("rcf_mode", "time_at_speed") else int))
+            sent[field] = value
+        attempts.append({"started_at": start, "ended_at": end, "settings": sent, "outcome": attempt["outcome"]})
+    check(source_time(timestamp) == intervals[-1][1])
+    ack = payload["acknowledgement"]
+    if len(attempts) == 1:
+        check(ack is None)
+    else:
+        check(isinstance(ack, dict) and ack["outcome"] == "returned")
+        check(intervals[0][1] <= source_time(ack["at"]) <= intervals[1][0])
+        ack = {"outcome": ack["outcome"], "at": ack["at"]}
+    return {"attempts": attempts, "acknowledgement": ack}
 
 
 def spin_settings(v):
