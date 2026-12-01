@@ -1,0 +1,296 @@
+"""Contract tests on the B04 database, with explicitly local service doubles."""
+
+import json
+import runpy
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from itertools import repeat
+from unittest.mock import Mock, patch
+
+import pytest
+from fastapi.testclient import TestClient
+
+from nightshift.api.app import create_app
+from nightshift.api.foundation import CONTRACT_ROOT
+from nightshift.api.models import ScenarioOutcome, StressResult
+from nightshift.api.services import Services
+from nightshift.contracts import (
+    ErrorEnvelope, ExecutionEvent, ExperimentResult, ExperimentSpec, FaultScenario, Schedule,
+    ValidationResult, WorkflowPlan,
+)
+from nightshift.storage import NotFound, SQLiteStore
+
+BASE = "http://127.0.0.1:8100"
+KEY = {"Idempotency-Key": "local-request"}
+VERSION = {"plan_version": "v1"}
+FORM = {
+    "form_id": "occupancy-1", "prompt": "Is the carrier empty?",
+    "fields_schema": {"type": "object", "required": ["empty"], "additionalProperties": False,
+                      "properties": {"empty": {"type": "boolean"}}},
+}
+
+
+def fixture(model):
+    return model.model_validate_json((CONTRACT_ROOT / "fixtures" / f"{model.__name__}.json").read_bytes())
+
+
+@pytest.fixture
+def store(tmp_path):
+    store = SQLiteStore(tmp_path / "test.sqlite3")
+    yield store
+    store.close()
+
+
+@pytest.fixture
+def services():
+    def extract(experiment_id, protocol_text):
+        original = fixture(ExperimentSpec)
+        assert protocol_text == original.protocol_text
+        return original.model_copy(update={"experiment_id": experiment_id})
+
+    def plan(spec, previous, reason):
+        original = fixture(WorkflowPlan)
+        return original.model_copy(update={
+            "experiment_id": spec.experiment_id, "parent_version": previous.plan_version if previous else None,
+            "plan_version": "v2" if previous else "v1", "reason": reason or original.reason,
+        })
+
+    def stress(spec, plan):
+        return StressResult(plan_version=plan.plan_version, source="local_mock", scenarios=(
+            ScenarioOutcome(scenario=fixture(FaultScenario), outcome="blocked", evidence_ids=()),))
+
+    def pause(store, run_id, plan):
+        store.update_run(run_id, "awaiting_operator", FORM)
+
+    return Services(extract_spec=extract, plan=plan, validate=lambda *_: fixture(ValidationResult),
+                    stress_test=stress, schedule=lambda *_: fixture(Schedule), start_mock=Mock(side_effect=pause),
+                    respond_mock=Mock(side_effect=lambda s, r, f, a: s.update_run(r, "running")))
+
+
+@pytest.fixture
+def client(store, services):
+    with TestClient(create_app(store=store, services=services), base_url=BASE) as client:
+        yield client
+
+
+def experiment(client, mode="local_mock"):
+    body = {"protocol_text": fixture(ExperimentSpec).protocol_text, "mode": mode}
+    response = client.post("/api/experiments", json=body)
+    assert response.status_code == 201
+    assert response.json() == {**body, "experiment_id": response.json()["experiment_id"]}
+    return "/api/experiments/" + response.json()["experiment_id"]
+
+
+def start_run(client):
+    exp = experiment(client)
+    assert client.post(exp + "/plan", json={}).status_code == 201
+    receipt = client.post(exp + "/execute", headers=KEY, json=VERSION)
+    assert receipt.status_code == 202
+    return exp, "/api/runs/" + receipt.json()["run_id"], receipt.json()
+
+
+def problem(response, status):
+    assert response.status_code == status, response.text
+    return ErrorEnvelope.model_validate_json(response.content)
+
+
+def test_all_routes_and_immutable_revisions(client):
+    exp = experiment(client)
+    assert client.get(exp).json()["spec"] is None
+    plan = client.post(exp + "/plan", json={})
+    assert plan.status_code == 201
+    initial = WorkflowPlan.model_validate_json(plan.content)
+    assert ExperimentSpec.model_validate_json(json.dumps(client.get(exp).json()["spec"])).experiment_id == initial.experiment_id
+    verdict = client.post(exp + "/validate", json=VERSION)
+    assert verdict.status_code == 200 and ValidationResult.model_validate_json(verdict.content).status == "blocked"
+    stress = client.post(exp + "/stress-test", json=VERSION)
+    assert StressResult.model_validate_json(stress.content).source == "local_mock"
+    timeline = client.get(exp + "/schedule", params=VERSION)
+    assert Schedule.model_validate_json(timeline.content) == fixture(Schedule)
+    revision = {"parent_version": "v1", "reason": "Review the stale occupancy reading"}
+    assert client.post(exp + "/plan", json=revision).status_code == 201
+    versions = client.get(exp + "/versions").json()["versions"]
+    assert [p["plan_version"] for p in versions] == ["v1", "v2"]
+    assert versions[0] == plan.json() and versions[1]["reason"] == revision["reason"]
+    problem(client.post(exp + "/plan", json=revision), 409)
+    problem(client.post(exp + "/execute", json=VERSION, headers=KEY), 409)
+
+
+@pytest.mark.parametrize("body", [
+    {}, {"mode": "local_mock", "protocol_text": "  "}, {"mode": "fixture", "protocol_text": "read"},
+    {"mode": "platform", "protocol_text": "read", "controller": True},
+])
+def test_bad_creation(client, body):
+    problem(client.post("/api/experiments", json=body), 422)
+
+
+def test_bad_revision_and_version_requests(client):
+    exp = experiment(client)
+    for body in ({"reason": "retry"}, {"parent_version": None, "reason": None}, {"parent_version": "v1"}):
+        problem(client.post(exp + "/plan", json=body), 422)
+    problem(client.get(exp + "/schedule"), 422)
+    problem(client.post(exp + "/validate", json=VERSION), 409)
+    problem(client.post(exp + "/execute", json=VERSION), 422)
+    problem(client.get("/api/runs/missing"), 404)
+    problem(client.get("/api/experiments/missing/versions"), 404)
+
+
+def test_execute_retry_even_after_new_revision_and_restart(tmp_path, services):
+    path = tmp_path / "restart.sqlite3"
+    with TestClient(create_app(db_path=path, services=services), base_url=BASE) as client:
+        exp, run, receipt = start_run(client)
+        client.post(exp + "/plan", json={"parent_version": "v1", "reason": "A later revision"})
+    with TestClient(create_app(db_path=path, services=services), base_url=BASE) as client:
+        assert client.get(run).json()["pending_form"] == FORM
+        assert client.post(exp + "/execute", json=VERSION, headers=KEY).json() == receipt
+        problem(client.post(exp + "/execute", json={"plan_version": "v2"}, headers=KEY), 409)
+        problem(client.get(run + "/report"), 409)
+    assert services.start_mock.call_count == 1
+
+
+def test_platform_authorization_and_local_isolation(client, services, store):
+    exp = experiment(client, "platform")
+    assert client.post(exp + "/plan", json={}).status_code == 201
+    forged = {**KEY, "Authorization": "Bearer made-up", "X-Nightshift-Controller": "true"}
+    problem(client.post(exp + "/execute", json=VERSION, headers=forged), 403)
+    store.create_run("external", exp.split("/")[-1], "v1", "platform")
+    store.update_run("external", "awaiting_operator", FORM)
+    response = client.post("/api/runs/external/operator-responses", headers=forged,
+                           json={"form_id": FORM["form_id"], "answers": {"empty": True}})
+    problem(response, 403)
+    exp = experiment(client)
+    problem(client.post(exp + "/execute", headers=KEY, json={**VERSION, "source": "platform"}), 422)
+    assert services.start_mock.call_count == services.respond_mock.call_count == 0
+
+
+def test_controller_requires_queue_even_with_trusted_identity(store, services):
+    app = create_app(store=store, services=services)
+
+    @app.middleware("http")
+    async def identify_controller(request, call_next):
+        request.state.nightshift_caller = "controller"
+        request.state.nightshift_controller = True
+        return await call_next(request)
+
+    with TestClient(app, base_url=BASE) as client:
+        exp = experiment(client, "platform")
+        problem(client.post(exp + "/execute", headers=KEY, json=VERSION), 503)
+        assert services.start_mock.call_count == 0
+
+
+def test_server_binds_to_loopback_only():
+    with patch("uvicorn.run") as serve:
+        runpy.run_module("nightshift.api.__main__", run_name="__main__")
+    serve.assert_called_once_with("nightshift.api.app:app", host="127.0.0.1", port=8100, proxy_headers=False)
+
+
+def test_receipt_scope_includes_trusted_caller_and_resource(store, services):
+    def workbench(principal):
+        app = create_app(store=store, services=services)
+
+        @app.middleware("http")
+        async def identify(request, call_next):
+            request.state.nightshift_caller = principal
+            return await call_next(request)
+
+        return TestClient(app, base_url=BASE)
+
+    with workbench("bench-a") as a, workbench("bench-b") as b:
+        exp, _, first = start_run(a)
+        url = exp + "/execute"
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            replies = list(pool.map(lambda _: b.post(url, headers=KEY, json=VERSION), range(4)))
+        assert all(r.status_code == 202 and r.json() == replies[0].json() for r in replies)
+        assert replies[0].json()["run_id"] != first["run_id"]
+        forged = {**KEY, "X-Nightshift-Caller": "bench-b"}
+        assert a.post(url, headers=forged, json=VERSION).json() == first
+        _, _, another = start_run(a)
+        assert another["run_id"] != first["run_id"]
+        assert services.start_mock.call_count == 3
+
+
+def test_form_validation_and_one_time_acceptance(client, services):
+    _, run, _ = start_run(client)
+    url = run + "/operator-responses"
+    answers = {"form_id": FORM["form_id"], "answers": {"empty": False}}
+    for invalid in ({}, {"empty": "false"}, {"empty": True, "extra": 0}):
+        problem(client.post(url, headers=KEY, json={**answers, "answers": invalid}), 422)
+    problem(client.post(url, headers=KEY, json={**answers, "form_id": "old"}), 409)
+    assert client.get(run).json()["pending_form"] == FORM
+    assert services.respond_mock.call_count == 0
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        replies = list(pool.map(lambda key: client.post(url, headers=key, json=answers), repeat(KEY, 4)))
+    assert all(r.status_code == 200 and r.json() == replies[0].json() for r in replies)
+    assert replies[0].json()["pending_form"] is None
+    assert services.respond_mock.call_count == 1
+    assert services.respond_mock.call_args.args[-1] == {"empty": False}
+    problem(client.post(url, headers=KEY, json={**answers, "answers": {"empty": True}}), 409)
+    problem(client.post(url, headers={"Idempotency-Key": "another-key"}, json=answers), 409)
+
+
+def test_report_and_sse_use_stored_evidence(client, store):
+    from nightshift.events import stream_events
+
+    exp, run, receipt = start_run(client)
+    run_id = receipt["run_id"]
+    event = fixture(ExecutionEvent).model_copy(update={"run_id": run_id})
+    store.append_event(event)
+    store.append_event(event.model_copy(update={"event_id": "second", "sequence": 2}))
+    result = fixture(ExperimentResult).model_copy(update={"run_id": run_id, "experiment_id": exp.split("/")[-1]})
+    store.update_run(run_id, result.run_status)
+    store.save_report(result)
+    assert ExperimentResult.model_validate_json(client.get(run + "/report").content) == result
+    for bad in ("-1", "3.5"):
+        problem(client.get(run + "/events", headers={"Last-Event-ID": bad}), 422)
+    # End the test subscription after draining available events.
+    with patch("nightshift.events.stream_events", lambda read, run, cursor: stream_events(read, run, cursor, follow=False)):
+        stream = client.get(run + "/events?after=0", headers={"Last-Event-ID": "1"})
+    assert stream.headers["content-type"].startswith("text/event-stream")
+    assert stream.text.startswith("id: 2\ndata: ") and stream.text.count("data: ") == 1
+
+
+def test_no_credentials_or_validation_echo(client, monkeypatch):
+    secret = "demo-secret-material-should-stay-server-side"
+    monkeypatch.setenv("CLIENT_SECRET", secret)
+    monkeypatch.setenv("OPENAI_API_KEY", secret)
+    response = client.post("/api/experiments", json={"protocol_text": "read", "mode": "platform", "secret": secret})
+    problem(response, 422)
+    exp = experiment(client)
+    for response in (response, client.get(exp), client.get("/api/openapi.json"), client.get("/api/fixtures")):
+        assert secret not in response.text and secret not in str(response.headers)
+    for headers in ({"Origin": "https://external.example"}, {"Origin": "http://localhost:9000"},
+                    {"Host": "external.example"}, {"Sec-Fetch-Site": "cross-site"}):
+        problem(client.get(exp, headers=headers), 403)
+    assert client.get(exp, headers={"Origin": "http://localhost:3000"}).status_code == 200
+
+
+def test_failed_dispatch_rolls_back(store, services):
+    attempted_runs = []
+
+    def fail(store, run_id, plan):
+        attempted_runs.append(run_id)
+        store.update_run(run_id, "awaiting_operator", FORM)
+        raise RuntimeError("private diagnostic")
+
+    app = create_app(store=store, services=replace(services, start_mock=fail))
+    with TestClient(app, base_url=BASE, raise_server_exceptions=False) as client:
+        exp = experiment(client)
+        client.post(exp + "/plan", json={})
+        response = client.post(exp + "/execute", headers=KEY, json=VERSION)
+        problem(response, 503)
+        assert "private diagnostic" not in response.text
+        with pytest.raises(NotFound):
+            store.get_run(attempted_runs[0])
+    with TestClient(create_app(store=store, services=services), base_url=BASE) as client:
+        assert client.post(exp + "/execute", headers=KEY, json=VERSION).status_code == 202
+
+
+def test_missing_dependencies_and_mismatched_results(store, services):
+    with TestClient(create_app(store=store), base_url=BASE) as client:
+        exp = experiment(client)
+        problem(client.post(exp + "/plan", json={}), 503)
+        assert client.get(exp + "/versions").json() == {"versions": []}
+    with TestClient(create_app(store=store, services=services), base_url=BASE) as client:
+        assert client.post(exp + "/plan", json={}).status_code == 201
+        assert client.post(exp + "/plan", json={"parent_version": "v1", "reason": "Check evidence"}).status_code == 201
+        problem(client.post(exp + "/validate", json={"plan_version": "v2"}), 503)
