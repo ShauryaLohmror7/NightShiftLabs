@@ -133,6 +133,27 @@ class TemperatureStream:
             await asyncio.Event().wait()
 
 
+async def test_hettich_subscription_receipt_is_not_temperature_evidence(bench):
+    header = {"action": "test-command", "created": 1796129650780, "source": "simulator", "id": "test-receipt"}
+    temperature = bench.service(hettich).temperature_controller = AsyncMock()
+    for frames, expected_error in [
+        ([header, 32.0, 37.0], None),
+        ([header], RuntimeError),
+        ([header, header, 37.0], ValueError),
+        ([{"value": 37.0}], ValueError),
+    ]:
+        stream = TemperatureStream(frames)
+        temperature.subscribe_current.return_value = stream
+        run = hettich.prewarm.fn(bench.name(hettich), 37.0, 36.5, 1)
+        if expected_error:
+            with pytest.raises(expected_error):
+                await run
+        else:
+            result = await run
+            assert [v["celsius"] for v in result["temperatures"]] == [32.0, 37.0]
+        assert stream.closed
+
+
 @pytest.mark.parametrize(
     ("values", "stall", "exception"),
     [

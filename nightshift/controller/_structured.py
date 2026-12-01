@@ -9,6 +9,7 @@ from shared.devices import DEVICE_SETS
 
 from nightshift.capabilities._fixtures import DEVICES
 
+from . import _manual_read as manual
 from . import _workflow_records as wf
 from ._public_fields import CREDENTIAL_NAME, SECRET, finite_number
 
@@ -43,7 +44,13 @@ OPERATIONS = {
 }
 OPERATING = {"instrument.operation.started", "instrument.operation.completed", "instrument.operation.interrupted"}
 MOVEMENT = {"plate.location.observed", "plate.location.uncertain"}
-KINDS = wf.KINDS | OPERATING | MOVEMENT | {"instrument.measurement", "workcell.resources.observed"}
+KINDS = (
+    set(manual.PREFIXES.values())
+    | wf.KINDS
+    | OPERATING
+    | MOVEMENT
+    | {"instrument.measurement", "workcell.resources.observed"}
+)
 
 
 def safe_id(value):
@@ -110,9 +117,20 @@ def log_record(message, at, slug):
         return None
     if message.startswith(PREFIX):
         row = parse(message)
-        if isinstance(row, dict) and isinstance(row.get("kind"), str) and row["kind"] in wf.CURVE_LOGS.values():
+        if (
+            isinstance(row, dict)
+            and isinstance(row.get("kind"), str)
+            and (row["kind"] in wf.CURVE_LOGS.values() or row["kind"] in manual.PREFIXES.values())
+        ):
             return None  # The curve package emits these through dedicated, labeled log prefixes only.
         return row
+    if slug == manual.SLUG:
+        for prefix, kind in manual.PREFIXES.items():
+            if message.startswith(prefix):
+                payload = parse(message, prefix)
+                if isinstance(payload, dict):
+                    clock = "answered_at" if kind == manual.OPERATOR else "at"
+                    return {"kind": kind, "timestamp": payload.get(clock), "payload": payload}
     if slug == "w04-standard-curve":
         for prefix, kind in wf.CURVE_LOGS.items():
             if message.startswith(prefix):
@@ -140,6 +158,12 @@ def _observation(record, device_set, slug, bindings):
     kind, p = wf.member(record["kind"], KINDS), record["payload"]
     wf.check(isinstance(p, dict))
     suffix = DEVICE_SETS[device_set]
+    if kind in manual.PREFIXES.values():
+        wf.check(slug == manual.SLUG and all(record.get(k) is None for k in ("device_id", "action_id", "plate_id")))
+        public = wf.check(manual.project(kind, p, timestamp))
+        when = utc(public["at"] if kind == manual.CARRIER else public["answered_at"])
+        wf.check(when == utc(record["timestamp"]))
+        return {"kind": kind, "timestamp": when, "payload": public}
     device = record.get("device_id")
     role = next((name for name, (base, _) in DEVICES.items() if device == f"{base} - {suffix}"), None)
     if (
