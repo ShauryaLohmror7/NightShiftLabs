@@ -406,3 +406,32 @@ def test_vspin_reservation_includes_time_to_standstill():
     p = plan(act("spin", ["vspin"], op=SPIN, params={"duration": 20}))
     s = state({"spin": 20}, pairs=[["P", "CW"]], plates={"P": "VSPIN_BUCKET_1", "CW": "VSPIN_BUCKET_2"})
     failed(schedule(p, s), "spin_elapsed")
+
+
+def test_shared_resource_order_releases_independent_downstream_work():
+    # The first queued robot job can run during the separate instrument's service.
+    p = plan(act("park", ["robot"]), act("deliver", ["robot"]), act("acquire", ["reader"], after=["deliver"]))
+    result = schedule(p, state({"park": 8, "deliver": 2, "acquire": 12}))
+    rows = times(p, result)
+    times(p, result, baseline=True)
+    assert rows["deliver"].end_s == rows["acquire"].start_s == rows["park"].start_s
+    assert makespans(result) == {
+        "predicted_makespan_s": 14,
+        "measured_makespan_s": None,
+        "predicted_sequential_makespan_s": 22,
+    }
+
+
+def test_installed_package_reviews_do_not_create_zero_second_execution_estimates():
+    from pathlib import Path
+
+    from nightshift.intake import extract_spec
+    from nightshift.planning import build_plan
+
+    protocols = Path(__file__).resolve().parents[2] / "challenges"
+    for path in sorted(protocols.glob("level-[1-7]-*.md")):
+        spec = extract_spec(path.stem, path.read_text())
+        reviewed = build_plan(spec, [])
+        result = schedule(reviewed, state())
+        failed(result, "source_review_only")
+        assert result.issues[0].severity == "unknown"
