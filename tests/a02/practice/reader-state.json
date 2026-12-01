@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-12-01T10:00:00Z",
+  "source": "local_mock",
+  "connection": "connected",
+  "plate_locations": {"practice-reference": "READER"},
+  "resource_states": {
+    "reader.carrier": "extended",
+    "local_trial_retry_operations": ["measurement_controller.read_absorbance"],
+    "operation_duration_estimates_s": {
+      "carrier_controller.retract": 2.0,
+      "measurement_controller.read_absorbance": 3.5
+    }
+  },
+  "evidence_ids": ["practice-fixture:loaded-reader-with-extended-carrier"]
+}

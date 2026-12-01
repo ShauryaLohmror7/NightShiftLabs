@@ -1,28 +1,34 @@
 {
   "agent": "A02",
   "branch": "nightshift/A02",
-  "base": "4e945c6",
+  "base": "95e0855",
   "state": "handoff",
   "changes": [
-    "nightshift/orchestration/",
-    "tests/a02/",
+    "nightshift/runner/",
+    "tests/a02/practice/",
+    "tests/a02/runner_integration.py",
+    "tests/a02/with_runner_dependencies.py",
     ".brain/status/A02.json",
-    ".brain/handoffs/A02-to-A01-B02-orchestration-v1.md"
+    ".brain/handoffs/A02-to-A01-executable-runner.md"
   ],
   "checks": [
-    "w01-hello-world/.venv/bin/python -m pytest -q tests/a02 — 40 passed",
-    "w01-hello-world/.venv/bin/python -m pytest -q tests w01-hello-world/tests — 70 passed",
-    "tests/a02/published_facades.py against archived lead commit 2c09591 — 1 passed, exact command in handoff",
-    "Ruff 0.16.7 check --no-cache nightshift/orchestration tests/a02 — passed",
+    "w01-hello-world/.venv/bin/python -B tests/a02/with_runner_dependencies.py pytest -q --color=no tests/a02/test_runtime.py tests/a02/runner_integration.py tests/foundation w01-hello-world/tests — 83 passed",
+    "Published A06 decorated local SDK flow tests from 513f6ae with private Prefect API — 3 passed. Exact command in handoff.",
+    "Reader/mean CLI — exit 0, one repair, local_mock verified mean 0.00485. Reproduction command and exact receipt in handoff.",
+    "Ruff 0.16.7 check and format --check on the nine changed Python files — passed",
     "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py — empty"
   ],
   "dependencies": [
-    "A03/A05/A09/A10/A14/A15 exercised offline at 2c09591",
-    "A04/A06/A13 fixture-bound",
-    "B02/B04 backend composition and checkpoint persistence"
+    "513f6ae supplies the integrated A03/A04/A05 model adapter, A09 validation, A10/A11/A12 fault and recovery, A13 scheduling, A06 compiler, A14 verification, shared steps and A01 evidence archive.",
+    "0527c17 supplies B04 SQLiteStore.",
+    "A15 exclusively owns any future live dispatch of an explicitly approved platform version."
   ],
   "blockers": [
-    "Shared Git metadata outside permitted write roots; lead commit/fetch required."
+    "A01 must commit the scoped diff. Shared Git metadata is outside this worker’s writable roots.",
+    "A10 requires an observed execution clock for anchored timing. The runner reports its block and independently archives A13/A09 timing feasibility.",
+    "The reviewed local A06 device binding currently covers reader operations."
   ],
-  "next": "A01 review and commit the four scoped paths, then run the integration gate with A04/A06/A13 and B02/B04."
+  "next": "A01 reviews and integrates the scoped diff, then runs the direct CLI on the combined checkout with B04 storage.",
+  "handoff": ".brain/handoffs/A02-to-A01-executable-runner.md",
+  "example_receipt": "/private/tmp/nightshift-a02-practice.093pOP/result.json"
 }
