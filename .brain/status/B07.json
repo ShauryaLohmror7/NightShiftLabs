@@ -1,0 +1,23 @@
+{
+  "agent": "B07",
+  "branch": "nightshift/B07",
+  "base": "9b82209",
+  "integration_snapshot": "5a3c488",
+  "status": "ready_for_lead_review",
+  "changed_paths": ["web/app/plan/", ".brain/status/B07.json", ".brain/handoffs/B07-to-B01-B15-plan-review.md"],
+  "dependencies": ["B01 typed v1 client", "B05 locked @xyflow/react and Next.js", "B02 experiment, versions, validation and revision routes", "A02 services for runtime validation and planning"],
+  "tests": [
+    {"command": "node --import tsx --test app/plan/tests/review.test.tsx src/client/*.test.ts", "outcome": "29 passed"},
+    {"command": "./node_modules/.bin/eslint app/plan", "outcome": "passed"},
+    {"command": "npm run typecheck", "outcome": "passed"},
+    {"command": "npm run build", "outcome": "passed including /plan"},
+    {"command": "python -m pytest -q nightshift/api/tests/test_http.py::test_all_routes_and_immutable_revisions", "outcome": "1 passed"},
+    {"command": "npm run lint", "outcome": "existing studio hook error and two shared config warnings"},
+    {"command": "./node_modules/.bin/playwright test app/plan/tests/review-browser.spec.ts --workers=1 --reporter=line", "outcome": "2 discovered; sandbox denied Chromium startup before assertions"},
+    {"command": "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py", "outcome": "passed"}
+  ],
+  "platform_runs": 0,
+  "blockers": ["Browser and loopback listener denied by worker sandbox", "Git metadata outside worker write permissions"],
+  "next_action": "B01 review and commit scoped diff; B15 execute the two Playwright cases with the integrated app on loopback.",
+  "handoff": ".brain/handoffs/B07-to-B01-B15-plan-review.md"
+}
