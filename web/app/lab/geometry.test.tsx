@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { renderToStaticMarkup } from "react-dom/server"
 import Diagram from "./diagram"
-import { benchParts, groups, instruments, project, stationAnchor, stations, type Point } from "./geometry"
+import { benchParts, groups, instruments, mechanismOffset, project, stationAnchor, stations, type Point } from "./geometry"
 
 test("all documented nests match the organizer register, in rail-facing order", () => {
   const docs = readFileSync(new URL("../../../DEVICES.md", import.meta.url), "utf8")
@@ -66,4 +66,14 @@ test("every stationary assembly builds one finite, vertex-colored Three.js draw 
       assert.equal(mesh.groups.length, 0)
     } finally { mesh.dispose() }
   }
+})
+
+
+test("observed endpoints determine reader travel and opposing clamp poses", () => {
+  assert.equal(mechanismOffset("reader carrier", {}), null)
+  assert.deepEqual(mechanismOffset("reader carrier", { carrier: "extended" }), [0, 0, 0])
+  assert.ok(mechanismOffset("reader carrier", { carrier: "retracted" })![2] < 0)
+  assert.equal(mechanismOffset("left clamp", { clamp: "secured" })![0], 0)
+  assert.ok(mechanismOffset("left clamp", { clamp: "released" })![0] < 0)
+  assert.ok(mechanismOffset("right clamp", { clamp: "released" })![0] > 0)
 })

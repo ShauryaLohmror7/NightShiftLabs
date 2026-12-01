@@ -7,10 +7,11 @@ import { stationAnchor, type Group, type Point } from "./geometry"
 type Reading = { key: string; value: unknown; status: string; evidence?: { atMs: number } | null }
 type Endpoint = { location: string; eventId: string; sequence: number }
 export type Frame = Pick<ReturnType<typeof selectors.selectWorkcell>, "sequence" | "robot" | "plates" | "connection" | "snapshot"> & {
+  robotInvalidatedAtMs?: number
   resources?: readonly Reading[]
   gripper?: Reading
   operations?: readonly { startEventId: string; deviceId: string; atMs: number; operation: string }[]
-  activities?: readonly { startEventId: string; atMs: number; mover: string; plateId: string; from: string; to: string }[]
+  activities?: readonly { startEventId: string; atMs: number; mover: string; plateId: string; from: string | null; to: string | null }[]
   placementReceipts?: readonly { plateId: string; from: string; to: string; mover: string | null; evidence: { sequence: number; eventId: string } }[]
   transfers?: readonly { plateId: string; from: Endpoint; to: Endpoint }[]
 }

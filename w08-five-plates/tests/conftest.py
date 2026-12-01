@@ -12,7 +12,7 @@ from shared.steps import hettich, reader, robot, stx, vspin
 from shared.utils.evidence import PREFIX
 from unitelabs.sdk.automate.audit import Audit
 from unitelabs.sdk.core.error import OutcomeUnknownError
-from w08_five_plates import clock, phase_01_setup, workflow
+from w08_five_plates import clock, phase_01_setup, protocol, workflow
 
 
 class VirtualClock:
@@ -25,6 +25,9 @@ class VirtualClock:
 
     def now(self):
         return self.current
+
+    async def delay(self, seconds):
+        self.advance(seconds)
 
     async def sleep(self, seconds):
         assert seconds > 0
@@ -73,7 +76,7 @@ class Lab:
         self.forms += 1
         assert description == prompt and self.forms == 1
         assert set(schema.model_fields) == {f"barcode_{i}" for i in range(1, 6)}
-        self.clock.advance(15)
+        await self.clock.delay(15)
         return schema(**{f"barcode_{i}": value for i, value in enumerate(self.sorted_barcodes, 1)})
 
     async def warm(self, *, target):
@@ -94,7 +97,7 @@ class Lab:
 
             async def __aiter__(self):
                 for value in (parent.temperature, 25.0, 36.5):
-                    parent.clock.advance(25 if value == 25.0 else 1)
+                    await parent.clock.delay(25 if value == 25.0 else 1)
                     if parent.fault == "cold" or (parent.fault == "cooled" and len(parent.temps) > 1):
                         yield 20.0
                     else:
@@ -105,7 +108,7 @@ class Lab:
         return Subscription()
 
     async def init_stx(self):
-        self.clock.advance(0.4)
+        await self.clock.delay(0.4)
         self.stx_ready = True
 
     async def co2(self, *, target):
@@ -113,18 +116,18 @@ class Lab:
 
     async def init_vspin(self, *, skip_autoloader):
         assert skip_autoloader is False
-        self.clock.advance(4)
+        await self.clock.delay(4)
         self.loader_ready = True
 
     async def home_vspin(self):
         assert self.loader_ready
         self.vspin_homed = True
-        self.clock.advance(2)
+        await self.clock.delay(2)
 
     async def home_arm(self, device):
         assert "PF400" in device and not self.arm_homed
         self.arm_homed = True
-        self.clock.advance(4)
+        await self.clock.delay(4)
 
     async def carry(self, device, stations, profile, grip_speed, run_id, seq):
         assert "PF400" in device and self.arm_homed and run_id and seq > self.last_seq
@@ -136,28 +139,28 @@ class Lab:
             ends[ends.index("HETTICH")] = f"HETTICH_POSITION_{self.position}"
         if "READER" in ends:
             assert self.extended
-        self.clock.advance(self.robot_seconds)
+        await self.clock.delay(self.robot_seconds)
         if self.fault == "robot":
             command = "Carry"
             raise OutcomeUnknownError(command, reason="lost answer")
         at = self.move(*ends)
-        self.clock.advance(2)
+        await self.clock.delay(2)
         return at
 
     async def index(self, *, position, fast):
         assert fast and not self.door_open
         self.position = position
-        self.clock.advance(4)
+        await self.clock.delay(4)
 
     async def open(self):
         assert self.position in (1, 2) and not self.door_open
         self.door_open = True
-        self.clock.advance(10)
+        await self.clock.delay(10)
 
     async def close(self):
         assert self.door_open
         self.door_open = False
-        self.clock.advance(10)
+        await self.clock.delay(10)
 
     async def configure(self, **params):
         self.config = params
@@ -175,39 +178,39 @@ class Lab:
             time_at_speed=True,
         )
         assert not self.door_open and self.temperature >= 36.5
-        self.spin("HETTICH_POSITION", 205)
+        await self.spin("HETTICH_POSITION", 205)
 
-    def spin(self, prefix, duration):
+    async def spin(self, prefix, duration):
         occupants = tuple(self.occupied(f"{prefix}_{i}") for i in (1, 2))
         assert None not in occupants and occupants[0] != occupants[1]
         start = self.clock.now().isoformat()
-        self.clock.advance(duration)
+        await self.clock.delay(duration)
         self.spins.append((prefix, occupants, start, self.clock.now().isoformat()))
 
     async def quick(self, *, speed, duration, acceleration, deceleration):
         assert (speed, duration, acceleration, deceleration) == (1000, 20, 1.0, 1.0) and self.vspin_homed
-        self.spin("VSPIN_BUCKET", 31)
+        await self.spin("VSPIN_BUCKET", 31)
 
     async def load_bucket(self, *, bucket_number):
         assert self.loader_ready
-        self.clock.advance(14)
+        await self.clock.delay(14)
         self.move("VSPIN_LOADER", f"VSPIN_BUCKET_{bucket_number}")
         if self.fault == "bucket":
             command = "Load bucket"
             raise OutcomeUnknownError(command)
 
     async def unload_bucket(self, *, bucket_number):
-        self.clock.advance(10)
+        await self.clock.delay(10)
         self.move(f"VSPIN_BUCKET_{bucket_number}", "VSPIN_LOADER")
 
     async def extend(self):
         assert not self.extended
-        self.clock.advance(2)
+        await self.clock.delay(2)
         self.extended = True
 
     async def retract(self):
         assert self.extended
-        self.clock.advance(2)
+        await self.clock.delay(2)
         self.extended = False
 
     async def measure(self, *, wavelength, reference_wavelength, bandwidth, flashes, settle_time, plate_layout, wells):
@@ -225,7 +228,7 @@ class Lab:
         n = self.read_count.get(plate, 0) + 1
         self.read_count[plate] = n
         i = int(plate[1:])
-        self.clock.advance(7)
+        await self.clock.delay(7)
         values = [i / 100 + (n - 1) * (i + j / 1000) for j in range(96)]
         return dict(Wavelength=492, Bandwidth=10, WellIds=wells[::-1], Absorbances=values[::-1])
 
@@ -241,13 +244,13 @@ class Lab:
         assert not self.transfer and (cassette, level) in self.tokens
         self.tokens.remove((cassette, level))
         self.transfer = True
-        self.clock.advance(0.5)
+        await self.clock.delay(0.5)
 
     async def load_token(self, *, cassette, level):
         assert self.transfer and (cassette, level) not in self.tokens
         self.tokens.add((cassette, level))
         self.transfer = False
-        self.clock.advance(0.5)
+        await self.clock.delay(0.5)
 
     async def pick(self):
         assert self.transfer and not self.handler
@@ -295,10 +298,15 @@ def run_fixture(monkeypatch, tmp_path, caplog):
         return execute
 
     for name in ("phase_setup", "phase_settle", "phase_first_reads", "phase_quick", "phase_second_reads"):
-        monkeypatch.setattr(workflow, name, checkpointed(getattr(workflow, name)))
+        monkeypatch.setattr(protocol, name, checkpointed(getattr(protocol, name)))
     for module in (robot, reader, hettich, stx, vspin):
         for name in module.__all__:
             monkeypatch.setattr(module, name, getattr(module, name).fn)
+    install_fixture_hardware(monkeypatch, lab)
+    return lab
+
+
+def install_fixture_hardware(monkeypatch, lab):
     monkeypatch.setattr(robot._helpers, "home", lab.home_arm)
     monkeypatch.setattr(robot._helpers, "carry", lab.carry)
 
@@ -363,10 +371,9 @@ def run_fixture(monkeypatch, tmp_path, caplog):
 
     async def resolve(service):
         if service == "reader":
-            lab.clock.advance(lab.read_delay)
+            await lab.clock.delay(lab.read_delay)
         return services[service]
 
     client.get_service = resolve
     for module in (vspin, stx, hettich, reader):
         monkeypatch.setattr(module._helpers, "Client", lambda: client)
-    return lab

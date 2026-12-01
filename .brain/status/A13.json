@@ -1,33 +1,36 @@
 {
   "agent": "A13",
   "branch": "nightshift/A13",
-  "base": "4e945c6",
+  "base": "910c028",
   "state": "handoff",
+  "assignment": "Audit scheduling and actual platform overlap for all seven known levels",
+  "evidence_snapshot": "26382e23b8208bbccc3250f0dc174cb511f9c2e4",
+  "handoff": ".brain/handoffs/A13-to-A01-B01-seven-level-scheduling-audit.md",
   "changes": [
-    "nightshift/scheduling/__init__.py",
     "nightshift/scheduling/_constraints.py",
-    "nightshift/scheduling/_events.py",
     "nightshift/scheduling/_timeline.py",
-    "tests/a13/__init__.py",
-    "tests/a13/integration_smoke.py",
-    "tests/a13/test_batch_windows.py",
     "tests/a13/test_scheduler.py",
-    ".brain/status/A13.json",
-    ".brain/handoffs/A13-to-A01-A02-A09-B12-scheduler-v1.md"
+    "tests/a13/capture_timing.cjs",
+    "tests/a13/capture_timing.test.cjs",
+    ".brain/handoffs/A13-to-A01-B01-seven-level-scheduling-audit.md",
+    ".brain/status/A13.json"
   ],
   "checks": [
-    "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a13 — 35 passed",
-    "w01-hello-world/.venv/bin/python -m pytest -q --color=no -p no:cacheprovider tests w01-hello-world/tests — 65 passed",
-    "Ruff 0.16.7 check --no-cache nightshift/scheduling tests/a13 — passed",
-    "tests/a13/integration_smoke.py with A01 read-only imports — exit 0 for A08 receipts and A09 revalidation",
-    "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py — exit 0"
+    "w01-hello-world/.venv/bin/python -m pytest -q --color=no --tb=short tests/a13/test_scheduler.py tests/a13/test_batch_windows.py — 37 passed",
+    "NODE_PATH=/Users/shaur/NightShiftLabs-a01/web/node_modules node -r tsx/cjs --test tests/a13/capture_timing.test.cjs web/app/schedule/capture-gantt.test.mjs — 4 passed",
+    "PYTHONPATH=w05-lights-out/src:w07-kinetic-read/src:shared/src /Users/shaur/NightShiftLabs-a01/w05-lights-out/.venv/bin/python -m pytest -q --color=no --tb=short w05-lights-out/tests/test_local_entrypoint.py w07-kinetic-read/tests/test_kinetic_read.py — 21 passed",
+    "w01-hello-world/.venv/bin/python -m pytest -q -rs --color=no --tb=short tests nightshift w01-hello-world/tests tests/a02/runner_integration.py — 1168 passed, 3 skipped, 34 subtests passed",
+    "All nine B01 capture GETs returned HTTP 200 in process on frozen evidence. The offline audit used the actual CaptureGantt selector.",
+    "Ruff and git diff --check passed. Protected paths compare clean against event-v1."
   ],
   "dependencies": [
-    "A04 supplies the immutable concrete action graph and claims",
-    "A08 supplies observed plate occupancy and quiescent resource claims",
-    "A09 revalidates the candidate and checks interlocks at dispatch",
-    "B03/A15 supply authoritative action boundaries and timestamped checkpoints"
+    "A01 integrates the scoped diff and publishes captures",
+    "B01 owns the linked replay and schedule routes",
+    "A07 owns Level 7 package performance changes and A08 owns the separate measured-input model"
   ],
-  "blockers": ["The shared Git index, object store and fetch refs are outside the worker writable roots. A01 must commit after review."],
-  "next": "A01 reviews and integrates the scoped changes, reruns the integration smoke, and binds duration estimates with A02/B02. The deployable Level 7 package is a separate follow-on."
+  "blockers": [
+    "Git metadata is read-only for this worktree. The diff is ready for lead review.",
+    "The cited corpus contains a failed Level 4 attempt and a Level 6 retry in progress. Completed protocol wall times are unavailable for these captures."
+  ],
+  "next": "Use the handoff's replay URLs and refresh the diagnostics on new captures. Assess runtime improvements only against newly recorded execution endpoints."
 }

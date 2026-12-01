@@ -1,0 +1,3508 @@
+{
+  "schema_version": "1",
+  "source": "platform",
+  "platform_run_id": "284c8156-23b4-4280-adc2-397b3638ee56",
+  "level": 3,
+  "workflow_slug": "w04-standard-curve",
+  "controller_run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+  "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+  "experiment_id": "level-3",
+  "plan_version": "v1",
+  "events": [
+    {
+      "schema_version": "1",
+      "event_id": "3618d4c0-f51e-4616-9554-570fda0828b1",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 1,
+      "timestamp": "2026-12-01T12:27:11.418829Z",
+      "source": "platform",
+      "kind": "remote_identity",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "receipt": "started",
+        "controller_sequence": 4
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "3fe66b40-7977-42d6-8f77-67168384a77d",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 2,
+      "timestamp": "2026-12-01T12:27:21.031068Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "SCHEDULED",
+        "controller_sequence": 5
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "0e075920-cada-4241-8c0e-f3db890ce0fb",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 3,
+      "timestamp": "2026-12-01T12:27:32.685169Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Move the standard curve plate from the bench onto BioShake 3000-T elm - Sim 1. Confirm when seated.",
+        "log_id": "01a23193-07e5-7578-8f0f-6c547e88f0bf",
+        "logged_at": "2026-12-01T12:27:27.334000Z",
+        "controller_sequence": 6
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "96ee692f-450e-47b0-99ed-2f3f86b6bb55",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 4,
+      "timestamp": "2026-12-01T12:27:32.685878Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:27:26.694000Z",
+        "controller_sequence": 7,
+        "form": {
+          "form_id": "d356c822-23de-4553-a057-3f4379f701a6/01a23193-07e5-7578-8f0f-6c547e88f0bf",
+          "prompt": "OPERATOR ACTION REQUIRED: Move the standard curve plate from the bench onto BioShake 3000-T elm - Sim 1. Confirm when seated.",
+          "fields_schema": {
+            "properties": {
+              "confirmed": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "e8031645-0421-4247-9572-f111cc27e4a9",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 5,
+      "timestamp": "2026-12-01T12:27:45.574518Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "d356c822-23de-4553-a057-3f4379f701a6/01a23193-07e5-7578-8f0f-6c547e88f0bf",
+        "submitted_at": "2026-12-01T12:27:41.513306Z",
+        "answers": {
+          "confirmed": true
+        },
+        "controller_sequence": 9
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "8f35ab6b-07ee-4a05-988c-2894bc101e02",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 6,
+      "timestamp": "2026-12-01T12:27:48.275464Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "secure clamp",
+        "log_id": "01a23193-561e-7f38-9676-b26336f42737",
+        "logged_at": "2026-12-01T12:27:48.275000Z",
+        "controller_sequence": 10
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "d4c357ee-d76c-4239-b697-d70a5d87aa0d",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 7,
+      "timestamp": "2026-12-01T12:27:50.916895Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "RUNNING",
+        "start_time": "2026-12-01T12:27:26.694000Z",
+        "controller_sequence": 11
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "6d768420-bc24-40bb-981c-657c245ef644",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 8,
+      "timestamp": "2026-12-01T12:27:49.445543Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "bioshake.clamp": "secured"
+        },
+        "log_id": "01a23193-5dff-7292-9f76-fd2417f06a6c",
+        "logged_at": "2026-12-01T12:27:49.445000Z",
+        "controller_sequence": 12
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "275b8df5-0674-49b2-a6a8-7a848d233684",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 9,
+      "timestamp": "2026-12-01T12:27:49.447012Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "secure clamp",
+        "duration_s": 1.1715491579998343,
+        "log_id": "01a23193-5dff-7ecb-b4f1-17bf7c75d636",
+        "logged_at": "2026-12-01T12:27:49.447000Z",
+        "controller_sequence": 13
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "d4fc63e4-2d20-4ecd-8a50-bfcbd8e8e8ad",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 10,
+      "timestamp": "2026-12-01T12:27:49.635885Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "timed shake",
+        "log_id": "01a23193-5dff-7997-9294-4b0b7f0291ae",
+        "logged_at": "2026-12-01T12:27:49.636000Z",
+        "controller_sequence": 14
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "f2bc9c7d-3ac1-4b90-bbfe-12d324048846",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 11,
+      "timestamp": "2026-12-01T12:28:51.960456Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "timed shake",
+        "duration_s": 62.32457349299875,
+        "log_id": "01a23194-5062-7201-904f-a7934d5bc96a",
+        "logged_at": "2026-12-01T12:28:51.960000Z",
+        "controller_sequence": 15
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "882512a0-f826-45ca-bf89-d47c2e216635",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 12,
+      "timestamp": "2026-12-01T12:28:52.177427Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "release clamp",
+        "log_id": "01a23194-5062-77e5-95a1-ac5198a04efc",
+        "logged_at": "2026-12-01T12:28:52.177000Z",
+        "controller_sequence": 16
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "53f38e37-3227-4073-92df-e36fb02c4d55",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 13,
+      "timestamp": "2026-12-01T12:28:53.338786Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "bioshake.clamp": "released"
+        },
+        "log_id": "01a23194-5844-7fc4-839e-77a7ea3f6057",
+        "logged_at": "2026-12-01T12:28:53.338000Z",
+        "controller_sequence": 17
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "b10a909b-1c7d-4b18-b7a9-a881808e5d49",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 14,
+      "timestamp": "2026-12-01T12:28:53.340339Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "release clamp",
+        "duration_s": 1.162912456000413,
+        "log_id": "01a23194-5844-7bef-bee8-62e369c28ba5",
+        "logged_at": "2026-12-01T12:28:53.340000Z",
+        "controller_sequence": 18
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "db892500-f33b-4ead-86f9-c0c03ff5ea8e",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 15,
+      "timestamp": "2026-12-01T12:28:53.756408Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "extend carrier",
+        "log_id": "01a23194-5844-7208-8126-100a1419f139",
+        "logged_at": "2026-12-01T12:28:53.756000Z",
+        "controller_sequence": 19
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "45e16ec7-36ee-402b-8ba6-a60169fc066b",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 16,
+      "timestamp": "2026-12-01T12:28:53.815313Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "reader.carrier": "extended"
+        },
+        "log_id": "01a23194-5844-7604-933a-c1b79f270e9b",
+        "logged_at": "2026-12-01T12:28:53.815000Z",
+        "controller_sequence": 20
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "5630af3b-0178-4d33-91c1-d1dddf7859e8",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 17,
+      "timestamp": "2026-12-01T12:28:53.816495Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "extend carrier",
+        "duration_s": 0.060088350999649265,
+        "log_id": "01a23194-5844-7240-b53c-39bb05842363",
+        "logged_at": "2026-12-01T12:28:53.816000Z",
+        "controller_sequence": 21
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "a953cc25-6c33-44fc-b2e4-5cf91af8f0b6",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 18,
+      "timestamp": "2026-12-01T12:29:03.706534Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Move the standard curve plate from the open clamp of BioShake 3000-T elm - Sim 1 to the extended carrier of Infinite 200 Pro - Sim 1, well A1 at the back left. Enter its barcode when the plate is seated and your hands are clear.",
+        "log_id": "01a23194-5844-7977-96e3-c43f7d0f10ae",
+        "logged_at": "2026-12-01T12:28:53.822000Z",
+        "controller_sequence": 22
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "6fe31b73-4085-44bc-8f38-6967dcbbfb6a",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 19,
+      "timestamp": "2026-12-01T12:29:03.707647Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:27:26.694000Z",
+        "controller_sequence": 23,
+        "form": {
+          "form_id": "d098bc3b-b90b-4999-8d14-031f73758257/01a23194-5844-7977-96e3-c43f7d0f10ae",
+          "prompt": "OPERATOR ACTION REQUIRED: Move the standard curve plate from the open clamp of BioShake 3000-T elm - Sim 1 to the extended carrier of Infinite 200 Pro - Sim 1, well A1 at the back left. Enter its barcode when the plate is seated and your hands are clear.",
+          "fields_schema": {
+            "properties": {
+              "barcode": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "type": "object",
+            "required": [
+              "barcode"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "3235f20a-ef33-4f43-8b47-ef2ea95b48a3",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 20,
+      "timestamp": "2026-12-01T12:29:14.447234Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "d098bc3b-b90b-4999-8d14-031f73758257/01a23194-5844-7977-96e3-c43f7d0f10ae",
+        "submitted_at": "2026-12-01T12:29:11.918942Z",
+        "answers": {
+          "barcode": "TEAM-PIPETTE-L3-001"
+        },
+        "controller_sequence": 25
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "7e6acb54-f26c-4a1d-8dc6-871916c4ebeb",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 21,
+      "timestamp": "2026-12-01T12:29:19.266416Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "RUNNING",
+        "start_time": "2026-12-01T12:27:26.694000Z",
+        "controller_sequence": 26
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "2c6c45d3-8f3a-47c3-b00f-5ca0ca9691b3",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 22,
+      "timestamp": "2026-12-01T12:29:27.586354Z",
+      "source": "platform",
+      "kind": "operator_barcode",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "barcode": "TEAM-PIPETTE-L3-001",
+        "log_id": "01a23194-cd99-79e6-9e1a-1aa570c19c53",
+        "logged_at": "2026-12-01T12:29:24.016000Z",
+        "controller_sequence": 27
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "e2d1a262-a250-48fc-84af-794e6408345b",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 23,
+      "timestamp": "2026-12-01T12:29:24.218704Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "retract carrier",
+        "log_id": "01a23194-cd99-7305-96f1-22d72ad6daa4",
+        "logged_at": "2026-12-01T12:29:24.218000Z",
+        "controller_sequence": 28
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "c8514f5d-d0eb-40ba-8bac-6222316459ef",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 24,
+      "timestamp": "2026-12-01T12:29:24.265048Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "reader.carrier": "retracted"
+        },
+        "log_id": "01a23194-cd99-7938-a869-64935a9405a1",
+        "logged_at": "2026-12-01T12:29:24.265000Z",
+        "controller_sequence": 29
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "ed5185f4-7591-4d51-9507-8bdfc2b7c691",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 25,
+      "timestamp": "2026-12-01T12:29:24.266171Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "retract carrier",
+        "duration_s": 0.04746791000070516,
+        "log_id": "01a23194-cd99-7d90-a7b2-7d72545d24a3",
+        "logged_at": "2026-12-01T12:29:24.266000Z",
+        "controller_sequence": 30
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "b7d51a62-f884-421d-83e8-b81fa5f3436d",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 26,
+      "timestamp": "2026-12-01T12:29:24.679384Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "read absorbance",
+        "log_id": "01a23194-cd9a-7caf-bf01-fc7f7343fca4",
+        "logged_at": "2026-12-01T12:29:24.679000Z",
+        "controller_sequence": 31
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "bef5e7d7-f6de-448c-a7b2-df3bc257c3ae",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 27,
+      "timestamp": "2026-12-01T12:29:27.792667Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "read absorbance",
+        "duration_s": 3.1132817970010365,
+        "log_id": "01a23194-dd51-79d6-aa83-8f50e238c04a",
+        "logged_at": "2026-12-01T12:29:27.792000Z",
+        "controller_sequence": 32
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "d7e7b24c-0e7c-49a0-aaa3-3433a112b2a2",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 28,
+      "timestamp": "2026-12-01T12:29:27.795986Z",
+      "source": "platform",
+      "kind": "instrument.measurement",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "read_started_at": "2026-12-01T12:29:24.680794Z",
+        "wavelength_nm": 492,
+        "readings": {
+          "A1": 0.0,
+          "A2": 0.0007367168550425374,
+          "A3": 0.0014746855660056778,
+          "A4": 0.002213910394529728,
+          "A5": 0.0029543956240535405,
+          "A6": 0.0036961455599637317,
+          "A7": 0.004439164529744682,
+          "A8": 0.005183456883130119,
+          "A9": 0.0059290269922557095,
+          "A10": 0.006675879251813448,
+          "A11": 0.007424018079206888,
+          "A12": 0.00817344791470801,
+          "B1": 0.0,
+          "B2": 0.0007367168550425374,
+          "B3": 0.0014746855660056778,
+          "B4": 0.002213910394529728,
+          "B5": 0.0029543956240535405,
+          "B6": 0.0036961455599637317,
+          "B7": 0.004439164529744682,
+          "B8": 0.005183456883130119,
+          "B9": 0.0059290269922557095,
+          "B10": 0.006675879251813448,
+          "B11": 0.007424018079206888,
+          "B12": 0.00817344791470801,
+          "C1": 0.0,
+          "C2": 0.0007367168550425374,
+          "C3": 0.0014746855660056778,
+          "C4": 0.002213910394529728,
+          "C5": 0.0029543956240535405,
+          "C6": 0.0036961455599637317,
+          "C7": 0.004439164529744682,
+          "C8": 0.005183456883130119,
+          "C9": 0.0059290269922557095,
+          "C10": 0.006675879251813448,
+          "C11": 0.007424018079206888,
+          "C12": 0.00817344791470801,
+          "D1": 0.0,
+          "D2": 0.0007367168550425374,
+          "D3": 0.0014746855660056778,
+          "D4": 0.002213910394529728,
+          "D5": 0.0029543956240535405,
+          "D6": 0.0036961455599637317,
+          "D7": 0.004439164529744682,
+          "D8": 0.005183456883130119,
+          "D9": 0.0059290269922557095,
+          "D10": 0.006675879251813448,
+          "D11": 0.007424018079206888,
+          "D12": 0.00817344791470801,
+          "E1": 0.0,
+          "E2": 0.0007367168550425374,
+          "E3": 0.0014746855660056778,
+          "E4": 0.002213910394529728,
+          "E5": 0.0029543956240535405,
+          "E6": 0.0036961455599637317,
+          "E7": 0.004439164529744682,
+          "E8": 0.005183456883130119,
+          "E9": 0.0059290269922557095,
+          "E10": 0.006675879251813448,
+          "E11": 0.007424018079206888,
+          "E12": 0.00817344791470801,
+          "F1": 0.0,
+          "F2": 0.0007367168550425374,
+          "F3": 0.0014746855660056778,
+          "F4": 0.002213910394529728,
+          "F5": 0.0029543956240535405,
+          "F6": 0.0036961455599637317,
+          "F7": 0.004439164529744682,
+          "F8": 0.005183456883130119,
+          "F9": 0.0059290269922557095,
+          "F10": 0.006675879251813448,
+          "F11": 0.007424018079206888,
+          "F12": 0.00817344791470801,
+          "G1": 0.0,
+          "G2": 0.0007367168550425374,
+          "G3": 0.0014746855660056778,
+          "G4": 0.002213910394529728,
+          "G5": 0.0029543956240535405,
+          "G6": 0.0036961455599637317,
+          "G7": 0.004439164529744682,
+          "G8": 0.005183456883130119,
+          "G9": 0.0059290269922557095,
+          "G10": 0.006675879251813448,
+          "G11": 0.007424018079206888,
+          "G12": 0.00817344791470801,
+          "H1": 0.0,
+          "H2": 0.0007367168550425374,
+          "H3": 0.0014746855660056778,
+          "H4": 0.002213910394529728,
+          "H5": 0.0029543956240535405,
+          "H6": 0.0036961455599637317,
+          "H7": 0.004439164529744682,
+          "H8": 0.005183456883130119,
+          "H9": 0.0059290269922557095,
+          "H10": 0.006675879251813448,
+          "H11": 0.007424018079206888,
+          "H12": 0.00817344791470801
+        },
+        "log_id": "01a23194-dd51-7650-9750-2261f05db1b3",
+        "logged_at": "2026-12-01T12:29:27.796000Z",
+        "controller_sequence": 33
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "eb6875ff-74a7-4ce0-9cfc-bf7bb02a548b",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 29,
+      "timestamp": "2026-12-01T12:31:28.013994Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "read absorbance",
+        "log_id": "01a23196-b250-7da6-b8e1-d1317b7a9eb6",
+        "logged_at": "2026-12-01T12:31:28.014000Z",
+        "controller_sequence": 34
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "a1bcb0c8-5d9e-475f-b3b5-923627d83a0e",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 30,
+      "timestamp": "2026-12-01T12:31:31.137072Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "read absorbance",
+        "duration_s": 3.123077356000067,
+        "log_id": "01a23196-ba31-7051-a1f0-1c582ab5faf9",
+        "logged_at": "2026-12-01T12:31:31.137000Z",
+        "controller_sequence": 35
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "2109bc63-0aaa-4077-bfd6-c57db16e73f3",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 31,
+      "timestamp": "2026-12-01T12:31:31.141357Z",
+      "source": "platform",
+      "kind": "instrument.measurement",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "read_started_at": "2026-12-01T12:31:28.015605Z",
+        "wavelength_nm": 492,
+        "readings": {
+          "A1": 0.0,
+          "A2": 0.0007367168550425374,
+          "A3": 0.0014746855660056778,
+          "A4": 0.002213910394529728,
+          "A5": 0.0029543956240535405,
+          "A6": 0.0036961455599637317,
+          "A7": 0.004439164529744682,
+          "A8": 0.005183456883130119,
+          "A9": 0.0059290269922557095,
+          "A10": 0.006675879251813448,
+          "A11": 0.007424018079206888,
+          "A12": 0.00817344791470801,
+          "B1": 0.0,
+          "B2": 0.0007367168550425374,
+          "B3": 0.0014746855660056778,
+          "B4": 0.002213910394529728,
+          "B5": 0.0029543956240535405,
+          "B6": 0.0036961455599637317,
+          "B7": 0.004439164529744682,
+          "B8": 0.005183456883130119,
+          "B9": 0.0059290269922557095,
+          "B10": 0.006675879251813448,
+          "B11": 0.007424018079206888,
+          "B12": 0.00817344791470801,
+          "C1": 0.0,
+          "C2": 0.0007367168550425374,
+          "C3": 0.0014746855660056778,
+          "C4": 0.002213910394529728,
+          "C5": 0.0029543956240535405,
+          "C6": 0.0036961455599637317,
+          "C7": 0.004439164529744682,
+          "C8": 0.005183456883130119,
+          "C9": 0.0059290269922557095,
+          "C10": 0.006675879251813448,
+          "C11": 0.007424018079206888,
+          "C12": 0.00817344791470801,
+          "D1": 0.0,
+          "D2": 0.0007367168550425374,
+          "D3": 0.0014746855660056778,
+          "D4": 0.002213910394529728,
+          "D5": 0.0029543956240535405,
+          "D6": 0.0036961455599637317,
+          "D7": 0.004439164529744682,
+          "D8": 0.005183456883130119,
+          "D9": 0.0059290269922557095,
+          "D10": 0.006675879251813448,
+          "D11": 0.007424018079206888,
+          "D12": 0.00817344791470801,
+          "E1": 0.0,
+          "E2": 0.0007367168550425374,
+          "E3": 0.0014746855660056778,
+          "E4": 0.002213910394529728,
+          "E5": 0.0029543956240535405,
+          "E6": 0.0036961455599637317,
+          "E7": 0.004439164529744682,
+          "E8": 0.005183456883130119,
+          "E9": 0.0059290269922557095,
+          "E10": 0.006675879251813448,
+          "E11": 0.007424018079206888,
+          "E12": 0.00817344791470801,
+          "F1": 0.0,
+          "F2": 0.0007367168550425374,
+          "F3": 0.0014746855660056778,
+          "F4": 0.002213910394529728,
+          "F5": 0.0029543956240535405,
+          "F6": 0.0036961455599637317,
+          "F7": 0.004439164529744682,
+          "F8": 0.005183456883130119,
+          "F9": 0.0059290269922557095,
+          "F10": 0.006675879251813448,
+          "F11": 0.007424018079206888,
+          "F12": 0.00817344791470801,
+          "G1": 0.0,
+          "G2": 0.0007367168550425374,
+          "G3": 0.0014746855660056778,
+          "G4": 0.002213910394529728,
+          "G5": 0.0029543956240535405,
+          "G6": 0.0036961455599637317,
+          "G7": 0.004439164529744682,
+          "G8": 0.005183456883130119,
+          "G9": 0.0059290269922557095,
+          "G10": 0.006675879251813448,
+          "G11": 0.007424018079206888,
+          "G12": 0.00817344791470801,
+          "H1": 0.0,
+          "H2": 0.0007367168550425374,
+          "H3": 0.0014746855660056778,
+          "H4": 0.002213910394529728,
+          "H5": 0.0029543956240535405,
+          "H6": 0.0036961455599637317,
+          "H7": 0.004439164529744682,
+          "H8": 0.005183456883130119,
+          "H9": 0.0059290269922557095,
+          "H10": 0.006675879251813448,
+          "H11": 0.007424018079206888,
+          "H12": 0.00817344791470801
+        },
+        "log_id": "01a23196-ba31-70d8-a087-205408fc479e",
+        "logged_at": "2026-12-01T12:31:31.141000Z",
+        "controller_sequence": 36
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "7a1c71e6-521b-4b8d-81d3-09f7b540a589",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 32,
+      "timestamp": "2026-12-01T12:31:31.584091Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "extend carrier",
+        "log_id": "01a23196-c21e-728e-8750-148fbe0fb021",
+        "logged_at": "2026-12-01T12:31:31.584000Z",
+        "controller_sequence": 37
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "e1eee927-eb85-437e-94bb-39474d2d07fd",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 33,
+      "timestamp": "2026-12-01T12:31:31.629537Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "reader.carrier": "extended"
+        },
+        "log_id": "01a23196-c21e-729f-973d-2188046f2a03",
+        "logged_at": "2026-12-01T12:31:31.629000Z",
+        "controller_sequence": 38
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "9d878b34-9568-468b-8f07-694ffd56a599",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 34,
+      "timestamp": "2026-12-01T12:31:31.631299Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "extend carrier",
+        "duration_s": 0.047207272000378,
+        "log_id": "01a23196-c21e-76ed-9371-9262ef2a70f3",
+        "logged_at": "2026-12-01T12:31:31.631000Z",
+        "controller_sequence": 39
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "b752d89f-10ba-41b8-b811-5771d321d64b",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 35,
+      "timestamp": "2026-12-01T12:31:35.366618Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Remove standard curve plate TEAM-PIPETTE-L3-001 from the extended carrier of Infinite 200 Pro - Sim 1 and return it to the bench. Confirm when the carrier is empty and your hands are clear.",
+        "log_id": "01a23196-c21e-7f82-b52f-da493f488008",
+        "logged_at": "2026-12-01T12:31:31.638000Z",
+        "controller_sequence": 40
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "d721f961-ec85-40eb-a997-3373ae04f270",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 36,
+      "timestamp": "2026-12-01T12:31:35.367578Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:27:26.694000Z",
+        "controller_sequence": 41,
+        "form": {
+          "form_id": "f971236b-c425-4888-9d04-6c505a103c04/01a23196-c21e-7f82-b52f-da493f488008",
+          "prompt": "OPERATOR ACTION REQUIRED: Remove standard curve plate TEAM-PIPETTE-L3-001 from the extended carrier of Infinite 200 Pro - Sim 1 and return it to the bench. Confirm when the carrier is empty and your hands are clear.",
+          "fields_schema": {
+            "properties": {
+              "confirmed": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "8af46efd-87db-4be2-aeb0-eb01fe9a1504",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 37,
+      "timestamp": "2026-12-01T12:31:45.433425Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "f971236b-c425-4888-9d04-6c505a103c04/01a23196-c21e-7f82-b52f-da493f488008",
+        "submitted_at": "2026-12-01T12:31:43.360297Z",
+        "answers": {
+          "confirmed": true
+        },
+        "controller_sequence": 43
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "80805601-2832-4b62-937e-edb5f5821b9c",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 38,
+      "timestamp": "2026-12-01T12:31:47.458900Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "RUNNING",
+        "start_time": "2026-12-01T12:27:26.694000Z",
+        "controller_sequence": 44
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "67fb357f-dc4f-4499-aed8-bb74ab3019aa",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 39,
+      "timestamp": "2026-12-01T12:31:51.971647Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "retract carrier",
+        "log_id": "01a23197-0c3d-7aa4-9ca1-ab03071e5ca5",
+        "logged_at": "2026-12-01T12:31:51.971000Z",
+        "controller_sequence": 45
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "27cc27f6-7b24-4b83-b761-31f0afc908b6",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 40,
+      "timestamp": "2026-12-01T12:31:52.020135Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "reader.carrier": "retracted"
+        },
+        "log_id": "01a23197-0c3d-7069-8076-7304e8cb20a0",
+        "logged_at": "2026-12-01T12:31:52.020000Z",
+        "controller_sequence": 46
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "cfaec5e3-3cdc-47cf-8c67-e52f9c7f6e60",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 41,
+      "timestamp": "2026-12-01T12:31:52.021694Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "retract carrier",
+        "duration_s": 0.05004736299997603,
+        "log_id": "01a23197-0c3e-701f-9413-51becf1473b6",
+        "logged_at": "2026-12-01T12:31:52.021000Z",
+        "controller_sequence": 47
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "30a58699-bb68-4a17-a086-e249113e9845",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 42,
+      "timestamp": "2026-12-01T12:31:55.400684Z",
+      "source": "platform",
+      "kind": "reported_result",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "result": {
+          "protocol": "L3",
+          "plate": "TEAM-PIPETTE-L3-001",
+          "raw": {
+            "A": {
+              "A1": 0.0,
+              "A2": 0.0007367168550425374,
+              "A3": 0.0014746855660056778,
+              "A4": 0.002213910394529728,
+              "A5": 0.0029543956240535405,
+              "A6": 0.0036961455599637317,
+              "A7": 0.004439164529744682,
+              "A8": 0.005183456883130119,
+              "A9": 0.0059290269922557095,
+              "A10": 0.006675879251813448,
+              "A11": 0.007424018079206888,
+              "A12": 0.00817344791470801,
+              "B1": 0.0,
+              "B2": 0.0007367168550425374,
+              "B3": 0.0014746855660056778,
+              "B4": 0.002213910394529728,
+              "B5": 0.0029543956240535405,
+              "B6": 0.0036961455599637317,
+              "B7": 0.004439164529744682,
+              "B8": 0.005183456883130119,
+              "B9": 0.0059290269922557095,
+              "B10": 0.006675879251813448,
+              "B11": 0.007424018079206888,
+              "B12": 0.00817344791470801,
+              "C1": 0.0,
+              "C2": 0.0007367168550425374,
+              "C3": 0.0014746855660056778,
+              "C4": 0.002213910394529728,
+              "C5": 0.0029543956240535405,
+              "C6": 0.0036961455599637317,
+              "C7": 0.004439164529744682,
+              "C8": 0.005183456883130119,
+              "C9": 0.0059290269922557095,
+              "C10": 0.006675879251813448,
+              "C11": 0.007424018079206888,
+              "C12": 0.00817344791470801,
+              "D1": 0.0,
+              "D2": 0.0007367168550425374,
+              "D3": 0.0014746855660056778,
+              "D4": 0.002213910394529728,
+              "D5": 0.0029543956240535405,
+              "D6": 0.0036961455599637317,
+              "D7": 0.004439164529744682,
+              "D8": 0.005183456883130119,
+              "D9": 0.0059290269922557095,
+              "D10": 0.006675879251813448,
+              "D11": 0.007424018079206888,
+              "D12": 0.00817344791470801,
+              "E1": 0.0,
+              "E2": 0.0007367168550425374,
+              "E3": 0.0014746855660056778,
+              "E4": 0.002213910394529728,
+              "E5": 0.0029543956240535405,
+              "E6": 0.0036961455599637317,
+              "E7": 0.004439164529744682,
+              "E8": 0.005183456883130119,
+              "E9": 0.0059290269922557095,
+              "E10": 0.006675879251813448,
+              "E11": 0.007424018079206888,
+              "E12": 0.00817344791470801,
+              "F1": 0.0,
+              "F2": 0.0007367168550425374,
+              "F3": 0.0014746855660056778,
+              "F4": 0.002213910394529728,
+              "F5": 0.0029543956240535405,
+              "F6": 0.0036961455599637317,
+              "F7": 0.004439164529744682,
+              "F8": 0.005183456883130119,
+              "F9": 0.0059290269922557095,
+              "F10": 0.006675879251813448,
+              "F11": 0.007424018079206888,
+              "F12": 0.00817344791470801,
+              "G1": 0.0,
+              "G2": 0.0007367168550425374,
+              "G3": 0.0014746855660056778,
+              "G4": 0.002213910394529728,
+              "G5": 0.0029543956240535405,
+              "G6": 0.0036961455599637317,
+              "G7": 0.004439164529744682,
+              "G8": 0.005183456883130119,
+              "G9": 0.0059290269922557095,
+              "G10": 0.006675879251813448,
+              "G11": 0.007424018079206888,
+              "G12": 0.00817344791470801,
+              "H1": 0.0,
+              "H2": 0.0007367168550425374,
+              "H3": 0.0014746855660056778,
+              "H4": 0.002213910394529728,
+              "H5": 0.0029543956240535405,
+              "H6": 0.0036961455599637317,
+              "H7": 0.004439164529744682,
+              "H8": 0.005183456883130119,
+              "H9": 0.0059290269922557095,
+              "H10": 0.006675879251813448,
+              "H11": 0.007424018079206888,
+              "H12": 0.00817344791470801
+            },
+            "B": {
+              "A1": 0.0,
+              "A2": 0.0007367168550425374,
+              "A3": 0.0014746855660056778,
+              "A4": 0.002213910394529728,
+              "A5": 0.0029543956240535405,
+              "A6": 0.0036961455599637317,
+              "A7": 0.004439164529744682,
+              "A8": 0.005183456883130119,
+              "A9": 0.0059290269922557095,
+              "A10": 0.006675879251813448,
+              "A11": 0.007424018079206888,
+              "A12": 0.00817344791470801,
+              "B1": 0.0,
+              "B2": 0.0007367168550425374,
+              "B3": 0.0014746855660056778,
+              "B4": 0.002213910394529728,
+              "B5": 0.0029543956240535405,
+              "B6": 0.0036961455599637317,
+              "B7": 0.004439164529744682,
+              "B8": 0.005183456883130119,
+              "B9": 0.0059290269922557095,
+              "B10": 0.006675879251813448,
+              "B11": 0.007424018079206888,
+              "B12": 0.00817344791470801,
+              "C1": 0.0,
+              "C2": 0.0007367168550425374,
+              "C3": 0.0014746855660056778,
+              "C4": 0.002213910394529728,
+              "C5": 0.0029543956240535405,
+              "C6": 0.0036961455599637317,
+              "C7": 0.004439164529744682,
+              "C8": 0.005183456883130119,
+              "C9": 0.0059290269922557095,
+              "C10": 0.006675879251813448,
+              "C11": 0.007424018079206888,
+              "C12": 0.00817344791470801,
+              "D1": 0.0,
+              "D2": 0.0007367168550425374,
+              "D3": 0.0014746855660056778,
+              "D4": 0.002213910394529728,
+              "D5": 0.0029543956240535405,
+              "D6": 0.0036961455599637317,
+              "D7": 0.004439164529744682,
+              "D8": 0.005183456883130119,
+              "D9": 0.0059290269922557095,
+              "D10": 0.006675879251813448,
+              "D11": 0.007424018079206888,
+              "D12": 0.00817344791470801,
+              "E1": 0.0,
+              "E2": 0.0007367168550425374,
+              "E3": 0.0014746855660056778,
+              "E4": 0.002213910394529728,
+              "E5": 0.0029543956240535405,
+              "E6": 0.0036961455599637317,
+              "E7": 0.004439164529744682,
+              "E8": 0.005183456883130119,
+              "E9": 0.0059290269922557095,
+              "E10": 0.006675879251813448,
+              "E11": 0.007424018079206888,
+              "E12": 0.00817344791470801,
+              "F1": 0.0,
+              "F2": 0.0007367168550425374,
+              "F3": 0.0014746855660056778,
+              "F4": 0.002213910394529728,
+              "F5": 0.0029543956240535405,
+              "F6": 0.0036961455599637317,
+              "F7": 0.004439164529744682,
+              "F8": 0.005183456883130119,
+              "F9": 0.0059290269922557095,
+              "F10": 0.006675879251813448,
+              "F11": 0.007424018079206888,
+              "F12": 0.00817344791470801,
+              "G1": 0.0,
+              "G2": 0.0007367168550425374,
+              "G3": 0.0014746855660056778,
+              "G4": 0.002213910394529728,
+              "G5": 0.0029543956240535405,
+              "G6": 0.0036961455599637317,
+              "G7": 0.004439164529744682,
+              "G8": 0.005183456883130119,
+              "G9": 0.0059290269922557095,
+              "G10": 0.006675879251813448,
+              "G11": 0.007424018079206888,
+              "G12": 0.00817344791470801,
+              "H1": 0.0,
+              "H2": 0.0007367168550425374,
+              "H3": 0.0014746855660056778,
+              "H4": 0.002213910394529728,
+              "H5": 0.0029543956240535405,
+              "H6": 0.0036961455599637317,
+              "H7": 0.004439164529744682,
+              "H8": 0.005183456883130119,
+              "H9": 0.0059290269922557095,
+              "H10": 0.006675879251813448,
+              "H11": 0.007424018079206888,
+              "H12": 0.00817344791470801
+            }
+          },
+          "read_difference_pct": 0.0,
+          "used": "mean",
+          "blank": 0.0,
+          "fit": {
+            "slope": 7.417564272341603e-05,
+            "intercept": -9.466121963005542e-06,
+            "r2": 0.9999970828731766
+          },
+          "samples": {
+            "S01": {
+              "conc_ng_ml": 15.034144518913257,
+              "cv_pct": 46.79321789867459,
+              "flags": [
+                "cv"
+              ]
+            },
+            "S02": {
+              "conc_ng_ml": 15.034144518913257,
+              "cv_pct": 46.79321789867459,
+              "flags": [
+                "cv"
+              ]
+            },
+            "S03": {
+              "conc_ng_ml": 15.034144518913257,
+              "cv_pct": 46.79321789867459,
+              "flags": [
+                "cv"
+              ]
+            },
+            "S04": {
+              "conc_ng_ml": 15.034144518913257,
+              "cv_pct": 46.79321789867459,
+              "flags": [
+                "cv"
+              ]
+            },
+            "S05": {
+              "conc_ng_ml": 15.034144518913257,
+              "cv_pct": 46.79321789867459,
+              "flags": [
+                "cv"
+              ]
+            },
+            "S06": {
+              "conc_ng_ml": 15.034144518913257,
+              "cv_pct": 46.79321789867459,
+              "flags": [
+                "cv"
+              ]
+            },
+            "S07": {
+              "conc_ng_ml": 34.96591382329711,
+              "cv_pct": 20.18808856146419,
+              "flags": [
+                "cv"
+              ]
+            },
+            "S08": {
+              "conc_ng_ml": 34.96591382329711,
+              "cv_pct": 20.18808856146419,
+              "flags": [
+                "cv"
+              ]
+            },
+            "S09": {
+              "conc_ng_ml": 34.96591382329711,
+              "cv_pct": 20.18808856146419,
+              "flags": [
+                "cv"
+              ]
+            },
+            "S10": {
+              "conc_ng_ml": 34.96591382329711,
+              "cv_pct": 20.18808856146419,
+              "flags": [
+                "cv"
+              ]
+            },
+            "S11": {
+              "conc_ng_ml": 34.96591382329711,
+              "cv_pct": 20.18808856146419,
+              "flags": [
+                "cv"
+              ]
+            },
+            "S12": {
+              "conc_ng_ml": 34.96591382329711,
+              "cv_pct": 20.18808856146419,
+              "flags": [
+                "cv"
+              ]
+            },
+            "S13": {
+              "conc_ng_ml": 54.96576796806281,
+              "cv_pct": 12.886390435447835,
+              "flags": []
+            },
+            "S14": {
+              "conc_ng_ml": 54.96576796806281,
+              "cv_pct": 12.886390435447835,
+              "flags": []
+            },
+            "S15": {
+              "conc_ng_ml": 54.96576796806281,
+              "cv_pct": 12.886390435447835,
+              "flags": []
+            },
+            "S16": {
+              "conc_ng_ml": 54.96576796806281,
+              "cv_pct": 12.886390435447835,
+              "flags": []
+            },
+            "S17": {
+              "conc_ng_ml": 54.96576796806281,
+              "cv_pct": 12.886390435447835,
+              "flags": []
+            },
+            "S18": {
+              "conc_ng_ml": 54.96576796806281,
+              "cv_pct": 12.886390435447835,
+              "flags": []
+            },
+            "S19": {
+              "conc_ng_ml": 75.03417368972683,
+              "cv_pct": 9.472248173313126,
+              "flags": []
+            },
+            "S20": {
+              "conc_ng_ml": 75.03417368972683,
+              "cv_pct": 9.472248173313126,
+              "flags": []
+            },
+            "S21": {
+              "conc_ng_ml": 75.03417368972683,
+              "cv_pct": 9.472248173313126,
+              "flags": []
+            },
+            "S22": {
+              "conc_ng_ml": 75.03417368972683,
+              "cv_pct": 9.472248173313126,
+              "flags": []
+            },
+            "S23": {
+              "conc_ng_ml": 75.03417368972683,
+              "cv_pct": 9.472248173313126,
+              "flags": []
+            },
+            "S24": {
+              "conc_ng_ml": 75.03417368972683,
+              "cv_pct": 9.472248173313126,
+              "flags": []
+            },
+            "S25": {
+              "conc_ng_ml": 95.17160254068999,
+              "cv_pct": 7.493737852854049,
+              "flags": [
+                "above"
+              ]
+            },
+            "S26": {
+              "conc_ng_ml": 95.17160254068999,
+              "cv_pct": 7.493737852854049,
+              "flags": [
+                "above"
+              ]
+            },
+            "S27": {
+              "conc_ng_ml": 95.17160254068999,
+              "cv_pct": 7.493737852854049,
+              "flags": [
+                "above"
+              ]
+            },
+            "S28": {
+              "conc_ng_ml": 95.17160254068999,
+              "cv_pct": 7.493737852854049,
+              "flags": [
+                "above"
+              ]
+            },
+            "S29": {
+              "conc_ng_ml": 95.17160254068999,
+              "cv_pct": 7.493737852854049,
+              "flags": [
+                "above"
+              ]
+            },
+            "S30": {
+              "conc_ng_ml": 95.17160254068999,
+              "cv_pct": 7.493737852854049,
+              "flags": [
+                "above"
+              ]
+            }
+          }
+        },
+        "original_line": "RESULT {\"protocol\": \"L3\", \"plate\": \"TEAM-PIPETTE-L3-001\", \"raw\": {\"A\": {\"A1\": 0.0, \"A2\": 0.0007367168550425374, \"A3\": 0.0014746855660056778, \"A4\": 0.002213910394529728, \"A5\": 0.0029543956240535405, \"A6\": 0.0036961455599637317, \"A7\": 0.004439164529744682, \"A8\": 0.005183456883130119, \"A9\": 0.0059290269922557095, \"A10\": 0.006675879251813448, \"A11\": 0.007424018079206888, \"A12\": 0.00817344791470801, \"B1\": 0.0, \"B2\": 0.0007367168550425374, \"B3\": 0.0014746855660056778, \"B4\": 0.002213910394529728, \"B5\": 0.0029543956240535405, \"B6\": 0.0036961455599637317, \"B7\": 0.004439164529744682, \"B8\": 0.005183456883130119, \"B9\": 0.0059290269922557095, \"B10\": 0.006675879251813448, \"B11\": 0.007424018079206888, \"B12\": 0.00817344791470801, \"C1\": 0.0, \"C2\": 0.0007367168550425374, \"C3\": 0.0014746855660056778, \"C4\": 0.002213910394529728, \"C5\": 0.0029543956240535405, \"C6\": 0.0036961455599637317, \"C7\": 0.004439164529744682, \"C8\": 0.005183456883130119, \"C9\": 0.0059290269922557095, \"C10\": 0.006675879251813448, \"C11\": 0.007424018079206888, \"C12\": 0.00817344791470801, \"D1\": 0.0, \"D2\": 0.0007367168550425374, \"D3\": 0.0014746855660056778, \"D4\": 0.002213910394529728, \"D5\": 0.0029543956240535405, \"D6\": 0.0036961455599637317, \"D7\": 0.004439164529744682, \"D8\": 0.005183456883130119, \"D9\": 0.0059290269922557095, \"D10\": 0.006675879251813448, \"D11\": 0.007424018079206888, \"D12\": 0.00817344791470801, \"E1\": 0.0, \"E2\": 0.0007367168550425374, \"E3\": 0.0014746855660056778, \"E4\": 0.002213910394529728, \"E5\": 0.0029543956240535405, \"E6\": 0.0036961455599637317, \"E7\": 0.004439164529744682, \"E8\": 0.005183456883130119, \"E9\": 0.0059290269922557095, \"E10\": 0.006675879251813448, \"E11\": 0.007424018079206888, \"E12\": 0.00817344791470801, \"F1\": 0.0, \"F2\": 0.0007367168550425374, \"F3\": 0.0014746855660056778, \"F4\": 0.002213910394529728, \"F5\": 0.0029543956240535405, \"F6\": 0.0036961455599637317, \"F7\": 0.004439164529744682, \"F8\": 0.005183456883130119, \"F9\": 0.0059290269922557095, \"F10\": 0.006675879251813448, \"F11\": 0.007424018079206888, \"F12\": 0.00817344791470801, \"G1\": 0.0, \"G2\": 0.0007367168550425374, \"G3\": 0.0014746855660056778, \"G4\": 0.002213910394529728, \"G5\": 0.0029543956240535405, \"G6\": 0.0036961455599637317, \"G7\": 0.004439164529744682, \"G8\": 0.005183456883130119, \"G9\": 0.0059290269922557095, \"G10\": 0.006675879251813448, \"G11\": 0.007424018079206888, \"G12\": 0.00817344791470801, \"H1\": 0.0, \"H2\": 0.0007367168550425374, \"H3\": 0.0014746855660056778, \"H4\": 0.002213910394529728, \"H5\": 0.0029543956240535405, \"H6\": 0.0036961455599637317, \"H7\": 0.004439164529744682, \"H8\": 0.005183456883130119, \"H9\": 0.0059290269922557095, \"H10\": 0.006675879251813448, \"H11\": 0.007424018079206888, \"H12\": 0.00817344791470801}, \"B\": {\"A1\": 0.0, \"A2\": 0.0007367168550425374, \"A3\": 0.0014746855660056778, \"A4\": 0.002213910394529728, \"A5\": 0.0029543956240535405, \"A6\": 0.0036961455599637317, \"A7\": 0.004439164529744682, \"A8\": 0.005183456883130119, \"A9\": 0.0059290269922557095, \"A10\": 0.006675879251813448, \"A11\": 0.007424018079206888, \"A12\": 0.00817344791470801, \"B1\": 0.0, \"B2\": 0.0007367168550425374, \"B3\": 0.0014746855660056778, \"B4\": 0.002213910394529728, \"B5\": 0.0029543956240535405, \"B6\": 0.0036961455599637317, \"B7\": 0.004439164529744682, \"B8\": 0.005183456883130119, \"B9\": 0.0059290269922557095, \"B10\": 0.006675879251813448, \"B11\": 0.007424018079206888, \"B12\": 0.00817344791470801, \"C1\": 0.0, \"C2\": 0.0007367168550425374, \"C3\": 0.0014746855660056778, \"C4\": 0.002213910394529728, \"C5\": 0.0029543956240535405, \"C6\": 0.0036961455599637317, \"C7\": 0.004439164529744682, \"C8\": 0.005183456883130119, \"C9\": 0.0059290269922557095, \"C10\": 0.006675879251813448, \"C11\": 0.007424018079206888, \"C12\": 0.00817344791470801, \"D1\": 0.0, \"D2\": 0.0007367168550425374, \"D3\": 0.0014746855660056778, \"D4\": 0.002213910394529728, \"D5\": 0.0029543956240535405, \"D6\": 0.0036961455599637317, \"D7\": 0.004439164529744682, \"D8\": 0.005183456883130119, \"D9\": 0.0059290269922557095, \"D10\": 0.006675879251813448, \"D11\": 0.007424018079206888, \"D12\": 0.00817344791470801, \"E1\": 0.0, \"E2\": 0.0007367168550425374, \"E3\": 0.0014746855660056778, \"E4\": 0.002213910394529728, \"E5\": 0.0029543956240535405, \"E6\": 0.0036961455599637317, \"E7\": 0.004439164529744682, \"E8\": 0.005183456883130119, \"E9\": 0.0059290269922557095, \"E10\": 0.006675879251813448, \"E11\": 0.007424018079206888, \"E12\": 0.00817344791470801, \"F1\": 0.0, \"F2\": 0.0007367168550425374, \"F3\": 0.0014746855660056778, \"F4\": 0.002213910394529728, \"F5\": 0.0029543956240535405, \"F6\": 0.0036961455599637317, \"F7\": 0.004439164529744682, \"F8\": 0.005183456883130119, \"F9\": 0.0059290269922557095, \"F10\": 0.006675879251813448, \"F11\": 0.007424018079206888, \"F12\": 0.00817344791470801, \"G1\": 0.0, \"G2\": 0.0007367168550425374, \"G3\": 0.0014746855660056778, \"G4\": 0.002213910394529728, \"G5\": 0.0029543956240535405, \"G6\": 0.0036961455599637317, \"G7\": 0.004439164529744682, \"G8\": 0.005183456883130119, \"G9\": 0.0059290269922557095, \"G10\": 0.006675879251813448, \"G11\": 0.007424018079206888, \"G12\": 0.00817344791470801, \"H1\": 0.0, \"H2\": 0.0007367168550425374, \"H3\": 0.0014746855660056778, \"H4\": 0.002213910394529728, \"H5\": 0.0029543956240535405, \"H6\": 0.0036961455599637317, \"H7\": 0.004439164529744682, \"H8\": 0.005183456883130119, \"H9\": 0.0059290269922557095, \"H10\": 0.006675879251813448, \"H11\": 0.007424018079206888, \"H12\": 0.00817344791470801}}, \"read_difference_pct\": 0.0, \"used\": \"mean\", \"blank\": 0.0, \"fit\": {\"slope\": 7.417564272341603e-05, \"intercept\": -9.466121963005542e-06, \"r2\": 0.9999970828731766}, \"samples\": {\"S01\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S02\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S03\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S04\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S05\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S06\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S07\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S08\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S09\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S10\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S11\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S12\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S13\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S14\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S15\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S16\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S17\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S18\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S19\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S20\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S21\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S22\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S23\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S24\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S25\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}, \"S26\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}, \"S27\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}, \"S28\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}, \"S29\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}, \"S30\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}}}",
+        "log_id": "01a23197-0c3e-7315-9236-28b8a0aee7e4",
+        "logged_at": "2026-12-01T12:31:52.306000Z",
+        "controller_sequence": 48
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "f19282ef-e839-4670-864b-518a4fcf50bd",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 43,
+      "timestamp": "2026-12-01T12:31:55.401601Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "COMPLETED",
+        "start_time": "2026-12-01T12:27:26.694000Z",
+        "end_time": "2026-12-01T12:31:52.334000Z",
+        "controller_sequence": 49
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "5c2b9c59-3332-4b48-b626-be81445e11dd",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 44,
+      "timestamp": "2026-12-01T12:28:51.966000Z",
+      "source": "platform",
+      "kind": "curve.mix",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "started_at": "2026-12-01T12:27:49.637041Z",
+        "ended_at": "2026-12-01T12:28:51.960433Z",
+        "speed_rpm": 600,
+        "log_id": "01a23194-5062-7162-9f8b-33bdabaa9430",
+        "logged_at": "2026-12-01T12:28:51.966000Z",
+        "controller_sequence": 50
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "ac6ffc2c-aa33-44f1-ba4a-6e503b352770",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 45,
+      "timestamp": "2026-12-01T12:29:27.799000Z",
+      "source": "platform",
+      "kind": "curve.read",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "at": "2026-12-01T12:29:24.680794Z",
+        "readings": {
+          "A1": 0.0,
+          "A2": 0.0007367168550425374,
+          "A3": 0.0014746855660056778,
+          "A4": 0.002213910394529728,
+          "A5": 0.0029543956240535405,
+          "A6": 0.0036961455599637317,
+          "A7": 0.004439164529744682,
+          "A8": 0.005183456883130119,
+          "A9": 0.0059290269922557095,
+          "A10": 0.006675879251813448,
+          "A11": 0.007424018079206888,
+          "A12": 0.00817344791470801,
+          "B1": 0.0,
+          "B2": 0.0007367168550425374,
+          "B3": 0.0014746855660056778,
+          "B4": 0.002213910394529728,
+          "B5": 0.0029543956240535405,
+          "B6": 0.0036961455599637317,
+          "B7": 0.004439164529744682,
+          "B8": 0.005183456883130119,
+          "B9": 0.0059290269922557095,
+          "B10": 0.006675879251813448,
+          "B11": 0.007424018079206888,
+          "B12": 0.00817344791470801,
+          "C1": 0.0,
+          "C2": 0.0007367168550425374,
+          "C3": 0.0014746855660056778,
+          "C4": 0.002213910394529728,
+          "C5": 0.0029543956240535405,
+          "C6": 0.0036961455599637317,
+          "C7": 0.004439164529744682,
+          "C8": 0.005183456883130119,
+          "C9": 0.0059290269922557095,
+          "C10": 0.006675879251813448,
+          "C11": 0.007424018079206888,
+          "C12": 0.00817344791470801,
+          "D1": 0.0,
+          "D2": 0.0007367168550425374,
+          "D3": 0.0014746855660056778,
+          "D4": 0.002213910394529728,
+          "D5": 0.0029543956240535405,
+          "D6": 0.0036961455599637317,
+          "D7": 0.004439164529744682,
+          "D8": 0.005183456883130119,
+          "D9": 0.0059290269922557095,
+          "D10": 0.006675879251813448,
+          "D11": 0.007424018079206888,
+          "D12": 0.00817344791470801,
+          "E1": 0.0,
+          "E2": 0.0007367168550425374,
+          "E3": 0.0014746855660056778,
+          "E4": 0.002213910394529728,
+          "E5": 0.0029543956240535405,
+          "E6": 0.0036961455599637317,
+          "E7": 0.004439164529744682,
+          "E8": 0.005183456883130119,
+          "E9": 0.0059290269922557095,
+          "E10": 0.006675879251813448,
+          "E11": 0.007424018079206888,
+          "E12": 0.00817344791470801,
+          "F1": 0.0,
+          "F2": 0.0007367168550425374,
+          "F3": 0.0014746855660056778,
+          "F4": 0.002213910394529728,
+          "F5": 0.0029543956240535405,
+          "F6": 0.0036961455599637317,
+          "F7": 0.004439164529744682,
+          "F8": 0.005183456883130119,
+          "F9": 0.0059290269922557095,
+          "F10": 0.006675879251813448,
+          "F11": 0.007424018079206888,
+          "F12": 0.00817344791470801,
+          "G1": 0.0,
+          "G2": 0.0007367168550425374,
+          "G3": 0.0014746855660056778,
+          "G4": 0.002213910394529728,
+          "G5": 0.0029543956240535405,
+          "G6": 0.0036961455599637317,
+          "G7": 0.004439164529744682,
+          "G8": 0.005183456883130119,
+          "G9": 0.0059290269922557095,
+          "G10": 0.006675879251813448,
+          "G11": 0.007424018079206888,
+          "G12": 0.00817344791470801,
+          "H1": 0.0,
+          "H2": 0.0007367168550425374,
+          "H3": 0.0014746855660056778,
+          "H4": 0.002213910394529728,
+          "H5": 0.0029543956240535405,
+          "H6": 0.0036961455599637317,
+          "H7": 0.004439164529744682,
+          "H8": 0.005183456883130119,
+          "H9": 0.0059290269922557095,
+          "H10": 0.006675879251813448,
+          "H11": 0.007424018079206888,
+          "H12": 0.00817344791470801
+        },
+        "wavelength_nm": 492,
+        "read": "A",
+        "plate": "TEAM-PIPETTE-L3-001",
+        "log_id": "01a23194-dd51-7320-bc43-fc50ab65bd6d",
+        "logged_at": "2026-12-01T12:29:27.799000Z",
+        "controller_sequence": 51,
+        "measurement_log_id": "01a23194-dd51-7650-9750-2261f05db1b3"
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "ec01498d-c43d-4e94-9920-34c7388a9274",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 46,
+      "timestamp": "2026-12-01T12:31:27.804000Z",
+      "source": "platform",
+      "kind": "curve.wait",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "elapsed_s": 120.00265924499945,
+        "plate": "TEAM-PIPETTE-L3-001",
+        "log_id": "01a23196-b250-7538-b2de-242b198a8705",
+        "logged_at": "2026-12-01T12:31:27.804000Z",
+        "controller_sequence": 52
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "3d6a4486-04c7-42f9-b89c-5d6182a22a03",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 47,
+      "timestamp": "2026-12-01T12:31:31.145000Z",
+      "source": "platform",
+      "kind": "curve.read",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "at": "2026-12-01T12:31:28.015605Z",
+        "readings": {
+          "A1": 0.0,
+          "A2": 0.0007367168550425374,
+          "A3": 0.0014746855660056778,
+          "A4": 0.002213910394529728,
+          "A5": 0.0029543956240535405,
+          "A6": 0.0036961455599637317,
+          "A7": 0.004439164529744682,
+          "A8": 0.005183456883130119,
+          "A9": 0.0059290269922557095,
+          "A10": 0.006675879251813448,
+          "A11": 0.007424018079206888,
+          "A12": 0.00817344791470801,
+          "B1": 0.0,
+          "B2": 0.0007367168550425374,
+          "B3": 0.0014746855660056778,
+          "B4": 0.002213910394529728,
+          "B5": 0.0029543956240535405,
+          "B6": 0.0036961455599637317,
+          "B7": 0.004439164529744682,
+          "B8": 0.005183456883130119,
+          "B9": 0.0059290269922557095,
+          "B10": 0.006675879251813448,
+          "B11": 0.007424018079206888,
+          "B12": 0.00817344791470801,
+          "C1": 0.0,
+          "C2": 0.0007367168550425374,
+          "C3": 0.0014746855660056778,
+          "C4": 0.002213910394529728,
+          "C5": 0.0029543956240535405,
+          "C6": 0.0036961455599637317,
+          "C7": 0.004439164529744682,
+          "C8": 0.005183456883130119,
+          "C9": 0.0059290269922557095,
+          "C10": 0.006675879251813448,
+          "C11": 0.007424018079206888,
+          "C12": 0.00817344791470801,
+          "D1": 0.0,
+          "D2": 0.0007367168550425374,
+          "D3": 0.0014746855660056778,
+          "D4": 0.002213910394529728,
+          "D5": 0.0029543956240535405,
+          "D6": 0.0036961455599637317,
+          "D7": 0.004439164529744682,
+          "D8": 0.005183456883130119,
+          "D9": 0.0059290269922557095,
+          "D10": 0.006675879251813448,
+          "D11": 0.007424018079206888,
+          "D12": 0.00817344791470801,
+          "E1": 0.0,
+          "E2": 0.0007367168550425374,
+          "E3": 0.0014746855660056778,
+          "E4": 0.002213910394529728,
+          "E5": 0.0029543956240535405,
+          "E6": 0.0036961455599637317,
+          "E7": 0.004439164529744682,
+          "E8": 0.005183456883130119,
+          "E9": 0.0059290269922557095,
+          "E10": 0.006675879251813448,
+          "E11": 0.007424018079206888,
+          "E12": 0.00817344791470801,
+          "F1": 0.0,
+          "F2": 0.0007367168550425374,
+          "F3": 0.0014746855660056778,
+          "F4": 0.002213910394529728,
+          "F5": 0.0029543956240535405,
+          "F6": 0.0036961455599637317,
+          "F7": 0.004439164529744682,
+          "F8": 0.005183456883130119,
+          "F9": 0.0059290269922557095,
+          "F10": 0.006675879251813448,
+          "F11": 0.007424018079206888,
+          "F12": 0.00817344791470801,
+          "G1": 0.0,
+          "G2": 0.0007367168550425374,
+          "G3": 0.0014746855660056778,
+          "G4": 0.002213910394529728,
+          "G5": 0.0029543956240535405,
+          "G6": 0.0036961455599637317,
+          "G7": 0.004439164529744682,
+          "G8": 0.005183456883130119,
+          "G9": 0.0059290269922557095,
+          "G10": 0.006675879251813448,
+          "G11": 0.007424018079206888,
+          "G12": 0.00817344791470801,
+          "H1": 0.0,
+          "H2": 0.0007367168550425374,
+          "H3": 0.0014746855660056778,
+          "H4": 0.002213910394529728,
+          "H5": 0.0029543956240535405,
+          "H6": 0.0036961455599637317,
+          "H7": 0.004439164529744682,
+          "H8": 0.005183456883130119,
+          "H9": 0.0059290269922557095,
+          "H10": 0.006675879251813448,
+          "H11": 0.007424018079206888,
+          "H12": 0.00817344791470801
+        },
+        "wavelength_nm": 492,
+        "read": "B",
+        "plate": "TEAM-PIPETTE-L3-001",
+        "log_id": "01a23196-ba31-75e8-8495-32a781acb161",
+        "logged_at": "2026-12-01T12:31:31.145000Z",
+        "controller_sequence": 53,
+        "measurement_log_id": "01a23196-ba31-70d8-a087-205408fc479e"
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "1b6bd5a4-7178-46aa-847e-58658bbb9bad",
+      "run_id": "6ff20955-5db7-4738-b554-d8f57fbeb96b",
+      "sequence": 48,
+      "timestamp": "2026-12-01T12:31:52.243000Z",
+      "source": "platform",
+      "kind": "curve.agreement",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "plate": "TEAM-PIPETTE-L3-001",
+        "read_difference_pct": 0.0,
+        "log_id": "01a23197-0c3e-7114-bd45-dfa5ec25ecbb",
+        "logged_at": "2026-12-01T12:31:52.243000Z",
+        "controller_sequence": 54
+      }
+    }
+  ],
+  "team_name": "team-pipette",
+  "device_set": "sim-1",
+  "start_time": "2026-12-01T12:27:26.694000Z",
+  "workflow_status": "COMPLETED",
+  "terminal_state": "COMPLETED",
+  "end_time": "2026-12-01T12:31:52.334000Z",
+  "scientific_verdict": "passed",
+  "reported_result": {
+    "protocol": "L3",
+    "plate": "TEAM-PIPETTE-L3-001",
+    "raw": {
+      "A": {
+        "A1": 0.0,
+        "A2": 0.0007367168550425374,
+        "A3": 0.0014746855660056778,
+        "A4": 0.002213910394529728,
+        "A5": 0.0029543956240535405,
+        "A6": 0.0036961455599637317,
+        "A7": 0.004439164529744682,
+        "A8": 0.005183456883130119,
+        "A9": 0.0059290269922557095,
+        "A10": 0.006675879251813448,
+        "A11": 0.007424018079206888,
+        "A12": 0.00817344791470801,
+        "B1": 0.0,
+        "B2": 0.0007367168550425374,
+        "B3": 0.0014746855660056778,
+        "B4": 0.002213910394529728,
+        "B5": 0.0029543956240535405,
+        "B6": 0.0036961455599637317,
+        "B7": 0.004439164529744682,
+        "B8": 0.005183456883130119,
+        "B9": 0.0059290269922557095,
+        "B10": 0.006675879251813448,
+        "B11": 0.007424018079206888,
+        "B12": 0.00817344791470801,
+        "C1": 0.0,
+        "C2": 0.0007367168550425374,
+        "C3": 0.0014746855660056778,
+        "C4": 0.002213910394529728,
+        "C5": 0.0029543956240535405,
+        "C6": 0.0036961455599637317,
+        "C7": 0.004439164529744682,
+        "C8": 0.005183456883130119,
+        "C9": 0.0059290269922557095,
+        "C10": 0.006675879251813448,
+        "C11": 0.007424018079206888,
+        "C12": 0.00817344791470801,
+        "D1": 0.0,
+        "D2": 0.0007367168550425374,
+        "D3": 0.0014746855660056778,
+        "D4": 0.002213910394529728,
+        "D5": 0.0029543956240535405,
+        "D6": 0.0036961455599637317,
+        "D7": 0.004439164529744682,
+        "D8": 0.005183456883130119,
+        "D9": 0.0059290269922557095,
+        "D10": 0.006675879251813448,
+        "D11": 0.007424018079206888,
+        "D12": 0.00817344791470801,
+        "E1": 0.0,
+        "E2": 0.0007367168550425374,
+        "E3": 0.0014746855660056778,
+        "E4": 0.002213910394529728,
+        "E5": 0.0029543956240535405,
+        "E6": 0.0036961455599637317,
+        "E7": 0.004439164529744682,
+        "E8": 0.005183456883130119,
+        "E9": 0.0059290269922557095,
+        "E10": 0.006675879251813448,
+        "E11": 0.007424018079206888,
+        "E12": 0.00817344791470801,
+        "F1": 0.0,
+        "F2": 0.0007367168550425374,
+        "F3": 0.0014746855660056778,
+        "F4": 0.002213910394529728,
+        "F5": 0.0029543956240535405,
+        "F6": 0.0036961455599637317,
+        "F7": 0.004439164529744682,
+        "F8": 0.005183456883130119,
+        "F9": 0.0059290269922557095,
+        "F10": 0.006675879251813448,
+        "F11": 0.007424018079206888,
+        "F12": 0.00817344791470801,
+        "G1": 0.0,
+        "G2": 0.0007367168550425374,
+        "G3": 0.0014746855660056778,
+        "G4": 0.002213910394529728,
+        "G5": 0.0029543956240535405,
+        "G6": 0.0036961455599637317,
+        "G7": 0.004439164529744682,
+        "G8": 0.005183456883130119,
+        "G9": 0.0059290269922557095,
+        "G10": 0.006675879251813448,
+        "G11": 0.007424018079206888,
+        "G12": 0.00817344791470801,
+        "H1": 0.0,
+        "H2": 0.0007367168550425374,
+        "H3": 0.0014746855660056778,
+        "H4": 0.002213910394529728,
+        "H5": 0.0029543956240535405,
+        "H6": 0.0036961455599637317,
+        "H7": 0.004439164529744682,
+        "H8": 0.005183456883130119,
+        "H9": 0.0059290269922557095,
+        "H10": 0.006675879251813448,
+        "H11": 0.007424018079206888,
+        "H12": 0.00817344791470801
+      },
+      "B": {
+        "A1": 0.0,
+        "A2": 0.0007367168550425374,
+        "A3": 0.0014746855660056778,
+        "A4": 0.002213910394529728,
+        "A5": 0.0029543956240535405,
+        "A6": 0.0036961455599637317,
+        "A7": 0.004439164529744682,
+        "A8": 0.005183456883130119,
+        "A9": 0.0059290269922557095,
+        "A10": 0.006675879251813448,
+        "A11": 0.007424018079206888,
+        "A12": 0.00817344791470801,
+        "B1": 0.0,
+        "B2": 0.0007367168550425374,
+        "B3": 0.0014746855660056778,
+        "B4": 0.002213910394529728,
+        "B5": 0.0029543956240535405,
+        "B6": 0.0036961455599637317,
+        "B7": 0.004439164529744682,
+        "B8": 0.005183456883130119,
+        "B9": 0.0059290269922557095,
+        "B10": 0.006675879251813448,
+        "B11": 0.007424018079206888,
+        "B12": 0.00817344791470801,
+        "C1": 0.0,
+        "C2": 0.0007367168550425374,
+        "C3": 0.0014746855660056778,
+        "C4": 0.002213910394529728,
+        "C5": 0.0029543956240535405,
+        "C6": 0.0036961455599637317,
+        "C7": 0.004439164529744682,
+        "C8": 0.005183456883130119,
+        "C9": 0.0059290269922557095,
+        "C10": 0.006675879251813448,
+        "C11": 0.007424018079206888,
+        "C12": 0.00817344791470801,
+        "D1": 0.0,
+        "D2": 0.0007367168550425374,
+        "D3": 0.0014746855660056778,
+        "D4": 0.002213910394529728,
+        "D5": 0.0029543956240535405,
+        "D6": 0.0036961455599637317,
+        "D7": 0.004439164529744682,
+        "D8": 0.005183456883130119,
+        "D9": 0.0059290269922557095,
+        "D10": 0.006675879251813448,
+        "D11": 0.007424018079206888,
+        "D12": 0.00817344791470801,
+        "E1": 0.0,
+        "E2": 0.0007367168550425374,
+        "E3": 0.0014746855660056778,
+        "E4": 0.002213910394529728,
+        "E5": 0.0029543956240535405,
+        "E6": 0.0036961455599637317,
+        "E7": 0.004439164529744682,
+        "E8": 0.005183456883130119,
+        "E9": 0.0059290269922557095,
+        "E10": 0.006675879251813448,
+        "E11": 0.007424018079206888,
+        "E12": 0.00817344791470801,
+        "F1": 0.0,
+        "F2": 0.0007367168550425374,
+        "F3": 0.0014746855660056778,
+        "F4": 0.002213910394529728,
+        "F5": 0.0029543956240535405,
+        "F6": 0.0036961455599637317,
+        "F7": 0.004439164529744682,
+        "F8": 0.005183456883130119,
+        "F9": 0.0059290269922557095,
+        "F10": 0.006675879251813448,
+        "F11": 0.007424018079206888,
+        "F12": 0.00817344791470801,
+        "G1": 0.0,
+        "G2": 0.0007367168550425374,
+        "G3": 0.0014746855660056778,
+        "G4": 0.002213910394529728,
+        "G5": 0.0029543956240535405,
+        "G6": 0.0036961455599637317,
+        "G7": 0.004439164529744682,
+        "G8": 0.005183456883130119,
+        "G9": 0.0059290269922557095,
+        "G10": 0.006675879251813448,
+        "G11": 0.007424018079206888,
+        "G12": 0.00817344791470801,
+        "H1": 0.0,
+        "H2": 0.0007367168550425374,
+        "H3": 0.0014746855660056778,
+        "H4": 0.002213910394529728,
+        "H5": 0.0029543956240535405,
+        "H6": 0.0036961455599637317,
+        "H7": 0.004439164529744682,
+        "H8": 0.005183456883130119,
+        "H9": 0.0059290269922557095,
+        "H10": 0.006675879251813448,
+        "H11": 0.007424018079206888,
+        "H12": 0.00817344791470801
+      }
+    },
+    "read_difference_pct": 0.0,
+    "used": "mean",
+    "blank": 0.0,
+    "fit": {
+      "slope": 7.417564272341603e-05,
+      "intercept": -9.466121963005542e-06,
+      "r2": 0.9999970828731766
+    },
+    "samples": {
+      "S01": {
+        "conc_ng_ml": 15.034144518913257,
+        "cv_pct": 46.79321789867459,
+        "flags": [
+          "cv"
+        ]
+      },
+      "S02": {
+        "conc_ng_ml": 15.034144518913257,
+        "cv_pct": 46.79321789867459,
+        "flags": [
+          "cv"
+        ]
+      },
+      "S03": {
+        "conc_ng_ml": 15.034144518913257,
+        "cv_pct": 46.79321789867459,
+        "flags": [
+          "cv"
+        ]
+      },
+      "S04": {
+        "conc_ng_ml": 15.034144518913257,
+        "cv_pct": 46.79321789867459,
+        "flags": [
+          "cv"
+        ]
+      },
+      "S05": {
+        "conc_ng_ml": 15.034144518913257,
+        "cv_pct": 46.79321789867459,
+        "flags": [
+          "cv"
+        ]
+      },
+      "S06": {
+        "conc_ng_ml": 15.034144518913257,
+        "cv_pct": 46.79321789867459,
+        "flags": [
+          "cv"
+        ]
+      },
+      "S07": {
+        "conc_ng_ml": 34.96591382329711,
+        "cv_pct": 20.18808856146419,
+        "flags": [
+          "cv"
+        ]
+      },
+      "S08": {
+        "conc_ng_ml": 34.96591382329711,
+        "cv_pct": 20.18808856146419,
+        "flags": [
+          "cv"
+        ]
+      },
+      "S09": {
+        "conc_ng_ml": 34.96591382329711,
+        "cv_pct": 20.18808856146419,
+        "flags": [
+          "cv"
+        ]
+      },
+      "S10": {
+        "conc_ng_ml": 34.96591382329711,
+        "cv_pct": 20.18808856146419,
+        "flags": [
+          "cv"
+        ]
+      },
+      "S11": {
+        "conc_ng_ml": 34.96591382329711,
+        "cv_pct": 20.18808856146419,
+        "flags": [
+          "cv"
+        ]
+      },
+      "S12": {
+        "conc_ng_ml": 34.96591382329711,
+        "cv_pct": 20.18808856146419,
+        "flags": [
+          "cv"
+        ]
+      },
+      "S13": {
+        "conc_ng_ml": 54.96576796806281,
+        "cv_pct": 12.886390435447835,
+        "flags": []
+      },
+      "S14": {
+        "conc_ng_ml": 54.96576796806281,
+        "cv_pct": 12.886390435447835,
+        "flags": []
+      },
+      "S15": {
+        "conc_ng_ml": 54.96576796806281,
+        "cv_pct": 12.886390435447835,
+        "flags": []
+      },
+      "S16": {
+        "conc_ng_ml": 54.96576796806281,
+        "cv_pct": 12.886390435447835,
+        "flags": []
+      },
+      "S17": {
+        "conc_ng_ml": 54.96576796806281,
+        "cv_pct": 12.886390435447835,
+        "flags": []
+      },
+      "S18": {
+        "conc_ng_ml": 54.96576796806281,
+        "cv_pct": 12.886390435447835,
+        "flags": []
+      },
+      "S19": {
+        "conc_ng_ml": 75.03417368972683,
+        "cv_pct": 9.472248173313126,
+        "flags": []
+      },
+      "S20": {
+        "conc_ng_ml": 75.03417368972683,
+        "cv_pct": 9.472248173313126,
+        "flags": []
+      },
+      "S21": {
+        "conc_ng_ml": 75.03417368972683,
+        "cv_pct": 9.472248173313126,
+        "flags": []
+      },
+      "S22": {
+        "conc_ng_ml": 75.03417368972683,
+        "cv_pct": 9.472248173313126,
+        "flags": []
+      },
+      "S23": {
+        "conc_ng_ml": 75.03417368972683,
+        "cv_pct": 9.472248173313126,
+        "flags": []
+      },
+      "S24": {
+        "conc_ng_ml": 75.03417368972683,
+        "cv_pct": 9.472248173313126,
+        "flags": []
+      },
+      "S25": {
+        "conc_ng_ml": 95.17160254068999,
+        "cv_pct": 7.493737852854049,
+        "flags": [
+          "above"
+        ]
+      },
+      "S26": {
+        "conc_ng_ml": 95.17160254068999,
+        "cv_pct": 7.493737852854049,
+        "flags": [
+          "above"
+        ]
+      },
+      "S27": {
+        "conc_ng_ml": 95.17160254068999,
+        "cv_pct": 7.493737852854049,
+        "flags": [
+          "above"
+        ]
+      },
+      "S28": {
+        "conc_ng_ml": 95.17160254068999,
+        "cv_pct": 7.493737852854049,
+        "flags": [
+          "above"
+        ]
+      },
+      "S29": {
+        "conc_ng_ml": 95.17160254068999,
+        "cv_pct": 7.493737852854049,
+        "flags": [
+          "above"
+        ]
+      },
+      "S30": {
+        "conc_ng_ml": 95.17160254068999,
+        "cv_pct": 7.493737852854049,
+        "flags": [
+          "above"
+        ]
+      }
+    }
+  },
+  "original_result_line": "RESULT {\"protocol\": \"L3\", \"plate\": \"TEAM-PIPETTE-L3-001\", \"raw\": {\"A\": {\"A1\": 0.0, \"A2\": 0.0007367168550425374, \"A3\": 0.0014746855660056778, \"A4\": 0.002213910394529728, \"A5\": 0.0029543956240535405, \"A6\": 0.0036961455599637317, \"A7\": 0.004439164529744682, \"A8\": 0.005183456883130119, \"A9\": 0.0059290269922557095, \"A10\": 0.006675879251813448, \"A11\": 0.007424018079206888, \"A12\": 0.00817344791470801, \"B1\": 0.0, \"B2\": 0.0007367168550425374, \"B3\": 0.0014746855660056778, \"B4\": 0.002213910394529728, \"B5\": 0.0029543956240535405, \"B6\": 0.0036961455599637317, \"B7\": 0.004439164529744682, \"B8\": 0.005183456883130119, \"B9\": 0.0059290269922557095, \"B10\": 0.006675879251813448, \"B11\": 0.007424018079206888, \"B12\": 0.00817344791470801, \"C1\": 0.0, \"C2\": 0.0007367168550425374, \"C3\": 0.0014746855660056778, \"C4\": 0.002213910394529728, \"C5\": 0.0029543956240535405, \"C6\": 0.0036961455599637317, \"C7\": 0.004439164529744682, \"C8\": 0.005183456883130119, \"C9\": 0.0059290269922557095, \"C10\": 0.006675879251813448, \"C11\": 0.007424018079206888, \"C12\": 0.00817344791470801, \"D1\": 0.0, \"D2\": 0.0007367168550425374, \"D3\": 0.0014746855660056778, \"D4\": 0.002213910394529728, \"D5\": 0.0029543956240535405, \"D6\": 0.0036961455599637317, \"D7\": 0.004439164529744682, \"D8\": 0.005183456883130119, \"D9\": 0.0059290269922557095, \"D10\": 0.006675879251813448, \"D11\": 0.007424018079206888, \"D12\": 0.00817344791470801, \"E1\": 0.0, \"E2\": 0.0007367168550425374, \"E3\": 0.0014746855660056778, \"E4\": 0.002213910394529728, \"E5\": 0.0029543956240535405, \"E6\": 0.0036961455599637317, \"E7\": 0.004439164529744682, \"E8\": 0.005183456883130119, \"E9\": 0.0059290269922557095, \"E10\": 0.006675879251813448, \"E11\": 0.007424018079206888, \"E12\": 0.00817344791470801, \"F1\": 0.0, \"F2\": 0.0007367168550425374, \"F3\": 0.0014746855660056778, \"F4\": 0.002213910394529728, \"F5\": 0.0029543956240535405, \"F6\": 0.0036961455599637317, \"F7\": 0.004439164529744682, \"F8\": 0.005183456883130119, \"F9\": 0.0059290269922557095, \"F10\": 0.006675879251813448, \"F11\": 0.007424018079206888, \"F12\": 0.00817344791470801, \"G1\": 0.0, \"G2\": 0.0007367168550425374, \"G3\": 0.0014746855660056778, \"G4\": 0.002213910394529728, \"G5\": 0.0029543956240535405, \"G6\": 0.0036961455599637317, \"G7\": 0.004439164529744682, \"G8\": 0.005183456883130119, \"G9\": 0.0059290269922557095, \"G10\": 0.006675879251813448, \"G11\": 0.007424018079206888, \"G12\": 0.00817344791470801, \"H1\": 0.0, \"H2\": 0.0007367168550425374, \"H3\": 0.0014746855660056778, \"H4\": 0.002213910394529728, \"H5\": 0.0029543956240535405, \"H6\": 0.0036961455599637317, \"H7\": 0.004439164529744682, \"H8\": 0.005183456883130119, \"H9\": 0.0059290269922557095, \"H10\": 0.006675879251813448, \"H11\": 0.007424018079206888, \"H12\": 0.00817344791470801}, \"B\": {\"A1\": 0.0, \"A2\": 0.0007367168550425374, \"A3\": 0.0014746855660056778, \"A4\": 0.002213910394529728, \"A5\": 0.0029543956240535405, \"A6\": 0.0036961455599637317, \"A7\": 0.004439164529744682, \"A8\": 0.005183456883130119, \"A9\": 0.0059290269922557095, \"A10\": 0.006675879251813448, \"A11\": 0.007424018079206888, \"A12\": 0.00817344791470801, \"B1\": 0.0, \"B2\": 0.0007367168550425374, \"B3\": 0.0014746855660056778, \"B4\": 0.002213910394529728, \"B5\": 0.0029543956240535405, \"B6\": 0.0036961455599637317, \"B7\": 0.004439164529744682, \"B8\": 0.005183456883130119, \"B9\": 0.0059290269922557095, \"B10\": 0.006675879251813448, \"B11\": 0.007424018079206888, \"B12\": 0.00817344791470801, \"C1\": 0.0, \"C2\": 0.0007367168550425374, \"C3\": 0.0014746855660056778, \"C4\": 0.002213910394529728, \"C5\": 0.0029543956240535405, \"C6\": 0.0036961455599637317, \"C7\": 0.004439164529744682, \"C8\": 0.005183456883130119, \"C9\": 0.0059290269922557095, \"C10\": 0.006675879251813448, \"C11\": 0.007424018079206888, \"C12\": 0.00817344791470801, \"D1\": 0.0, \"D2\": 0.0007367168550425374, \"D3\": 0.0014746855660056778, \"D4\": 0.002213910394529728, \"D5\": 0.0029543956240535405, \"D6\": 0.0036961455599637317, \"D7\": 0.004439164529744682, \"D8\": 0.005183456883130119, \"D9\": 0.0059290269922557095, \"D10\": 0.006675879251813448, \"D11\": 0.007424018079206888, \"D12\": 0.00817344791470801, \"E1\": 0.0, \"E2\": 0.0007367168550425374, \"E3\": 0.0014746855660056778, \"E4\": 0.002213910394529728, \"E5\": 0.0029543956240535405, \"E6\": 0.0036961455599637317, \"E7\": 0.004439164529744682, \"E8\": 0.005183456883130119, \"E9\": 0.0059290269922557095, \"E10\": 0.006675879251813448, \"E11\": 0.007424018079206888, \"E12\": 0.00817344791470801, \"F1\": 0.0, \"F2\": 0.0007367168550425374, \"F3\": 0.0014746855660056778, \"F4\": 0.002213910394529728, \"F5\": 0.0029543956240535405, \"F6\": 0.0036961455599637317, \"F7\": 0.004439164529744682, \"F8\": 0.005183456883130119, \"F9\": 0.0059290269922557095, \"F10\": 0.006675879251813448, \"F11\": 0.007424018079206888, \"F12\": 0.00817344791470801, \"G1\": 0.0, \"G2\": 0.0007367168550425374, \"G3\": 0.0014746855660056778, \"G4\": 0.002213910394529728, \"G5\": 0.0029543956240535405, \"G6\": 0.0036961455599637317, \"G7\": 0.004439164529744682, \"G8\": 0.005183456883130119, \"G9\": 0.0059290269922557095, \"G10\": 0.006675879251813448, \"G11\": 0.007424018079206888, \"G12\": 0.00817344791470801, \"H1\": 0.0, \"H2\": 0.0007367168550425374, \"H3\": 0.0014746855660056778, \"H4\": 0.002213910394529728, \"H5\": 0.0029543956240535405, \"H6\": 0.0036961455599637317, \"H7\": 0.004439164529744682, \"H8\": 0.005183456883130119, \"H9\": 0.0059290269922557095, \"H10\": 0.006675879251813448, \"H11\": 0.007424018079206888, \"H12\": 0.00817344791470801}}, \"read_difference_pct\": 0.0, \"used\": \"mean\", \"blank\": 0.0, \"fit\": {\"slope\": 7.417564272341603e-05, \"intercept\": -9.466121963005542e-06, \"r2\": 0.9999970828731766}, \"samples\": {\"S01\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S02\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S03\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S04\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S05\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S06\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S07\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S08\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S09\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S10\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S11\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S12\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S13\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S14\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S15\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S16\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S17\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S18\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S19\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S20\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S21\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S22\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S23\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S24\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S25\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}, \"S26\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}, \"S27\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}, \"S28\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}, \"S29\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}, \"S30\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}}}",
+  "result_sequence": 48,
+  "timeline": [
+    {
+      "sequence": 4,
+      "observed_at": "2026-12-01T12:27:11.418829Z",
+      "kind": "remote_identity",
+      "receipt": "started"
+    },
+    {
+      "sequence": 5,
+      "observed_at": "2026-12-01T12:27:21.031068Z",
+      "kind": "run_state",
+      "status": "SCHEDULED"
+    },
+    {
+      "sequence": 6,
+      "observed_at": "2026-12-01T12:27:32.685169Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Move the standard curve plate from the bench onto BioShake 3000-T elm - Sim 1. Confirm when seated.",
+      "log_id": "01a23193-07e5-7578-8f0f-6c547e88f0bf",
+      "logged_at": "2026-12-01T12:27:27.334000Z"
+    },
+    {
+      "sequence": 7,
+      "observed_at": "2026-12-01T12:27:32.685878Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:27:26.694000Z",
+      "form": {
+        "form_id": "d356c822-23de-4553-a057-3f4379f701a6/01a23193-07e5-7578-8f0f-6c547e88f0bf",
+        "prompt": "OPERATOR ACTION REQUIRED: Move the standard curve plate from the bench onto BioShake 3000-T elm - Sim 1. Confirm when seated.",
+        "fields_schema": {
+          "properties": {
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      }
+    },
+    {
+      "sequence": 9,
+      "observed_at": "2026-12-01T12:27:45.574518Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "d356c822-23de-4553-a057-3f4379f701a6/01a23193-07e5-7578-8f0f-6c547e88f0bf",
+      "submitted_at": "2026-12-01T12:27:41.513306Z",
+      "answers": {
+        "confirmed": true
+      }
+    },
+    {
+      "sequence": 10,
+      "observed_at": "2026-12-01T12:27:50.916006Z",
+      "kind": "instrument.operation.started",
+      "operation": "secure clamp",
+      "log_id": "01a23193-561e-7f38-9676-b26336f42737",
+      "logged_at": "2026-12-01T12:27:48.275000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:27:48.275464Z"
+    },
+    {
+      "sequence": 11,
+      "observed_at": "2026-12-01T12:27:50.916895Z",
+      "kind": "run_state",
+      "status": "RUNNING",
+      "start_time": "2026-12-01T12:27:26.694000Z"
+    },
+    {
+      "sequence": 12,
+      "observed_at": "2026-12-01T12:28:00.547245Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "bioshake.clamp": "secured"
+      },
+      "log_id": "01a23193-5dff-7292-9f76-fd2417f06a6c",
+      "logged_at": "2026-12-01T12:27:49.445000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:27:49.445543Z"
+    },
+    {
+      "sequence": 13,
+      "observed_at": "2026-12-01T12:28:00.547406Z",
+      "kind": "instrument.operation.completed",
+      "operation": "secure clamp",
+      "duration_s": 1.1715491579998343,
+      "log_id": "01a23193-5dff-7ecb-b4f1-17bf7c75d636",
+      "logged_at": "2026-12-01T12:27:49.447000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:27:49.447012Z"
+    },
+    {
+      "sequence": 14,
+      "observed_at": "2026-12-01T12:28:00.547438Z",
+      "kind": "instrument.operation.started",
+      "operation": "timed shake",
+      "log_id": "01a23193-5dff-7997-9294-4b0b7f0291ae",
+      "logged_at": "2026-12-01T12:27:49.636000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:27:49.635885Z"
+    },
+    {
+      "sequence": 15,
+      "observed_at": "2026-12-01T12:28:54.030537Z",
+      "kind": "instrument.operation.completed",
+      "operation": "timed shake",
+      "duration_s": 62.32457349299875,
+      "log_id": "01a23194-5062-7201-904f-a7934d5bc96a",
+      "logged_at": "2026-12-01T12:28:51.960000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:28:51.960456Z"
+    },
+    {
+      "sequence": 16,
+      "observed_at": "2026-12-01T12:28:54.030702Z",
+      "kind": "instrument.operation.started",
+      "operation": "release clamp",
+      "log_id": "01a23194-5062-77e5-95a1-ac5198a04efc",
+      "logged_at": "2026-12-01T12:28:52.177000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:28:52.177427Z"
+    },
+    {
+      "sequence": 17,
+      "observed_at": "2026-12-01T12:29:03.706287Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "bioshake.clamp": "released"
+      },
+      "log_id": "01a23194-5844-7fc4-839e-77a7ea3f6057",
+      "logged_at": "2026-12-01T12:28:53.338000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:28:53.338786Z"
+    },
+    {
+      "sequence": 18,
+      "observed_at": "2026-12-01T12:29:03.706447Z",
+      "kind": "instrument.operation.completed",
+      "operation": "release clamp",
+      "duration_s": 1.162912456000413,
+      "log_id": "01a23194-5844-7bef-bee8-62e369c28ba5",
+      "logged_at": "2026-12-01T12:28:53.340000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:28:53.340339Z"
+    },
+    {
+      "sequence": 19,
+      "observed_at": "2026-12-01T12:29:03.706474Z",
+      "kind": "instrument.operation.started",
+      "operation": "extend carrier",
+      "log_id": "01a23194-5844-7208-8126-100a1419f139",
+      "logged_at": "2026-12-01T12:28:53.756000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:28:53.756408Z"
+    },
+    {
+      "sequence": 20,
+      "observed_at": "2026-12-01T12:29:03.706494Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "reader.carrier": "extended"
+      },
+      "log_id": "01a23194-5844-7604-933a-c1b79f270e9b",
+      "logged_at": "2026-12-01T12:28:53.815000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:28:53.815313Z"
+    },
+    {
+      "sequence": 21,
+      "observed_at": "2026-12-01T12:29:03.706511Z",
+      "kind": "instrument.operation.completed",
+      "operation": "extend carrier",
+      "duration_s": 0.060088350999649265,
+      "log_id": "01a23194-5844-7240-b53c-39bb05842363",
+      "logged_at": "2026-12-01T12:28:53.816000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:28:53.816495Z"
+    },
+    {
+      "sequence": 22,
+      "observed_at": "2026-12-01T12:29:03.706534Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Move the standard curve plate from the open clamp of BioShake 3000-T elm - Sim 1 to the extended carrier of Infinite 200 Pro - Sim 1, well A1 at the back left. Enter its barcode when the plate is seated and your hands are clear.",
+      "log_id": "01a23194-5844-7977-96e3-c43f7d0f10ae",
+      "logged_at": "2026-12-01T12:28:53.822000Z"
+    },
+    {
+      "sequence": 23,
+      "observed_at": "2026-12-01T12:29:03.707647Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:27:26.694000Z",
+      "form": {
+        "form_id": "d098bc3b-b90b-4999-8d14-031f73758257/01a23194-5844-7977-96e3-c43f7d0f10ae",
+        "prompt": "OPERATOR ACTION REQUIRED: Move the standard curve plate from the open clamp of BioShake 3000-T elm - Sim 1 to the extended carrier of Infinite 200 Pro - Sim 1, well A1 at the back left. Enter its barcode when the plate is seated and your hands are clear.",
+        "fields_schema": {
+          "properties": {
+            "barcode": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "type": "object",
+          "required": [
+            "barcode"
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 25,
+      "observed_at": "2026-12-01T12:29:14.447234Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "d098bc3b-b90b-4999-8d14-031f73758257/01a23194-5844-7977-96e3-c43f7d0f10ae",
+      "submitted_at": "2026-12-01T12:29:11.918942Z",
+      "answers": {
+        "barcode": "TEAM-PIPETTE-L3-001"
+      }
+    },
+    {
+      "sequence": 26,
+      "observed_at": "2026-12-01T12:29:19.266416Z",
+      "kind": "run_state",
+      "status": "RUNNING",
+      "start_time": "2026-12-01T12:27:26.694000Z"
+    },
+    {
+      "sequence": 27,
+      "observed_at": "2026-12-01T12:29:27.586354Z",
+      "kind": "operator_barcode",
+      "barcode": "TEAM-PIPETTE-L3-001",
+      "log_id": "01a23194-cd99-79e6-9e1a-1aa570c19c53",
+      "logged_at": "2026-12-01T12:29:24.016000Z"
+    },
+    {
+      "sequence": 28,
+      "observed_at": "2026-12-01T12:29:27.586451Z",
+      "kind": "instrument.operation.started",
+      "operation": "retract carrier",
+      "log_id": "01a23194-cd99-7305-96f1-22d72ad6daa4",
+      "logged_at": "2026-12-01T12:29:24.218000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:29:24.218704Z"
+    },
+    {
+      "sequence": 29,
+      "observed_at": "2026-12-01T12:29:27.586497Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "reader.carrier": "retracted"
+      },
+      "log_id": "01a23194-cd99-7938-a869-64935a9405a1",
+      "logged_at": "2026-12-01T12:29:24.265000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:29:24.265048Z"
+    },
+    {
+      "sequence": 30,
+      "observed_at": "2026-12-01T12:29:27.586537Z",
+      "kind": "instrument.operation.completed",
+      "operation": "retract carrier",
+      "duration_s": 0.04746791000070516,
+      "log_id": "01a23194-cd99-7d90-a7b2-7d72545d24a3",
+      "logged_at": "2026-12-01T12:29:24.266000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:29:24.266171Z"
+    },
+    {
+      "sequence": 31,
+      "observed_at": "2026-12-01T12:29:27.586557Z",
+      "kind": "instrument.operation.started",
+      "operation": "read absorbance",
+      "log_id": "01a23194-cd9a-7caf-bf01-fc7f7343fca4",
+      "logged_at": "2026-12-01T12:29:24.679000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:29:24.679384Z"
+    },
+    {
+      "sequence": 32,
+      "observed_at": "2026-12-01T12:29:36.992915Z",
+      "kind": "instrument.operation.completed",
+      "operation": "read absorbance",
+      "duration_s": 3.1132817970010365,
+      "log_id": "01a23194-dd51-79d6-aa83-8f50e238c04a",
+      "logged_at": "2026-12-01T12:29:27.792000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:29:27.792667Z"
+    },
+    {
+      "sequence": 33,
+      "observed_at": "2026-12-01T12:29:36.993094Z",
+      "kind": "instrument.measurement",
+      "read_started_at": "2026-12-01T12:29:24.680794Z",
+      "wavelength_nm": 492,
+      "readings": {
+        "A1": 0.0,
+        "A2": 0.0007367168550425374,
+        "A3": 0.0014746855660056778,
+        "A4": 0.002213910394529728,
+        "A5": 0.0029543956240535405,
+        "A6": 0.0036961455599637317,
+        "A7": 0.004439164529744682,
+        "A8": 0.005183456883130119,
+        "A9": 0.0059290269922557095,
+        "A10": 0.006675879251813448,
+        "A11": 0.007424018079206888,
+        "A12": 0.00817344791470801,
+        "B1": 0.0,
+        "B2": 0.0007367168550425374,
+        "B3": 0.0014746855660056778,
+        "B4": 0.002213910394529728,
+        "B5": 0.0029543956240535405,
+        "B6": 0.0036961455599637317,
+        "B7": 0.004439164529744682,
+        "B8": 0.005183456883130119,
+        "B9": 0.0059290269922557095,
+        "B10": 0.006675879251813448,
+        "B11": 0.007424018079206888,
+        "B12": 0.00817344791470801,
+        "C1": 0.0,
+        "C2": 0.0007367168550425374,
+        "C3": 0.0014746855660056778,
+        "C4": 0.002213910394529728,
+        "C5": 0.0029543956240535405,
+        "C6": 0.0036961455599637317,
+        "C7": 0.004439164529744682,
+        "C8": 0.005183456883130119,
+        "C9": 0.0059290269922557095,
+        "C10": 0.006675879251813448,
+        "C11": 0.007424018079206888,
+        "C12": 0.00817344791470801,
+        "D1": 0.0,
+        "D2": 0.0007367168550425374,
+        "D3": 0.0014746855660056778,
+        "D4": 0.002213910394529728,
+        "D5": 0.0029543956240535405,
+        "D6": 0.0036961455599637317,
+        "D7": 0.004439164529744682,
+        "D8": 0.005183456883130119,
+        "D9": 0.0059290269922557095,
+        "D10": 0.006675879251813448,
+        "D11": 0.007424018079206888,
+        "D12": 0.00817344791470801,
+        "E1": 0.0,
+        "E2": 0.0007367168550425374,
+        "E3": 0.0014746855660056778,
+        "E4": 0.002213910394529728,
+        "E5": 0.0029543956240535405,
+        "E6": 0.0036961455599637317,
+        "E7": 0.004439164529744682,
+        "E8": 0.005183456883130119,
+        "E9": 0.0059290269922557095,
+        "E10": 0.006675879251813448,
+        "E11": 0.007424018079206888,
+        "E12": 0.00817344791470801,
+        "F1": 0.0,
+        "F2": 0.0007367168550425374,
+        "F3": 0.0014746855660056778,
+        "F4": 0.002213910394529728,
+        "F5": 0.0029543956240535405,
+        "F6": 0.0036961455599637317,
+        "F7": 0.004439164529744682,
+        "F8": 0.005183456883130119,
+        "F9": 0.0059290269922557095,
+        "F10": 0.006675879251813448,
+        "F11": 0.007424018079206888,
+        "F12": 0.00817344791470801,
+        "G1": 0.0,
+        "G2": 0.0007367168550425374,
+        "G3": 0.0014746855660056778,
+        "G4": 0.002213910394529728,
+        "G5": 0.0029543956240535405,
+        "G6": 0.0036961455599637317,
+        "G7": 0.004439164529744682,
+        "G8": 0.005183456883130119,
+        "G9": 0.0059290269922557095,
+        "G10": 0.006675879251813448,
+        "G11": 0.007424018079206888,
+        "G12": 0.00817344791470801,
+        "H1": 0.0,
+        "H2": 0.0007367168550425374,
+        "H3": 0.0014746855660056778,
+        "H4": 0.002213910394529728,
+        "H5": 0.0029543956240535405,
+        "H6": 0.0036961455599637317,
+        "H7": 0.004439164529744682,
+        "H8": 0.005183456883130119,
+        "H9": 0.0059290269922557095,
+        "H10": 0.006675879251813448,
+        "H11": 0.007424018079206888,
+        "H12": 0.00817344791470801
+      },
+      "log_id": "01a23194-dd51-7650-9750-2261f05db1b3",
+      "logged_at": "2026-12-01T12:29:27.796000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:29:27.795986Z"
+    },
+    {
+      "sequence": 34,
+      "observed_at": "2026-12-01T12:31:35.366253Z",
+      "kind": "instrument.operation.started",
+      "operation": "read absorbance",
+      "log_id": "01a23196-b250-7da6-b8e1-d1317b7a9eb6",
+      "logged_at": "2026-12-01T12:31:28.014000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:31:28.013994Z"
+    },
+    {
+      "sequence": 35,
+      "observed_at": "2026-12-01T12:31:35.366440Z",
+      "kind": "instrument.operation.completed",
+      "operation": "read absorbance",
+      "duration_s": 3.123077356000067,
+      "log_id": "01a23196-ba31-7051-a1f0-1c582ab5faf9",
+      "logged_at": "2026-12-01T12:31:31.137000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:31:31.137072Z"
+    },
+    {
+      "sequence": 36,
+      "observed_at": "2026-12-01T12:31:35.366499Z",
+      "kind": "instrument.measurement",
+      "read_started_at": "2026-12-01T12:31:28.015605Z",
+      "wavelength_nm": 492,
+      "readings": {
+        "A1": 0.0,
+        "A2": 0.0007367168550425374,
+        "A3": 0.0014746855660056778,
+        "A4": 0.002213910394529728,
+        "A5": 0.0029543956240535405,
+        "A6": 0.0036961455599637317,
+        "A7": 0.004439164529744682,
+        "A8": 0.005183456883130119,
+        "A9": 0.0059290269922557095,
+        "A10": 0.006675879251813448,
+        "A11": 0.007424018079206888,
+        "A12": 0.00817344791470801,
+        "B1": 0.0,
+        "B2": 0.0007367168550425374,
+        "B3": 0.0014746855660056778,
+        "B4": 0.002213910394529728,
+        "B5": 0.0029543956240535405,
+        "B6": 0.0036961455599637317,
+        "B7": 0.004439164529744682,
+        "B8": 0.005183456883130119,
+        "B9": 0.0059290269922557095,
+        "B10": 0.006675879251813448,
+        "B11": 0.007424018079206888,
+        "B12": 0.00817344791470801,
+        "C1": 0.0,
+        "C2": 0.0007367168550425374,
+        "C3": 0.0014746855660056778,
+        "C4": 0.002213910394529728,
+        "C5": 0.0029543956240535405,
+        "C6": 0.0036961455599637317,
+        "C7": 0.004439164529744682,
+        "C8": 0.005183456883130119,
+        "C9": 0.0059290269922557095,
+        "C10": 0.006675879251813448,
+        "C11": 0.007424018079206888,
+        "C12": 0.00817344791470801,
+        "D1": 0.0,
+        "D2": 0.0007367168550425374,
+        "D3": 0.0014746855660056778,
+        "D4": 0.002213910394529728,
+        "D5": 0.0029543956240535405,
+        "D6": 0.0036961455599637317,
+        "D7": 0.004439164529744682,
+        "D8": 0.005183456883130119,
+        "D9": 0.0059290269922557095,
+        "D10": 0.006675879251813448,
+        "D11": 0.007424018079206888,
+        "D12": 0.00817344791470801,
+        "E1": 0.0,
+        "E2": 0.0007367168550425374,
+        "E3": 0.0014746855660056778,
+        "E4": 0.002213910394529728,
+        "E5": 0.0029543956240535405,
+        "E6": 0.0036961455599637317,
+        "E7": 0.004439164529744682,
+        "E8": 0.005183456883130119,
+        "E9": 0.0059290269922557095,
+        "E10": 0.006675879251813448,
+        "E11": 0.007424018079206888,
+        "E12": 0.00817344791470801,
+        "F1": 0.0,
+        "F2": 0.0007367168550425374,
+        "F3": 0.0014746855660056778,
+        "F4": 0.002213910394529728,
+        "F5": 0.0029543956240535405,
+        "F6": 0.0036961455599637317,
+        "F7": 0.004439164529744682,
+        "F8": 0.005183456883130119,
+        "F9": 0.0059290269922557095,
+        "F10": 0.006675879251813448,
+        "F11": 0.007424018079206888,
+        "F12": 0.00817344791470801,
+        "G1": 0.0,
+        "G2": 0.0007367168550425374,
+        "G3": 0.0014746855660056778,
+        "G4": 0.002213910394529728,
+        "G5": 0.0029543956240535405,
+        "G6": 0.0036961455599637317,
+        "G7": 0.004439164529744682,
+        "G8": 0.005183456883130119,
+        "G9": 0.0059290269922557095,
+        "G10": 0.006675879251813448,
+        "G11": 0.007424018079206888,
+        "G12": 0.00817344791470801,
+        "H1": 0.0,
+        "H2": 0.0007367168550425374,
+        "H3": 0.0014746855660056778,
+        "H4": 0.002213910394529728,
+        "H5": 0.0029543956240535405,
+        "H6": 0.0036961455599637317,
+        "H7": 0.004439164529744682,
+        "H8": 0.005183456883130119,
+        "H9": 0.0059290269922557095,
+        "H10": 0.006675879251813448,
+        "H11": 0.007424018079206888,
+        "H12": 0.00817344791470801
+      },
+      "log_id": "01a23196-ba31-70d8-a087-205408fc479e",
+      "logged_at": "2026-12-01T12:31:31.141000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:31:31.141357Z"
+    },
+    {
+      "sequence": 37,
+      "observed_at": "2026-12-01T12:31:35.366543Z",
+      "kind": "instrument.operation.started",
+      "operation": "extend carrier",
+      "log_id": "01a23196-c21e-728e-8750-148fbe0fb021",
+      "logged_at": "2026-12-01T12:31:31.584000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:31:31.584091Z"
+    },
+    {
+      "sequence": 38,
+      "observed_at": "2026-12-01T12:31:35.366579Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "reader.carrier": "extended"
+      },
+      "log_id": "01a23196-c21e-729f-973d-2188046f2a03",
+      "logged_at": "2026-12-01T12:31:31.629000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:31:31.629537Z"
+    },
+    {
+      "sequence": 39,
+      "observed_at": "2026-12-01T12:31:35.366597Z",
+      "kind": "instrument.operation.completed",
+      "operation": "extend carrier",
+      "duration_s": 0.047207272000378,
+      "log_id": "01a23196-c21e-76ed-9371-9262ef2a70f3",
+      "logged_at": "2026-12-01T12:31:31.631000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:31:31.631299Z"
+    },
+    {
+      "sequence": 40,
+      "observed_at": "2026-12-01T12:31:35.366618Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Remove standard curve plate TEAM-PIPETTE-L3-001 from the extended carrier of Infinite 200 Pro - Sim 1 and return it to the bench. Confirm when the carrier is empty and your hands are clear.",
+      "log_id": "01a23196-c21e-7f82-b52f-da493f488008",
+      "logged_at": "2026-12-01T12:31:31.638000Z"
+    },
+    {
+      "sequence": 41,
+      "observed_at": "2026-12-01T12:31:35.367578Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:27:26.694000Z",
+      "form": {
+        "form_id": "f971236b-c425-4888-9d04-6c505a103c04/01a23196-c21e-7f82-b52f-da493f488008",
+        "prompt": "OPERATOR ACTION REQUIRED: Remove standard curve plate TEAM-PIPETTE-L3-001 from the extended carrier of Infinite 200 Pro - Sim 1 and return it to the bench. Confirm when the carrier is empty and your hands are clear.",
+        "fields_schema": {
+          "properties": {
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      }
+    },
+    {
+      "sequence": 43,
+      "observed_at": "2026-12-01T12:31:45.433425Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "f971236b-c425-4888-9d04-6c505a103c04/01a23196-c21e-7f82-b52f-da493f488008",
+      "submitted_at": "2026-12-01T12:31:43.360297Z",
+      "answers": {
+        "confirmed": true
+      }
+    },
+    {
+      "sequence": 44,
+      "observed_at": "2026-12-01T12:31:47.458900Z",
+      "kind": "run_state",
+      "status": "RUNNING",
+      "start_time": "2026-12-01T12:27:26.694000Z"
+    },
+    {
+      "sequence": 45,
+      "observed_at": "2026-12-01T12:31:55.400337Z",
+      "kind": "instrument.operation.started",
+      "operation": "retract carrier",
+      "log_id": "01a23197-0c3d-7aa4-9ca1-ab03071e5ca5",
+      "logged_at": "2026-12-01T12:31:51.971000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:31:51.971647Z"
+    },
+    {
+      "sequence": 46,
+      "observed_at": "2026-12-01T12:31:55.400492Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "reader.carrier": "retracted"
+      },
+      "log_id": "01a23197-0c3d-7069-8076-7304e8cb20a0",
+      "logged_at": "2026-12-01T12:31:52.020000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:31:52.020135Z"
+    },
+    {
+      "sequence": 47,
+      "observed_at": "2026-12-01T12:31:55.400576Z",
+      "kind": "instrument.operation.completed",
+      "operation": "retract carrier",
+      "duration_s": 0.05004736299997603,
+      "log_id": "01a23197-0c3e-701f-9413-51becf1473b6",
+      "logged_at": "2026-12-01T12:31:52.021000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:31:52.021694Z"
+    },
+    {
+      "sequence": 48,
+      "observed_at": "2026-12-01T12:31:55.400684Z",
+      "kind": "reported_result",
+      "result": {
+        "protocol": "L3",
+        "plate": "TEAM-PIPETTE-L3-001",
+        "raw": {
+          "A": {
+            "A1": 0.0,
+            "A2": 0.0007367168550425374,
+            "A3": 0.0014746855660056778,
+            "A4": 0.002213910394529728,
+            "A5": 0.0029543956240535405,
+            "A6": 0.0036961455599637317,
+            "A7": 0.004439164529744682,
+            "A8": 0.005183456883130119,
+            "A9": 0.0059290269922557095,
+            "A10": 0.006675879251813448,
+            "A11": 0.007424018079206888,
+            "A12": 0.00817344791470801,
+            "B1": 0.0,
+            "B2": 0.0007367168550425374,
+            "B3": 0.0014746855660056778,
+            "B4": 0.002213910394529728,
+            "B5": 0.0029543956240535405,
+            "B6": 0.0036961455599637317,
+            "B7": 0.004439164529744682,
+            "B8": 0.005183456883130119,
+            "B9": 0.0059290269922557095,
+            "B10": 0.006675879251813448,
+            "B11": 0.007424018079206888,
+            "B12": 0.00817344791470801,
+            "C1": 0.0,
+            "C2": 0.0007367168550425374,
+            "C3": 0.0014746855660056778,
+            "C4": 0.002213910394529728,
+            "C5": 0.0029543956240535405,
+            "C6": 0.0036961455599637317,
+            "C7": 0.004439164529744682,
+            "C8": 0.005183456883130119,
+            "C9": 0.0059290269922557095,
+            "C10": 0.006675879251813448,
+            "C11": 0.007424018079206888,
+            "C12": 0.00817344791470801,
+            "D1": 0.0,
+            "D2": 0.0007367168550425374,
+            "D3": 0.0014746855660056778,
+            "D4": 0.002213910394529728,
+            "D5": 0.0029543956240535405,
+            "D6": 0.0036961455599637317,
+            "D7": 0.004439164529744682,
+            "D8": 0.005183456883130119,
+            "D9": 0.0059290269922557095,
+            "D10": 0.006675879251813448,
+            "D11": 0.007424018079206888,
+            "D12": 0.00817344791470801,
+            "E1": 0.0,
+            "E2": 0.0007367168550425374,
+            "E3": 0.0014746855660056778,
+            "E4": 0.002213910394529728,
+            "E5": 0.0029543956240535405,
+            "E6": 0.0036961455599637317,
+            "E7": 0.004439164529744682,
+            "E8": 0.005183456883130119,
+            "E9": 0.0059290269922557095,
+            "E10": 0.006675879251813448,
+            "E11": 0.007424018079206888,
+            "E12": 0.00817344791470801,
+            "F1": 0.0,
+            "F2": 0.0007367168550425374,
+            "F3": 0.0014746855660056778,
+            "F4": 0.002213910394529728,
+            "F5": 0.0029543956240535405,
+            "F6": 0.0036961455599637317,
+            "F7": 0.004439164529744682,
+            "F8": 0.005183456883130119,
+            "F9": 0.0059290269922557095,
+            "F10": 0.006675879251813448,
+            "F11": 0.007424018079206888,
+            "F12": 0.00817344791470801,
+            "G1": 0.0,
+            "G2": 0.0007367168550425374,
+            "G3": 0.0014746855660056778,
+            "G4": 0.002213910394529728,
+            "G5": 0.0029543956240535405,
+            "G6": 0.0036961455599637317,
+            "G7": 0.004439164529744682,
+            "G8": 0.005183456883130119,
+            "G9": 0.0059290269922557095,
+            "G10": 0.006675879251813448,
+            "G11": 0.007424018079206888,
+            "G12": 0.00817344791470801,
+            "H1": 0.0,
+            "H2": 0.0007367168550425374,
+            "H3": 0.0014746855660056778,
+            "H4": 0.002213910394529728,
+            "H5": 0.0029543956240535405,
+            "H6": 0.0036961455599637317,
+            "H7": 0.004439164529744682,
+            "H8": 0.005183456883130119,
+            "H9": 0.0059290269922557095,
+            "H10": 0.006675879251813448,
+            "H11": 0.007424018079206888,
+            "H12": 0.00817344791470801
+          },
+          "B": {
+            "A1": 0.0,
+            "A2": 0.0007367168550425374,
+            "A3": 0.0014746855660056778,
+            "A4": 0.002213910394529728,
+            "A5": 0.0029543956240535405,
+            "A6": 0.0036961455599637317,
+            "A7": 0.004439164529744682,
+            "A8": 0.005183456883130119,
+            "A9": 0.0059290269922557095,
+            "A10": 0.006675879251813448,
+            "A11": 0.007424018079206888,
+            "A12": 0.00817344791470801,
+            "B1": 0.0,
+            "B2": 0.0007367168550425374,
+            "B3": 0.0014746855660056778,
+            "B4": 0.002213910394529728,
+            "B5": 0.0029543956240535405,
+            "B6": 0.0036961455599637317,
+            "B7": 0.004439164529744682,
+            "B8": 0.005183456883130119,
+            "B9": 0.0059290269922557095,
+            "B10": 0.006675879251813448,
+            "B11": 0.007424018079206888,
+            "B12": 0.00817344791470801,
+            "C1": 0.0,
+            "C2": 0.0007367168550425374,
+            "C3": 0.0014746855660056778,
+            "C4": 0.002213910394529728,
+            "C5": 0.0029543956240535405,
+            "C6": 0.0036961455599637317,
+            "C7": 0.004439164529744682,
+            "C8": 0.005183456883130119,
+            "C9": 0.0059290269922557095,
+            "C10": 0.006675879251813448,
+            "C11": 0.007424018079206888,
+            "C12": 0.00817344791470801,
+            "D1": 0.0,
+            "D2": 0.0007367168550425374,
+            "D3": 0.0014746855660056778,
+            "D4": 0.002213910394529728,
+            "D5": 0.0029543956240535405,
+            "D6": 0.0036961455599637317,
+            "D7": 0.004439164529744682,
+            "D8": 0.005183456883130119,
+            "D9": 0.0059290269922557095,
+            "D10": 0.006675879251813448,
+            "D11": 0.007424018079206888,
+            "D12": 0.00817344791470801,
+            "E1": 0.0,
+            "E2": 0.0007367168550425374,
+            "E3": 0.0014746855660056778,
+            "E4": 0.002213910394529728,
+            "E5": 0.0029543956240535405,
+            "E6": 0.0036961455599637317,
+            "E7": 0.004439164529744682,
+            "E8": 0.005183456883130119,
+            "E9": 0.0059290269922557095,
+            "E10": 0.006675879251813448,
+            "E11": 0.007424018079206888,
+            "E12": 0.00817344791470801,
+            "F1": 0.0,
+            "F2": 0.0007367168550425374,
+            "F3": 0.0014746855660056778,
+            "F4": 0.002213910394529728,
+            "F5": 0.0029543956240535405,
+            "F6": 0.0036961455599637317,
+            "F7": 0.004439164529744682,
+            "F8": 0.005183456883130119,
+            "F9": 0.0059290269922557095,
+            "F10": 0.006675879251813448,
+            "F11": 0.007424018079206888,
+            "F12": 0.00817344791470801,
+            "G1": 0.0,
+            "G2": 0.0007367168550425374,
+            "G3": 0.0014746855660056778,
+            "G4": 0.002213910394529728,
+            "G5": 0.0029543956240535405,
+            "G6": 0.0036961455599637317,
+            "G7": 0.004439164529744682,
+            "G8": 0.005183456883130119,
+            "G9": 0.0059290269922557095,
+            "G10": 0.006675879251813448,
+            "G11": 0.007424018079206888,
+            "G12": 0.00817344791470801,
+            "H1": 0.0,
+            "H2": 0.0007367168550425374,
+            "H3": 0.0014746855660056778,
+            "H4": 0.002213910394529728,
+            "H5": 0.0029543956240535405,
+            "H6": 0.0036961455599637317,
+            "H7": 0.004439164529744682,
+            "H8": 0.005183456883130119,
+            "H9": 0.0059290269922557095,
+            "H10": 0.006675879251813448,
+            "H11": 0.007424018079206888,
+            "H12": 0.00817344791470801
+          }
+        },
+        "read_difference_pct": 0.0,
+        "used": "mean",
+        "blank": 0.0,
+        "fit": {
+          "slope": 7.417564272341603e-05,
+          "intercept": -9.466121963005542e-06,
+          "r2": 0.9999970828731766
+        },
+        "samples": {
+          "S01": {
+            "conc_ng_ml": 15.034144518913257,
+            "cv_pct": 46.79321789867459,
+            "flags": [
+              "cv"
+            ]
+          },
+          "S02": {
+            "conc_ng_ml": 15.034144518913257,
+            "cv_pct": 46.79321789867459,
+            "flags": [
+              "cv"
+            ]
+          },
+          "S03": {
+            "conc_ng_ml": 15.034144518913257,
+            "cv_pct": 46.79321789867459,
+            "flags": [
+              "cv"
+            ]
+          },
+          "S04": {
+            "conc_ng_ml": 15.034144518913257,
+            "cv_pct": 46.79321789867459,
+            "flags": [
+              "cv"
+            ]
+          },
+          "S05": {
+            "conc_ng_ml": 15.034144518913257,
+            "cv_pct": 46.79321789867459,
+            "flags": [
+              "cv"
+            ]
+          },
+          "S06": {
+            "conc_ng_ml": 15.034144518913257,
+            "cv_pct": 46.79321789867459,
+            "flags": [
+              "cv"
+            ]
+          },
+          "S07": {
+            "conc_ng_ml": 34.96591382329711,
+            "cv_pct": 20.18808856146419,
+            "flags": [
+              "cv"
+            ]
+          },
+          "S08": {
+            "conc_ng_ml": 34.96591382329711,
+            "cv_pct": 20.18808856146419,
+            "flags": [
+              "cv"
+            ]
+          },
+          "S09": {
+            "conc_ng_ml": 34.96591382329711,
+            "cv_pct": 20.18808856146419,
+            "flags": [
+              "cv"
+            ]
+          },
+          "S10": {
+            "conc_ng_ml": 34.96591382329711,
+            "cv_pct": 20.18808856146419,
+            "flags": [
+              "cv"
+            ]
+          },
+          "S11": {
+            "conc_ng_ml": 34.96591382329711,
+            "cv_pct": 20.18808856146419,
+            "flags": [
+              "cv"
+            ]
+          },
+          "S12": {
+            "conc_ng_ml": 34.96591382329711,
+            "cv_pct": 20.18808856146419,
+            "flags": [
+              "cv"
+            ]
+          },
+          "S13": {
+            "conc_ng_ml": 54.96576796806281,
+            "cv_pct": 12.886390435447835,
+            "flags": []
+          },
+          "S14": {
+            "conc_ng_ml": 54.96576796806281,
+            "cv_pct": 12.886390435447835,
+            "flags": []
+          },
+          "S15": {
+            "conc_ng_ml": 54.96576796806281,
+            "cv_pct": 12.886390435447835,
+            "flags": []
+          },
+          "S16": {
+            "conc_ng_ml": 54.96576796806281,
+            "cv_pct": 12.886390435447835,
+            "flags": []
+          },
+          "S17": {
+            "conc_ng_ml": 54.96576796806281,
+            "cv_pct": 12.886390435447835,
+            "flags": []
+          },
+          "S18": {
+            "conc_ng_ml": 54.96576796806281,
+            "cv_pct": 12.886390435447835,
+            "flags": []
+          },
+          "S19": {
+            "conc_ng_ml": 75.03417368972683,
+            "cv_pct": 9.472248173313126,
+            "flags": []
+          },
+          "S20": {
+            "conc_ng_ml": 75.03417368972683,
+            "cv_pct": 9.472248173313126,
+            "flags": []
+          },
+          "S21": {
+            "conc_ng_ml": 75.03417368972683,
+            "cv_pct": 9.472248173313126,
+            "flags": []
+          },
+          "S22": {
+            "conc_ng_ml": 75.03417368972683,
+            "cv_pct": 9.472248173313126,
+            "flags": []
+          },
+          "S23": {
+            "conc_ng_ml": 75.03417368972683,
+            "cv_pct": 9.472248173313126,
+            "flags": []
+          },
+          "S24": {
+            "conc_ng_ml": 75.03417368972683,
+            "cv_pct": 9.472248173313126,
+            "flags": []
+          },
+          "S25": {
+            "conc_ng_ml": 95.17160254068999,
+            "cv_pct": 7.493737852854049,
+            "flags": [
+              "above"
+            ]
+          },
+          "S26": {
+            "conc_ng_ml": 95.17160254068999,
+            "cv_pct": 7.493737852854049,
+            "flags": [
+              "above"
+            ]
+          },
+          "S27": {
+            "conc_ng_ml": 95.17160254068999,
+            "cv_pct": 7.493737852854049,
+            "flags": [
+              "above"
+            ]
+          },
+          "S28": {
+            "conc_ng_ml": 95.17160254068999,
+            "cv_pct": 7.493737852854049,
+            "flags": [
+              "above"
+            ]
+          },
+          "S29": {
+            "conc_ng_ml": 95.17160254068999,
+            "cv_pct": 7.493737852854049,
+            "flags": [
+              "above"
+            ]
+          },
+          "S30": {
+            "conc_ng_ml": 95.17160254068999,
+            "cv_pct": 7.493737852854049,
+            "flags": [
+              "above"
+            ]
+          }
+        }
+      },
+      "original_line": "RESULT {\"protocol\": \"L3\", \"plate\": \"TEAM-PIPETTE-L3-001\", \"raw\": {\"A\": {\"A1\": 0.0, \"A2\": 0.0007367168550425374, \"A3\": 0.0014746855660056778, \"A4\": 0.002213910394529728, \"A5\": 0.0029543956240535405, \"A6\": 0.0036961455599637317, \"A7\": 0.004439164529744682, \"A8\": 0.005183456883130119, \"A9\": 0.0059290269922557095, \"A10\": 0.006675879251813448, \"A11\": 0.007424018079206888, \"A12\": 0.00817344791470801, \"B1\": 0.0, \"B2\": 0.0007367168550425374, \"B3\": 0.0014746855660056778, \"B4\": 0.002213910394529728, \"B5\": 0.0029543956240535405, \"B6\": 0.0036961455599637317, \"B7\": 0.004439164529744682, \"B8\": 0.005183456883130119, \"B9\": 0.0059290269922557095, \"B10\": 0.006675879251813448, \"B11\": 0.007424018079206888, \"B12\": 0.00817344791470801, \"C1\": 0.0, \"C2\": 0.0007367168550425374, \"C3\": 0.0014746855660056778, \"C4\": 0.002213910394529728, \"C5\": 0.0029543956240535405, \"C6\": 0.0036961455599637317, \"C7\": 0.004439164529744682, \"C8\": 0.005183456883130119, \"C9\": 0.0059290269922557095, \"C10\": 0.006675879251813448, \"C11\": 0.007424018079206888, \"C12\": 0.00817344791470801, \"D1\": 0.0, \"D2\": 0.0007367168550425374, \"D3\": 0.0014746855660056778, \"D4\": 0.002213910394529728, \"D5\": 0.0029543956240535405, \"D6\": 0.0036961455599637317, \"D7\": 0.004439164529744682, \"D8\": 0.005183456883130119, \"D9\": 0.0059290269922557095, \"D10\": 0.006675879251813448, \"D11\": 0.007424018079206888, \"D12\": 0.00817344791470801, \"E1\": 0.0, \"E2\": 0.0007367168550425374, \"E3\": 0.0014746855660056778, \"E4\": 0.002213910394529728, \"E5\": 0.0029543956240535405, \"E6\": 0.0036961455599637317, \"E7\": 0.004439164529744682, \"E8\": 0.005183456883130119, \"E9\": 0.0059290269922557095, \"E10\": 0.006675879251813448, \"E11\": 0.007424018079206888, \"E12\": 0.00817344791470801, \"F1\": 0.0, \"F2\": 0.0007367168550425374, \"F3\": 0.0014746855660056778, \"F4\": 0.002213910394529728, \"F5\": 0.0029543956240535405, \"F6\": 0.0036961455599637317, \"F7\": 0.004439164529744682, \"F8\": 0.005183456883130119, \"F9\": 0.0059290269922557095, \"F10\": 0.006675879251813448, \"F11\": 0.007424018079206888, \"F12\": 0.00817344791470801, \"G1\": 0.0, \"G2\": 0.0007367168550425374, \"G3\": 0.0014746855660056778, \"G4\": 0.002213910394529728, \"G5\": 0.0029543956240535405, \"G6\": 0.0036961455599637317, \"G7\": 0.004439164529744682, \"G8\": 0.005183456883130119, \"G9\": 0.0059290269922557095, \"G10\": 0.006675879251813448, \"G11\": 0.007424018079206888, \"G12\": 0.00817344791470801, \"H1\": 0.0, \"H2\": 0.0007367168550425374, \"H3\": 0.0014746855660056778, \"H4\": 0.002213910394529728, \"H5\": 0.0029543956240535405, \"H6\": 0.0036961455599637317, \"H7\": 0.004439164529744682, \"H8\": 0.005183456883130119, \"H9\": 0.0059290269922557095, \"H10\": 0.006675879251813448, \"H11\": 0.007424018079206888, \"H12\": 0.00817344791470801}, \"B\": {\"A1\": 0.0, \"A2\": 0.0007367168550425374, \"A3\": 0.0014746855660056778, \"A4\": 0.002213910394529728, \"A5\": 0.0029543956240535405, \"A6\": 0.0036961455599637317, \"A7\": 0.004439164529744682, \"A8\": 0.005183456883130119, \"A9\": 0.0059290269922557095, \"A10\": 0.006675879251813448, \"A11\": 0.007424018079206888, \"A12\": 0.00817344791470801, \"B1\": 0.0, \"B2\": 0.0007367168550425374, \"B3\": 0.0014746855660056778, \"B4\": 0.002213910394529728, \"B5\": 0.0029543956240535405, \"B6\": 0.0036961455599637317, \"B7\": 0.004439164529744682, \"B8\": 0.005183456883130119, \"B9\": 0.0059290269922557095, \"B10\": 0.006675879251813448, \"B11\": 0.007424018079206888, \"B12\": 0.00817344791470801, \"C1\": 0.0, \"C2\": 0.0007367168550425374, \"C3\": 0.0014746855660056778, \"C4\": 0.002213910394529728, \"C5\": 0.0029543956240535405, \"C6\": 0.0036961455599637317, \"C7\": 0.004439164529744682, \"C8\": 0.005183456883130119, \"C9\": 0.0059290269922557095, \"C10\": 0.006675879251813448, \"C11\": 0.007424018079206888, \"C12\": 0.00817344791470801, \"D1\": 0.0, \"D2\": 0.0007367168550425374, \"D3\": 0.0014746855660056778, \"D4\": 0.002213910394529728, \"D5\": 0.0029543956240535405, \"D6\": 0.0036961455599637317, \"D7\": 0.004439164529744682, \"D8\": 0.005183456883130119, \"D9\": 0.0059290269922557095, \"D10\": 0.006675879251813448, \"D11\": 0.007424018079206888, \"D12\": 0.00817344791470801, \"E1\": 0.0, \"E2\": 0.0007367168550425374, \"E3\": 0.0014746855660056778, \"E4\": 0.002213910394529728, \"E5\": 0.0029543956240535405, \"E6\": 0.0036961455599637317, \"E7\": 0.004439164529744682, \"E8\": 0.005183456883130119, \"E9\": 0.0059290269922557095, \"E10\": 0.006675879251813448, \"E11\": 0.007424018079206888, \"E12\": 0.00817344791470801, \"F1\": 0.0, \"F2\": 0.0007367168550425374, \"F3\": 0.0014746855660056778, \"F4\": 0.002213910394529728, \"F5\": 0.0029543956240535405, \"F6\": 0.0036961455599637317, \"F7\": 0.004439164529744682, \"F8\": 0.005183456883130119, \"F9\": 0.0059290269922557095, \"F10\": 0.006675879251813448, \"F11\": 0.007424018079206888, \"F12\": 0.00817344791470801, \"G1\": 0.0, \"G2\": 0.0007367168550425374, \"G3\": 0.0014746855660056778, \"G4\": 0.002213910394529728, \"G5\": 0.0029543956240535405, \"G6\": 0.0036961455599637317, \"G7\": 0.004439164529744682, \"G8\": 0.005183456883130119, \"G9\": 0.0059290269922557095, \"G10\": 0.006675879251813448, \"G11\": 0.007424018079206888, \"G12\": 0.00817344791470801, \"H1\": 0.0, \"H2\": 0.0007367168550425374, \"H3\": 0.0014746855660056778, \"H4\": 0.002213910394529728, \"H5\": 0.0029543956240535405, \"H6\": 0.0036961455599637317, \"H7\": 0.004439164529744682, \"H8\": 0.005183456883130119, \"H9\": 0.0059290269922557095, \"H10\": 0.006675879251813448, \"H11\": 0.007424018079206888, \"H12\": 0.00817344791470801}}, \"read_difference_pct\": 0.0, \"used\": \"mean\", \"blank\": 0.0, \"fit\": {\"slope\": 7.417564272341603e-05, \"intercept\": -9.466121963005542e-06, \"r2\": 0.9999970828731766}, \"samples\": {\"S01\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S02\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S03\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S04\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S05\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S06\": {\"conc_ng_ml\": 15.034144518913257, \"cv_pct\": 46.79321789867459, \"flags\": [\"cv\"]}, \"S07\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S08\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S09\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S10\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S11\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S12\": {\"conc_ng_ml\": 34.96591382329711, \"cv_pct\": 20.18808856146419, \"flags\": [\"cv\"]}, \"S13\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S14\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S15\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S16\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S17\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S18\": {\"conc_ng_ml\": 54.96576796806281, \"cv_pct\": 12.886390435447835, \"flags\": []}, \"S19\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S20\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S21\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S22\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S23\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S24\": {\"conc_ng_ml\": 75.03417368972683, \"cv_pct\": 9.472248173313126, \"flags\": []}, \"S25\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}, \"S26\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}, \"S27\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}, \"S28\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}, \"S29\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}, \"S30\": {\"conc_ng_ml\": 95.17160254068999, \"cv_pct\": 7.493737852854049, \"flags\": [\"above\"]}}}",
+      "log_id": "01a23197-0c3e-7315-9236-28b8a0aee7e4",
+      "logged_at": "2026-12-01T12:31:52.306000Z"
+    },
+    {
+      "sequence": 49,
+      "observed_at": "2026-12-01T12:31:55.401601Z",
+      "kind": "run_state",
+      "status": "COMPLETED",
+      "start_time": "2026-12-01T12:27:26.694000Z",
+      "end_time": "2026-12-01T12:31:52.334000Z"
+    },
+    {
+      "sequence": 50,
+      "observed_at": "2026-12-01T12:50:22.186484Z",
+      "kind": "curve.mix",
+      "started_at": "2026-12-01T12:27:49.637041Z",
+      "ended_at": "2026-12-01T12:28:51.960433Z",
+      "speed_rpm": 600,
+      "log_id": "01a23194-5062-7162-9f8b-33bdabaa9430",
+      "logged_at": "2026-12-01T12:28:51.966000Z",
+      "timestamp": "2026-12-01T12:28:51.966000Z"
+    },
+    {
+      "sequence": 51,
+      "observed_at": "2026-12-01T12:50:22.187396Z",
+      "kind": "curve.read",
+      "at": "2026-12-01T12:29:24.680794Z",
+      "readings": {
+        "A1": 0.0,
+        "A2": 0.0007367168550425374,
+        "A3": 0.0014746855660056778,
+        "A4": 0.002213910394529728,
+        "A5": 0.0029543956240535405,
+        "A6": 0.0036961455599637317,
+        "A7": 0.004439164529744682,
+        "A8": 0.005183456883130119,
+        "A9": 0.0059290269922557095,
+        "A10": 0.006675879251813448,
+        "A11": 0.007424018079206888,
+        "A12": 0.00817344791470801,
+        "B1": 0.0,
+        "B2": 0.0007367168550425374,
+        "B3": 0.0014746855660056778,
+        "B4": 0.002213910394529728,
+        "B5": 0.0029543956240535405,
+        "B6": 0.0036961455599637317,
+        "B7": 0.004439164529744682,
+        "B8": 0.005183456883130119,
+        "B9": 0.0059290269922557095,
+        "B10": 0.006675879251813448,
+        "B11": 0.007424018079206888,
+        "B12": 0.00817344791470801,
+        "C1": 0.0,
+        "C2": 0.0007367168550425374,
+        "C3": 0.0014746855660056778,
+        "C4": 0.002213910394529728,
+        "C5": 0.0029543956240535405,
+        "C6": 0.0036961455599637317,
+        "C7": 0.004439164529744682,
+        "C8": 0.005183456883130119,
+        "C9": 0.0059290269922557095,
+        "C10": 0.006675879251813448,
+        "C11": 0.007424018079206888,
+        "C12": 0.00817344791470801,
+        "D1": 0.0,
+        "D2": 0.0007367168550425374,
+        "D3": 0.0014746855660056778,
+        "D4": 0.002213910394529728,
+        "D5": 0.0029543956240535405,
+        "D6": 0.0036961455599637317,
+        "D7": 0.004439164529744682,
+        "D8": 0.005183456883130119,
+        "D9": 0.0059290269922557095,
+        "D10": 0.006675879251813448,
+        "D11": 0.007424018079206888,
+        "D12": 0.00817344791470801,
+        "E1": 0.0,
+        "E2": 0.0007367168550425374,
+        "E3": 0.0014746855660056778,
+        "E4": 0.002213910394529728,
+        "E5": 0.0029543956240535405,
+        "E6": 0.0036961455599637317,
+        "E7": 0.004439164529744682,
+        "E8": 0.005183456883130119,
+        "E9": 0.0059290269922557095,
+        "E10": 0.006675879251813448,
+        "E11": 0.007424018079206888,
+        "E12": 0.00817344791470801,
+        "F1": 0.0,
+        "F2": 0.0007367168550425374,
+        "F3": 0.0014746855660056778,
+        "F4": 0.002213910394529728,
+        "F5": 0.0029543956240535405,
+        "F6": 0.0036961455599637317,
+        "F7": 0.004439164529744682,
+        "F8": 0.005183456883130119,
+        "F9": 0.0059290269922557095,
+        "F10": 0.006675879251813448,
+        "F11": 0.007424018079206888,
+        "F12": 0.00817344791470801,
+        "G1": 0.0,
+        "G2": 0.0007367168550425374,
+        "G3": 0.0014746855660056778,
+        "G4": 0.002213910394529728,
+        "G5": 0.0029543956240535405,
+        "G6": 0.0036961455599637317,
+        "G7": 0.004439164529744682,
+        "G8": 0.005183456883130119,
+        "G9": 0.0059290269922557095,
+        "G10": 0.006675879251813448,
+        "G11": 0.007424018079206888,
+        "G12": 0.00817344791470801,
+        "H1": 0.0,
+        "H2": 0.0007367168550425374,
+        "H3": 0.0014746855660056778,
+        "H4": 0.002213910394529728,
+        "H5": 0.0029543956240535405,
+        "H6": 0.0036961455599637317,
+        "H7": 0.004439164529744682,
+        "H8": 0.005183456883130119,
+        "H9": 0.0059290269922557095,
+        "H10": 0.006675879251813448,
+        "H11": 0.007424018079206888,
+        "H12": 0.00817344791470801
+      },
+      "wavelength_nm": 492,
+      "read": "A",
+      "plate": "TEAM-PIPETTE-L3-001",
+      "log_id": "01a23194-dd51-7320-bc43-fc50ab65bd6d",
+      "logged_at": "2026-12-01T12:29:27.799000Z",
+      "timestamp": "2026-12-01T12:29:27.799000Z",
+      "measurement_log_id": "01a23194-dd51-7650-9750-2261f05db1b3"
+    },
+    {
+      "sequence": 52,
+      "observed_at": "2026-12-01T12:50:22.187484Z",
+      "kind": "curve.wait",
+      "elapsed_s": 120.00265924499945,
+      "plate": "TEAM-PIPETTE-L3-001",
+      "log_id": "01a23196-b250-7538-b2de-242b198a8705",
+      "logged_at": "2026-12-01T12:31:27.804000Z",
+      "timestamp": "2026-12-01T12:31:27.804000Z"
+    },
+    {
+      "sequence": 53,
+      "observed_at": "2026-12-01T12:50:22.187569Z",
+      "kind": "curve.read",
+      "at": "2026-12-01T12:31:28.015605Z",
+      "readings": {
+        "A1": 0.0,
+        "A2": 0.0007367168550425374,
+        "A3": 0.0014746855660056778,
+        "A4": 0.002213910394529728,
+        "A5": 0.0029543956240535405,
+        "A6": 0.0036961455599637317,
+        "A7": 0.004439164529744682,
+        "A8": 0.005183456883130119,
+        "A9": 0.0059290269922557095,
+        "A10": 0.006675879251813448,
+        "A11": 0.007424018079206888,
+        "A12": 0.00817344791470801,
+        "B1": 0.0,
+        "B2": 0.0007367168550425374,
+        "B3": 0.0014746855660056778,
+        "B4": 0.002213910394529728,
+        "B5": 0.0029543956240535405,
+        "B6": 0.0036961455599637317,
+        "B7": 0.004439164529744682,
+        "B8": 0.005183456883130119,
+        "B9": 0.0059290269922557095,
+        "B10": 0.006675879251813448,
+        "B11": 0.007424018079206888,
+        "B12": 0.00817344791470801,
+        "C1": 0.0,
+        "C2": 0.0007367168550425374,
+        "C3": 0.0014746855660056778,
+        "C4": 0.002213910394529728,
+        "C5": 0.0029543956240535405,
+        "C6": 0.0036961455599637317,
+        "C7": 0.004439164529744682,
+        "C8": 0.005183456883130119,
+        "C9": 0.0059290269922557095,
+        "C10": 0.006675879251813448,
+        "C11": 0.007424018079206888,
+        "C12": 0.00817344791470801,
+        "D1": 0.0,
+        "D2": 0.0007367168550425374,
+        "D3": 0.0014746855660056778,
+        "D4": 0.002213910394529728,
+        "D5": 0.0029543956240535405,
+        "D6": 0.0036961455599637317,
+        "D7": 0.004439164529744682,
+        "D8": 0.005183456883130119,
+        "D9": 0.0059290269922557095,
+        "D10": 0.006675879251813448,
+        "D11": 0.007424018079206888,
+        "D12": 0.00817344791470801,
+        "E1": 0.0,
+        "E2": 0.0007367168550425374,
+        "E3": 0.0014746855660056778,
+        "E4": 0.002213910394529728,
+        "E5": 0.0029543956240535405,
+        "E6": 0.0036961455599637317,
+        "E7": 0.004439164529744682,
+        "E8": 0.005183456883130119,
+        "E9": 0.0059290269922557095,
+        "E10": 0.006675879251813448,
+        "E11": 0.007424018079206888,
+        "E12": 0.00817344791470801,
+        "F1": 0.0,
+        "F2": 0.0007367168550425374,
+        "F3": 0.0014746855660056778,
+        "F4": 0.002213910394529728,
+        "F5": 0.0029543956240535405,
+        "F6": 0.0036961455599637317,
+        "F7": 0.004439164529744682,
+        "F8": 0.005183456883130119,
+        "F9": 0.0059290269922557095,
+        "F10": 0.006675879251813448,
+        "F11": 0.007424018079206888,
+        "F12": 0.00817344791470801,
+        "G1": 0.0,
+        "G2": 0.0007367168550425374,
+        "G3": 0.0014746855660056778,
+        "G4": 0.002213910394529728,
+        "G5": 0.0029543956240535405,
+        "G6": 0.0036961455599637317,
+        "G7": 0.004439164529744682,
+        "G8": 0.005183456883130119,
+        "G9": 0.0059290269922557095,
+        "G10": 0.006675879251813448,
+        "G11": 0.007424018079206888,
+        "G12": 0.00817344791470801,
+        "H1": 0.0,
+        "H2": 0.0007367168550425374,
+        "H3": 0.0014746855660056778,
+        "H4": 0.002213910394529728,
+        "H5": 0.0029543956240535405,
+        "H6": 0.0036961455599637317,
+        "H7": 0.004439164529744682,
+        "H8": 0.005183456883130119,
+        "H9": 0.0059290269922557095,
+        "H10": 0.006675879251813448,
+        "H11": 0.007424018079206888,
+        "H12": 0.00817344791470801
+      },
+      "wavelength_nm": 492,
+      "read": "B",
+      "plate": "TEAM-PIPETTE-L3-001",
+      "log_id": "01a23196-ba31-75e8-8495-32a781acb161",
+      "logged_at": "2026-12-01T12:31:31.145000Z",
+      "timestamp": "2026-12-01T12:31:31.145000Z",
+      "measurement_log_id": "01a23196-ba31-70d8-a087-205408fc479e"
+    },
+    {
+      "sequence": 54,
+      "observed_at": "2026-12-01T12:50:22.187629Z",
+      "kind": "curve.agreement",
+      "plate": "TEAM-PIPETTE-L3-001",
+      "read_difference_pct": 0.0,
+      "log_id": "01a23197-0c3e-7114-bd45-dfa5ec25ecbb",
+      "logged_at": "2026-12-01T12:31:52.243000Z",
+      "timestamp": "2026-12-01T12:31:52.243000Z"
+    }
+  ],
+  "verification": "passed",
+  "verification_evidence": {
+    "capture_sha256": "edae404165c1d92f8bd19c0dfe2efe4dfec90ba464345ceae5a261db5546dbc7",
+    "report_sha256": "208a17f99aed7628797719c339114e6e6b22c0fe41cb140a4e751b9fc6d8eb72",
+    "evidence_ids": [
+      "2109bc63-0aaa-4077-bfd6-c57db16e73f3",
+      "2c6c45d3-8f3a-47c3-b00f-5ca0ca9691b3",
+      "3235f20a-ef33-4f43-8b47-ef2ea95b48a3",
+      "d7e7b24c-0e7c-49a0-aaa3-3433a112b2a2"
+    ]
+  }
+}

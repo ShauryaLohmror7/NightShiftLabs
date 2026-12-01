@@ -9,8 +9,8 @@ export type Activity = {
   actionId: string
   deviceId: string | null
   mover: string
-  from: string
-  to: string
+  from: string | null
+  to: string | null
   atMs: number
 }
 
@@ -58,6 +58,7 @@ type ObservationPatch = {
   placedAtMs?: number
   receipt?: PlacementReceipt
   operation?: Operation
+  inventory?: boolean
   incremental?: boolean
   uncertainPlate?: string
 }
@@ -78,6 +79,11 @@ function hasText(value: unknown): value is string {
 
 export function describeWorkcellEvent(event: ExecutionEvent): string {
   switch (event.kind) {
+    case "operator.setup.confirmed": return "Operator setup confirmed"
+    case "workcell.inventory.confirmed": return "Plate inventory confirmed"
+    case "workcell.inventory.completed": return "Plate inventory completed"
+    case "device.operation.completed": return "Phase operation receipt"
+    case "temperature.observed": return "Temperature measurement"
     case "lab_state.observed": return "Workcell observation"
     case "workcell.reconciled": return "Inventory reconciliation"
     case "workcell.resources.observed": return "Instrument observation"
@@ -109,6 +115,32 @@ function readInstrumentEvent(event: ExecutionEvent): ObservationPatch | null {
     connection: "connected", replace: false, incremental: true, locations: {}, resources: {},
   }
   switch (kind) {
+    case "operator.setup.confirmed":
+    case "workcell.inventory.confirmed":
+    case "workcell.inventory.completed": {
+      const inventory = kind === "operator.setup.confirmed" ? payload.placements : payload.plate_locations
+      if (!isObject(inventory) || !Object.keys(inventory).length) throw new Error("Missing inventory placements")
+      patch.locations = Object.fromEntries(Object.entries(inventory).map(([plate, location]) => {
+        if (!hasText(plate) || !(location === null || hasText(location))) throw new Error("Invalid inventory placement")
+        return [plate, location]
+      }))
+      patch.inventory = true
+      patch.resources = { ...(isObject(payload.resource_states) ? payload.resource_states : {}),
+        ...(isObject(payload.resources) ? payload.resources : {}) }
+      break
+    }
+    case "action.requested": {
+      if (payload.emitted_kind !== "workcell.transfer.started" || !hasText(payload.mover) ||
+          !hasText(event.plate_id) || !hasText(event.action_id)) return null
+      patch.started = { startEventId: event.event_id, sequence: event.sequence, atMs, plateId: event.plate_id,
+        mover: payload.mover, actionId: event.action_id, deviceId: event.device_id ?? null,
+        from: hasText(payload.from) ? payload.from : null, to: hasText(payload.to) ? payload.to : null }
+      break
+    }
+    case "temperature.observed":
+      if (event.device_id !== "hettich" || typeof payload.celsius !== "number" || !Number.isFinite(payload.celsius)) return null
+      patch.resources = { "hettich.temperature_celsius": payload.celsius }
+      break
     case "instrument.operation.started":
     case "instrument.operation.completed":
     case "instrument.operation.interrupted": {
@@ -126,6 +158,9 @@ function readInstrumentEvent(event: ExecutionEvent): ObservationPatch | null {
       }
       if (kind === "plate.location.observed") {
         patch.locations = { [event.plate_id]: payload.to }
+        if (payload.emitted_kind === "workcell.transfer.completed" && isObject(payload.resources)) {
+          patch.resources = payload.resources
+        }
         patch.receipt = {
           plateId: event.plate_id, from: payload.from, to: payload.to, mover: hasText(payload.mover) ? payload.mover : null,
           deviceId: event.device_id, actionId: event.action_id ?? null, evidence: patch.evidence,
@@ -223,6 +258,7 @@ const resourceTypes = new Map<string, string>([
   ["reader.carrier", "string"], ["bioshake.clamp", "string"], ["bioshake.idle", "boolean"],
   ["bioshake.eco_mode", "boolean"], ["hettich.standstill", "boolean"], ["hettich.position", "number"], ["hettich.door", "string"],
   ["vspin.homed", "boolean"], ["vspin.initialized", "boolean"], ["vspin.standstill", "boolean"], ["vspin.loader", "string"],
+  ["hettich.temperature_celsius", "number"], ["hettich.temperature_at", "string"], ["stx.target_co2_percent", "number"],
   ["stx.initialized", "boolean"], ["stx.handler", "string"],
 ])
 

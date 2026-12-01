@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from pathlib import Path
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
@@ -11,7 +12,7 @@ import pytest
 from shared.library.science import WELLS
 from shared.steps import bioshake, hettich, reader, robot, stx, vspin
 from shared.utils import evidence
-from w07_kinetic_read import cell, phase_01_setup, workflow
+from w07_kinetic_read import cell, phase_01_setup, phase_02_mix, workflow
 
 ORIGIN = datetime(2026, 12, 1, tzinfo=UTC)
 
@@ -169,6 +170,11 @@ def lab(monkeypatch):
     monkeypatch.setattr(cell, "wait_until", sim.wait_until)
     monkeypatch.setattr(workflow, "get_logger", lambda: sim.log)
     monkeypatch.setattr(evidence, "get_logger", lambda: sim.log)
+
+    async def admitted_mix(device, directory):
+        (Path(directory) / "admitted").touch()
+        return await sim.mix(device, 600, 60, 5)
+
     for module, name, method in (
         (robot, "home_robot", robot.home_robot.fn),
         (robot, "transfer_plate", robot.transfer_plate.fn),
@@ -188,7 +194,7 @@ def lab(monkeypatch):
         (reader, "read_absorbance_timed", sim.measure),
         (bioshake, "secure_clamp", lambda device: sim.clamp(True)),
         (bioshake, "release_clamp", lambda device: sim.clamp(False)),
-        (bioshake, "shake_plate", sim.mix),
+        (phase_02_mix, "shake_with_admission", admitted_mix),
     ):
         monkeypatch.setattr(module, name, method)
 

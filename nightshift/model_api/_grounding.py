@@ -174,10 +174,18 @@ class Grounding:
         if stage == "intake":
             payload = {"clauses": payload}
         payload["source_facts"] = self.facts
+        guide = INTAKE_GUIDE if stage == "intake" else PLANNING_GUIDE
+        if stage == "planning" and kwargs.get("text", {}).get("format", {}).get("name") == "workflow_graph":
+            guide = (
+                "Use source_facts as evidence for source citations. Follow the node schema above. "
+                "For a source_calls device command, plate_mean or a command with no arguments, set details_json "
+                "to null. Use sources for clause IDs, after for prerequisites, and emit for requested output keys. "
+                "Cite the associated result declaration. Choose only the scientifically specified operations."
+            )
         return {
             **kwargs,
             "input": json.dumps(payload, ensure_ascii=False),
-            "instructions": kwargs["instructions"] + "\n" + (INTAKE_GUIDE if stage == "intake" else PLANNING_GUIDE),
+            "instructions": kwargs["instructions"] + "\n" + guide,
         }
 
     def reconcile(self, spec: ExperimentSpec):

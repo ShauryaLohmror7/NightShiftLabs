@@ -11,7 +11,9 @@ from nightshift.evidence.archive import json_bytes
 from shared.library.science import WELLS, plate_mean, wash_result
 
 from ._capture_inputs import Audit, MissingObservation, capture_timeline, measurements, parse_json, replay_ids
+from ._generic_capture import check_generic_capture
 from .advanced import check_advanced
+from .workcell_results import command_evidence_gaps, partial_workcell
 
 # Top-level RESULT declarations in challenges/level-{1..7}-*.md. Manual read also has a lid-stop shape.
 RESULT_KEYS = {
@@ -47,24 +49,21 @@ def _wash(audit):
         audit.compare("wavelength_nm", read["wavelength_nm"], rows)
 
 
-def verify_capture(capture: dict) -> dict:
-    """Compare one sanitized export against independent observations, preserving the original capture."""
-    # Snapshot before checking so the returned evidence binding and numerical inputs agree.
-    encoded = json_bytes(capture)
-    capture = parse_json(encoded)
-    rows = capture_timeline(capture)
-    event_ids = replay_ids(capture, rows)
-    level = capture["level"]
-    audit = Audit(capture, rows)
+def _check_protocol_result(level, audit):
     result_logs = audit.events("reported_result")
     if not isinstance(audit.result, dict):
         audit.note("RESULT", "unverified", "Missing reported RESULT")
+        if level in (4, 6, 7):
+            try:
+                partial_workcell(level, audit)
+            except (ValueError, KeyError, TypeError, ArithmeticError, IndexError) as error:
+                audit.note("observations", "unverified", f"Incomplete partial capture: {error}", audit.input_rows)
     else:
         if len(result_logs) != 1:
             audit.note("RESULT", "failed", "Multiple distinct RESULT logs", result_logs)
-        if capture["original_result_line"] is None:
+        if not audit.has_original:
             audit.note("original_result_line", "unverified", "Only the sanitized RESULT projection is available", result_logs)
-        audit.compare("protocol", f"L{level}", [rows[0]])
+        audit.compare("protocol", f"L{level}", audit.rows[:1])
         keys = set(RESULT_KEYS[level].split())
         if level == 5 and audit.result.get("stopped") == "lid":
             keys.add("stopped")
@@ -79,15 +78,35 @@ def verify_capture(capture: dict) -> dict:
             audit.note("observations", "unverified", str(error), audit.input_rows)
         except (ValueError, ArithmeticError, TypeError, KeyError, IndexError, AttributeError) as error:
             audit.note("observations", "failed", f"Invalid or inconsistent scientific inputs: {error}", audit.input_rows)
-    if capture["terminal_state"] != "COMPLETED":
-        audit.note("terminal_state", "unverified", "Missing a completed platform run", audit.events("run_state")[-1:])
-    statuses = {check["verdict"] for check in audit.checks}
-    verdict = "failed" if "failed" in statuses else "unverified" if "unverified" in statuses else "passed"
+
+
+def verify_capture(capture: dict, *, expected_platform_run_id: str | None = None) -> dict:
+    """Compare one sanitized export against independent observations, preserving the original capture."""
+    # Snapshot before checking so the returned evidence binding and numerical inputs agree.
+    encoded = json_bytes(capture)
+    capture = parse_json(encoded)
+    rows = capture_timeline(capture)
+    if expected_platform_run_id is not None and capture["platform_run_id"] != expected_platform_run_id:
+        raise ValueError("Capture differs from the expected platform run identity")
+    level = capture["level"]
+    generic = level not in RESULT_KEYS
+    audit = Audit(capture, rows)
+    if generic:
+        check_generic_capture(capture, audit)
+    event_ids = replay_ids(capture, rows, include_metadata=generic)
+    if generic:
+        verdict = "unverified"
+    else:
+        _check_protocol_result(level, audit)
+        if capture["terminal_state"] != "COMPLETED":
+            audit.note("terminal_state", "unverified", "Missing a completed platform run", audit.events("run_state")[-1:])
+        statuses = {check["verdict"] for check in audit.checks}
+        verdict = "failed" if "failed" in statuses else "unverified" if "unverified" in statuses else "passed"
     evidence = {}
     for check in audit.checks:
         ids = [event_ids[seq] for seq in check["evidence_sequences"] if seq in event_ids]
         check["event_ids"] = ids
-        if ids:
+        if ids and not generic:
             evidence.setdefault(check["check"], []).extend(i for i in ids if i not in evidence[check["check"]])
     wire_report = None
     terminal = capture["terminal_state"]
@@ -104,7 +123,9 @@ def verify_capture(capture: dict) -> dict:
     return {
         "schema_version": "1",
         "verifier": "nightshift.capture.v1",
-        "scope": "protocol_result",
+        "scope": "capture_integrity" if generic else "protocol_result",
+        **({"workflow_status": capture["workflow_status"], "reported_result": audit.result} if generic else {}),
+        **({"command_evidence_gaps": command_evidence_gaps(level, rows)} if level in (4, 6, 7) else {}),
         "platform_run_id": capture["platform_run_id"],
         "source": "platform",
         "level": level,
@@ -119,18 +140,20 @@ def verify_capture(capture: dict) -> dict:
     }
 
 
-def verify_platform_capture(capture: dict) -> ExperimentResult:
+def verify_platform_capture(capture: dict, *, expected_platform_run_id: str | None = None) -> ExperimentResult:
     """Return A15's canonical verification-report object for an enriched terminal export."""
-    data = verify_capture(capture)["experiment_result"]
+    data = verify_capture(capture, expected_platform_run_id=expected_platform_run_id)["experiment_result"]
     if data is None:
         raise MissingObservation("Canonical report needs a terminal export with stable events and controller identity")
     return ExperimentResult.model_validate_json(json_bytes(data))
 
 
-def record_capture_verification(capture: dict, archive: ArtifactArchive) -> dict:
+def record_capture_verification(
+    capture: dict, archive: ArtifactArchive, *, expected_platform_run_id: str | None = None,
+) -> dict:
     """Append the exact canonical capture and its independent verdict together in one immutable record."""
     snapshot = parse_json(json_bytes(capture))
-    report = verify_capture(snapshot)
+    report = verify_capture(snapshot, expected_platform_run_id=expected_platform_run_id)
     receipt = archive.record(report["platform_run_id"], "scientific.verification", {"capture": snapshot, "report": report},
                              source="platform")
     return {"report": report, "receipt": receipt}

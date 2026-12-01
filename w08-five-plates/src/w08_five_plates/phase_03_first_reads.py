@@ -1,10 +1,10 @@
-from unitelabs.sdk import phase
+from prefect import flow
 
 from .acquisition import acquire_and_store
 from .cell import STAGE, Cell
 
 
-@phase(name="03: First reads and incubator return")
+@flow(retries=0, name="03: First reads and incubator return")
 async def phase_first_reads(cell: Cell, pair: tuple[str, str]) -> Cell:
     for position, plate in enumerate(pair, 1):
         await cell.door(position)

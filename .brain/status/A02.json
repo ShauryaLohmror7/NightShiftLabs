@@ -1,34 +1,34 @@
 {
   "agent": "A02",
   "branch": "nightshift/A02",
-  "base": "95e0855",
+  "base": "20ac779",
   "state": "handoff",
   "changes": [
-    "nightshift/runner/",
-    "tests/a02/practice/",
+    "nightshift/runner/pipeline.py",
+    "nightshift/runner/_proposal.py",
+    "nightshift/runner/handoff.py",
+    "nightshift/runner/README.md",
     "tests/a02/runner_integration.py",
+    "tests/a02/test_platform_offer.py",
     "tests/a02/with_runner_dependencies.py",
     ".brain/status/A02.json",
-    ".brain/handoffs/A02-to-A01-executable-runner.md"
+    ".brain/handoffs/A02-to-A01-A05-A15-rejected-proposal-and-package-offer.md"
   ],
   "checks": [
-    "w01-hello-world/.venv/bin/python -B tests/a02/with_runner_dependencies.py pytest -q --color=no tests/a02/test_runtime.py tests/a02/runner_integration.py tests/foundation w01-hello-world/tests — 83 passed",
-    "Published A06 decorated local SDK flow tests from 513f6ae with private Prefect API — 3 passed. Exact command in handoff.",
-    "Reader/mean CLI — exit 0, one repair, local_mock verified mean 0.00485. Reproduction command and exact receipt in handoff.",
-    "Ruff 0.16.7 check and format --check on the nine changed Python files — passed",
-    "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py — empty"
+    "w01-hello-world/.venv/bin/python -B tests/a02/with_runner_dependencies.py pytest -q --color=no tests/a02/test_runtime.py tests/a02/test_platform_offer.py tests/a02/runner_integration.py tests/foundation w01-hello-world/tests — 114 passed",
+    "A05 grounding and A15 idempotency/digest compatibility tests on pinned public modules — 20 passed, exact command in handoff",
+    "Injected planning.graph run archived after 3 plan attempts / 2 repairs, local scientific REPORT passed, mean 0.00485",
+    "Ruff 0.16.7 check and format --check — passed",
+    "git diff --check and protected-file comparison against event-v1 — passed"
   ],
   "dependencies": [
-    "513f6ae supplies the integrated A03/A04/A05 model adapter, A09 validation, A10/A11/A12 fault and recovery, A13 scheduling, A06 compiler, A14 verification, shared steps and A01 evidence archive.",
-    "0527c17 supplies B04 SQLiteStore.",
-    "A15 exclusively owns any future live dispatch of an explicitly approved platform version."
+    "Integrated A03/A04/A05, A09, A10/A11/A12/A13, A06, A14/A15 and B04 at 9972997",
+    "A15 host supplies its canonical registry, authenticated operator authorization, immutable platform review and current assignment observation"
   ],
   "blockers": [
-    "A01 must commit the scoped diff. Shared Git metadata is outside this worker’s writable roots.",
-    "A10 requires an observed execution clock for anchored timing. The runner reports its block and independently archives A13/A09 timing feasibility.",
-    "The reviewed local A06 device binding currently covers reader operations."
+    "Shared Git metadata is outside the worker writable roots. A01 owns the commit and integration.",
+    "Actual platform offers require A15 host wiring and a separately verified platform package. The practice package is local-reader-bound."
   ],
-  "next": "A01 reviews and integrates the scoped diff, then runs the direct CLI on the combined checkout with B04 storage.",
-  "handoff": ".brain/handoffs/A02-to-A01-executable-runner.md",
-  "example_receipt": "/private/tmp/nightshift-a02-practice.093pOP/result.json"
+  "next": "A01 reviews and integrates. A05 can retest provider behavior on the practice text. A15 can bind the documented handoff to the existing controller.",
+  "handoff": ".brain/handoffs/A02-to-A01-A05-A15-rejected-proposal-and-package-offer.md"
 }

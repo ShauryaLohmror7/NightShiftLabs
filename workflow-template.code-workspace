@@ -33,6 +33,10 @@
       "path": "w08-five-plates"
     },
     {
+      "name": "Workflow: w90-midnight-express",
+      "path": "w90-midnight-express"
+    },
+    {
       "name": "Shared",
       "path": "shared"
     },

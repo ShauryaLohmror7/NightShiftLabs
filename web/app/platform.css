@@ -195,3 +195,20 @@ a, button { touch-action: manipulation; }
   .landing *, .landing *::after { animation: none !important; scroll-behavior: auto !important; }
   .optics-surface { display: none; }
 }
+
+.landing-runs {padding:1.75rem var(--gutter) 2rem;border-bottom:1px solid var(--rule)}
+.landing-runs>div {max-width:104rem;margin:auto}
+.runs-heading {display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}
+.run-links {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
+.run-links>a {display:grid;gap:.22rem;border-top:2px solid var(--teal);padding:.7rem 0;text-decoration:none}
+.run-links>a:hover strong {text-decoration:underline}
+.run-links small,.run-links span {font:500 .78rem/1.5 var(--font-mono);color:var(--muted)}
+.run-links strong {font:400 clamp(1.3rem,2.1vw,2.1rem)/1.2 var(--font-editorial)}
+@media(max-width:650px){.run-links{grid-template-columns:1fr;gap:.4rem}}
+
+body:has(main[data-pitch="midnight-express"]) {
+  color-scheme: dark;
+  color: #f4efe4;
+  background: #193238;
+  min-height: 100vh;
+}

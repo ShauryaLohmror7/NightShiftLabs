@@ -1,39 +1,33 @@
 "use client"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
-import { request } from "../../../../src/client/transport"
+import { usePublishedCapture } from "../../../../src/client/use-published-capture"
 import { wire } from "../../../../src/client/wire"
 import { CaptureLinks, type Capture } from "../../evidence"
 import styles from "../../levels.module.css"
 
-function decode(value: unknown): Capture {
-  if (!value || typeof value !== "object" || !("source" in value) || value.source !== "platform" ||
-      !("events" in value) || !Array.isArray(value.events) || !("timeline" in value) || !Array.isArray(value.timeline)
-      || !("event_window" in value) || !value.event_window)
+function decode(value: unknown, level: string, id: string): Capture {
+  const doc = value as (Partial<Capture> & { level?: number }) | null
+  if (!doc || doc.source !== "platform" || typeof doc.status !== "string" ||
+      !Array.isArray(doc.events) || !Array.isArray(doc.timeline) || !doc.event_window) {
     throw new Error("Invalid platform recording")
-  return { ...value as Capture, events: value.events.map(wire("ExecutionEvent")) }
+  }
+  if (doc.platform_run_id !== id || String(doc.level) !== level) throw new Error("Recording identity mismatch")
+  return { ...doc as Capture, events: doc.events.map(wire("ExecutionEvent")) }
 }
 
 export function CaptureView({ level, id }: { level: string; id: string }) {
-  const [capture, setCapture] = useState<Capture>()
-  const [error, setError] = useState("")
+  const { capture, error, refresh } = usePublishedCapture(level, id, decode)
   const [frame, setFrame] = useState(0)
-  useEffect(() => {
-    const controller = new AbortController()
-    request("/api/levels/" + encodeURIComponent(level) + "/captures/" + encodeURIComponent(id), decode,
-      { signal: controller.signal }).then(value => {
-      if (value.platform_run_id !== id) throw new Error("Recording ID does not match the selected run")
-      if (!controller.signal.aborted) setCapture(value)
-    }).catch(() => { if (!controller.signal.aborted) setError("This platform recording is unavailable or invalid.") })
-    return () => controller.abort()
-  }, [level, id])
-  if (error) return <p role="alert">{error} <Link href="/levels">Return to levels</Link></p>
-  if (!capture) return <p role="status">Loading recording…</p>
+  const notice = error && <p role="alert">{capture && "Showing the last successful export. "}{error} <button onClick={refresh}>Retry capture</button></p>
+  if (!capture) return notice || <p role="status">Loading recording…</p>
   const records = capture.events.length ? capture.events : capture.timeline
   const event = records[frame]
   const outputs = Object.entries(capture.reported_result ?? {})
     .filter(([, value]) => value === null || typeof value !== "object")
   return <><Link href="/levels">All challenge levels</Link><p className="meta">REPLAY · Platform run {capture.platform_run_id}</p>
+    {notice}
+    {!error && <button onClick={refresh}>Refresh capture</button>}
     <CaptureLinks level={level} id={capture.platform_run_id}/>
     <dl className={styles.facts}>
       <dt>Platform execution</dt><dd>{capture.status}</dd>

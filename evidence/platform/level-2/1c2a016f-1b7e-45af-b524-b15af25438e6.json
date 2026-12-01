@@ -363,18 +363,1591 @@
           }
         }
       }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "ee19edde-b5b1-4703-9086-d7a0111d4979",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 17,
+      "timestamp": "2026-12-01T12:15:01.115498Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "secure clamp",
+        "log_id": "01a23187-9fd2-793c-b98c-2a9d5b4da1e9",
+        "logged_at": "2026-12-01T12:15:01.115000Z",
+        "controller_sequence": 23
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "0d31b075-865a-467e-9dd2-05e2fae2c889",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 18,
+      "timestamp": "2026-12-01T12:15:02.292764Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "bioshake.clamp": "secured"
+        },
+        "log_id": "01a23187-a7b6-7b56-9e82-7d7b31a795e1",
+        "logged_at": "2026-12-01T12:15:02.292000Z",
+        "controller_sequence": 24
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "272169ce-d4b2-4e50-8525-01f8f3518080",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 19,
+      "timestamp": "2026-12-01T12:15:02.294307Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "secure clamp",
+        "duration_s": 1.1788097249991552,
+        "log_id": "01a23187-a7b6-719b-bca3-3a6510c5f34f",
+        "logged_at": "2026-12-01T12:15:02.294000Z",
+        "controller_sequence": 25
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "84280815-9927-452a-9863-37a573188c2f",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 20,
+      "timestamp": "2026-12-01T12:15:02.506062Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "timed shake",
+        "log_id": "01a23187-a7b6-703f-aff7-708333c048d3",
+        "logged_at": "2026-12-01T12:15:02.506000Z",
+        "controller_sequence": 26
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "d8f8bcd1-2b00-4d2a-8dfa-1ae25cd287c2",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 21,
+      "timestamp": "2026-12-01T12:17:05.848289Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "timed shake",
+        "duration_s": 123.34222953800054,
+        "log_id": "01a23189-8c59-7a74-9bf4-bfb66b858249",
+        "logged_at": "2026-12-01T12:17:05.848000Z",
+        "controller_sequence": 27
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "05884422-099c-40fd-8b58-4121bff8c22d",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 22,
+      "timestamp": "2026-12-01T12:17:06.056577Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "release clamp",
+        "log_id": "01a23189-8c5a-73d3-98a0-5becddf601cd",
+        "logged_at": "2026-12-01T12:17:06.056000Z",
+        "controller_sequence": 28
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "aa4b1e02-4715-44a0-a032-3bf1eac6d041",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 23,
+      "timestamp": "2026-12-01T12:17:07.213493Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "bioshake.clamp": "released"
+        },
+        "log_id": "01a23189-8c5a-7659-b2bd-c43544a67305",
+        "logged_at": "2026-12-01T12:17:07.213000Z",
+        "controller_sequence": 29
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "0c3f5750-d143-45b2-a030-f7b081a62d6e",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 24,
+      "timestamp": "2026-12-01T12:17:07.215260Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "release clamp",
+        "duration_s": 1.1586842229989998,
+        "log_id": "01a23189-8c5a-7762-9d9c-9882cde7cbdc",
+        "logged_at": "2026-12-01T12:17:07.215000Z",
+        "controller_sequence": 30
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "594bd1df-6d06-41f2-9a50-5b73f1d40f79",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 25,
+      "timestamp": "2026-12-01T12:18:08.098288Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "expose rotor position",
+        "log_id": "01a2318a-7ed9-7f6e-b0b3-c3f7385d3ab8",
+        "logged_at": "2026-12-01T12:18:08.098000Z",
+        "controller_sequence": 31
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "dc8c5c20-366d-4a2b-b674-7c8ff1be7c27",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 26,
+      "timestamp": "2026-12-01T12:18:19.023118Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "expose rotor position",
+        "duration_s": 10.924829695999506,
+        "log_id": "01a2318a-a600-711f-ae53-fd0c70489010",
+        "logged_at": "2026-12-01T12:18:19.023000Z",
+        "controller_sequence": 32
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "66f11dec-dca1-4476-8e33-7a17466f6978",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 27,
+      "timestamp": "2026-12-01T12:18:29.393834Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "close rotor door",
+        "log_id": "01a2318a-cd32-7ef7-8363-a3ea3f0e7e9f",
+        "logged_at": "2026-12-01T12:18:29.393000Z",
+        "controller_sequence": 33
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "eaea5ac2-a436-4642-95eb-5a93db1941b6",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 28,
+      "timestamp": "2026-12-01T12:18:39.246860Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "close rotor door",
+        "duration_s": 9.853025118000005,
+        "log_id": "01a2318a-f458-7368-bbdd-4a5c94844540",
+        "logged_at": "2026-12-01T12:18:39.247000Z",
+        "controller_sequence": 34
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "d83a0334-3052-4255-8ad4-c3fd1657b408",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 29,
+      "timestamp": "2026-12-01T12:18:39.437412Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "expose rotor position",
+        "log_id": "01a2318a-f458-753c-9c35-89be4c7e3354",
+        "logged_at": "2026-12-01T12:18:39.437000Z",
+        "controller_sequence": 35
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "dd366155-bd57-4e44-b1f4-2b9b68812279",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 30,
+      "timestamp": "2026-12-01T12:18:51.367643Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "expose rotor position",
+        "duration_s": 11.930230070000107,
+        "log_id": "01a2318b-2351-715e-ba57-fe079d682e25",
+        "logged_at": "2026-12-01T12:18:51.367000Z",
+        "controller_sequence": 36
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "4eca505b-570c-4860-81f3-5833ee87b9a5",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 31,
+      "timestamp": "2026-12-01T12:19:51.914150Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:14:19.117000Z",
+        "controller_sequence": 37
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "43bbc0af-4e1d-46b6-ba22-8ea76773c52c",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 32,
+      "timestamp": "2026-12-01T12:19:53.943959Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "283b7a33-3df7-4a5b-b776-45b2ab969eaa/01a2318b-2352-7b56-adcd-9b848d4495c7",
+        "submitted_at": "2026-12-01T12:19:51.914627Z",
+        "answers": {
+          "confirmed": true
+        },
+        "controller_sequence": 39
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "e9c2c291-94e1-4a9b-93c6-af6194200508",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 33,
+      "timestamp": "2026-12-01T12:20:00.854386Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "RUNNING",
+        "start_time": "2026-12-01T12:14:19.117000Z",
+        "controller_sequence": 40
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "2652042f-3344-464f-bef7-a1b361086445",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 34,
+      "timestamp": "2026-12-01T12:20:01.822076Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "close rotor door",
+        "log_id": "01a2318c-34f5-7c5b-a60a-b3dae99dbeba",
+        "logged_at": "2026-12-01T12:20:01.822000Z",
+        "controller_sequence": 41
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "45bed9b9-a7ea-43d0-944c-f8b6df2e4d34",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 35,
+      "timestamp": "2026-12-01T12:20:10.180996Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "close rotor door",
+        "duration_s": 8.358919506001257,
+        "log_id": "01a2318c-5c1d-7ce2-94d8-4483638f2894",
+        "logged_at": "2026-12-01T12:20:10.181000Z",
+        "controller_sequence": 42
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "75e049a0-6a3a-4cb2-af4d-5640fc61211a",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 36,
+      "timestamp": "2026-12-01T12:20:10.382419Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "configure and spin to standstill",
+        "log_id": "01a2318c-5c1d-73e7-a600-e890cc0673a7",
+        "logged_at": "2026-12-01T12:20:10.382000Z",
+        "controller_sequence": 43
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "7a8490d8-d618-4221-9390-dc837fb76def",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 37,
+      "timestamp": "2026-12-01T12:24:35.885720Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "configure and spin to standstill",
+        "duration_s": 265.5033023019987,
+        "log_id": "01a23190-63d5-7b13-a365-0e921fc60985",
+        "logged_at": "2026-12-01T12:24:35.885000Z",
+        "controller_sequence": 44
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "bbaf4ad8-4aad-4d28-80a5-7215934cd804",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 38,
+      "timestamp": "2026-12-01T12:24:36.102983Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "expose rotor position",
+        "log_id": "01a23190-6bbc-7d06-9efc-3ed27f4e8b24",
+        "logged_at": "2026-12-01T12:24:36.103000Z",
+        "controller_sequence": 45
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "1d47d514-4700-4919-9bf1-a7d336441504",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 39,
+      "timestamp": "2026-12-01T12:24:49.004888Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "expose rotor position",
+        "duration_s": 12.901904596999884,
+        "log_id": "01a23190-9ab4-7ede-9756-735fa5884bb0",
+        "logged_at": "2026-12-01T12:24:49.005000Z",
+        "controller_sequence": 46
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "fe332755-2786-4c5d-948d-fc9cf3e2a4b8",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 40,
+      "timestamp": "2026-12-01T12:24:54.813563Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Remove the sample plate TEAM-PIPETTE-L2-001 from position 1 of SBS 300 Robotic - Sim 1 and keep it on the operator bench. Confirm when the position is empty and your hands are clear.",
+        "log_id": "01a23190-9ab4-7855-bcf6-e314bd021eeb",
+        "logged_at": "2026-12-01T12:24:49.010000Z",
+        "controller_sequence": 47
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "c4e84e7c-4a0c-449a-ab98-194e5b096ee6",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 41,
+      "timestamp": "2026-12-01T12:24:54.814499Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:14:19.117000Z",
+        "controller_sequence": 48,
+        "form": {
+          "form_id": "283b7a33-3df7-4a5b-b776-45b2ab969eaa/01a23190-9ab4-7855-bcf6-e314bd021eeb",
+          "prompt": "OPERATOR ACTION REQUIRED: Remove the sample plate TEAM-PIPETTE-L2-001 from position 1 of SBS 300 Robotic - Sim 1 and keep it on the operator bench. Confirm when the position is empty and your hands are clear.",
+          "fields_schema": {
+            "properties": {
+              "confirmed": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "bfb02601-9fae-45ac-8009-38c143ee2ef9",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 42,
+      "timestamp": "2026-12-01T12:25:03.068544Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "283b7a33-3df7-4a5b-b776-45b2ab969eaa/01a23190-9ab4-7855-bcf6-e314bd021eeb",
+        "submitted_at": "2026-12-01T12:24:58.969739Z",
+        "answers": {
+          "confirmed": true
+        },
+        "controller_sequence": 50
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "2233a659-8b94-40c7-b9ec-427e9811f938",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 43,
+      "timestamp": "2026-12-01T12:25:09.327806Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "close rotor door",
+        "log_id": "01a23190-e8ef-7762-a202-1979a21835d3",
+        "logged_at": "2026-12-01T12:25:09.327000Z",
+        "controller_sequence": 51
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "3c122891-e4f7-4a25-bd8d-f171c761b88a",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 44,
+      "timestamp": "2026-12-01T12:25:11.762646Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "RUNNING",
+        "start_time": "2026-12-01T12:14:19.117000Z",
+        "controller_sequence": 52
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "224a442f-d446-4f6a-8d6f-663af4dbeab9",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 45,
+      "timestamp": "2026-12-01T12:25:19.277186Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "close rotor door",
+        "duration_s": 9.949378954999702,
+        "log_id": "01a23191-101d-7868-ab71-3a98552203d0",
+        "logged_at": "2026-12-01T12:25:19.277000Z",
+        "controller_sequence": 53
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "387e1e65-7eae-478e-a5a2-ac9f933a3484",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 46,
+      "timestamp": "2026-12-01T12:25:19.459154Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "expose rotor position",
+        "log_id": "01a23191-101d-7811-bd24-3b60dd2749d8",
+        "logged_at": "2026-12-01T12:25:19.459000Z",
+        "controller_sequence": 54
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "672e4622-ff41-41f5-9440-fdb7838ee9af",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 47,
+      "timestamp": "2026-12-01T12:25:31.415799Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "expose rotor position",
+        "duration_s": 11.95664360199953,
+        "log_id": "01a23191-3f16-7c81-8db0-494985644614",
+        "logged_at": "2026-12-01T12:25:31.415000Z",
+        "controller_sequence": 55
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "a27e53e7-5141-4a37-b2a5-8af917d792ff",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 48,
+      "timestamp": "2026-12-01T12:25:39.973093Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Remove the accepted counterweight from position 2 of SBS 300 Robotic - Sim 1 and keep it on the operator bench. Confirm when the position is empty and your hands are clear.",
+        "log_id": "01a23191-3f16-7c35-96e9-d86749dee318",
+        "logged_at": "2026-12-01T12:25:31.422000Z",
+        "controller_sequence": 56
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "e04f6114-123e-4896-8991-db1345feec90",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 49,
+      "timestamp": "2026-12-01T12:25:39.973728Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:14:19.117000Z",
+        "controller_sequence": 57,
+        "form": {
+          "form_id": "283b7a33-3df7-4a5b-b776-45b2ab969eaa/01a23191-3f16-7c35-96e9-d86749dee318",
+          "prompt": "OPERATOR ACTION REQUIRED: Remove the accepted counterweight from position 2 of SBS 300 Robotic - Sim 1 and keep it on the operator bench. Confirm when the position is empty and your hands are clear.",
+          "fields_schema": {
+            "properties": {
+              "confirmed": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "7d8878c2-0735-43be-88bf-ebb59632601c",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 50,
+      "timestamp": "2026-12-01T12:26:01.948747Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "283b7a33-3df7-4a5b-b776-45b2ab969eaa/01a23191-3f16-7c35-96e9-d86749dee318",
+        "submitted_at": "2026-12-01T12:25:44.384062Z",
+        "answers": {
+          "confirmed": true
+        },
+        "controller_sequence": 59
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "0d34a295-498d-4f73-ab55-ffab2914ff94",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 51,
+      "timestamp": "2026-12-01T12:26:11.191942Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "RUNNING",
+        "start_time": "2026-12-01T12:14:19.117000Z",
+        "controller_sequence": 60
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "cf64d13d-b10a-45ea-9e87-88f2f2730cc8",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 52,
+      "timestamp": "2026-12-01T12:26:11.771618Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "close rotor door",
+        "log_id": "01a23191-db78-7808-9bd8-afb5ac6d1a06",
+        "logged_at": "2026-12-01T12:26:11.771000Z",
+        "controller_sequence": 61
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "cc9cfa49-9eb8-47e9-a0fb-9a892dc61908",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 53,
+      "timestamp": "2026-12-01T12:26:19.860613Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "close rotor door",
+        "duration_s": 8.088994296998862,
+        "log_id": "01a23191-facf-75c1-b833-04cf9af9145f",
+        "logged_at": "2026-12-01T12:26:19.860000Z",
+        "controller_sequence": 62
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "2a2ac755-1ebe-494b-8bb8-bd10fd42312c",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 54,
+      "timestamp": "2026-12-01T12:26:20.299483Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "extend carrier",
+        "log_id": "01a23192-02b1-79ba-bfbf-ab01786d617e",
+        "logged_at": "2026-12-01T12:26:20.299000Z",
+        "controller_sequence": 63
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "49071f13-e2df-40eb-a562-141b1c7eaf55",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 55,
+      "timestamp": "2026-12-01T12:26:20.354604Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "reader.carrier": "extended"
+        },
+        "log_id": "01a23192-02b1-76d6-9c81-12485d52fd1e",
+        "logged_at": "2026-12-01T12:26:20.354000Z",
+        "controller_sequence": 64
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "0f205634-625e-409d-b4f1-1de8f1c9323a",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 56,
+      "timestamp": "2026-12-01T12:26:20.356078Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "extend carrier",
+        "duration_s": 0.05659509399993112,
+        "log_id": "01a23192-02b1-7cc8-9246-acb87f01ed4e",
+        "logged_at": "2026-12-01T12:26:20.356000Z",
+        "controller_sequence": 65
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "e3c87995-0cd4-4281-bbc5-e966184eb3dc",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 57,
+      "timestamp": "2026-12-01T12:26:27.358495Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Move sample plate TEAM-PIPETTE-L2-001 from the operator bench to the extended carrier of Infinite 200 Pro - Sim 1, A1 at the back left. Keep the counterweight. Confirm when your hands are clear.",
+        "log_id": "01a23192-02b1-707a-a412-ce306daf0606",
+        "logged_at": "2026-12-01T12:26:20.361000Z",
+        "controller_sequence": 66
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "58a04852-1c98-4da4-b439-7da8623611c4",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 58,
+      "timestamp": "2026-12-01T12:26:27.360019Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:14:19.117000Z",
+        "controller_sequence": 67,
+        "form": {
+          "form_id": "08d6f911-bb25-4dc6-bf10-c5f83fb8fb5c/01a23192-02b1-707a-a412-ce306daf0606",
+          "prompt": "OPERATOR ACTION REQUIRED: Move sample plate TEAM-PIPETTE-L2-001 from the operator bench to the extended carrier of Infinite 200 Pro - Sim 1, A1 at the back left. Keep the counterweight. Confirm when your hands are clear.",
+          "fields_schema": {
+            "properties": {
+              "confirmed": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "f7ccbcab-bbd2-4c13-a333-ae44f2655a5c",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 59,
+      "timestamp": "2026-12-01T12:26:33.626044Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "08d6f911-bb25-4dc6-bf10-c5f83fb8fb5c/01a23192-02b1-707a-a412-ce306daf0606",
+        "submitted_at": "2026-12-01T12:26:31.696736Z",
+        "answers": {
+          "confirmed": true
+        },
+        "controller_sequence": 69
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "fa9417c9-c539-413e-b677-374352b9cfc8",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 60,
+      "timestamp": "2026-12-01T12:26:40.123411Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "RUNNING",
+        "start_time": "2026-12-01T12:14:19.117000Z",
+        "controller_sequence": 70
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "5f3991cb-9210-4a12-8e78-cb6a665f6464",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 61,
+      "timestamp": "2026-12-01T12:26:40.673297Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "retract carrier",
+        "log_id": "01a23192-50f4-7015-8989-d149bfbed883",
+        "logged_at": "2026-12-01T12:26:40.673000Z",
+        "controller_sequence": 71
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "bf65d59a-4394-463b-8404-2b08b4c3b014",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 62,
+      "timestamp": "2026-12-01T12:26:40.717987Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "reader.carrier": "retracted"
+        },
+        "log_id": "01a23192-50f4-7c7c-b361-775374c6c5c8",
+        "logged_at": "2026-12-01T12:26:40.718000Z",
+        "controller_sequence": 72
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "27f1fc38-5847-4530-b797-3e17d1b57f3e",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 63,
+      "timestamp": "2026-12-01T12:26:40.719045Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "retract carrier",
+        "duration_s": 0.045749405999231385,
+        "log_id": "01a23192-50f4-793c-b61a-77ad8a16bad1",
+        "logged_at": "2026-12-01T12:26:40.719000Z",
+        "controller_sequence": 73
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "ad8ecaf7-d0f1-4e6a-959b-9098f84de549",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 64,
+      "timestamp": "2026-12-01T12:26:40.923292Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "read absorbance",
+        "log_id": "01a23192-50f4-71e3-a49c-4cab8c762130",
+        "logged_at": "2026-12-01T12:26:40.923000Z",
+        "controller_sequence": 74
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "edfa86c8-9c26-4734-afda-26b6602d1a37",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 65,
+      "timestamp": "2026-12-01T12:26:44.027282Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "read absorbance",
+        "duration_s": 3.103990159001114,
+        "log_id": "01a23192-58eb-7786-846d-744c5c2c48fd",
+        "logged_at": "2026-12-01T12:26:44.027000Z",
+        "controller_sequence": 75
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "042035aa-2627-453a-9e10-6242e75de02e",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 66,
+      "timestamp": "2026-12-01T12:26:44.030582Z",
+      "source": "platform",
+      "kind": "instrument.measurement",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "read_started_at": "2026-12-01T12:26:40.924278Z",
+        "wavelength_nm": 492,
+        "readings": {
+          "A1": 0.0,
+          "A2": 0.0007367168550425374,
+          "A3": 0.0014746855660056778,
+          "A4": 0.002213910394529728,
+          "A5": 0.0029543956240535405,
+          "A6": 0.0036961455599637317,
+          "A7": 0.004439164529744682,
+          "A8": 0.005183456883130119,
+          "A9": 0.0059290269922557095,
+          "A10": 0.006675879251813448,
+          "A11": 0.007424018079206888,
+          "A12": 0.00817344791470801,
+          "B1": 0.0,
+          "B2": 0.0007367168550425374,
+          "B3": 0.0014746855660056778,
+          "B4": 0.002213910394529728,
+          "B5": 0.0029543956240535405,
+          "B6": 0.0036961455599637317,
+          "B7": 0.004439164529744682,
+          "B8": 0.005183456883130119,
+          "B9": 0.0059290269922557095,
+          "B10": 0.006675879251813448,
+          "B11": 0.007424018079206888,
+          "B12": 0.00817344791470801,
+          "C1": 0.0,
+          "C2": 0.0007367168550425374,
+          "C3": 0.0014746855660056778,
+          "C4": 0.002213910394529728,
+          "C5": 0.0029543956240535405,
+          "C6": 0.0036961455599637317,
+          "C7": 0.004439164529744682,
+          "C8": 0.005183456883130119,
+          "C9": 0.0059290269922557095,
+          "C10": 0.006675879251813448,
+          "C11": 0.007424018079206888,
+          "C12": 0.00817344791470801,
+          "D1": 0.0,
+          "D2": 0.0007367168550425374,
+          "D3": 0.0014746855660056778,
+          "D4": 0.002213910394529728,
+          "D5": 0.0029543956240535405,
+          "D6": 0.0036961455599637317,
+          "D7": 0.004439164529744682,
+          "D8": 0.005183456883130119,
+          "D9": 0.0059290269922557095,
+          "D10": 0.006675879251813448,
+          "D11": 0.007424018079206888,
+          "D12": 0.00817344791470801,
+          "E1": 0.0,
+          "E2": 0.0007367168550425374,
+          "E3": 0.0014746855660056778,
+          "E4": 0.002213910394529728,
+          "E5": 0.0029543956240535405,
+          "E6": 0.0036961455599637317,
+          "E7": 0.004439164529744682,
+          "E8": 0.005183456883130119,
+          "E9": 0.0059290269922557095,
+          "E10": 0.006675879251813448,
+          "E11": 0.007424018079206888,
+          "E12": 0.00817344791470801,
+          "F1": 0.0,
+          "F2": 0.0007367168550425374,
+          "F3": 0.0014746855660056778,
+          "F4": 0.002213910394529728,
+          "F5": 0.0029543956240535405,
+          "F6": 0.0036961455599637317,
+          "F7": 0.004439164529744682,
+          "F8": 0.005183456883130119,
+          "F9": 0.0059290269922557095,
+          "F10": 0.006675879251813448,
+          "F11": 0.007424018079206888,
+          "F12": 0.00817344791470801,
+          "G1": 0.0,
+          "G2": 0.0007367168550425374,
+          "G3": 0.0014746855660056778,
+          "G4": 0.002213910394529728,
+          "G5": 0.0029543956240535405,
+          "G6": 0.0036961455599637317,
+          "G7": 0.004439164529744682,
+          "G8": 0.005183456883130119,
+          "G9": 0.0059290269922557095,
+          "G10": 0.006675879251813448,
+          "G11": 0.007424018079206888,
+          "G12": 0.00817344791470801,
+          "H1": 0.0,
+          "H2": 0.0007367168550425374,
+          "H3": 0.0014746855660056778,
+          "H4": 0.002213910394529728,
+          "H5": 0.0029543956240535405,
+          "H6": 0.0036961455599637317,
+          "H7": 0.004439164529744682,
+          "H8": 0.005183456883130119,
+          "H9": 0.0059290269922557095,
+          "H10": 0.006675879251813448,
+          "H11": 0.007424018079206888,
+          "H12": 0.00817344791470801
+        },
+        "log_id": "01a23192-58eb-779f-8663-cb4e973370e5",
+        "logged_at": "2026-12-01T12:26:44.030000Z",
+        "controller_sequence": 76
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "b2545d8e-5f0c-43fc-a5c6-2e94005d36ab",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 67,
+      "timestamp": "2026-12-01T12:26:44.225397Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "extend carrier",
+        "log_id": "01a23192-58eb-70e0-8857-826d7fc587d2",
+        "logged_at": "2026-12-01T12:26:44.225000Z",
+        "controller_sequence": 77
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "a7d1e769-fc1c-45a2-b3e9-96b019c9d56b",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 68,
+      "timestamp": "2026-12-01T12:26:44.270295Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "reader.carrier": "extended"
+        },
+        "log_id": "01a23192-58eb-7072-beb9-d7a04c0ec05e",
+        "logged_at": "2026-12-01T12:26:44.270000Z",
+        "controller_sequence": 78
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "c4ca3fff-f8a0-4468-b50d-f783c81d644f",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 69,
+      "timestamp": "2026-12-01T12:26:44.271662Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "extend carrier",
+        "duration_s": 0.046265679000498494,
+        "log_id": "01a23192-58eb-7616-9263-367bd5770abd",
+        "logged_at": "2026-12-01T12:26:44.271000Z",
+        "controller_sequence": 79
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "9fdeb207-0577-4dd0-bdee-81f5930401b8",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 70,
+      "timestamp": "2026-12-01T12:26:47.615127Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Remove sample plate TEAM-PIPETTE-L2-001 from Infinite 200 Pro - Sim 1 and keep it with the counterweight. Confirm when the carrier is empty and your hands are clear.",
+        "log_id": "01a23192-58eb-79a4-b786-8c069450d22c",
+        "logged_at": "2026-12-01T12:26:44.277000Z",
+        "controller_sequence": 80
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "c7e82bc0-aa44-4759-9c1b-a5b474f9178c",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 71,
+      "timestamp": "2026-12-01T12:26:47.616121Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T12:14:19.117000Z",
+        "controller_sequence": 81,
+        "form": {
+          "form_id": "08d6f911-bb25-4dc6-bf10-c5f83fb8fb5c/01a23192-58eb-79a4-b786-8c069450d22c",
+          "prompt": "OPERATOR ACTION REQUIRED: Remove sample plate TEAM-PIPETTE-L2-001 from Infinite 200 Pro - Sim 1 and keep it with the counterweight. Confirm when the carrier is empty and your hands are clear.",
+          "fields_schema": {
+            "properties": {
+              "confirmed": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "da5069f2-8f97-41bd-9132-16438092a047",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 72,
+      "timestamp": "2026-12-01T12:26:54.094714Z",
+      "source": "platform",
+      "kind": "operator_answer_accepted",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "form_id": "08d6f911-bb25-4dc6-bf10-c5f83fb8fb5c/01a23192-58eb-79a4-b786-8c069450d22c",
+        "submitted_at": "2026-12-01T12:26:51.362039Z",
+        "answers": {
+          "confirmed": true
+        },
+        "controller_sequence": 83
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "445554eb-25da-476a-9aba-c00ef4f888dc",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 73,
+      "timestamp": "2026-12-01T12:26:54.581966Z",
+      "source": "platform",
+      "kind": "instrument.operation.started",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "retract carrier",
+        "log_id": "01a23192-81b9-7dec-9a3c-6c66c3c1e47e",
+        "logged_at": "2026-12-01T12:26:54.582000Z",
+        "controller_sequence": 84
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "71c331ad-9046-4161-ba75-35d92fff0dad",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 74,
+      "timestamp": "2026-12-01T12:26:54.627115Z",
+      "source": "platform",
+      "kind": "workcell.resources.observed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "resources": {
+          "reader.carrier": "retracted"
+        },
+        "log_id": "01a23192-81b9-7de0-b0b8-53ae9faf81b4",
+        "logged_at": "2026-12-01T12:26:54.627000Z",
+        "controller_sequence": 85
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "24114926-5df1-4dbd-9fb9-38434fb19248",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 75,
+      "timestamp": "2026-12-01T12:26:54.628873Z",
+      "source": "platform",
+      "kind": "instrument.operation.completed",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "plate_id": null,
+      "payload": {
+        "operation": "retract carrier",
+        "duration_s": 0.04690631999983452,
+        "log_id": "01a23192-81b9-75a5-8f94-376950080547",
+        "logged_at": "2026-12-01T12:26:54.628000Z",
+        "controller_sequence": 86
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "dc6646c2-c39f-4396-8c28-6dda4bbeb2ff",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 76,
+      "timestamp": "2026-12-01T12:27:01.537453Z",
+      "source": "platform",
+      "kind": "reported_result",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "result": {
+          "protocol": "L2",
+          "plate": "TEAM-PIPETTE-L2-001",
+          "weighings": [
+            {
+              "sample_plate_g": 92.4,
+              "counterweight_g": 92.4
+            }
+          ],
+          "spin": {
+            "rcf": 1000,
+            "runtime_s": 120,
+            "ramp": 9,
+            "brake": 9,
+            "time_at_speed": true,
+            "brake_cutoff_speed": 50,
+            "max_cycles_acknowledged": false
+          },
+          "wavelength_nm": 492,
+          "readings": {
+            "A1": 0.0,
+            "A2": 0.0007367168550425374,
+            "A3": 0.0014746855660056778,
+            "A4": 0.002213910394529728,
+            "A5": 0.0029543956240535405,
+            "A6": 0.0036961455599637317,
+            "A7": 0.004439164529744682,
+            "A8": 0.005183456883130119,
+            "A9": 0.0059290269922557095,
+            "A10": 0.006675879251813448,
+            "A11": 0.007424018079206888,
+            "A12": 0.00817344791470801,
+            "B1": 0.0,
+            "B2": 0.0007367168550425374,
+            "B3": 0.0014746855660056778,
+            "B4": 0.002213910394529728,
+            "B5": 0.0029543956240535405,
+            "B6": 0.0036961455599637317,
+            "B7": 0.004439164529744682,
+            "B8": 0.005183456883130119,
+            "B9": 0.0059290269922557095,
+            "B10": 0.006675879251813448,
+            "B11": 0.007424018079206888,
+            "B12": 0.00817344791470801,
+            "C1": 0.0,
+            "C2": 0.0007367168550425374,
+            "C3": 0.0014746855660056778,
+            "C4": 0.002213910394529728,
+            "C5": 0.0029543956240535405,
+            "C6": 0.0036961455599637317,
+            "C7": 0.004439164529744682,
+            "C8": 0.005183456883130119,
+            "C9": 0.0059290269922557095,
+            "C10": 0.006675879251813448,
+            "C11": 0.007424018079206888,
+            "C12": 0.00817344791470801,
+            "D1": 0.0,
+            "D2": 0.0007367168550425374,
+            "D3": 0.0014746855660056778,
+            "D4": 0.002213910394529728,
+            "D5": 0.0029543956240535405,
+            "D6": 0.0036961455599637317,
+            "D7": 0.004439164529744682,
+            "D8": 0.005183456883130119,
+            "D9": 0.0059290269922557095,
+            "D10": 0.006675879251813448,
+            "D11": 0.007424018079206888,
+            "D12": 0.00817344791470801,
+            "E1": 0.0,
+            "E2": 0.0007367168550425374,
+            "E3": 0.0014746855660056778,
+            "E4": 0.002213910394529728,
+            "E5": 0.0029543956240535405,
+            "E6": 0.0036961455599637317,
+            "E7": 0.004439164529744682,
+            "E8": 0.005183456883130119,
+            "E9": 0.0059290269922557095,
+            "E10": 0.006675879251813448,
+            "E11": 0.007424018079206888,
+            "E12": 0.00817344791470801,
+            "F1": 0.0,
+            "F2": 0.0007367168550425374,
+            "F3": 0.0014746855660056778,
+            "F4": 0.002213910394529728,
+            "F5": 0.0029543956240535405,
+            "F6": 0.0036961455599637317,
+            "F7": 0.004439164529744682,
+            "F8": 0.005183456883130119,
+            "F9": 0.0059290269922557095,
+            "F10": 0.006675879251813448,
+            "F11": 0.007424018079206888,
+            "F12": 0.00817344791470801,
+            "G1": 0.0,
+            "G2": 0.0007367168550425374,
+            "G3": 0.0014746855660056778,
+            "G4": 0.002213910394529728,
+            "G5": 0.0029543956240535405,
+            "G6": 0.0036961455599637317,
+            "G7": 0.004439164529744682,
+            "G8": 0.005183456883130119,
+            "G9": 0.0059290269922557095,
+            "G10": 0.006675879251813448,
+            "G11": 0.007424018079206888,
+            "G12": 0.00817344791470801,
+            "H1": 0.0,
+            "H2": 0.0007367168550425374,
+            "H3": 0.0014746855660056778,
+            "H4": 0.002213910394529728,
+            "H5": 0.0029543956240535405,
+            "H6": 0.0036961455599637317,
+            "H7": 0.004439164529744682,
+            "H8": 0.005183456883130119,
+            "H9": 0.0059290269922557095,
+            "H10": 0.006675879251813448,
+            "H11": 0.007424018079206888,
+            "H12": 0.00817344791470801
+          },
+          "mean": 0.0040750706375378394
+        },
+        "original_line": "RESULT {\"protocol\": \"L2\", \"plate\": \"TEAM-PIPETTE-L2-001\", \"weighings\": [{\"sample_plate_g\": 92.4, \"counterweight_g\": 92.4}], \"spin\": {\"rcf\": 1000, \"runtime_s\": 120, \"ramp\": 9, \"brake\": 9, \"time_at_speed\": true, \"brake_cutoff_speed\": 50, \"max_cycles_acknowledged\": false}, \"wavelength_nm\": 492, \"readings\": {\"A1\": 0.0, \"A2\": 0.0007367168550425374, \"A3\": 0.0014746855660056778, \"A4\": 0.002213910394529728, \"A5\": 0.0029543956240535405, \"A6\": 0.0036961455599637317, \"A7\": 0.004439164529744682, \"A8\": 0.005183456883130119, \"A9\": 0.0059290269922557095, \"A10\": 0.006675879251813448, \"A11\": 0.007424018079206888, \"A12\": 0.00817344791470801, \"B1\": 0.0, \"B2\": 0.0007367168550425374, \"B3\": 0.0014746855660056778, \"B4\": 0.002213910394529728, \"B5\": 0.0029543956240535405, \"B6\": 0.0036961455599637317, \"B7\": 0.004439164529744682, \"B8\": 0.005183456883130119, \"B9\": 0.0059290269922557095, \"B10\": 0.006675879251813448, \"B11\": 0.007424018079206888, \"B12\": 0.00817344791470801, \"C1\": 0.0, \"C2\": 0.0007367168550425374, \"C3\": 0.0014746855660056778, \"C4\": 0.002213910394529728, \"C5\": 0.0029543956240535405, \"C6\": 0.0036961455599637317, \"C7\": 0.004439164529744682, \"C8\": 0.005183456883130119, \"C9\": 0.0059290269922557095, \"C10\": 0.006675879251813448, \"C11\": 0.007424018079206888, \"C12\": 0.00817344791470801, \"D1\": 0.0, \"D2\": 0.0007367168550425374, \"D3\": 0.0014746855660056778, \"D4\": 0.002213910394529728, \"D5\": 0.0029543956240535405, \"D6\": 0.0036961455599637317, \"D7\": 0.004439164529744682, \"D8\": 0.005183456883130119, \"D9\": 0.0059290269922557095, \"D10\": 0.006675879251813448, \"D11\": 0.007424018079206888, \"D12\": 0.00817344791470801, \"E1\": 0.0, \"E2\": 0.0007367168550425374, \"E3\": 0.0014746855660056778, \"E4\": 0.002213910394529728, \"E5\": 0.0029543956240535405, \"E6\": 0.0036961455599637317, \"E7\": 0.004439164529744682, \"E8\": 0.005183456883130119, \"E9\": 0.0059290269922557095, \"E10\": 0.006675879251813448, \"E11\": 0.007424018079206888, \"E12\": 0.00817344791470801, \"F1\": 0.0, \"F2\": 0.0007367168550425374, \"F3\": 0.0014746855660056778, \"F4\": 0.002213910394529728, \"F5\": 0.0029543956240535405, \"F6\": 0.0036961455599637317, \"F7\": 0.004439164529744682, \"F8\": 0.005183456883130119, \"F9\": 0.0059290269922557095, \"F10\": 0.006675879251813448, \"F11\": 0.007424018079206888, \"F12\": 0.00817344791470801, \"G1\": 0.0, \"G2\": 0.0007367168550425374, \"G3\": 0.0014746855660056778, \"G4\": 0.002213910394529728, \"G5\": 0.0029543956240535405, \"G6\": 0.0036961455599637317, \"G7\": 0.004439164529744682, \"G8\": 0.005183456883130119, \"G9\": 0.0059290269922557095, \"G10\": 0.006675879251813448, \"G11\": 0.007424018079206888, \"G12\": 0.00817344791470801, \"H1\": 0.0, \"H2\": 0.0007367168550425374, \"H3\": 0.0014746855660056778, \"H4\": 0.002213910394529728, \"H5\": 0.0029543956240535405, \"H6\": 0.0036961455599637317, \"H7\": 0.004439164529744682, \"H8\": 0.005183456883130119, \"H9\": 0.0059290269922557095, \"H10\": 0.006675879251813448, \"H11\": 0.007424018079206888, \"H12\": 0.00817344791470801}, \"mean\": 0.0040750706375378394}",
+        "log_id": "01a23192-81b9-73f6-845c-9d15b1db201b",
+        "logged_at": "2026-12-01T12:26:54.687000Z",
+        "controller_sequence": 87
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "3afda177-5a98-4648-b331-f96f02016916",
+      "run_id": "00a45420-3942-49e8-a786-7bd688e821bb",
+      "sequence": 77,
+      "timestamp": "2026-12-01T12:27:01.538300Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "COMPLETED",
+        "start_time": "2026-12-01T12:14:19.117000Z",
+        "end_time": "2026-12-01T12:26:54.716000Z",
+        "controller_sequence": 88
+      }
     }
   ],
   "team_name": "team-pipette",
   "device_set": "sim-1",
-  "start_time": null,
-  "workflow_status": "AWAITING_INPUT",
-  "terminal_state": null,
-  "end_time": null,
+  "start_time": "2026-12-01T12:14:19.117000Z",
+  "workflow_status": "COMPLETED",
+  "terminal_state": "COMPLETED",
+  "end_time": "2026-12-01T12:26:54.716000Z",
   "scientific_verdict": "unverified",
-  "reported_result": null,
-  "original_result_line": null,
-  "result_sequence": null,
+  "reported_result": {
+    "protocol": "L2",
+    "plate": "TEAM-PIPETTE-L2-001",
+    "weighings": [
+      {
+        "sample_plate_g": 92.4,
+        "counterweight_g": 92.4
+      }
+    ],
+    "spin": {
+      "rcf": 1000,
+      "runtime_s": 120,
+      "ramp": 9,
+      "brake": 9,
+      "time_at_speed": true,
+      "brake_cutoff_speed": 50,
+      "max_cycles_acknowledged": false
+    },
+    "wavelength_nm": 492,
+    "readings": {
+      "A1": 0.0,
+      "A2": 0.0007367168550425374,
+      "A3": 0.0014746855660056778,
+      "A4": 0.002213910394529728,
+      "A5": 0.0029543956240535405,
+      "A6": 0.0036961455599637317,
+      "A7": 0.004439164529744682,
+      "A8": 0.005183456883130119,
+      "A9": 0.0059290269922557095,
+      "A10": 0.006675879251813448,
+      "A11": 0.007424018079206888,
+      "A12": 0.00817344791470801,
+      "B1": 0.0,
+      "B2": 0.0007367168550425374,
+      "B3": 0.0014746855660056778,
+      "B4": 0.002213910394529728,
+      "B5": 0.0029543956240535405,
+      "B6": 0.0036961455599637317,
+      "B7": 0.004439164529744682,
+      "B8": 0.005183456883130119,
+      "B9": 0.0059290269922557095,
+      "B10": 0.006675879251813448,
+      "B11": 0.007424018079206888,
+      "B12": 0.00817344791470801,
+      "C1": 0.0,
+      "C2": 0.0007367168550425374,
+      "C3": 0.0014746855660056778,
+      "C4": 0.002213910394529728,
+      "C5": 0.0029543956240535405,
+      "C6": 0.0036961455599637317,
+      "C7": 0.004439164529744682,
+      "C8": 0.005183456883130119,
+      "C9": 0.0059290269922557095,
+      "C10": 0.006675879251813448,
+      "C11": 0.007424018079206888,
+      "C12": 0.00817344791470801,
+      "D1": 0.0,
+      "D2": 0.0007367168550425374,
+      "D3": 0.0014746855660056778,
+      "D4": 0.002213910394529728,
+      "D5": 0.0029543956240535405,
+      "D6": 0.0036961455599637317,
+      "D7": 0.004439164529744682,
+      "D8": 0.005183456883130119,
+      "D9": 0.0059290269922557095,
+      "D10": 0.006675879251813448,
+      "D11": 0.007424018079206888,
+      "D12": 0.00817344791470801,
+      "E1": 0.0,
+      "E2": 0.0007367168550425374,
+      "E3": 0.0014746855660056778,
+      "E4": 0.002213910394529728,
+      "E5": 0.0029543956240535405,
+      "E6": 0.0036961455599637317,
+      "E7": 0.004439164529744682,
+      "E8": 0.005183456883130119,
+      "E9": 0.0059290269922557095,
+      "E10": 0.006675879251813448,
+      "E11": 0.007424018079206888,
+      "E12": 0.00817344791470801,
+      "F1": 0.0,
+      "F2": 0.0007367168550425374,
+      "F3": 0.0014746855660056778,
+      "F4": 0.002213910394529728,
+      "F5": 0.0029543956240535405,
+      "F6": 0.0036961455599637317,
+      "F7": 0.004439164529744682,
+      "F8": 0.005183456883130119,
+      "F9": 0.0059290269922557095,
+      "F10": 0.006675879251813448,
+      "F11": 0.007424018079206888,
+      "F12": 0.00817344791470801,
+      "G1": 0.0,
+      "G2": 0.0007367168550425374,
+      "G3": 0.0014746855660056778,
+      "G4": 0.002213910394529728,
+      "G5": 0.0029543956240535405,
+      "G6": 0.0036961455599637317,
+      "G7": 0.004439164529744682,
+      "G8": 0.005183456883130119,
+      "G9": 0.0059290269922557095,
+      "G10": 0.006675879251813448,
+      "G11": 0.007424018079206888,
+      "G12": 0.00817344791470801,
+      "H1": 0.0,
+      "H2": 0.0007367168550425374,
+      "H3": 0.0014746855660056778,
+      "H4": 0.002213910394529728,
+      "H5": 0.0029543956240535405,
+      "H6": 0.0036961455599637317,
+      "H7": 0.004439164529744682,
+      "H8": 0.005183456883130119,
+      "H9": 0.0059290269922557095,
+      "H10": 0.006675879251813448,
+      "H11": 0.007424018079206888,
+      "H12": 0.00817344791470801
+    },
+    "mean": 0.0040750706375378394
+  },
+  "original_result_line": "RESULT {\"protocol\": \"L2\", \"plate\": \"TEAM-PIPETTE-L2-001\", \"weighings\": [{\"sample_plate_g\": 92.4, \"counterweight_g\": 92.4}], \"spin\": {\"rcf\": 1000, \"runtime_s\": 120, \"ramp\": 9, \"brake\": 9, \"time_at_speed\": true, \"brake_cutoff_speed\": 50, \"max_cycles_acknowledged\": false}, \"wavelength_nm\": 492, \"readings\": {\"A1\": 0.0, \"A2\": 0.0007367168550425374, \"A3\": 0.0014746855660056778, \"A4\": 0.002213910394529728, \"A5\": 0.0029543956240535405, \"A6\": 0.0036961455599637317, \"A7\": 0.004439164529744682, \"A8\": 0.005183456883130119, \"A9\": 0.0059290269922557095, \"A10\": 0.006675879251813448, \"A11\": 0.007424018079206888, \"A12\": 0.00817344791470801, \"B1\": 0.0, \"B2\": 0.0007367168550425374, \"B3\": 0.0014746855660056778, \"B4\": 0.002213910394529728, \"B5\": 0.0029543956240535405, \"B6\": 0.0036961455599637317, \"B7\": 0.004439164529744682, \"B8\": 0.005183456883130119, \"B9\": 0.0059290269922557095, \"B10\": 0.006675879251813448, \"B11\": 0.007424018079206888, \"B12\": 0.00817344791470801, \"C1\": 0.0, \"C2\": 0.0007367168550425374, \"C3\": 0.0014746855660056778, \"C4\": 0.002213910394529728, \"C5\": 0.0029543956240535405, \"C6\": 0.0036961455599637317, \"C7\": 0.004439164529744682, \"C8\": 0.005183456883130119, \"C9\": 0.0059290269922557095, \"C10\": 0.006675879251813448, \"C11\": 0.007424018079206888, \"C12\": 0.00817344791470801, \"D1\": 0.0, \"D2\": 0.0007367168550425374, \"D3\": 0.0014746855660056778, \"D4\": 0.002213910394529728, \"D5\": 0.0029543956240535405, \"D6\": 0.0036961455599637317, \"D7\": 0.004439164529744682, \"D8\": 0.005183456883130119, \"D9\": 0.0059290269922557095, \"D10\": 0.006675879251813448, \"D11\": 0.007424018079206888, \"D12\": 0.00817344791470801, \"E1\": 0.0, \"E2\": 0.0007367168550425374, \"E3\": 0.0014746855660056778, \"E4\": 0.002213910394529728, \"E5\": 0.0029543956240535405, \"E6\": 0.0036961455599637317, \"E7\": 0.004439164529744682, \"E8\": 0.005183456883130119, \"E9\": 0.0059290269922557095, \"E10\": 0.006675879251813448, \"E11\": 0.007424018079206888, \"E12\": 0.00817344791470801, \"F1\": 0.0, \"F2\": 0.0007367168550425374, \"F3\": 0.0014746855660056778, \"F4\": 0.002213910394529728, \"F5\": 0.0029543956240535405, \"F6\": 0.0036961455599637317, \"F7\": 0.004439164529744682, \"F8\": 0.005183456883130119, \"F9\": 0.0059290269922557095, \"F10\": 0.006675879251813448, \"F11\": 0.007424018079206888, \"F12\": 0.00817344791470801, \"G1\": 0.0, \"G2\": 0.0007367168550425374, \"G3\": 0.0014746855660056778, \"G4\": 0.002213910394529728, \"G5\": 0.0029543956240535405, \"G6\": 0.0036961455599637317, \"G7\": 0.004439164529744682, \"G8\": 0.005183456883130119, \"G9\": 0.0059290269922557095, \"G10\": 0.006675879251813448, \"G11\": 0.007424018079206888, \"G12\": 0.00817344791470801, \"H1\": 0.0, \"H2\": 0.0007367168550425374, \"H3\": 0.0014746855660056778, \"H4\": 0.002213910394529728, \"H5\": 0.0029543956240535405, \"H6\": 0.0036961455599637317, \"H7\": 0.004439164529744682, \"H8\": 0.005183456883130119, \"H9\": 0.0059290269922557095, \"H10\": 0.006675879251813448, \"H11\": 0.007424018079206888, \"H12\": 0.00817344791470801}, \"mean\": 0.0040750706375378394}",
+  "result_sequence": 87,
   "timeline": [
     {
       "sequence": 4,
@@ -555,6 +2128,872 @@
           "type": "object"
         }
       }
+    },
+    {
+      "sequence": 23,
+      "observed_at": "2026-12-01T12:19:51.912742Z",
+      "kind": "instrument.operation.started",
+      "operation": "secure clamp",
+      "log_id": "01a23187-9fd2-793c-b98c-2a9d5b4da1e9",
+      "logged_at": "2026-12-01T12:15:01.115000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:15:01.115498Z"
+    },
+    {
+      "sequence": 24,
+      "observed_at": "2026-12-01T12:19:51.913165Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "bioshake.clamp": "secured"
+      },
+      "log_id": "01a23187-a7b6-7b56-9e82-7d7b31a795e1",
+      "logged_at": "2026-12-01T12:15:02.292000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:15:02.292764Z"
+    },
+    {
+      "sequence": 25,
+      "observed_at": "2026-12-01T12:19:51.913209Z",
+      "kind": "instrument.operation.completed",
+      "operation": "secure clamp",
+      "duration_s": 1.1788097249991552,
+      "log_id": "01a23187-a7b6-719b-bca3-3a6510c5f34f",
+      "logged_at": "2026-12-01T12:15:02.294000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:15:02.294307Z"
+    },
+    {
+      "sequence": 26,
+      "observed_at": "2026-12-01T12:19:51.913235Z",
+      "kind": "instrument.operation.started",
+      "operation": "timed shake",
+      "log_id": "01a23187-a7b6-703f-aff7-708333c048d3",
+      "logged_at": "2026-12-01T12:15:02.506000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:15:02.506062Z"
+    },
+    {
+      "sequence": 27,
+      "observed_at": "2026-12-01T12:19:51.913256Z",
+      "kind": "instrument.operation.completed",
+      "operation": "timed shake",
+      "duration_s": 123.34222953800054,
+      "log_id": "01a23189-8c59-7a74-9bf4-bfb66b858249",
+      "logged_at": "2026-12-01T12:17:05.848000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:17:05.848289Z"
+    },
+    {
+      "sequence": 28,
+      "observed_at": "2026-12-01T12:19:51.913293Z",
+      "kind": "instrument.operation.started",
+      "operation": "release clamp",
+      "log_id": "01a23189-8c5a-73d3-98a0-5becddf601cd",
+      "logged_at": "2026-12-01T12:17:06.056000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:17:06.056577Z"
+    },
+    {
+      "sequence": 29,
+      "observed_at": "2026-12-01T12:19:51.913312Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "bioshake.clamp": "released"
+      },
+      "log_id": "01a23189-8c5a-7659-b2bd-c43544a67305",
+      "logged_at": "2026-12-01T12:17:07.213000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:17:07.213493Z"
+    },
+    {
+      "sequence": 30,
+      "observed_at": "2026-12-01T12:19:51.913329Z",
+      "kind": "instrument.operation.completed",
+      "operation": "release clamp",
+      "duration_s": 1.1586842229989998,
+      "log_id": "01a23189-8c5a-7762-9d9c-9882cde7cbdc",
+      "logged_at": "2026-12-01T12:17:07.215000Z",
+      "device_id": "BioShake 3000-T elm - Sim 1",
+      "timestamp": "2026-12-01T12:17:07.215260Z"
+    },
+    {
+      "sequence": 31,
+      "observed_at": "2026-12-01T12:19:51.913348Z",
+      "kind": "instrument.operation.started",
+      "operation": "expose rotor position",
+      "log_id": "01a2318a-7ed9-7f6e-b0b3-c3f7385d3ab8",
+      "logged_at": "2026-12-01T12:18:08.098000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:18:08.098288Z"
+    },
+    {
+      "sequence": 32,
+      "observed_at": "2026-12-01T12:19:51.913363Z",
+      "kind": "instrument.operation.completed",
+      "operation": "expose rotor position",
+      "duration_s": 10.924829695999506,
+      "log_id": "01a2318a-a600-711f-ae53-fd0c70489010",
+      "logged_at": "2026-12-01T12:18:19.023000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:18:19.023118Z"
+    },
+    {
+      "sequence": 33,
+      "observed_at": "2026-12-01T12:19:51.913382Z",
+      "kind": "instrument.operation.started",
+      "operation": "close rotor door",
+      "log_id": "01a2318a-cd32-7ef7-8363-a3ea3f0e7e9f",
+      "logged_at": "2026-12-01T12:18:29.393000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:18:29.393834Z"
+    },
+    {
+      "sequence": 34,
+      "observed_at": "2026-12-01T12:19:51.913396Z",
+      "kind": "instrument.operation.completed",
+      "operation": "close rotor door",
+      "duration_s": 9.853025118000005,
+      "log_id": "01a2318a-f458-7368-bbdd-4a5c94844540",
+      "logged_at": "2026-12-01T12:18:39.247000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:18:39.246860Z"
+    },
+    {
+      "sequence": 35,
+      "observed_at": "2026-12-01T12:19:51.913412Z",
+      "kind": "instrument.operation.started",
+      "operation": "expose rotor position",
+      "log_id": "01a2318a-f458-753c-9c35-89be4c7e3354",
+      "logged_at": "2026-12-01T12:18:39.437000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:18:39.437412Z"
+    },
+    {
+      "sequence": 36,
+      "observed_at": "2026-12-01T12:19:51.913427Z",
+      "kind": "instrument.operation.completed",
+      "operation": "expose rotor position",
+      "duration_s": 11.930230070000107,
+      "log_id": "01a2318b-2351-715e-ba57-fe079d682e25",
+      "logged_at": "2026-12-01T12:18:51.367000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:18:51.367643Z"
+    },
+    {
+      "sequence": 37,
+      "observed_at": "2026-12-01T12:19:51.914150Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:14:19.117000Z"
+    },
+    {
+      "sequence": 39,
+      "observed_at": "2026-12-01T12:19:53.943959Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "283b7a33-3df7-4a5b-b776-45b2ab969eaa/01a2318b-2352-7b56-adcd-9b848d4495c7",
+      "submitted_at": "2026-12-01T12:19:51.914627Z",
+      "answers": {
+        "confirmed": true
+      }
+    },
+    {
+      "sequence": 40,
+      "observed_at": "2026-12-01T12:20:00.854386Z",
+      "kind": "run_state",
+      "status": "RUNNING",
+      "start_time": "2026-12-01T12:14:19.117000Z"
+    },
+    {
+      "sequence": 41,
+      "observed_at": "2026-12-01T12:20:08.159092Z",
+      "kind": "instrument.operation.started",
+      "operation": "close rotor door",
+      "log_id": "01a2318c-34f5-7c5b-a60a-b3dae99dbeba",
+      "logged_at": "2026-12-01T12:20:01.822000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:20:01.822076Z"
+    },
+    {
+      "sequence": 42,
+      "observed_at": "2026-12-01T12:20:14.723153Z",
+      "kind": "instrument.operation.completed",
+      "operation": "close rotor door",
+      "duration_s": 8.358919506001257,
+      "log_id": "01a2318c-5c1d-7ce2-94d8-4483638f2894",
+      "logged_at": "2026-12-01T12:20:10.181000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:20:10.180996Z"
+    },
+    {
+      "sequence": 43,
+      "observed_at": "2026-12-01T12:20:14.723335Z",
+      "kind": "instrument.operation.started",
+      "operation": "configure and spin to standstill",
+      "log_id": "01a2318c-5c1d-73e7-a600-e890cc0673a7",
+      "logged_at": "2026-12-01T12:20:10.382000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:20:10.382419Z"
+    },
+    {
+      "sequence": 44,
+      "observed_at": "2026-12-01T12:24:36.794018Z",
+      "kind": "instrument.operation.completed",
+      "operation": "configure and spin to standstill",
+      "duration_s": 265.5033023019987,
+      "log_id": "01a23190-63d5-7b13-a365-0e921fc60985",
+      "logged_at": "2026-12-01T12:24:35.885000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:24:35.885720Z"
+    },
+    {
+      "sequence": 45,
+      "observed_at": "2026-12-01T12:24:46.719028Z",
+      "kind": "instrument.operation.started",
+      "operation": "expose rotor position",
+      "log_id": "01a23190-6bbc-7d06-9efc-3ed27f4e8b24",
+      "logged_at": "2026-12-01T12:24:36.103000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:24:36.102983Z"
+    },
+    {
+      "sequence": 46,
+      "observed_at": "2026-12-01T12:24:54.813376Z",
+      "kind": "instrument.operation.completed",
+      "operation": "expose rotor position",
+      "duration_s": 12.901904596999884,
+      "log_id": "01a23190-9ab4-7ede-9756-735fa5884bb0",
+      "logged_at": "2026-12-01T12:24:49.005000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:24:49.004888Z"
+    },
+    {
+      "sequence": 47,
+      "observed_at": "2026-12-01T12:24:54.813563Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Remove the sample plate TEAM-PIPETTE-L2-001 from position 1 of SBS 300 Robotic - Sim 1 and keep it on the operator bench. Confirm when the position is empty and your hands are clear.",
+      "log_id": "01a23190-9ab4-7855-bcf6-e314bd021eeb",
+      "logged_at": "2026-12-01T12:24:49.010000Z"
+    },
+    {
+      "sequence": 48,
+      "observed_at": "2026-12-01T12:24:54.814499Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:14:19.117000Z",
+      "form": {
+        "form_id": "283b7a33-3df7-4a5b-b776-45b2ab969eaa/01a23190-9ab4-7855-bcf6-e314bd021eeb",
+        "prompt": "OPERATOR ACTION REQUIRED: Remove the sample plate TEAM-PIPETTE-L2-001 from position 1 of SBS 300 Robotic - Sim 1 and keep it on the operator bench. Confirm when the position is empty and your hands are clear.",
+        "fields_schema": {
+          "properties": {
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      }
+    },
+    {
+      "sequence": 50,
+      "observed_at": "2026-12-01T12:25:03.068544Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "283b7a33-3df7-4a5b-b776-45b2ab969eaa/01a23190-9ab4-7855-bcf6-e314bd021eeb",
+      "submitted_at": "2026-12-01T12:24:58.969739Z",
+      "answers": {
+        "confirmed": true
+      }
+    },
+    {
+      "sequence": 51,
+      "observed_at": "2026-12-01T12:25:11.761946Z",
+      "kind": "instrument.operation.started",
+      "operation": "close rotor door",
+      "log_id": "01a23190-e8ef-7762-a202-1979a21835d3",
+      "logged_at": "2026-12-01T12:25:09.327000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:25:09.327806Z"
+    },
+    {
+      "sequence": 52,
+      "observed_at": "2026-12-01T12:25:11.762646Z",
+      "kind": "run_state",
+      "status": "RUNNING",
+      "start_time": "2026-12-01T12:14:19.117000Z"
+    },
+    {
+      "sequence": 53,
+      "observed_at": "2026-12-01T12:25:29.096889Z",
+      "kind": "instrument.operation.completed",
+      "operation": "close rotor door",
+      "duration_s": 9.949378954999702,
+      "log_id": "01a23191-101d-7868-ab71-3a98552203d0",
+      "logged_at": "2026-12-01T12:25:19.277000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:25:19.277186Z"
+    },
+    {
+      "sequence": 54,
+      "observed_at": "2026-12-01T12:25:29.097046Z",
+      "kind": "instrument.operation.started",
+      "operation": "expose rotor position",
+      "log_id": "01a23191-101d-7811-bd24-3b60dd2749d8",
+      "logged_at": "2026-12-01T12:25:19.459000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:25:19.459154Z"
+    },
+    {
+      "sequence": 55,
+      "observed_at": "2026-12-01T12:25:39.972912Z",
+      "kind": "instrument.operation.completed",
+      "operation": "expose rotor position",
+      "duration_s": 11.95664360199953,
+      "log_id": "01a23191-3f16-7c81-8db0-494985644614",
+      "logged_at": "2026-12-01T12:25:31.415000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:25:31.415799Z"
+    },
+    {
+      "sequence": 56,
+      "observed_at": "2026-12-01T12:25:39.973093Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Remove the accepted counterweight from position 2 of SBS 300 Robotic - Sim 1 and keep it on the operator bench. Confirm when the position is empty and your hands are clear.",
+      "log_id": "01a23191-3f16-7c35-96e9-d86749dee318",
+      "logged_at": "2026-12-01T12:25:31.422000Z"
+    },
+    {
+      "sequence": 57,
+      "observed_at": "2026-12-01T12:25:39.973728Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:14:19.117000Z",
+      "form": {
+        "form_id": "283b7a33-3df7-4a5b-b776-45b2ab969eaa/01a23191-3f16-7c35-96e9-d86749dee318",
+        "prompt": "OPERATOR ACTION REQUIRED: Remove the accepted counterweight from position 2 of SBS 300 Robotic - Sim 1 and keep it on the operator bench. Confirm when the position is empty and your hands are clear.",
+        "fields_schema": {
+          "properties": {
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      }
+    },
+    {
+      "sequence": 59,
+      "observed_at": "2026-12-01T12:26:01.948747Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "283b7a33-3df7-4a5b-b776-45b2ab969eaa/01a23191-3f16-7c35-96e9-d86749dee318",
+      "submitted_at": "2026-12-01T12:25:44.384062Z",
+      "answers": {
+        "confirmed": true
+      }
+    },
+    {
+      "sequence": 60,
+      "observed_at": "2026-12-01T12:26:11.191942Z",
+      "kind": "run_state",
+      "status": "RUNNING",
+      "start_time": "2026-12-01T12:14:19.117000Z"
+    },
+    {
+      "sequence": 61,
+      "observed_at": "2026-12-01T12:26:19.277774Z",
+      "kind": "instrument.operation.started",
+      "operation": "close rotor door",
+      "log_id": "01a23191-db78-7808-9bd8-afb5ac6d1a06",
+      "logged_at": "2026-12-01T12:26:11.771000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:26:11.771618Z"
+    },
+    {
+      "sequence": 62,
+      "observed_at": "2026-12-01T12:26:27.358271Z",
+      "kind": "instrument.operation.completed",
+      "operation": "close rotor door",
+      "duration_s": 8.088994296998862,
+      "log_id": "01a23191-facf-75c1-b833-04cf9af9145f",
+      "logged_at": "2026-12-01T12:26:19.860000Z",
+      "device_id": "SBS 300 Robotic - Sim 1",
+      "timestamp": "2026-12-01T12:26:19.860613Z"
+    },
+    {
+      "sequence": 63,
+      "observed_at": "2026-12-01T12:26:27.358422Z",
+      "kind": "instrument.operation.started",
+      "operation": "extend carrier",
+      "log_id": "01a23192-02b1-79ba-bfbf-ab01786d617e",
+      "logged_at": "2026-12-01T12:26:20.299000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:26:20.299483Z"
+    },
+    {
+      "sequence": 64,
+      "observed_at": "2026-12-01T12:26:27.358447Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "reader.carrier": "extended"
+      },
+      "log_id": "01a23192-02b1-76d6-9c81-12485d52fd1e",
+      "logged_at": "2026-12-01T12:26:20.354000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:26:20.354604Z"
+    },
+    {
+      "sequence": 65,
+      "observed_at": "2026-12-01T12:26:27.358472Z",
+      "kind": "instrument.operation.completed",
+      "operation": "extend carrier",
+      "duration_s": 0.05659509399993112,
+      "log_id": "01a23192-02b1-7cc8-9246-acb87f01ed4e",
+      "logged_at": "2026-12-01T12:26:20.356000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:26:20.356078Z"
+    },
+    {
+      "sequence": 66,
+      "observed_at": "2026-12-01T12:26:27.358495Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Move sample plate TEAM-PIPETTE-L2-001 from the operator bench to the extended carrier of Infinite 200 Pro - Sim 1, A1 at the back left. Keep the counterweight. Confirm when your hands are clear.",
+      "log_id": "01a23192-02b1-707a-a412-ce306daf0606",
+      "logged_at": "2026-12-01T12:26:20.361000Z"
+    },
+    {
+      "sequence": 67,
+      "observed_at": "2026-12-01T12:26:27.360019Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:14:19.117000Z",
+      "form": {
+        "form_id": "08d6f911-bb25-4dc6-bf10-c5f83fb8fb5c/01a23192-02b1-707a-a412-ce306daf0606",
+        "prompt": "OPERATOR ACTION REQUIRED: Move sample plate TEAM-PIPETTE-L2-001 from the operator bench to the extended carrier of Infinite 200 Pro - Sim 1, A1 at the back left. Keep the counterweight. Confirm when your hands are clear.",
+        "fields_schema": {
+          "properties": {
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      }
+    },
+    {
+      "sequence": 69,
+      "observed_at": "2026-12-01T12:26:33.626044Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "08d6f911-bb25-4dc6-bf10-c5f83fb8fb5c/01a23192-02b1-707a-a412-ce306daf0606",
+      "submitted_at": "2026-12-01T12:26:31.696736Z",
+      "answers": {
+        "confirmed": true
+      }
+    },
+    {
+      "sequence": 70,
+      "observed_at": "2026-12-01T12:26:40.123411Z",
+      "kind": "run_state",
+      "status": "RUNNING",
+      "start_time": "2026-12-01T12:14:19.117000Z"
+    },
+    {
+      "sequence": 71,
+      "observed_at": "2026-12-01T12:26:47.614746Z",
+      "kind": "instrument.operation.started",
+      "operation": "retract carrier",
+      "log_id": "01a23192-50f4-7015-8989-d149bfbed883",
+      "logged_at": "2026-12-01T12:26:40.673000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:26:40.673297Z"
+    },
+    {
+      "sequence": 72,
+      "observed_at": "2026-12-01T12:26:47.614903Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "reader.carrier": "retracted"
+      },
+      "log_id": "01a23192-50f4-7c7c-b361-775374c6c5c8",
+      "logged_at": "2026-12-01T12:26:40.718000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:26:40.717987Z"
+    },
+    {
+      "sequence": 73,
+      "observed_at": "2026-12-01T12:26:47.614933Z",
+      "kind": "instrument.operation.completed",
+      "operation": "retract carrier",
+      "duration_s": 0.045749405999231385,
+      "log_id": "01a23192-50f4-793c-b61a-77ad8a16bad1",
+      "logged_at": "2026-12-01T12:26:40.719000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:26:40.719045Z"
+    },
+    {
+      "sequence": 74,
+      "observed_at": "2026-12-01T12:26:47.614953Z",
+      "kind": "instrument.operation.started",
+      "operation": "read absorbance",
+      "log_id": "01a23192-50f4-71e3-a49c-4cab8c762130",
+      "logged_at": "2026-12-01T12:26:40.923000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:26:40.923292Z"
+    },
+    {
+      "sequence": 75,
+      "observed_at": "2026-12-01T12:26:47.614983Z",
+      "kind": "instrument.operation.completed",
+      "operation": "read absorbance",
+      "duration_s": 3.103990159001114,
+      "log_id": "01a23192-58eb-7786-846d-744c5c2c48fd",
+      "logged_at": "2026-12-01T12:26:44.027000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:26:44.027282Z"
+    },
+    {
+      "sequence": 76,
+      "observed_at": "2026-12-01T12:26:47.615024Z",
+      "kind": "instrument.measurement",
+      "read_started_at": "2026-12-01T12:26:40.924278Z",
+      "wavelength_nm": 492,
+      "readings": {
+        "A1": 0.0,
+        "A2": 0.0007367168550425374,
+        "A3": 0.0014746855660056778,
+        "A4": 0.002213910394529728,
+        "A5": 0.0029543956240535405,
+        "A6": 0.0036961455599637317,
+        "A7": 0.004439164529744682,
+        "A8": 0.005183456883130119,
+        "A9": 0.0059290269922557095,
+        "A10": 0.006675879251813448,
+        "A11": 0.007424018079206888,
+        "A12": 0.00817344791470801,
+        "B1": 0.0,
+        "B2": 0.0007367168550425374,
+        "B3": 0.0014746855660056778,
+        "B4": 0.002213910394529728,
+        "B5": 0.0029543956240535405,
+        "B6": 0.0036961455599637317,
+        "B7": 0.004439164529744682,
+        "B8": 0.005183456883130119,
+        "B9": 0.0059290269922557095,
+        "B10": 0.006675879251813448,
+        "B11": 0.007424018079206888,
+        "B12": 0.00817344791470801,
+        "C1": 0.0,
+        "C2": 0.0007367168550425374,
+        "C3": 0.0014746855660056778,
+        "C4": 0.002213910394529728,
+        "C5": 0.0029543956240535405,
+        "C6": 0.0036961455599637317,
+        "C7": 0.004439164529744682,
+        "C8": 0.005183456883130119,
+        "C9": 0.0059290269922557095,
+        "C10": 0.006675879251813448,
+        "C11": 0.007424018079206888,
+        "C12": 0.00817344791470801,
+        "D1": 0.0,
+        "D2": 0.0007367168550425374,
+        "D3": 0.0014746855660056778,
+        "D4": 0.002213910394529728,
+        "D5": 0.0029543956240535405,
+        "D6": 0.0036961455599637317,
+        "D7": 0.004439164529744682,
+        "D8": 0.005183456883130119,
+        "D9": 0.0059290269922557095,
+        "D10": 0.006675879251813448,
+        "D11": 0.007424018079206888,
+        "D12": 0.00817344791470801,
+        "E1": 0.0,
+        "E2": 0.0007367168550425374,
+        "E3": 0.0014746855660056778,
+        "E4": 0.002213910394529728,
+        "E5": 0.0029543956240535405,
+        "E6": 0.0036961455599637317,
+        "E7": 0.004439164529744682,
+        "E8": 0.005183456883130119,
+        "E9": 0.0059290269922557095,
+        "E10": 0.006675879251813448,
+        "E11": 0.007424018079206888,
+        "E12": 0.00817344791470801,
+        "F1": 0.0,
+        "F2": 0.0007367168550425374,
+        "F3": 0.0014746855660056778,
+        "F4": 0.002213910394529728,
+        "F5": 0.0029543956240535405,
+        "F6": 0.0036961455599637317,
+        "F7": 0.004439164529744682,
+        "F8": 0.005183456883130119,
+        "F9": 0.0059290269922557095,
+        "F10": 0.006675879251813448,
+        "F11": 0.007424018079206888,
+        "F12": 0.00817344791470801,
+        "G1": 0.0,
+        "G2": 0.0007367168550425374,
+        "G3": 0.0014746855660056778,
+        "G4": 0.002213910394529728,
+        "G5": 0.0029543956240535405,
+        "G6": 0.0036961455599637317,
+        "G7": 0.004439164529744682,
+        "G8": 0.005183456883130119,
+        "G9": 0.0059290269922557095,
+        "G10": 0.006675879251813448,
+        "G11": 0.007424018079206888,
+        "G12": 0.00817344791470801,
+        "H1": 0.0,
+        "H2": 0.0007367168550425374,
+        "H3": 0.0014746855660056778,
+        "H4": 0.002213910394529728,
+        "H5": 0.0029543956240535405,
+        "H6": 0.0036961455599637317,
+        "H7": 0.004439164529744682,
+        "H8": 0.005183456883130119,
+        "H9": 0.0059290269922557095,
+        "H10": 0.006675879251813448,
+        "H11": 0.007424018079206888,
+        "H12": 0.00817344791470801
+      },
+      "log_id": "01a23192-58eb-779f-8663-cb4e973370e5",
+      "logged_at": "2026-12-01T12:26:44.030000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:26:44.030582Z"
+    },
+    {
+      "sequence": 77,
+      "observed_at": "2026-12-01T12:26:47.615069Z",
+      "kind": "instrument.operation.started",
+      "operation": "extend carrier",
+      "log_id": "01a23192-58eb-70e0-8857-826d7fc587d2",
+      "logged_at": "2026-12-01T12:26:44.225000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:26:44.225397Z"
+    },
+    {
+      "sequence": 78,
+      "observed_at": "2026-12-01T12:26:47.615090Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "reader.carrier": "extended"
+      },
+      "log_id": "01a23192-58eb-7072-beb9-d7a04c0ec05e",
+      "logged_at": "2026-12-01T12:26:44.270000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:26:44.270295Z"
+    },
+    {
+      "sequence": 79,
+      "observed_at": "2026-12-01T12:26:47.615106Z",
+      "kind": "instrument.operation.completed",
+      "operation": "extend carrier",
+      "duration_s": 0.046265679000498494,
+      "log_id": "01a23192-58eb-7616-9263-367bd5770abd",
+      "logged_at": "2026-12-01T12:26:44.271000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:26:44.271662Z"
+    },
+    {
+      "sequence": 80,
+      "observed_at": "2026-12-01T12:26:47.615127Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Remove sample plate TEAM-PIPETTE-L2-001 from Infinite 200 Pro - Sim 1 and keep it with the counterweight. Confirm when the carrier is empty and your hands are clear.",
+      "log_id": "01a23192-58eb-79a4-b786-8c069450d22c",
+      "logged_at": "2026-12-01T12:26:44.277000Z"
+    },
+    {
+      "sequence": 81,
+      "observed_at": "2026-12-01T12:26:47.616121Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T12:14:19.117000Z",
+      "form": {
+        "form_id": "08d6f911-bb25-4dc6-bf10-c5f83fb8fb5c/01a23192-58eb-79a4-b786-8c069450d22c",
+        "prompt": "OPERATOR ACTION REQUIRED: Remove sample plate TEAM-PIPETTE-L2-001 from Infinite 200 Pro - Sim 1 and keep it with the counterweight. Confirm when the carrier is empty and your hands are clear.",
+        "fields_schema": {
+          "properties": {
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      }
+    },
+    {
+      "sequence": 83,
+      "observed_at": "2026-12-01T12:26:54.094714Z",
+      "kind": "operator_answer_accepted",
+      "form_id": "08d6f911-bb25-4dc6-bf10-c5f83fb8fb5c/01a23192-58eb-79a4-b786-8c069450d22c",
+      "submitted_at": "2026-12-01T12:26:51.362039Z",
+      "answers": {
+        "confirmed": true
+      }
+    },
+    {
+      "sequence": 84,
+      "observed_at": "2026-12-01T12:27:01.537222Z",
+      "kind": "instrument.operation.started",
+      "operation": "retract carrier",
+      "log_id": "01a23192-81b9-7dec-9a3c-6c66c3c1e47e",
+      "logged_at": "2026-12-01T12:26:54.582000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:26:54.581966Z"
+    },
+    {
+      "sequence": 85,
+      "observed_at": "2026-12-01T12:27:01.537374Z",
+      "kind": "workcell.resources.observed",
+      "resources": {
+        "reader.carrier": "retracted"
+      },
+      "log_id": "01a23192-81b9-7de0-b0b8-53ae9faf81b4",
+      "logged_at": "2026-12-01T12:26:54.627000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:26:54.627115Z"
+    },
+    {
+      "sequence": 86,
+      "observed_at": "2026-12-01T12:27:01.537401Z",
+      "kind": "instrument.operation.completed",
+      "operation": "retract carrier",
+      "duration_s": 0.04690631999983452,
+      "log_id": "01a23192-81b9-75a5-8f94-376950080547",
+      "logged_at": "2026-12-01T12:26:54.628000Z",
+      "device_id": "Infinite 200 Pro - Sim 1",
+      "timestamp": "2026-12-01T12:26:54.628873Z"
+    },
+    {
+      "sequence": 87,
+      "observed_at": "2026-12-01T12:27:01.537453Z",
+      "kind": "reported_result",
+      "result": {
+        "protocol": "L2",
+        "plate": "TEAM-PIPETTE-L2-001",
+        "weighings": [
+          {
+            "sample_plate_g": 92.4,
+            "counterweight_g": 92.4
+          }
+        ],
+        "spin": {
+          "rcf": 1000,
+          "runtime_s": 120,
+          "ramp": 9,
+          "brake": 9,
+          "time_at_speed": true,
+          "brake_cutoff_speed": 50,
+          "max_cycles_acknowledged": false
+        },
+        "wavelength_nm": 492,
+        "readings": {
+          "A1": 0.0,
+          "A2": 0.0007367168550425374,
+          "A3": 0.0014746855660056778,
+          "A4": 0.002213910394529728,
+          "A5": 0.0029543956240535405,
+          "A6": 0.0036961455599637317,
+          "A7": 0.004439164529744682,
+          "A8": 0.005183456883130119,
+          "A9": 0.0059290269922557095,
+          "A10": 0.006675879251813448,
+          "A11": 0.007424018079206888,
+          "A12": 0.00817344791470801,
+          "B1": 0.0,
+          "B2": 0.0007367168550425374,
+          "B3": 0.0014746855660056778,
+          "B4": 0.002213910394529728,
+          "B5": 0.0029543956240535405,
+          "B6": 0.0036961455599637317,
+          "B7": 0.004439164529744682,
+          "B8": 0.005183456883130119,
+          "B9": 0.0059290269922557095,
+          "B10": 0.006675879251813448,
+          "B11": 0.007424018079206888,
+          "B12": 0.00817344791470801,
+          "C1": 0.0,
+          "C2": 0.0007367168550425374,
+          "C3": 0.0014746855660056778,
+          "C4": 0.002213910394529728,
+          "C5": 0.0029543956240535405,
+          "C6": 0.0036961455599637317,
+          "C7": 0.004439164529744682,
+          "C8": 0.005183456883130119,
+          "C9": 0.0059290269922557095,
+          "C10": 0.006675879251813448,
+          "C11": 0.007424018079206888,
+          "C12": 0.00817344791470801,
+          "D1": 0.0,
+          "D2": 0.0007367168550425374,
+          "D3": 0.0014746855660056778,
+          "D4": 0.002213910394529728,
+          "D5": 0.0029543956240535405,
+          "D6": 0.0036961455599637317,
+          "D7": 0.004439164529744682,
+          "D8": 0.005183456883130119,
+          "D9": 0.0059290269922557095,
+          "D10": 0.006675879251813448,
+          "D11": 0.007424018079206888,
+          "D12": 0.00817344791470801,
+          "E1": 0.0,
+          "E2": 0.0007367168550425374,
+          "E3": 0.0014746855660056778,
+          "E4": 0.002213910394529728,
+          "E5": 0.0029543956240535405,
+          "E6": 0.0036961455599637317,
+          "E7": 0.004439164529744682,
+          "E8": 0.005183456883130119,
+          "E9": 0.0059290269922557095,
+          "E10": 0.006675879251813448,
+          "E11": 0.007424018079206888,
+          "E12": 0.00817344791470801,
+          "F1": 0.0,
+          "F2": 0.0007367168550425374,
+          "F3": 0.0014746855660056778,
+          "F4": 0.002213910394529728,
+          "F5": 0.0029543956240535405,
+          "F6": 0.0036961455599637317,
+          "F7": 0.004439164529744682,
+          "F8": 0.005183456883130119,
+          "F9": 0.0059290269922557095,
+          "F10": 0.006675879251813448,
+          "F11": 0.007424018079206888,
+          "F12": 0.00817344791470801,
+          "G1": 0.0,
+          "G2": 0.0007367168550425374,
+          "G3": 0.0014746855660056778,
+          "G4": 0.002213910394529728,
+          "G5": 0.0029543956240535405,
+          "G6": 0.0036961455599637317,
+          "G7": 0.004439164529744682,
+          "G8": 0.005183456883130119,
+          "G9": 0.0059290269922557095,
+          "G10": 0.006675879251813448,
+          "G11": 0.007424018079206888,
+          "G12": 0.00817344791470801,
+          "H1": 0.0,
+          "H2": 0.0007367168550425374,
+          "H3": 0.0014746855660056778,
+          "H4": 0.002213910394529728,
+          "H5": 0.0029543956240535405,
+          "H6": 0.0036961455599637317,
+          "H7": 0.004439164529744682,
+          "H8": 0.005183456883130119,
+          "H9": 0.0059290269922557095,
+          "H10": 0.006675879251813448,
+          "H11": 0.007424018079206888,
+          "H12": 0.00817344791470801
+        },
+        "mean": 0.0040750706375378394
+      },
+      "original_line": "RESULT {\"protocol\": \"L2\", \"plate\": \"TEAM-PIPETTE-L2-001\", \"weighings\": [{\"sample_plate_g\": 92.4, \"counterweight_g\": 92.4}], \"spin\": {\"rcf\": 1000, \"runtime_s\": 120, \"ramp\": 9, \"brake\": 9, \"time_at_speed\": true, \"brake_cutoff_speed\": 50, \"max_cycles_acknowledged\": false}, \"wavelength_nm\": 492, \"readings\": {\"A1\": 0.0, \"A2\": 0.0007367168550425374, \"A3\": 0.0014746855660056778, \"A4\": 0.002213910394529728, \"A5\": 0.0029543956240535405, \"A6\": 0.0036961455599637317, \"A7\": 0.004439164529744682, \"A8\": 0.005183456883130119, \"A9\": 0.0059290269922557095, \"A10\": 0.006675879251813448, \"A11\": 0.007424018079206888, \"A12\": 0.00817344791470801, \"B1\": 0.0, \"B2\": 0.0007367168550425374, \"B3\": 0.0014746855660056778, \"B4\": 0.002213910394529728, \"B5\": 0.0029543956240535405, \"B6\": 0.0036961455599637317, \"B7\": 0.004439164529744682, \"B8\": 0.005183456883130119, \"B9\": 0.0059290269922557095, \"B10\": 0.006675879251813448, \"B11\": 0.007424018079206888, \"B12\": 0.00817344791470801, \"C1\": 0.0, \"C2\": 0.0007367168550425374, \"C3\": 0.0014746855660056778, \"C4\": 0.002213910394529728, \"C5\": 0.0029543956240535405, \"C6\": 0.0036961455599637317, \"C7\": 0.004439164529744682, \"C8\": 0.005183456883130119, \"C9\": 0.0059290269922557095, \"C10\": 0.006675879251813448, \"C11\": 0.007424018079206888, \"C12\": 0.00817344791470801, \"D1\": 0.0, \"D2\": 0.0007367168550425374, \"D3\": 0.0014746855660056778, \"D4\": 0.002213910394529728, \"D5\": 0.0029543956240535405, \"D6\": 0.0036961455599637317, \"D7\": 0.004439164529744682, \"D8\": 0.005183456883130119, \"D9\": 0.0059290269922557095, \"D10\": 0.006675879251813448, \"D11\": 0.007424018079206888, \"D12\": 0.00817344791470801, \"E1\": 0.0, \"E2\": 0.0007367168550425374, \"E3\": 0.0014746855660056778, \"E4\": 0.002213910394529728, \"E5\": 0.0029543956240535405, \"E6\": 0.0036961455599637317, \"E7\": 0.004439164529744682, \"E8\": 0.005183456883130119, \"E9\": 0.0059290269922557095, \"E10\": 0.006675879251813448, \"E11\": 0.007424018079206888, \"E12\": 0.00817344791470801, \"F1\": 0.0, \"F2\": 0.0007367168550425374, \"F3\": 0.0014746855660056778, \"F4\": 0.002213910394529728, \"F5\": 0.0029543956240535405, \"F6\": 0.0036961455599637317, \"F7\": 0.004439164529744682, \"F8\": 0.005183456883130119, \"F9\": 0.0059290269922557095, \"F10\": 0.006675879251813448, \"F11\": 0.007424018079206888, \"F12\": 0.00817344791470801, \"G1\": 0.0, \"G2\": 0.0007367168550425374, \"G3\": 0.0014746855660056778, \"G4\": 0.002213910394529728, \"G5\": 0.0029543956240535405, \"G6\": 0.0036961455599637317, \"G7\": 0.004439164529744682, \"G8\": 0.005183456883130119, \"G9\": 0.0059290269922557095, \"G10\": 0.006675879251813448, \"G11\": 0.007424018079206888, \"G12\": 0.00817344791470801, \"H1\": 0.0, \"H2\": 0.0007367168550425374, \"H3\": 0.0014746855660056778, \"H4\": 0.002213910394529728, \"H5\": 0.0029543956240535405, \"H6\": 0.0036961455599637317, \"H7\": 0.004439164529744682, \"H8\": 0.005183456883130119, \"H9\": 0.0059290269922557095, \"H10\": 0.006675879251813448, \"H11\": 0.007424018079206888, \"H12\": 0.00817344791470801}, \"mean\": 0.0040750706375378394}",
+      "log_id": "01a23192-81b9-73f6-845c-9d15b1db201b",
+      "logged_at": "2026-12-01T12:26:54.687000Z"
+    },
+    {
+      "sequence": 88,
+      "observed_at": "2026-12-01T12:27:01.538300Z",
+      "kind": "run_state",
+      "status": "COMPLETED",
+      "start_time": "2026-12-01T12:14:19.117000Z",
+      "end_time": "2026-12-01T12:26:54.716000Z"
     }
   ]
 }

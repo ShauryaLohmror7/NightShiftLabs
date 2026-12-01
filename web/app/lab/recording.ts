@@ -1,3 +1,4 @@
+import { jointIdentity, type JointIdentity } from "./joint-sessions"
 import type { ExecutionEvent } from "../../src/client/contracts.generated"
 import { wire } from "../../src/client/wire"
 import { applyWorkcellEvent, createWorkcell, type Workcell } from "../../src/workcell"
@@ -7,7 +8,8 @@ export type Entry = { sequence: number; timestamp: string; event?: ExecutionEven
 export const canonicalEntry = (event: ExecutionEvent): Entry => ({ sequence: event.sequence, timestamp: event.timestamp, event })
 
 export type Recording = {
-  run: string; source: ExecutionEvent["source"]; events: readonly ExecutionEvent[]; status?: string; timeline?: NativeRow[]; platformId?: string
+  demo?:"midnight-express"; start_time?: string; end_time?: string
+  run: string; source: ExecutionEvent["source"]; events: readonly ExecutionEvent[]; status?: string; timeline?: NativeRow[]; platformId?: string; jointScope?: JointIdentity
 }
 export const sourceNames = { local_mock: "Local mock", platform: "Platform simulation", replay: "Replay" }
 
@@ -47,8 +49,20 @@ export async function readEventFile(file: File): Promise<Recording> {
 }
 
 export function decodeCapture(value: unknown, level: string, id: string): Recording {
+  if (!value || typeof value!=="object" || !("level" in value) || String(value.level)!==level) throw Error("The challenge level differs.")
+  return decodePlatformBody(value,id)
+}
+
+export function decodeMidnightRecording(value:unknown, id:string, experiment:string, version:string):Recording {
+  if(!value || typeof value!=="object" || "level" in value || !("demo" in value) || value.demo!=="midnight-express" ||
+     !("experiment_id" in value) || value.experiment_id!==experiment || !("plan_version" in value) || value.plan_version!==version ||
+     !("workflow_slug" in value) || value.workflow_slug!=="w90-midnight-express") throw Error("Custom recording identity mismatch.")
+  return {...decodePlatformBody(value,id),demo:"midnight-express"}
+}
+
+function decodePlatformBody(value:unknown, id:string):Recording {
   if (!value || typeof value !== "object" || !("platform_run_id" in value) || value.platform_run_id !== id ||
-      !("level" in value) || String(value.level) !== level || !("source" in value) || value.source !== "platform" ||
+      !("source" in value) || value.source !== "platform" ||
       !("status" in value) || typeof value.status !== "string" ||
       !("events" in value) || !Array.isArray(value.events)) throw new Error("The capture identity is invalid.")
   const events = value.events.map(wire("ExecutionEvent"))
@@ -71,7 +85,9 @@ export function decodeCapture(value: unknown, level: string, id: string): Record
     previous = row.sequence
     return row as NativeRow
   })
-  return { run, platformId: id, source: "platform", events, status: value.status, timeline }
+  const start_time = "start_time" in value && typeof value.start_time === "string" ? value.start_time : undefined
+  const end_time = "end_time" in value && typeof value.end_time === "string" ? value.end_time : undefined
+  return { run, start_time, end_time, platformId: id, source: "platform", events, status: value.status, timeline, jointScope: jointIdentity(value, events) }
 }
 
 // Sequence is the authoritative order. Preserve original event timestamps in
@@ -79,13 +95,20 @@ export function decodeCapture(value: unknown, level: string, id: string): Record
 export function indexRecording({ events, timeline, source, run }: Recording) {
   const checkpoints: Workcell[] = []
   const times: number[] = []
-  const bySequence = new Map(events.map(event => [event.sequence, canonicalEntry(event)]))
-  for (const native of timeline ?? []) {
-    const entry = bySequence.get(native.sequence)
-    if (entry) entry.native = native
-    else bySequence.set(native.sequence, { sequence: native.sequence, timestamp: native.observed_at, native })
-  }
-  const entries = [...bySequence.values()].sort((a,b) => a.sequence - b.sequence)
+  // The canonical replay cursor and the original sparse controller sequence
+  // are different namespaces. Only the exporter's explicit mapping joins them.
+  const unpaired = new Map((timeline ?? []).map(row => [row.sequence, row]))
+  const entries: Entry[] = events.length ? events.map(event => {
+    const entry = canonicalEntry(event)
+    const controllerId = event.payload.controller_sequence
+    const row = typeof controllerId === "number" ? unpaired.get(controllerId) : undefined
+    if (row && row.kind === event.kind) {
+      entry.native = row
+      unpaired.delete(row.sequence)
+    }
+    return entry
+  }) : (timeline ?? []).map(native => ({ sequence: native.sequence, timestamp: native.observed_at, native }))
+  const unpairedRows = events.length ? [...unpaired.values()] : []
   let state = createWorkcell(run, source)
   function apply(current: Workcell, entry: Entry) {
     // Redaction gaps sever observation continuity. A controller projection has
@@ -115,5 +138,5 @@ export function indexRecording({ events, timeline, source, run }: Recording) {
     }
     return Math.max(0, lo - 1)
   }
-  return { entries, times, stateAt, indexAt }
+  return { entries, times, stateAt, indexAt, unpairedRows }
 }

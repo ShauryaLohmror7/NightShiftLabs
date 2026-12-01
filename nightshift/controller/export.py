@@ -3,11 +3,13 @@
 import argparse
 import fcntl
 import json
+import math
 import os
 import re
 import sqlite3
 import sys
 import tempfile
+import time
 from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
@@ -17,7 +19,9 @@ import tomllib
 
 from nightshift.contracts import ExecutionEvent, ExperimentResult
 
+from . import _manual_read as manual
 from . import _structured as structured
+from ._level8 import OutputReview
 from ._public_fields import OMIT, SECRET, WELL, PublicFields, finite_number
 from ._register import bind_verification, sync_register
 
@@ -30,6 +34,10 @@ PROMPT = "OPERATOR ACTION REQUIRED: "
 
 class ExportError(ValueError):
     """Public diagnostic without the contents of rejected data."""
+
+
+class PendingObservation(ExportError):
+    """An existing nonterminal job is awaiting authenticated platform identity."""
 
 
 def _refuse(public_reason: str) -> Never:
@@ -66,7 +74,7 @@ def list_jobs(database):
     return public
 
 
-def read_run(database, run_id):
+def read_run(database, run_id, *, with_revision=False):
     # mode=ro never creates/migrates the database. BEGIN pins all three reads to one SQLite snapshot.
     with closing(_reader(database)) as db:
         db.row_factory = sqlite3.Row
@@ -84,8 +92,11 @@ def read_run(database, run_id):
         ):
             _refuse("Expected an assigned platform controller")
         job = db.execute(
-            "SELECT id, version, experiment, slug, remote FROM controller_jobs WHERE id=?", (run_id,)
+            "SELECT id, version, experiment, slug, remote, status" + (", revision" if with_revision else "") +
+            " FROM controller_jobs WHERE id=?", (run_id,)
         ).fetchone()
+        if job and not job["remote"] and job["status"] in ("queued", "running", "blocked", "awaiting_operator"):
+            raise PendingObservation("Waiting for this job's authenticated start receipt")
         if not job or not job["remote"] or not REMOTE_ID.fullmatch(job["remote"]) or SECRET.search(job["remote"]):
             _refuse("Missing or invalid platform run identity")
         events = []
@@ -101,7 +112,7 @@ def read_run(database, run_id):
     # attach requires observe() to have checked workflow ownership. For normal starts, require
     # a subsequent status emitted only after observe() checked the remote ID and unique local run name.
     if receipts[0].kind == "started" and not any(e.kind in OBSERVED for e in observed):
-        _refuse("Start receipt is awaiting remote identity observation")
+        raise PendingObservation("Start receipt is awaiting remote identity observation")
     return job, team, device_set, receipts[0], observed
 
 
@@ -166,13 +177,67 @@ def reader_values(p):
     return metadata
 
 
-def build_export(database: Path, run_id: str, root: Path):
-    job, team, device_set, receipt, events = read_run(database, run_id)
+def _link_acquisitions(timeline, replay):
+    """Link the phase's identity/label to one matching raw observation, never by order or RESULT."""
+    reader_rows = {}
+    phase_rows = {}
+    time_fields = {
+        "curve.read": "at",
+        "plate.read.observed": "at",
+        "device.read.completed": "started_at",
+        "measurement.observed": "started_at",
+    }
+    for row, event in zip(timeline, replay, strict=True):
+        kind = row["kind"]
+        if kind == "instrument.measurement":
+            reader_rows.setdefault(row["read_started_at"], []).append(row)
+        elif kind in time_fields:
+            phase_rows.setdefault(row[time_fields[kind]], []).append((row, event))
+    for at, phases in phase_rows.items():
+        raw = reader_rows.get(at, [])
+        if len(raw) != 1 or len(phases) != 1:
+            continue
+        row, event = phases[0]
+        acquired = raw[0]
+        if (
+            row["wavelength_nm"] != acquired["wavelength_nm"]
+            or row["readings"] != acquired["readings"]
+            or (row.get("device_id") not in (None, "reader", acquired.get("device_id")))
+            or (row.get("plate_id") and acquired.get("plate_id") and row["plate_id"] != acquired["plate_id"])
+        ):
+            continue
+        row["measurement_log_id"] = event["payload"]["measurement_log_id"] = acquired["log_id"]
+
+
+def build_export(
+    database: Path, run_id: str, root: Path, *, review: OutputReview | None = None, midnight: bool = False
+):
+    if midnight and review is not None:
+        _refuse("A Level 8 output review cannot be used for Midnight Express")
+    job, team, device_set, receipt, events = (
+        read_run(database, run_id, with_revision=True) if midnight else read_run(database, run_id)
+    )
     if SECRET.search(job["slug"]):
         _refuse("Non-public workflow slug")
-    level = workflow_level(root, job["slug"])
-    (protocol,) = (root / "challenges").glob(f"level-{level}-*.md")
-    fields = PublicFields(protocol, events)
+    if midnight:
+        from nightshift.controller.platform import reviewed_revision
+        from nightshift.midnight.science import SLUG, check_result, plan_identifier, setup_fields
+
+        if (
+            job["slug"] != SLUG
+            or (team, device_set) != ("team-pipette", "sim-1")
+            or job["revision"] != reviewed_revision(root, SLUG)
+        ):
+            _refuse("Midnight Express workflow or approved revision differs from the controller job")
+        level = None
+        protocol = root / SLUG / "protocol.md"
+        fields = PublicFields(protocol, events, declared_inputs=setup_fields(protocol.read_text()))
+    else:
+        level = workflow_level(root, job["slug"])
+        if review is not None and (level != 8 or not review.matches(job, team, device_set)):
+            _refuse("Level 8 review does not match the authenticated job and assignment")
+        (protocol,) = (root / "challenges").glob(f"level-{level}-*.md")
+        fields = PublicFields(protocol, events)
     forms = {}
     intents = {}
     seen_logs = set()
@@ -181,7 +246,8 @@ def build_export(database: Path, run_id: str, root: Path):
     timeline = []
     replay = []
     if not all(
-        fields.public_text(job[key]) and structured.safe_id(job[key]) for key in ("id", "experiment", "version")
+        fields.public_text(job[key]) and (structured.safe_id(job[key]) or midnight and key=="version" and plan_identifier(job[key]))
+        for key in ("id", "experiment", "version")
     ):
         _refuse("Non-public controller identity")
 
@@ -204,11 +270,12 @@ def build_export(database: Path, run_id: str, root: Path):
         )
         replay.append(replay_event.model_dump(mode="json"))
 
+    bindings = structured.service_roles((e.model_dump(mode="json") for e in events), job["slug"])
     record(receipt, "remote_identity", receipt=receipt.kind)
     for event in events:
         p, kind = event.payload, event.kind
         if kind in structured.KINDS:
-            projection = structured.observation(event.model_dump(mode="json"), device_set)
+            projection = structured.observation(event.model_dump(mode="json"), device_set, job["slug"], bindings)
             log_id = p.get("log_id")
             if not projection or not structured.safe_id(log_id) or log_id in seen_logs:
                 continue
@@ -222,6 +289,24 @@ def build_export(database: Path, run_id: str, root: Path):
             public = projection["payload"]
             if "error_type" in public and not fields.public_text(public["error_type"]):
                 del public["error_type"]
+            # Test nested barcode/plate values and map keys against withheld operator text as well.
+            if not fields.public_text(json.dumps(public, ensure_ascii=False)) or (
+                projection.get("device_id") and not fields.public_text(projection["device_id"])
+            ):
+                continue
+            if kind == "workcell.transfer.completed":
+                # B01's sparse placement consumes the receipt time; a completion may be logged later.
+                public["emitted_kind"], public["emitted_at"] = kind, projection["timestamp"]
+                if public.get("plate_locations", {}).get(projection["plate_id"], True) is None:
+                    kind = "workcell.transfer.uncertain"
+                else:
+                    kind = "plate.location.observed"
+                    if "receipt" in public:
+                        projection["timestamp"] = public["receipt"]["at"]
+            elif kind == "workcell.transfer.started":
+                # A reservation is an intent, without B01's reconciled post-event snapshot.
+                public["emitted_kind"] = kind
+                kind = "action.requested"
             public["log_id"] = log_id
             if at := structured.timestamp(p.get("logged_at")):
                 public["logged_at"] = at
@@ -230,7 +315,7 @@ def build_export(database: Path, run_id: str, root: Path):
                 replay[-1][key] = projection.get(key)
                 if projection.get(key) is not None:
                     timeline[-1][key] = projection[key]
-            timeline[-1]["timestamp"] = projection["timestamp"]
+            timeline[-1]["timestamp"] = replay[-1]["timestamp"] = projection["timestamp"]
         elif kind in OBSERVED:
             status = kind
             if p.get("start_time"):
@@ -280,20 +365,42 @@ def build_export(database: Path, run_id: str, root: Path):
                 metadata.update(reader_values(p))
                 record(event, kind, **metadata)
             elif kind == "reported_result":
-                projection = fields.result(p.get("result"))
-                if not isinstance(projection, dict):
-                    _refuse("No reviewed RESULT structure available for this level")
-                result = projection
-                line = _original_line(p.get("message"), projection)
+                message = p.get("message")
+                if level == 8:
+                    projected, whole = review.project(p.get("result"), fields) if review else (OMIT, False)
+                    result = projected if isinstance(projected, dict) else None
+                    line = _original_line(message, result) if whole and fields.public_text(message) else None
+                    # A withheld field can later be added at the same authenticated receipt and replay cursor.
+                    if result is not None:
+                        metadata["result"] = result
+                    if line is not None:
+                        metadata["original_line"] = line
+                else:
+                    if midnight:
+                        result = p.get("result")
+                        check_result(result)
+                        if not fields.public_text(json.dumps(result, ensure_ascii=False)):
+                            _refuse("Midnight Express RESULT contains withheld fields")
+                    else:
+                        result = fields.result(p.get("result"))
+                    if not isinstance(result, dict):
+                        _refuse("No reviewed RESULT structure available for this level")
+                    line = _original_line(message, result)
+                    metadata.update(result=result, original_line=line)
                 result_sequence = event.sequence
-                record(event, kind, result=projection, original_line=line, **metadata)
+                record(event, kind, **metadata)
+    if job["slug"] == manual.SLUG:
+        manual.link_receipts(timeline, replay)
+    _link_acquisitions(timeline, replay)
     return {
         "schema_version": "1",
         "source": "platform",
         "platform_run_id": job["remote"],
-        "level": level,
+        **({"demo": "midnight-express", "workflow_revision": job["revision"]} if midnight else {"level": level}),
+        **({"level8_output_spec_sha256": review.sha256} if review else {}),
         "workflow_slug": job["slug"],
         "controller_run_id": job["id"],
+        "run_id": job["id"],  # canonical capture importer uses this key
         "experiment_id": job["experiment"],
         "plan_version": job["version"],
         "events": replay,
@@ -311,6 +418,15 @@ def build_export(database: Path, run_id: str, root: Path):
     }
 
 
+def _load_review(path):
+    if path is None:
+        return None
+    try:
+        return OutputReview.load(path)
+    except (ValueError, OSError, RecursionError):
+        _refuse("Invalid or unreadable local Level 8 output specification")
+
+
 def export_run(
     database: Path,
     run_id: str,
@@ -318,36 +434,91 @@ def export_run(
     root: Path = ROOT,
     update_register: bool = False,
     verification: ExperimentResult | None = None,
+    level8_output_spec: Path | None = None,
 ) -> Path:
+    review = _load_review(level8_output_spec)
+    path, _ = _export_snapshot(database, run_id, root, update_register, verification, review=review)
+    return path
+
+
+def _includes(current, prior):
+    """Existing observations may acquire fields, but keep their values and ordered positions."""
+    if type(current) is not type(prior):
+        return False
+    if isinstance(prior, dict):
+        return all(k in current and _includes(current[k], v) for k, v in prior.items())
+    if isinstance(prior, list):
+        return len(current) == len(prior) and all(_includes(a, b) for a, b in zip(current, prior))
+    return current == prior
+
+
+def _check_history(previous, latest):
+    required = ("platform_run_id", "level", "team_name", "device_set", "workflow_slug", "source")
+    if any(previous.get(key) != latest[key] for key in required):
+        _refuse("Existing file belongs to a different run scope")
+    for key in ("controller_run_id", "run_id", "experiment_id", "plan_version"):
+        if key in previous and previous[key] != latest[key]:
+            _refuse("Existing file belongs to a different run scope")
+    if "level8_output_spec_sha256" in previous and previous["level8_output_spec_sha256"] != latest.get(
+        "level8_output_spec_sha256"
+    ):
+        _refuse("Existing capture is pinned to a different Level 8 output review")
+    for key in ("timeline", "events"):
+        old = previous.get(key, [])
+        new = latest[key]
+        if len(old) > len(new) or any(not _includes(a, b) for a, b in zip(new, old)):
+            _refuse("A newer, richer or conflicting replay has already been published")
+
+    for key in ("start_time", "end_time", "terminal_state"):
+        if previous.get(key) is not None and latest[key] != previous[key]:
+            _refuse("Conflicting recorded run times or terminal state")
+    if previous.get("result_sequence") == latest["result_sequence"]:
+        for key in ("reported_result", "original_result_line"):
+            if previous.get(key) is not None and not _includes(latest[key], previous[key]):
+                _refuse("Existing capture contains a richer RESULT")
+
+
+def _export_snapshot(database, run_id, root, update_register, verification, *, expected_path=None, review=None):
     # All publishers acquire this advisory directory lock before taking the SQLite snapshot.
     # The controller never takes it. No lock file or database write is needed.
     fd = os.open(root, os.O_RDONLY)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
-        latest = build_export(database, run_id, root)
+        latest = build_export(database, run_id, root, review=review)
         directory = root / "evidence" / "platform" / f"level-{latest['level']}"
         path = directory / (latest["platform_run_id"] + ".json")
+        if expected_path is not None and path != expected_path:
+            _refuse("The followed job changed platform identity or level")
         if path.resolve() != path.absolute():
             _refuse("Evidence destination must be inside the repository")
         directory.mkdir(parents=True, exist_ok=True)
-        prior = previous = None
-        if path.exists():
-            prior = path.read_bytes()
-            previous = json.loads(prior)
-            if any(
-                previous[key] != latest[key]
-                for key in ("platform_run_id", "level", "team_name", "device_set", "workflow_slug", "source")
-            ):
-                _refuse("Existing file belongs to a different run scope")
-            if previous["timeline"][-1]["sequence"] > latest["timeline"][-1]["sequence"]:
-                _refuse("A newer controller snapshot has already been published")
+        previous = json.loads(path.read_bytes()) if path.exists() else None
+        if (
+            latest["level"] == 8
+            and verification is not None
+            and verification.verification in ("passed", "failed")
+            and latest["original_result_line"] is None
+        ):
+            _refuse("Verification requires the entire reviewed Level 8 RESULT")
         bind_verification(latest, verification)
-        data = (json.dumps(latest, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
-        if prior != data:
+        if previous is not None:
+            _check_history(previous, latest)
+            if (
+                previous.get("scientific_verdict") in ("passed", "failed")
+                and latest["scientific_verdict"] == "unverified"
+            ):
+                # Only a fresh independent report may replace a verified capture. Never import its verdict.
+                if previous.get("events") != latest["events"]:
+                    _refuse("Fresh verification required to change the verified capture")
+                return path, latest
+            if previous.keys() - latest.keys():
+                _refuse("Existing capture contains additional published fields")
+        if previous != latest:
+            data = (json.dumps(latest, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
             _publish(directory, path, data)
         if update_register:
             sync_register(root, database, latest)
-        return path
+        return path, latest
     finally:
         os.close(fd)
 
@@ -362,6 +533,50 @@ def _publish(directory, path, data):
             Path(tmp.name).replace(path)
         finally:
             Path(tmp.name).unlink(missing_ok=True)
+
+
+def _job_cursor(database, run_id):
+    # Fresh read-only connections see commits in WAL and replacement snapshot files.
+    inode = database.stat().st_ino
+    with closing(_reader(database)) as db:
+        row = db.execute(
+            "SELECT remote, status, (SELECT MAX(seq) FROM controller_events WHERE run=?) "
+            "FROM controller_jobs WHERE id=?",
+            (run_id, run_id),
+        ).fetchone()
+    if row is None:
+        _refuse("Unknown local controller run")
+    return (inode, *row)
+
+
+def follow_run(database, run_id, *, root=ROOT, interval=1.0, after=0, update_register=False, level8_output_spec=None):
+    """Publish one run and yield its sanitized events in dense replay order through terminal."""
+    if not math.isfinite(interval) or interval < 0.25 or type(after) is not int or after < 0:
+        raise ValueError("Invalid follow interval or cursor")
+    review = _load_review(level8_output_spec)
+    previous_cursor = None
+    path = None
+    while True:
+        try:
+            cursor = _job_cursor(database, run_id)
+            if cursor != previous_cursor:
+                path, capture = _export_snapshot(
+                    database, run_id, root, update_register, None, expected_path=path, review=review
+                )
+                previous_cursor = cursor
+                for event in capture["events"][after:]:
+                    after = event["sequence"]
+                    yield event
+                if capture["terminal_state"]:
+                    if after > len(capture["events"]):
+                        _refuse("Replay cursor is ahead of the terminal capture")
+                    return
+        except PendingObservation:
+            previous_cursor = cursor
+        except sqlite3.OperationalError as exc:
+            if (getattr(exc, "sqlite_errorcode", 0) & 255) not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                raise
+        time.sleep(interval)
 
 
 def main(argv=None):
@@ -381,8 +596,42 @@ def main(argv=None):
     parser.add_argument(
         "--verification-report", type=Path, help="Trusted independently generated ExperimentResult JSON"
     )
+    parser.add_argument(
+        "--follow", action="store_true", help="Publish local changes and stream canonical JSON lines until terminal"
+    )
+    parser.add_argument(
+        "--interval", type=float, help="Local follow poll interval in seconds (default 1, minimum 0.25)"
+    )
+    parser.add_argument("--after", type=int, help="Resume after this public replay sequence (default 0)")
+    parser.add_argument(
+        "--level8-output-spec",
+        type=Path,
+        help="Local reviewer-approved RESULT specification scoped to this Level 8 job",
+    )
     args = parser.parse_args(argv)
+    if args.list and args.level8_output_spec is not None:
+        parser.error("--level8-output-spec requires one local run ID")
+    if args.follow:
+        if args.list or args.verification_report:
+            parser.error("--follow requires one local run ID; bind verification separately")
+        interval = 1.0 if args.interval is None else args.interval
+        if not math.isfinite(interval) or interval < 0.25 or (args.after or 0) < 0:
+            parser.error("--interval must be finite and at least 0.25 seconds; --after must be nonnegative")
+    elif args.interval is not None or args.after is not None:
+        parser.error("--interval and --after require --follow")
     try:
+        if args.follow:
+            for event in follow_run(
+                args.db,
+                args.run_id,
+                root=ROOT,
+                interval=interval,
+                after=args.after or 0,
+                level8_output_spec=args.level8_output_spec,
+                update_register=args.update_register,
+            ):
+                print(json.dumps(event, allow_nan=False), flush=True)
+            return 0
         if args.list:
             sys.stdout.write(json.dumps(list_jobs(args.db), indent=2) + "\n")
             return 0
@@ -391,7 +640,14 @@ def main(argv=None):
             if args.verification_report
             else None
         )
-        path = export_run(args.db, args.run_id, root=ROOT, update_register=args.update_register, verification=report)
+        path = export_run(
+            args.db,
+            args.run_id,
+            root=ROOT,
+            update_register=args.update_register,
+            verification=report,
+            level8_output_spec=args.level8_output_spec,
+        )
     except ExportError as exc:
         parser.exit(1, f"Export refused. {exc}\n")
     except (ValueError, KeyError, TypeError, AttributeError, IndexError, OSError, sqlite3.Error):

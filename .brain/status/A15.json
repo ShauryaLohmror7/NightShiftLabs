@@ -1,26 +1,27 @@
 {
   "agent": "A15",
   "branch": "nightshift/A15",
-  "base": "e475b80",
-  "state": "structured_replay_ready_for_review",
+  "base": "910c028",
+  "state": "level8_result_review_ready_for_integration",
   "changes": [
-    "nightshift/controller/observe.py",
-    "nightshift/controller/queue.py",
     "nightshift/controller/export.py",
-    "nightshift/controller/_structured.py",
-    "nightshift/controller/_register.py",
-    "tests/a15/test_export.py",
+    "nightshift/controller/_level8.py",
+    "tests/a15/test_level8_output.py",
     ".brain/status/A15.json",
-    ".brain/handoffs/A15-to-B01-structured-live-replay.md"
+    ".brain/handoffs/A15-to-A01-B01-level8-reviewed-result.md"
   ],
   "checks": [
     {
-      "command": "w01-hello-world/.venv/bin/python -m pytest -q tests/a15/test_export.py tests/a15/test_queue.py tests/foundation/test_workflow_evidence.py tests/foundation/test_evidence_archive.py",
-      "result": "49 passed, offline fixtures"
+      "command": "A15_TWIN_DEPS=/var/folders/ys/r20k9fjs4dl_cltth8mkhlf80000gn/T/a15-twin.Ymlzzfin/node_modules w01-hello-world/.venv/bin/python -m pytest --color=no -q tests/a15/test_level8_output.py tests/a15/test_export.py tests/a15/test_follow.py tests/a15/test_manual_refresh.py tests/a15/test_spin_receipt.py tests/a15/test_workflow_records.py tests/a15/test_queue.py tests/a15/test_receipted_identity.py tests/a15/test_inventory.py tests/a14/test_capture.py tests/foundation/test_evidence_archive.py",
+      "result": "150 passed, including 25 Level 8 tests on temporary fixtures and B01 canonical imports"
     },
     {
-      "command": "ruff check --select E4,E7,E9,F,I nightshift/controller/{_structured,_register,observe,export,queue}.py tests/a15/test_export.py",
+      "command": "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff check --select E4,E7,E9,F,I nightshift/controller/_level8.py nightshift/controller/export.py tests/a15/test_level8_output.py",
       "result": "All checks passed"
+    },
+    {
+      "command": "w01-hello-world/.venv/bin/python -m nightshift.controller.export --help",
+      "result": "exit 0; one-shot and follow expose --level8-output-spec"
     },
     {
       "command": "git diff --check",
@@ -30,12 +31,13 @@
   "platform": {
     "a15_platform_requests_this_task": 0,
     "live_queue_accessed": false,
-    "reported_by_user": "A01 authenticated successfully and has exclusive custody of the original queue."
+    "credentials_accessed": false
   },
   "dependencies": [
-    "A01 integration, polling and publication from the authenticated controller database",
-    "A trusted matching ExperimentResult for independent scientific verification"
+    "Timed agent reviews the released output requirements and binds them to the authenticated capture",
+    "A01 integrates the owner-scoped diff and owns genuine publication"
   ],
   "blockers": [],
-  "next": "A01 integrates the scoped diff and refreshes the capture and LevelRegister. B01 consumes the per-run events array in controller sequence order."
+  "delivery": "Uncommitted worktree changes. The linked Git index is outside the writable roots.",
+  "next": "The existing exporter can publish Level 8 status immediately after integration. The timed agent supplies the reviewed spec for result disclosure."
 }

@@ -327,7 +327,7 @@ for (const source of ["published protocol", "edited copy", "custom upload"]) {
     const official = source === "published protocol"
     const text = official ? protocol.protocol_text : "  Custom instructions with trailing whitespace.\n"
     const navigations = []
-    replies.push(reply(200, protocol), reply(201, { ...experiment, protocol_text: text }))
+    replies.push(reply(200, protocol), reply(201, { ...experiment, protocol_text: text }),reply(200,{versions:[]}),reply(201,plan))
     await mount(AppRouterContext.Provider, {
       value: { push: url => navigations.push(url) },
       children: React.createElement(SearchParamsContext.Provider, {
@@ -344,9 +344,10 @@ for (const source of ["published protocol", "edited copy", "custom upload"]) {
       assert.match(document.querySelector(".studio-origin").textContent, /Edited copy/)
     }
     await click("Submit protocol")
-    assert.deepEqual(calls.at(-1), ["POST", "/api/experiments", { protocol_text: text, mode: "local_mock" }])
+    assert.deepEqual(calls.slice(-3), [["POST", "/api/experiments", { protocol_text: text, mode: "local_mock" }],["GET",route+"/versions",undefined],["POST",route+"/plan",{}]])
     const search = new URLSearchParams({ experiment: experiment.experiment_id })
     if (official) search.set("level", String(protocol.level))
+    search.set("version",plan.plan_version)
     assert.deepEqual(navigations, ["/studio?" + search])
   })
 }

@@ -311,6 +311,9 @@ def test_workspace_index_and_revision_evidence_survive_restart(tmp_path, service
         assert [row["experiment_id"] for row in index] == [other, eid]
         assert index[0] == {"experiment_id": other, "title": "Second experiment", "mode": "platform"}
         assert client.get(run + "/context").json() == {"experiment_id": eid, **receipt}
+        assert client.get(run + "/platform-recording").json() == {
+            "run_id": receipt["run_id"], "platform_run_id": None, "level": None}
+
         assert client.get(exp + "/runs").json() == [receipt]
         assert client.get(f"/api/experiments/{other}/runs").json() == []
         assert client.get(exp + "/evaluations").json() == []
@@ -364,12 +367,15 @@ def test_invalid_evaluation_is_never_recorded(store, services):
 def test_installation_resolves_local_factories_only_for_local_mode(monkeypatch, services):
     integrations = ModuleType("nightshift.integration")
     integrations.local_mock_services = Mock(return_value=services)
+    integrations.configured_planning_services = Mock(return_value=services)
     monkeypatch.setitem(sys.modules, integrations.__name__, integrations)
     monkeypatch.setenv("DEVICE_SET", "sim-4")
     assert installed_services("platform").start_mock is None
     integrations.local_mock_services.assert_not_called()
+    integrations.configured_planning_services.assert_not_called()
     actual = installed_services("local_mock")
     integrations.local_mock_services.assert_called_once_with(device_set="sim-4")
+    integrations.configured_planning_services.assert_called_once_with(services, device_set="sim-4")
     assert actual is services
 
 
@@ -408,3 +414,26 @@ def test_real_fault_events_and_rejections_are_scoped_to_the_reviewed_plan(tmp_pa
         assert refused.json()["code"] == "validation.failed"
     with TestClient(create_app(db_path=path), base_url=BASE) as client:
         assert client.get(good_url + event_path).json() == events
+
+@pytest.mark.parametrize("level", range(1, 8))
+def test_official_package_reviews_do_not_create_local_action_runs(tmp_path, level):
+    from pathlib import Path
+    from nightshift.planning import reviewed_plan_verdict
+
+    root = Path(__file__).resolve().parents[3]
+    text = next((root / "challenges").glob(f"level-{level}-*.md")).read_text()
+    with TestClient(create_app(db_path=tmp_path / "review.db"), base_url=BASE) as client:
+        exp = client.post("/api/experiments", json={"mode": "local_mock", "protocol_text": text}).json()
+        url = "/api/experiments/" + exp["experiment_id"]
+        response = client.post(url + "/plan", json={})
+        assert response.status_code == 201
+        plan = WorkflowPlan.model_validate_json(response.content)
+        detail = ExperimentSpec.model_validate_json(json.dumps(client.get(url).json()["spec"]))
+        expected = reviewed_plan_verdict(detail, plan)
+        assert expected.status == "blocked"
+        version = {"plan_version": plan.plan_version}
+        assert client.post(url + "/validate", json=version).json() == expected.model_dump(mode="json")
+        result = client.post(url + "/execute", headers=KEY, json=version)
+        problem(result, 422)
+        assert result.json()["issues"] == [issue.model_dump(mode="json") for issue in expected.issues]
+        assert client.get(url + "/runs").json() == []

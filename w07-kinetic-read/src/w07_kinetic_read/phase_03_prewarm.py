@@ -1,11 +1,17 @@
+import asyncio
+
 from shared.steps import hettich
 from shared.utils.evidence import emit_event
 from unitelabs.sdk import phase
 
+from .shake_admission import wait_for_shake
+
 
 @phase(name="03: Prewarm Hettich")
-async def phase_prewarm(device: str) -> dict:
-    warm = await hettich.prewarm(device, 37.0, 36.5, 300.0)
+async def phase_prewarm(device: str, directory: str) -> dict:
+    await wait_for_shake(directory)
+    async with asyncio.timeout(320):
+        warm = await hettich.prewarm(device, 37.0, 36.5, 300.0)
     for sample in warm["temperatures"]:
         emit_event(
             "temperature.observed",

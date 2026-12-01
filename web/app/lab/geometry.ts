@@ -58,13 +58,28 @@ export const finishes: Record<Finish, [string, string, string]> = {
   metal: ["#668a83", "#365952", "#274a47"],
   nest: ["#305451", "#426760", "#385950"],
 }
-export type Part = { center: Point; size: Point; finish: Finish; round?: boolean; yaw?: number }
+export type Mechanism = "reader carrier" | "left clamp" | "right clamp" | "shaker deck"
+export type Mechanisms = { orbit?: Point; carrier?: "extended" | "retracted"; clamp?: "secured" | "released" }
+
+export function mechanismOffset(kind: Mechanism, state?: Mechanisms): Point | null {
+  if (!state) return [0, 0, 0] // Station reference only.
+  if (kind === "reader carrier") return state.carrier ? [0, 0, state.carrier === "extended" ? 0 : -1.05] : null
+  const orbit = state.orbit ?? [0,0,0]
+  if (kind === "shaker deck") return [orbit[0],0,orbit[2]]
+  return state.clamp ? [orbit[0] + (state.clamp === "released" ? (kind === "left clamp" ? -0.13 : 0.13) : 0), 0, orbit[2]] : null
+}
+
+export type Part = { mechanism?: Mechanism; center: Point; size: Point; finish: Finish; round?: boolean; yaw?: number }
 
 // Distinctive schematic envelopes, access openings and fixed empty nest pads.
 const box = (center: Point, size: Point, finish: Finish): Part => ({ center, size, finish })
 const bench = box([0, -0.15, 0.26], [22.1, 0.3, 3.7], "metal")
 const rail = box([0, 0.08, 1.7], [10, 0.16, 0.21], "trim")
-export const benchParts = [bench, rail]
+export const benchParts = [bench, rail,
+  box([0, -0.05, 2.10], [22.05, 0.04, 0.04], "trim"),
+  ...[-1, 1].map(side => box([0, 0.16, 1.7 + side * 0.085], [10, 0.045, 0.042], "metal")),
+  ...[-4.7, -3.1, -1.5, 0, 1.5, 3.1, 4.7].map(x => box([x, 0.17, 1.7], [0.08, 0.012, 0.06], "panel")),
+]
 const drum = (center: Point, size: Point, finish: Finish): Part => ({ center, size, finish, round: true })
 const vents = (x: number, y: number, z: number, width: number, count: number) =>
   Array.from({ length: count }, (_, i) => box([x, y + i * 0.11, z], [width, 0.036, 0.035], "panel"))
@@ -76,8 +91,11 @@ export const armParts: Part[] = [
   drum([0, 0.41, 0], [0.64, 0.34, 0.6], "panel"),
   box([0, 1.25, 0], [0.42, 1.62, 0.42], "body"),
   box([0, 1.25, 0.22], [0.18, 1.5, 0.04], "metal"),
+  ...[-1, 1].map(side => box([side * 0.18, 1.25, 0.23], [0.025, 1.49, 0.024], "trim")),
   drum([0, 1.91, 0], [0.61, 0.27, 0.61], "panel"),
   { ...box([0.60, 1.94, -0.22], [1.34, 0.24, 0.34], "body"), yaw: 0.35 },
+  { ...box([0.60, 2.065, -0.22], [1.01, 0.035, 0.21], "trim"), yaw: 0.35 },
+  drum([1.20, 2.135, -0.44], [0.30, 0.07, 0.30], "metal"),
   drum([1.20, 1.95, -0.44], [0.51, 0.34, 0.51], "copper"),
   { ...box([0.77, 1.73, -0.77], [1.18, 0.19, 0.29], "body"), yaw: -0.65 },
   drum([0.32, 1.63, -1.11], [0.32, 0.28, 0.32], "panel"),
@@ -104,6 +122,9 @@ const bodies: Record<Group, Part[]> = {
     box([0, 0.87, -0.54], [2.26, 1.74, 1.55], "body"),
     drum([0, 1.76, -0.54], [1.96, 0.18, 1.42], "trim"),
     drum([0, 1.86, -0.54], [1.5, 0.05, 1.11], "body"),
+    box([0, 0.16, 0.24], [2.05, 0.08, 0.05], "trim"),
+    box([0.60, 1.42, 0.25], [0.59, 0.20, 0.04], "metal"),
+    box([0.60, 1.42, 0.28], [0.43, 0.105, 0.018], "panel"),
     ...vents(-0.88, 0.70, 0.25, 0.25, 5),
     box([0, 0.86, 0.26], [1.32, 0.76, 0.09], "panel"),
   ],
@@ -112,6 +133,8 @@ const bodies: Record<Group, Part[]> = {
     box([0.60, 0.74, -0.34], [0.78, 1.48, 1.42], "trim"),
     drum([-0.44, 2.00, -0.56], [1.27, 0.08, 1.15], "panel"),
     box([0.65, 1.34, 0.39], [0.50, 0.15, 0.06], "panel"),
+    box([0.59, 0.49, 0.41], [0.56, 0.49, 0.035], "metal"),
+    box([0.59, 0.55, 0.44], [0.46, 0.22, 0.02], "panel"),
     ...vents(-0.42, 1.34, 0.15, 0.92, 3),
     box([-0.42, 0.80, 0.16], [1.13, 0.61, 0.12], "panel"),
   ],
@@ -119,17 +142,25 @@ const bodies: Record<Group, Part[]> = {
     box([0, 0.77, -0.56], [2.12, 1.54, 1.44], "body"),
     box([0, 1.43, -0.56], [2.15, 0.38, 1.45], "panel"),
     box([0, 1.67, -0.56], [1.91, 0.1, 1.27], "body"),
+    box([0, 1.07, 0.17], [2.04, 0.045, 0.055], "trim"),
+    box([-0.61, 1.45, 0.18], [0.63, 0.11, 0.03], "trim"),
     ...vents(0.82, 0.72, 0.18, 0.22, 4),
     box([0, 0.66, 0.20], [1.4, 0.38, 0.12], "panel"),
   ],
   shaker: [
     box([0, 0.23, -0.09], [1.38, 0.46, 1.85], "trim"),
     box([0, 0.52, -0.38], [1.20, 0.12, 1.11], "panel"),
-    ...[-1, 1].map(side => box([side * 0.49, 0.58, 0.61], [0.13, 0.22, 0.63], "metal")),
+    ...([-1, 1] as const).map((side): Part => ({
+      ...box([side * 0.49, 0.58, 0.61], [0.13, 0.22, 0.63], "metal"),
+      mechanism: side < 0 ? "left clamp" : "right clamp",
+    })),
   ],
   stand: [box([0, 0.18, 0.50], [5.20, 0.36, 1.38], "trim")],
   stx: [
     box([0, 1.50, -0.62], [1.88, 3.0, 1.62], "body"),
+    ...vents(0, 2.80, 0.205, 1.5, 2),
+    box([-0.36, 0.48, 0.22], [0.65, 0.26, 0.045], "panel"),
+    box([-0.36, 0.48, 0.25], [0.47, 0.15, 0.026], "trim"),
     box([0, 1.79, 0.21], [1.44, 1.93, 0.06], "trim"),
     box([0.59, 1.79, 0.29], [0.06, 0.57, 0.10], "metal"),
     ...vents(-0.12, 2.23, 0.26, 0.88, 4),
@@ -145,8 +176,14 @@ export const instruments = (Object.keys(groups) as Group[]).map(group => {
   }))
   for (const nest of nests) {
     const [nx, , nz] = nestAnchor(nest.benchY)
+    const offset = parts.length
     parts.push(box([nx, 0.23, nz], [1.05, 0.46, 0.79], "trim"))
     parts.push(box([nx, 0.495, nz], [0.85, 0.07, 0.59], "nest"))
+    if (group === "shaker") parts[parts.length-1].mechanism = "shaker deck"
+    if (group === "reader") for (const part of parts.slice(offset)) part.mechanism = "reader carrier"
   }
-  return { group, x, parts, ...groups[group] }
+  const fixed = parts.filter(part => !part.mechanism)
+  const moving = (["reader carrier", "left clamp", "right clamp", "shaker deck"] as const)
+    .map(kind => ({ kind, parts: parts.filter(part => part.mechanism === kind) })).filter(item => item.parts.length)
+  return { group, x, parts, fixed, moving, ...groups[group] }
 })

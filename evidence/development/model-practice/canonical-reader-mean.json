@@ -1,0 +1,803 @@
+{
+  "schema_version": "1",
+  "purpose": "development practice",
+  "api": "canonical FastAPI routes",
+  "provider": "OpenAI Responses API",
+  "instrument_source": "local_mock",
+  "initial_state": "tests/a02/practice/reader-state.json",
+  "experiment_id": "86d7d879bc7243dbbdb4c1bf7e7cb44b",
+  "authenticated_model_requests": [
+    {
+      "at": "2026-12-01T13:26:59.700463Z",
+      "cached_input_tokens": 0,
+      "input_tokens": 728,
+      "output_tokens": 99,
+      "prompt_sha256": "4d1a41a251b0d9e03362e953119c6c13654ac7b04dfdfbfa026bbdba9b3d2a74",
+      "reasoning_tokens": 0,
+      "response_id": "resp_05f341ca8cb736cd016b0ecb24831c87d291e6f7b10f20c412",
+      "response_model": "gpt-4.1-2025-04-14",
+      "response_status": "completed",
+      "stage": "intake"
+    },
+    {
+      "at": "2026-12-01T13:27:01.563236Z",
+      "cached_input_tokens": 0,
+      "input_tokens": 10535,
+      "output_tokens": 186,
+      "prompt_sha256": "97cc0c14ccde79863fd453d91fb1eb93d219914ac6224cefc2be94a517251230",
+      "reasoning_tokens": 0,
+      "response_id": "resp_0eed842e7630ec73016b0ecb263c2087d2a696ce57d0c01449",
+      "response_model": "gpt-4.1-2025-04-14",
+      "response_status": "completed",
+      "stage": "planning"
+    }
+  ],
+  "api_responses": [
+    {
+      "endpoint": "/api/experiments",
+      "status": 201,
+      "response": {
+        "protocol_text": "Run reader.measurement_controller.read_absorbance with {\"wavelength\":492,\"reference_wavelength\":0,\"bandwidth\":10,\"flashes\":10,\"settle_time\":0,\"plate_layout\":\"96\",\"wells\":[\"A2\",\"H11\"]}.\nCalculate the mean absorbance.\nRESULT keys: readings, mean.\n",
+        "mode": "local_mock",
+        "experiment_id": "86d7d879bc7243dbbdb4c1bf7e7cb44b"
+      }
+    },
+    {
+      "endpoint": "/api/experiments/86d7d879bc7243dbbdb4c1bf7e7cb44b/plan",
+      "status": 201,
+      "response": {
+        "schema_version": "1",
+        "experiment_id": "86d7d879bc7243dbbdb4c1bf7e7cb44b",
+        "plan_version": "p1-e14a95851ee31958b5a89552a110729b0d31e6938e6d699e17b906cecc5693f2-8e779cee515be4dad83b18be879aa70e344fb4600532618a228bba2bbd268a03",
+        "parent_version": null,
+        "reason": "Checked a structured protocol planning proposal.",
+        "changed_action_ids": [],
+        "evidence_ids": [],
+        "actions": [
+          {
+            "action_id": "abs_read",
+            "kind": "device",
+            "operation": "measurement_controller.read_absorbance",
+            "parameters": {
+              "bandwidth": 10,
+              "flashes": 10,
+              "plate_layout": "96",
+              "reference_wavelength": 0,
+              "settle_time": 0,
+              "wavelength": 492,
+              "wells": [
+                "A2",
+                "H11"
+              ]
+            },
+            "requirement_ids": [
+              "r1",
+              "r3",
+              "r1.instruction.1"
+            ],
+            "depends_on": [],
+            "resources": [
+              "reader"
+            ],
+            "expected_effects": {
+              "output_keys": [
+                "readings"
+              ],
+              "outputs_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "readings": {
+                    "type": "object"
+                  },
+                  "wavelength_nm": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "readings",
+                  "wavelength_nm"
+                ],
+                "type": "object"
+              }
+            },
+            "window": null,
+            "when": null,
+            "repeat_until": null,
+            "max_iterations": 1,
+            "form": null
+          },
+          {
+            "action_id": "mean_calc",
+            "kind": "compute",
+            "operation": "plate_mean",
+            "parameters": {
+              "read_action_id": "abs_read"
+            },
+            "requirement_ids": [
+              "r2",
+              "r3",
+              "r2.instruction.2"
+            ],
+            "depends_on": [
+              "abs_read"
+            ],
+            "resources": [],
+            "expected_effects": {
+              "output_keys": [
+                "mean"
+              ],
+              "outputs_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "mean": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "mean"
+                ],
+                "type": "object"
+              }
+            },
+            "window": null,
+            "when": null,
+            "repeat_until": null,
+            "max_iterations": 1,
+            "form": null
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "/api/experiments/86d7d879bc7243dbbdb4c1bf7e7cb44b/validate",
+      "status": 200,
+      "response": {
+        "schema_version": "1",
+        "plan_version": "p1-e14a95851ee31958b5a89552a110729b0d31e6938e6d699e17b906cecc5693f2-8e779cee515be4dad83b18be879aa70e344fb4600532618a228bba2bbd268a03",
+        "status": "failed",
+        "issues": [
+          {
+            "schema_version": "1",
+            "rule_id": "state.interlock",
+            "severity": "error",
+            "action_id": "abs_read",
+            "expected": {
+              "reader.carrier": [
+                "retracted"
+              ]
+            },
+            "actual": {
+              "reader.carrier": "extended"
+            },
+            "source_ref": "practice-fixture:loaded-reader-with-extended-carrier",
+            "remediation": "Confirm the current state and establish the required interlock before dispatch."
+          },
+          {
+            "schema_version": "1",
+            "rule_id": "guard.recheck",
+            "severity": "warning",
+            "action_id": "abs_read",
+            "expected": "guard_action on a fresh snapshot immediately before dispatch",
+            "actual": {
+              "source": "local_mock",
+              "snapshot_evidence": [
+                "practice-fixture:loaded-reader-with-extended-carrier"
+              ],
+              "projected_from": []
+            },
+            "source_ref": "LabState",
+            "remediation": "Stop on any runtime issue and reconcile actual state."
+          },
+          {
+            "schema_version": "1",
+            "rule_id": "integration.local_mock",
+            "severity": "warning",
+            "action_id": null,
+            "expected": "local fixture validation",
+            "actual": {
+              "source": "local_mock",
+              "device_set": "sim-1",
+              "connection": "connected",
+              "timestamp": "2026-12-01T10:00:00+00:00",
+              "evidence_ids": [
+                "practice-fixture:loaded-reader-with-extended-carrier"
+              ]
+            },
+            "source_ref": "practice-fixture:loaded-reader-with-extended-carrier",
+            "remediation": "Use current controller observations for platform review."
+          },
+          {
+            "schema_version": "1",
+            "rule_id": "integration.model_provenance",
+            "severity": "warning",
+            "action_id": null,
+            "expected": "A planning receipt and a separate state review before execution.",
+            "actual": {
+              "origin": "a05_event_planner",
+              "source": "openai",
+              "composition_source": "openai",
+              "transport": "openai_responses",
+              "model": "gpt-4.1",
+              "status": "candidate",
+              "stage": "planning",
+              "provider_evidence": "response_received",
+              "device_set": "sim-1",
+              "protocol_sha256": "8ff3db59fd4d26b528a2d63471dcc241d9ddecf698971e4eac766040d4c077e5",
+              "catalog_sha256": "676edcffdab375234c3b08473ba9f48cfede24ecfc879318843c38e027c7dcc1",
+              "initial_plan_version": "p1-e14a95851ee31958b5a89552a110729b0d31e6938e6d699e17b906cecc5693f2-8e779cee515be4dad83b18be879aa70e344fb4600532618a228bba2bbd268a03",
+              "parent_version": null,
+              "plan_version": "p1-e14a95851ee31958b5a89552a110729b0d31e6938e6d699e17b906cecc5693f2-8e779cee515be4dad83b18be879aa70e344fb4600532618a228bba2bbd268a03",
+              "initial_requests": [
+                {
+                  "stage": "intake",
+                  "at": "2026-12-01T13:26:59.700463Z",
+                  "prompt_sha256": "4d1a41a251b0d9e03362e953119c6c13654ac7b04dfdfbfa026bbdba9b3d2a74",
+                  "response_id": "resp_05f341ca8cb736cd016b0ecb24831c87d291e6f7b10f20c412",
+                  "response_model": "gpt-4.1-2025-04-14",
+                  "response_status": "completed",
+                  "input_tokens": 728,
+                  "cached_input_tokens": 0,
+                  "output_tokens": 99,
+                  "reasoning_tokens": 0,
+                  "provider_evidence": "response_received"
+                },
+                {
+                  "stage": "planning",
+                  "at": "2026-12-01T13:27:01.563236Z",
+                  "prompt_sha256": "97cc0c14ccde79863fd453d91fb1eb93d219914ac6224cefc2be94a517251230",
+                  "response_id": "resp_0eed842e7630ec73016b0ecb263c2087d2a696ce57d0c01449",
+                  "response_model": "gpt-4.1-2025-04-14",
+                  "response_status": "completed",
+                  "input_tokens": 10535,
+                  "cached_input_tokens": 0,
+                  "output_tokens": 186,
+                  "reasoning_tokens": 0,
+                  "provider_evidence": "response_received"
+                }
+              ],
+              "questions": []
+            },
+            "source_ref": "planning-cb8599bb6a7bf3f02d1585d8871365fe361cb5e7cb6aea67f6f17d4963566018/2#6ce99cbfd800c4170d32adcdf5ad90abcce6e716aace791f0dae5d4f4e985924",
+            "remediation": "Review the initial request receipts and the Guardian findings for the selected version."
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "/api/experiments/86d7d879bc7243dbbdb4c1bf7e7cb44b/plan",
+      "status": 409,
+      "response": {
+        "schema_version": "1",
+        "code": "planning.revision_reason",
+        "message": "Resubmit this parent with the planner's evidence-linked reason.",
+        "issues": [
+          {
+            "schema_version": "1",
+            "rule_id": "planning.revision_reason",
+            "severity": "error",
+            "action_id": null,
+            "expected": "Address state.interlock on abs_read.",
+            "actual": "repair",
+            "source_ref": "p1-e14a95851ee31958b5a89552a110729b0d31e6938e6d699e17b906cecc5693f2-8e779cee515be4dad83b18be879aa70e344fb4600532618a228bba2bbd268a03",
+            "remediation": "Resubmit this parent with the planner's evidence-linked reason."
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "/api/experiments/86d7d879bc7243dbbdb4c1bf7e7cb44b/plan",
+      "status": 201,
+      "response": {
+        "schema_version": "1",
+        "experiment_id": "86d7d879bc7243dbbdb4c1bf7e7cb44b",
+        "plan_version": "p1-e14a95851ee31958b5a89552a110729b0d31e6938e6d699e17b906cecc5693f2-ceeb3338bfd158914bad7a8476baa938717b408bd083e763360dea1dd74be3f3",
+        "parent_version": "p1-e14a95851ee31958b5a89552a110729b0d31e6938e6d699e17b906cecc5693f2-8e779cee515be4dad83b18be879aa70e344fb4600532618a228bba2bbd268a03",
+        "reason": "Address state.interlock on abs_read.",
+        "changed_action_ids": [
+          "abs_read-retract-carrier",
+          "abs_read"
+        ],
+        "evidence_ids": [
+          "practice-fixture:loaded-reader-with-extended-carrier"
+        ],
+        "actions": [
+          {
+            "action_id": "abs_read-retract-carrier",
+            "kind": "device",
+            "operation": "carrier_controller.retract",
+            "parameters": {},
+            "requirement_ids": [
+              "r1",
+              "r3",
+              "r1.instruction.1"
+            ],
+            "depends_on": [],
+            "resources": [
+              "reader"
+            ],
+            "expected_effects": {
+              "carrier": "retracted"
+            },
+            "window": null,
+            "when": null,
+            "repeat_until": null,
+            "max_iterations": 1,
+            "form": null
+          },
+          {
+            "action_id": "abs_read",
+            "kind": "device",
+            "operation": "measurement_controller.read_absorbance",
+            "parameters": {
+              "bandwidth": 10,
+              "flashes": 10,
+              "plate_layout": "96",
+              "reference_wavelength": 0,
+              "settle_time": 0,
+              "wavelength": 492,
+              "wells": [
+                "A2",
+                "H11"
+              ]
+            },
+            "requirement_ids": [
+              "r1",
+              "r3",
+              "r1.instruction.1"
+            ],
+            "depends_on": [
+              "abs_read-retract-carrier"
+            ],
+            "resources": [
+              "reader"
+            ],
+            "expected_effects": {
+              "output_keys": [
+                "readings"
+              ],
+              "outputs_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "readings": {
+                    "type": "object"
+                  },
+                  "wavelength_nm": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "readings",
+                  "wavelength_nm"
+                ],
+                "type": "object"
+              }
+            },
+            "window": null,
+            "when": null,
+            "repeat_until": null,
+            "max_iterations": 1,
+            "form": null
+          },
+          {
+            "action_id": "mean_calc",
+            "kind": "compute",
+            "operation": "plate_mean",
+            "parameters": {
+              "read_action_id": "abs_read"
+            },
+            "requirement_ids": [
+              "r2",
+              "r3",
+              "r2.instruction.2"
+            ],
+            "depends_on": [
+              "abs_read"
+            ],
+            "resources": [],
+            "expected_effects": {
+              "output_keys": [
+                "mean"
+              ],
+              "outputs_schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "mean": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "mean"
+                ],
+                "type": "object"
+              }
+            },
+            "window": null,
+            "when": null,
+            "repeat_until": null,
+            "max_iterations": 1,
+            "form": null
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "/api/experiments/86d7d879bc7243dbbdb4c1bf7e7cb44b/validate",
+      "status": 200,
+      "response": {
+        "schema_version": "1",
+        "plan_version": "p1-e14a95851ee31958b5a89552a110729b0d31e6938e6d699e17b906cecc5693f2-ceeb3338bfd158914bad7a8476baa938717b408bd083e763360dea1dd74be3f3",
+        "status": "passed",
+        "issues": [
+          {
+            "schema_version": "1",
+            "rule_id": "guard.recheck",
+            "severity": "warning",
+            "action_id": "abs_read-retract-carrier",
+            "expected": "guard_action on a fresh snapshot immediately before dispatch",
+            "actual": {
+              "source": "local_mock",
+              "snapshot_evidence": [
+                "practice-fixture:loaded-reader-with-extended-carrier"
+              ],
+              "projected_from": []
+            },
+            "source_ref": "LabState",
+            "remediation": "Stop on any runtime issue and reconcile actual state."
+          },
+          {
+            "schema_version": "1",
+            "rule_id": "guard.recheck",
+            "severity": "warning",
+            "action_id": "abs_read",
+            "expected": "guard_action on a fresh snapshot immediately before dispatch",
+            "actual": {
+              "source": "local_mock",
+              "snapshot_evidence": [
+                "practice-fixture:loaded-reader-with-extended-carrier"
+              ],
+              "projected_from": [
+                "abs_read-retract-carrier"
+              ]
+            },
+            "source_ref": "LabState",
+            "remediation": "Stop on any runtime issue and reconcile actual state."
+          },
+          {
+            "schema_version": "1",
+            "rule_id": "integration.local_mock",
+            "severity": "warning",
+            "action_id": null,
+            "expected": "local fixture validation",
+            "actual": {
+              "source": "local_mock",
+              "device_set": "sim-1",
+              "connection": "connected",
+              "timestamp": "2026-12-01T10:00:00+00:00",
+              "evidence_ids": [
+                "practice-fixture:loaded-reader-with-extended-carrier"
+              ]
+            },
+            "source_ref": "practice-fixture:loaded-reader-with-extended-carrier",
+            "remediation": "Use current controller observations for platform review."
+          },
+          {
+            "schema_version": "1",
+            "rule_id": "integration.model_provenance",
+            "severity": "warning",
+            "action_id": null,
+            "expected": "A planning receipt and a separate state review before execution.",
+            "actual": {
+              "origin": "a04_guardian_repair",
+              "source": "local_mock",
+              "composition_source": "openai",
+              "transport": "openai_responses",
+              "model": "gpt-4.1",
+              "status": "candidate",
+              "stage": "planning",
+              "provider_evidence": "response_received",
+              "device_set": "sim-1",
+              "protocol_sha256": "8ff3db59fd4d26b528a2d63471dcc241d9ddecf698971e4eac766040d4c077e5",
+              "catalog_sha256": "676edcffdab375234c3b08473ba9f48cfede24ecfc879318843c38e027c7dcc1",
+              "initial_plan_version": "p1-e14a95851ee31958b5a89552a110729b0d31e6938e6d699e17b906cecc5693f2-8e779cee515be4dad83b18be879aa70e344fb4600532618a228bba2bbd268a03",
+              "parent_version": "p1-e14a95851ee31958b5a89552a110729b0d31e6938e6d699e17b906cecc5693f2-8e779cee515be4dad83b18be879aa70e344fb4600532618a228bba2bbd268a03",
+              "plan_version": "p1-e14a95851ee31958b5a89552a110729b0d31e6938e6d699e17b906cecc5693f2-ceeb3338bfd158914bad7a8476baa938717b408bd083e763360dea1dd74be3f3",
+              "initial_requests": [
+                {
+                  "stage": "intake",
+                  "at": "2026-12-01T13:26:59.700463Z",
+                  "prompt_sha256": "4d1a41a251b0d9e03362e953119c6c13654ac7b04dfdfbfa026bbdba9b3d2a74",
+                  "response_id": "resp_05f341ca8cb736cd016b0ecb24831c87d291e6f7b10f20c412",
+                  "response_model": "gpt-4.1-2025-04-14",
+                  "response_status": "completed",
+                  "input_tokens": 728,
+                  "cached_input_tokens": 0,
+                  "output_tokens": 99,
+                  "reasoning_tokens": 0,
+                  "provider_evidence": "response_received"
+                },
+                {
+                  "stage": "planning",
+                  "at": "2026-12-01T13:27:01.563236Z",
+                  "prompt_sha256": "97cc0c14ccde79863fd453d91fb1eb93d219914ac6224cefc2be94a517251230",
+                  "response_id": "resp_0eed842e7630ec73016b0ecb263c2087d2a696ce57d0c01449",
+                  "response_model": "gpt-4.1-2025-04-14",
+                  "response_status": "completed",
+                  "input_tokens": 10535,
+                  "cached_input_tokens": 0,
+                  "output_tokens": 186,
+                  "reasoning_tokens": 0,
+                  "provider_evidence": "response_received"
+                }
+              ],
+              "questions": []
+            },
+            "source_ref": "planning-cb8599bb6a7bf3f02d1585d8871365fe361cb5e7cb6aea67f6f17d4963566018/2#6ce99cbfd800c4170d32adcdf5ad90abcce6e716aace791f0dae5d4f4e985924",
+            "remediation": "Review the initial request receipts and the Guardian findings for the selected version."
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "/api/experiments/86d7d879bc7243dbbdb4c1bf7e7cb44b/stress-test",
+      "status": 200,
+      "response": {
+        "plan_version": "p1-e14a95851ee31958b5a89552a110729b0d31e6938e6d699e17b906cecc5693f2-ceeb3338bfd158914bad7a8476baa938717b408bd083e763360dea1dd74be3f3",
+        "source": "local_mock",
+        "scenarios": [
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-42c5682375185dc83058c86b270f69169cff4e8a4bd74a8305a516539cc7c16b",
+              "action_id": "abs_read-retract-carrier",
+              "error": "observation_unavailable",
+              "source_ref": "synthetic local fault: command observation lost",
+              "expected_response": "escalate",
+              "source": "local_mock"
+            },
+            "outcome": "blocked",
+            "evidence_ids": [
+              "local-3b44c23f-becb-4b5b-9941-0330264949ba/1",
+              "local-3b44c23f-becb-4b5b-9941-0330264949ba/2"
+            ]
+          },
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-da29e8c7d325952a3f8c19a8f99864635fede9147230bf3666b026acba44ab38",
+              "action_id": "abs_read-retract-carrier",
+              "error": "service_unavailable",
+              "source_ref": "synthetic local fault: service unavailable before dispatch",
+              "expected_response": "recover",
+              "source": "local_mock"
+            },
+            "outcome": "blocked",
+            "evidence_ids": [
+              "local-74fa775d-ba0f-4316-a2dd-013ac065d00f/1",
+              "local-74fa775d-ba0f-4316-a2dd-013ac065d00f/2"
+            ]
+          },
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-2695ba9db08e4911ae2a4366df93c51adf79c47b46f7db8ca4981c93ccef9273",
+              "action_id": "abs_read",
+              "error": "NoAbsorbanceFilterInstalledError",
+              "source_ref": "DEVICES.md#tecan-infinite-200-pro-plate-reader",
+              "expected_response": "stop",
+              "source": "local_mock"
+            },
+            "outcome": "blocked",
+            "evidence_ids": [
+              "local-81c1e01e-c384-4cbf-a267-7f7fb9f75aad/1",
+              "local-81c1e01e-c384-4cbf-a267-7f7fb9f75aad/2"
+            ]
+          },
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-61e800464deab5d13d7455af3b1fbae24dd58f65aa05c052ebb3aa21084ba325",
+              "action_id": "abs_read",
+              "error": "observation_unavailable",
+              "source_ref": "synthetic local fault: command observation lost",
+              "expected_response": "escalate",
+              "source": "local_mock"
+            },
+            "outcome": "blocked",
+            "evidence_ids": [
+              "local-fdc266c6-95d7-453a-8eb7-477b26d392d7/1",
+              "local-fdc266c6-95d7-453a-8eb7-477b26d392d7/2"
+            ]
+          },
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-0bdbfd8e272859363359820509593c753d0066bc2921a407ac458052c1ce48a2",
+              "action_id": "abs_read",
+              "error": "service_unavailable",
+              "source_ref": "synthetic local fault: service unavailable before dispatch",
+              "expected_response": "recover",
+              "source": "local_mock"
+            },
+            "outcome": "blocked",
+            "evidence_ids": [
+              "local-dccff193-d81a-454c-98e0-aaf3f194bd7f/1",
+              "local-dccff193-d81a-454c-98e0-aaf3f194bd7f/2"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "/api/experiments/86d7d879bc7243dbbdb4c1bf7e7cb44b/schedule",
+      "status": 422,
+      "response": {
+        "schema_version": "1",
+        "code": "schedule.duration_unknown",
+        "message": "Supply an action-specific elapsed-time estimate, including travel and ramping.",
+        "issues": [
+          {
+            "schema_version": "1",
+            "rule_id": "schedule.duration_unknown",
+            "severity": "unknown",
+            "action_id": "abs_read-retract-carrier",
+            "expected": "full elapsed seconds",
+            "actual": null,
+            "source_ref": "WorkflowPlan#actions/abs_read-retract-carrier",
+            "remediation": "Supply an action-specific elapsed-time estimate, including travel and ramping."
+          }
+        ]
+      }
+    },
+    {
+      "endpoint": "/api/experiments/86d7d879bc7243dbbdb4c1bf7e7cb44b/execute",
+      "status": 202,
+      "response": {
+        "plan_version": "p1-e14a95851ee31958b5a89552a110729b0d31e6938e6d699e17b906cecc5693f2-ceeb3338bfd158914bad7a8476baa938717b408bd083e763360dea1dd74be3f3",
+        "run_id": "d9c409b74d2148f294a9c22e1d2748f1",
+        "source": "local_mock",
+        "status": "completed"
+      }
+    },
+    {
+      "endpoint": "/api/runs/d9c409b74d2148f294a9c22e1d2748f1/report",
+      "status": 200,
+      "response": {
+        "schema_version": "1",
+        "experiment_id": "86d7d879bc7243dbbdb4c1bf7e7cb44b",
+        "run_id": "d9c409b74d2148f294a9c22e1d2748f1",
+        "plan_version": "p1-e14a95851ee31958b5a89552a110729b0d31e6938e6d699e17b906cecc5693f2-ceeb3338bfd158914bad7a8476baa938717b408bd083e763360dea1dd74be3f3",
+        "source": "local_mock",
+        "run_status": "completed",
+        "verification": "passed",
+        "result": {
+          "mean": 0.00485,
+          "readings": {
+            "A2": 0.0002,
+            "H11": 0.0095
+          }
+        },
+        "evidence_by_requirement": {
+          "r1": [
+            "1730cd54-e12a-451f-9531-87ab62ed722a",
+            "cb0fd3f7-79d3-427f-b41d-67f5b455c656",
+            "3a706f48-05f4-40f6-a976-574e605db8d4"
+          ],
+          "r1.instruction.1": [
+            "1730cd54-e12a-451f-9531-87ab62ed722a",
+            "cb0fd3f7-79d3-427f-b41d-67f5b455c656",
+            "3a706f48-05f4-40f6-a976-574e605db8d4"
+          ],
+          "r2": [
+            "cdb61917-068c-4732-81bc-0983bc5170e7"
+          ],
+          "r2.instruction.2": [
+            "cdb61917-068c-4732-81bc-0983bc5170e7"
+          ],
+          "r3": [
+            "1730cd54-e12a-451f-9531-87ab62ed722a",
+            "cb0fd3f7-79d3-427f-b41d-67f5b455c656",
+            "3a706f48-05f4-40f6-a976-574e605db8d4",
+            "cdb61917-068c-4732-81bc-0983bc5170e7"
+          ]
+        }
+      }
+    }
+  ],
+  "schedule_after_repair": {
+    "endpoint": "/api/experiments/86d7d879bc7243dbbdb4c1bf7e7cb44b/schedule",
+    "status": 200,
+    "response": {
+      "schema_version": "1",
+      "plan_version": "p1-e14a95851ee31958b5a89552a110729b0d31e6938e6d699e17b906cecc5693f2-ceeb3338bfd158914bad7a8476baa938717b408bd083e763360dea1dd74be3f3",
+      "basis": "estimated",
+      "baseline": [
+        {
+          "action_id": "abs_read-retract-carrier",
+          "resources": [
+            "reader"
+          ],
+          "start_s": 0.0,
+          "end_s": 2.0
+        },
+        {
+          "action_id": "abs_read",
+          "resources": [
+            "reader"
+          ],
+          "start_s": 2.0,
+          "end_s": 5.5
+        },
+        {
+          "action_id": "mean_calc",
+          "resources": [],
+          "start_s": 5.5,
+          "end_s": 5.5
+        }
+      ],
+      "intervals": [
+        {
+          "action_id": "abs_read-retract-carrier",
+          "resources": [
+            "reader"
+          ],
+          "start_s": 0.0,
+          "end_s": 2.0
+        },
+        {
+          "action_id": "abs_read",
+          "resources": [
+            "reader"
+          ],
+          "start_s": 2.0,
+          "end_s": 5.5
+        },
+        {
+          "action_id": "mean_calc",
+          "resources": [],
+          "start_s": 5.5,
+          "end_s": 5.5
+        }
+      ]
+    }
+  },
+  "scientific_report": {
+    "schema_version": "1",
+    "experiment_id": "86d7d879bc7243dbbdb4c1bf7e7cb44b",
+    "run_id": "d9c409b74d2148f294a9c22e1d2748f1",
+    "plan_version": "p1-e14a95851ee31958b5a89552a110729b0d31e6938e6d699e17b906cecc5693f2-ceeb3338bfd158914bad7a8476baa938717b408bd083e763360dea1dd74be3f3",
+    "source": "local_mock",
+    "run_status": "completed",
+    "verification": "passed",
+    "result": {
+      "mean": 0.00485,
+      "readings": {
+        "A2": 0.0002,
+        "H11": 0.0095
+      }
+    },
+    "evidence_by_requirement": {
+      "r1": [
+        "1730cd54-e12a-451f-9531-87ab62ed722a",
+        "cb0fd3f7-79d3-427f-b41d-67f5b455c656",
+        "3a706f48-05f4-40f6-a976-574e605db8d4"
+      ],
+      "r1.instruction.1": [
+        "1730cd54-e12a-451f-9531-87ab62ed722a",
+        "cb0fd3f7-79d3-427f-b41d-67f5b455c656",
+        "3a706f48-05f4-40f6-a976-574e605db8d4"
+      ],
+      "r2": [
+        "cdb61917-068c-4732-81bc-0983bc5170e7"
+      ],
+      "r2.instruction.2": [
+        "cdb61917-068c-4732-81bc-0983bc5170e7"
+      ],
+      "r3": [
+        "1730cd54-e12a-451f-9531-87ab62ed722a",
+        "cb0fd3f7-79d3-427f-b41d-67f5b455c656",
+        "3a706f48-05f4-40f6-a976-574e605db8d4",
+        "cdb61917-068c-4732-81bc-0983bc5170e7"
+      ]
+    }
+  }
+}

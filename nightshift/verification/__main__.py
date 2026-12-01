@@ -15,9 +15,14 @@ def main():
     parser.add_argument("capture", type=Path)
     parser.add_argument("--archive", type=Path, help="Append a content-addressed capture and verdict to this archive")
     parser.add_argument("--experiment-result", action="store_true", help="Output only the A15 verification-report JSON")
+    parser.add_argument("--expected-platform-run-id", help="Check the platform run ID against a trusted reference")
     args = parser.parse_args()
     capture = parse_json(args.capture.read_bytes())
-    result = verify_capture(capture) if args.archive is None else record_capture_verification(capture, ArtifactArchive(args.archive))
+    if args.archive is None:
+        result = verify_capture(capture, expected_platform_run_id=args.expected_platform_run_id)
+    else:
+        result = record_capture_verification(capture, ArtifactArchive(args.archive),
+                                             expected_platform_run_id=args.expected_platform_run_id)
     if args.experiment_result:
         result = (result["report"] if args.archive else result)["experiment_result"]
         if result is None:

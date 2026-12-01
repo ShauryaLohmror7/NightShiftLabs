@@ -1,0 +1,499 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Level 3 platform recording</title>
+<style>body{font:18px/1.5 system-ui;color:#102e30;max-width:76rem;margin:4vw}h1,h2{line-height:1.15}
+td,th{text-align:left;padding:.45rem;vertical-align:top;border-bottom:1px solid #bbb}table{border-collapse:collapse}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.83em}summary{cursor:pointer}</style>
+<h1>Level 3 · Platform simulation recording</h1>
+<p>Platform run <code>284c8156-23b4-4280-adc2-397b3638ee56</code></p>
+<p>Execution <strong>completed</strong> · Capture verification <strong>passed</strong></p>
+<h2>Observed timeline</h2><table><thead><tr><th>Sequence</th><th>Recorded at</th><th>Event</th>
+<th>Public details</th></tr></thead><tbody><tr><td>4</td><td>2026-12-01T12:27:11.418829Z</td><td>remote_identity</td><td><pre>{
+  &quot;receipt&quot;: &quot;started&quot;
+}</pre></td></tr><tr><td>5</td><td>2026-12-01T12:27:21.031068Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;SCHEDULED&quot;
+}</pre></td></tr><tr><td>6</td><td>2026-12-01T12:27:32.685169Z</td><td>operator_prompt_logged</td><td><pre>{
+  &quot;prompt&quot;: &quot;OPERATOR ACTION REQUIRED: Move the standard curve plate from the bench onto BioShake 3000-T elm - Sim 1. Confirm when seated.&quot;,
+  &quot;logged_at&quot;: &quot;2026-12-01T12:27:27.334000Z&quot;
+}</pre></td></tr><tr><td>7</td><td>2026-12-01T12:27:32.685878Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;AWAITING_INPUT&quot;
+}</pre></td></tr><tr><td>9</td><td>2026-12-01T12:27:45.574518Z</td><td>operator_answer_accepted</td><td></td></tr><tr><td>10</td><td>2026-12-01T12:27:50.916006Z</td><td>instrument.operation.started</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:27:48.275000Z&quot;
+}</pre></td></tr><tr><td>11</td><td>2026-12-01T12:27:50.916895Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;RUNNING&quot;
+}</pre></td></tr><tr><td>12</td><td>2026-12-01T12:28:00.547245Z</td><td>workcell.resources.observed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:27:49.445000Z&quot;
+}</pre></td></tr><tr><td>13</td><td>2026-12-01T12:28:00.547406Z</td><td>instrument.operation.completed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:27:49.447000Z&quot;
+}</pre></td></tr><tr><td>14</td><td>2026-12-01T12:28:00.547438Z</td><td>instrument.operation.started</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:27:49.636000Z&quot;
+}</pre></td></tr><tr><td>15</td><td>2026-12-01T12:28:54.030537Z</td><td>instrument.operation.completed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:28:51.960000Z&quot;
+}</pre></td></tr><tr><td>16</td><td>2026-12-01T12:28:54.030702Z</td><td>instrument.operation.started</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:28:52.177000Z&quot;
+}</pre></td></tr><tr><td>17</td><td>2026-12-01T12:29:03.706287Z</td><td>workcell.resources.observed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:28:53.338000Z&quot;
+}</pre></td></tr><tr><td>18</td><td>2026-12-01T12:29:03.706447Z</td><td>instrument.operation.completed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:28:53.340000Z&quot;
+}</pre></td></tr><tr><td>19</td><td>2026-12-01T12:29:03.706474Z</td><td>instrument.operation.started</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:28:53.756000Z&quot;
+}</pre></td></tr><tr><td>20</td><td>2026-12-01T12:29:03.706494Z</td><td>workcell.resources.observed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:28:53.815000Z&quot;
+}</pre></td></tr><tr><td>21</td><td>2026-12-01T12:29:03.706511Z</td><td>instrument.operation.completed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:28:53.816000Z&quot;
+}</pre></td></tr><tr><td>22</td><td>2026-12-01T12:29:03.706534Z</td><td>operator_prompt_logged</td><td><pre>{
+  &quot;prompt&quot;: &quot;OPERATOR ACTION REQUIRED: Move the standard curve plate from the open clamp of BioShake 3000-T elm - Sim 1 to the extended carrier of Infinite 200 Pro - Sim 1, well A1 at the back left. Enter its barcode when the plate is seated and your hands are clear.&quot;,
+  &quot;logged_at&quot;: &quot;2026-12-01T12:28:53.822000Z&quot;
+}</pre></td></tr><tr><td>23</td><td>2026-12-01T12:29:03.707647Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;AWAITING_INPUT&quot;
+}</pre></td></tr><tr><td>25</td><td>2026-12-01T12:29:14.447234Z</td><td>operator_answer_accepted</td><td></td></tr><tr><td>26</td><td>2026-12-01T12:29:19.266416Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;RUNNING&quot;
+}</pre></td></tr><tr><td>27</td><td>2026-12-01T12:29:27.586354Z</td><td>operator_barcode</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:29:24.016000Z&quot;
+}</pre></td></tr><tr><td>28</td><td>2026-12-01T12:29:27.586451Z</td><td>instrument.operation.started</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:29:24.218000Z&quot;
+}</pre></td></tr><tr><td>29</td><td>2026-12-01T12:29:27.586497Z</td><td>workcell.resources.observed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:29:24.265000Z&quot;
+}</pre></td></tr><tr><td>30</td><td>2026-12-01T12:29:27.586537Z</td><td>instrument.operation.completed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:29:24.266000Z&quot;
+}</pre></td></tr><tr><td>31</td><td>2026-12-01T12:29:27.586557Z</td><td>instrument.operation.started</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:29:24.679000Z&quot;
+}</pre></td></tr><tr><td>32</td><td>2026-12-01T12:29:36.992915Z</td><td>instrument.operation.completed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:29:27.792000Z&quot;
+}</pre></td></tr><tr><td>33</td><td>2026-12-01T12:29:36.993094Z</td><td>instrument.measurement</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:29:27.796000Z&quot;,
+  &quot;wavelength_nm&quot;: 492,
+  &quot;readings&quot;: {
+    &quot;A1&quot;: 0.0,
+    &quot;A2&quot;: 0.0007367168550425374,
+    &quot;A3&quot;: 0.0014746855660056778,
+    &quot;A4&quot;: 0.002213910394529728,
+    &quot;A5&quot;: 0.0029543956240535405,
+    &quot;A6&quot;: 0.0036961455599637317,
+    &quot;A7&quot;: 0.004439164529744682,
+    &quot;A8&quot;: 0.005183456883130119,
+    &quot;A9&quot;: 0.0059290269922557095,
+    &quot;A10&quot;: 0.006675879251813448,
+    &quot;A11&quot;: 0.007424018079206888,
+    &quot;A12&quot;: 0.00817344791470801,
+    &quot;B1&quot;: 0.0,
+    &quot;B2&quot;: 0.0007367168550425374,
+    &quot;B3&quot;: 0.0014746855660056778,
+    &quot;B4&quot;: 0.002213910394529728,
+    &quot;B5&quot;: 0.0029543956240535405,
+    &quot;B6&quot;: 0.0036961455599637317,
+    &quot;B7&quot;: 0.004439164529744682,
+    &quot;B8&quot;: 0.005183456883130119,
+    &quot;B9&quot;: 0.0059290269922557095,
+    &quot;B10&quot;: 0.006675879251813448,
+    &quot;B11&quot;: 0.007424018079206888,
+    &quot;B12&quot;: 0.00817344791470801,
+    &quot;C1&quot;: 0.0,
+    &quot;C2&quot;: 0.0007367168550425374,
+    &quot;C3&quot;: 0.0014746855660056778,
+    &quot;C4&quot;: 0.002213910394529728,
+    &quot;C5&quot;: 0.0029543956240535405,
+    &quot;C6&quot;: 0.0036961455599637317,
+    &quot;C7&quot;: 0.004439164529744682,
+    &quot;C8&quot;: 0.005183456883130119,
+    &quot;C9&quot;: 0.0059290269922557095,
+    &quot;C10&quot;: 0.006675879251813448,
+    &quot;C11&quot;: 0.007424018079206888,
+    &quot;C12&quot;: 0.00817344791470801,
+    &quot;D1&quot;: 0.0,
+    &quot;D2&quot;: 0.0007367168550425374,
+    &quot;D3&quot;: 0.0014746855660056778,
+    &quot;D4&quot;: 0.002213910394529728,
+    &quot;D5&quot;: 0.0029543956240535405,
+    &quot;D6&quot;: 0.0036961455599637317,
+    &quot;D7&quot;: 0.004439164529744682,
+    &quot;D8&quot;: 0.005183456883130119,
+    &quot;D9&quot;: 0.0059290269922557095,
+    &quot;D10&quot;: 0.006675879251813448,
+    &quot;D11&quot;: 0.007424018079206888,
+    &quot;D12&quot;: 0.00817344791470801,
+    &quot;E1&quot;: 0.0,
+    &quot;E2&quot;: 0.0007367168550425374,
+    &quot;E3&quot;: 0.0014746855660056778,
+    &quot;E4&quot;: 0.002213910394529728,
+    &quot;E5&quot;: 0.0029543956240535405,
+    &quot;E6&quot;: 0.0036961455599637317,
+    &quot;E7&quot;: 0.004439164529744682,
+    &quot;E8&quot;: 0.005183456883130119,
+    &quot;E9&quot;: 0.0059290269922557095,
+    &quot;E10&quot;: 0.006675879251813448,
+    &quot;E11&quot;: 0.007424018079206888,
+    &quot;E12&quot;: 0.00817344791470801,
+    &quot;F1&quot;: 0.0,
+    &quot;F2&quot;: 0.0007367168550425374,
+    &quot;F3&quot;: 0.0014746855660056778,
+    &quot;F4&quot;: 0.002213910394529728,
+    &quot;F5&quot;: 0.0029543956240535405,
+    &quot;F6&quot;: 0.0036961455599637317,
+    &quot;F7&quot;: 0.004439164529744682,
+    &quot;F8&quot;: 0.005183456883130119,
+    &quot;F9&quot;: 0.0059290269922557095,
+    &quot;F10&quot;: 0.006675879251813448,
+    &quot;F11&quot;: 0.007424018079206888,
+    &quot;F12&quot;: 0.00817344791470801,
+    &quot;G1&quot;: 0.0,
+    &quot;G2&quot;: 0.0007367168550425374,
+    &quot;G3&quot;: 0.0014746855660056778,
+    &quot;G4&quot;: 0.002213910394529728,
+    &quot;G5&quot;: 0.0029543956240535405,
+    &quot;G6&quot;: 0.0036961455599637317,
+    &quot;G7&quot;: 0.004439164529744682,
+    &quot;G8&quot;: 0.005183456883130119,
+    &quot;G9&quot;: 0.0059290269922557095,
+    &quot;G10&quot;: 0.006675879251813448,
+    &quot;G11&quot;: 0.007424018079206888,
+    &quot;G12&quot;: 0.00817344791470801,
+    &quot;H1&quot;: 0.0,
+    &quot;H2&quot;: 0.0007367168550425374,
+    &quot;H3&quot;: 0.0014746855660056778,
+    &quot;H4&quot;: 0.002213910394529728,
+    &quot;H5&quot;: 0.0029543956240535405,
+    &quot;H6&quot;: 0.0036961455599637317,
+    &quot;H7&quot;: 0.004439164529744682,
+    &quot;H8&quot;: 0.005183456883130119,
+    &quot;H9&quot;: 0.0059290269922557095,
+    &quot;H10&quot;: 0.006675879251813448,
+    &quot;H11&quot;: 0.007424018079206888,
+    &quot;H12&quot;: 0.00817344791470801
+  }
+}</pre></td></tr><tr><td>34</td><td>2026-12-01T12:31:35.366253Z</td><td>instrument.operation.started</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:31:28.014000Z&quot;
+}</pre></td></tr><tr><td>35</td><td>2026-12-01T12:31:35.366440Z</td><td>instrument.operation.completed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:31:31.137000Z&quot;
+}</pre></td></tr><tr><td>36</td><td>2026-12-01T12:31:35.366499Z</td><td>instrument.measurement</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:31:31.141000Z&quot;,
+  &quot;wavelength_nm&quot;: 492,
+  &quot;readings&quot;: {
+    &quot;A1&quot;: 0.0,
+    &quot;A2&quot;: 0.0007367168550425374,
+    &quot;A3&quot;: 0.0014746855660056778,
+    &quot;A4&quot;: 0.002213910394529728,
+    &quot;A5&quot;: 0.0029543956240535405,
+    &quot;A6&quot;: 0.0036961455599637317,
+    &quot;A7&quot;: 0.004439164529744682,
+    &quot;A8&quot;: 0.005183456883130119,
+    &quot;A9&quot;: 0.0059290269922557095,
+    &quot;A10&quot;: 0.006675879251813448,
+    &quot;A11&quot;: 0.007424018079206888,
+    &quot;A12&quot;: 0.00817344791470801,
+    &quot;B1&quot;: 0.0,
+    &quot;B2&quot;: 0.0007367168550425374,
+    &quot;B3&quot;: 0.0014746855660056778,
+    &quot;B4&quot;: 0.002213910394529728,
+    &quot;B5&quot;: 0.0029543956240535405,
+    &quot;B6&quot;: 0.0036961455599637317,
+    &quot;B7&quot;: 0.004439164529744682,
+    &quot;B8&quot;: 0.005183456883130119,
+    &quot;B9&quot;: 0.0059290269922557095,
+    &quot;B10&quot;: 0.006675879251813448,
+    &quot;B11&quot;: 0.007424018079206888,
+    &quot;B12&quot;: 0.00817344791470801,
+    &quot;C1&quot;: 0.0,
+    &quot;C2&quot;: 0.0007367168550425374,
+    &quot;C3&quot;: 0.0014746855660056778,
+    &quot;C4&quot;: 0.002213910394529728,
+    &quot;C5&quot;: 0.0029543956240535405,
+    &quot;C6&quot;: 0.0036961455599637317,
+    &quot;C7&quot;: 0.004439164529744682,
+    &quot;C8&quot;: 0.005183456883130119,
+    &quot;C9&quot;: 0.0059290269922557095,
+    &quot;C10&quot;: 0.006675879251813448,
+    &quot;C11&quot;: 0.007424018079206888,
+    &quot;C12&quot;: 0.00817344791470801,
+    &quot;D1&quot;: 0.0,
+    &quot;D2&quot;: 0.0007367168550425374,
+    &quot;D3&quot;: 0.0014746855660056778,
+    &quot;D4&quot;: 0.002213910394529728,
+    &quot;D5&quot;: 0.0029543956240535405,
+    &quot;D6&quot;: 0.0036961455599637317,
+    &quot;D7&quot;: 0.004439164529744682,
+    &quot;D8&quot;: 0.005183456883130119,
+    &quot;D9&quot;: 0.0059290269922557095,
+    &quot;D10&quot;: 0.006675879251813448,
+    &quot;D11&quot;: 0.007424018079206888,
+    &quot;D12&quot;: 0.00817344791470801,
+    &quot;E1&quot;: 0.0,
+    &quot;E2&quot;: 0.0007367168550425374,
+    &quot;E3&quot;: 0.0014746855660056778,
+    &quot;E4&quot;: 0.002213910394529728,
+    &quot;E5&quot;: 0.0029543956240535405,
+    &quot;E6&quot;: 0.0036961455599637317,
+    &quot;E7&quot;: 0.004439164529744682,
+    &quot;E8&quot;: 0.005183456883130119,
+    &quot;E9&quot;: 0.0059290269922557095,
+    &quot;E10&quot;: 0.006675879251813448,
+    &quot;E11&quot;: 0.007424018079206888,
+    &quot;E12&quot;: 0.00817344791470801,
+    &quot;F1&quot;: 0.0,
+    &quot;F2&quot;: 0.0007367168550425374,
+    &quot;F3&quot;: 0.0014746855660056778,
+    &quot;F4&quot;: 0.002213910394529728,
+    &quot;F5&quot;: 0.0029543956240535405,
+    &quot;F6&quot;: 0.0036961455599637317,
+    &quot;F7&quot;: 0.004439164529744682,
+    &quot;F8&quot;: 0.005183456883130119,
+    &quot;F9&quot;: 0.0059290269922557095,
+    &quot;F10&quot;: 0.006675879251813448,
+    &quot;F11&quot;: 0.007424018079206888,
+    &quot;F12&quot;: 0.00817344791470801,
+    &quot;G1&quot;: 0.0,
+    &quot;G2&quot;: 0.0007367168550425374,
+    &quot;G3&quot;: 0.0014746855660056778,
+    &quot;G4&quot;: 0.002213910394529728,
+    &quot;G5&quot;: 0.0029543956240535405,
+    &quot;G6&quot;: 0.0036961455599637317,
+    &quot;G7&quot;: 0.004439164529744682,
+    &quot;G8&quot;: 0.005183456883130119,
+    &quot;G9&quot;: 0.0059290269922557095,
+    &quot;G10&quot;: 0.006675879251813448,
+    &quot;G11&quot;: 0.007424018079206888,
+    &quot;G12&quot;: 0.00817344791470801,
+    &quot;H1&quot;: 0.0,
+    &quot;H2&quot;: 0.0007367168550425374,
+    &quot;H3&quot;: 0.0014746855660056778,
+    &quot;H4&quot;: 0.002213910394529728,
+    &quot;H5&quot;: 0.0029543956240535405,
+    &quot;H6&quot;: 0.0036961455599637317,
+    &quot;H7&quot;: 0.004439164529744682,
+    &quot;H8&quot;: 0.005183456883130119,
+    &quot;H9&quot;: 0.0059290269922557095,
+    &quot;H10&quot;: 0.006675879251813448,
+    &quot;H11&quot;: 0.007424018079206888,
+    &quot;H12&quot;: 0.00817344791470801
+  }
+}</pre></td></tr><tr><td>37</td><td>2026-12-01T12:31:35.366543Z</td><td>instrument.operation.started</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:31:31.584000Z&quot;
+}</pre></td></tr><tr><td>38</td><td>2026-12-01T12:31:35.366579Z</td><td>workcell.resources.observed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:31:31.629000Z&quot;
+}</pre></td></tr><tr><td>39</td><td>2026-12-01T12:31:35.366597Z</td><td>instrument.operation.completed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:31:31.631000Z&quot;
+}</pre></td></tr><tr><td>40</td><td>2026-12-01T12:31:35.366618Z</td><td>operator_prompt_logged</td><td><pre>{
+  &quot;prompt&quot;: &quot;OPERATOR ACTION REQUIRED: Remove standard curve plate [sample] from the extended carrier of Infinite 200 Pro - Sim 1 and return it to the bench. Confirm when the carrier is empty and your hands are clear.&quot;,
+  &quot;logged_at&quot;: &quot;2026-12-01T12:31:31.638000Z&quot;
+}</pre></td></tr><tr><td>41</td><td>2026-12-01T12:31:35.367578Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;AWAITING_INPUT&quot;
+}</pre></td></tr><tr><td>43</td><td>2026-12-01T12:31:45.433425Z</td><td>operator_answer_accepted</td><td></td></tr><tr><td>44</td><td>2026-12-01T12:31:47.458900Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;RUNNING&quot;
+}</pre></td></tr><tr><td>45</td><td>2026-12-01T12:31:55.400337Z</td><td>instrument.operation.started</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:31:51.971000Z&quot;
+}</pre></td></tr><tr><td>46</td><td>2026-12-01T12:31:55.400492Z</td><td>workcell.resources.observed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:31:52.020000Z&quot;
+}</pre></td></tr><tr><td>47</td><td>2026-12-01T12:31:55.400576Z</td><td>instrument.operation.completed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:31:52.021000Z&quot;
+}</pre></td></tr><tr><td>48</td><td>2026-12-01T12:31:55.400684Z</td><td>reported_result</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:31:52.306000Z&quot;
+}</pre></td></tr><tr><td>49</td><td>2026-12-01T12:31:55.401601Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;COMPLETED&quot;
+}</pre></td></tr><tr><td>50</td><td>2026-12-01T12:50:22.186484Z</td><td>curve.mix</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:28:51.966000Z&quot;
+}</pre></td></tr><tr><td>51</td><td>2026-12-01T12:50:22.187396Z</td><td>curve.read</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:29:27.799000Z&quot;,
+  &quot;wavelength_nm&quot;: 492,
+  &quot;readings&quot;: {
+    &quot;A1&quot;: 0.0,
+    &quot;A2&quot;: 0.0007367168550425374,
+    &quot;A3&quot;: 0.0014746855660056778,
+    &quot;A4&quot;: 0.002213910394529728,
+    &quot;A5&quot;: 0.0029543956240535405,
+    &quot;A6&quot;: 0.0036961455599637317,
+    &quot;A7&quot;: 0.004439164529744682,
+    &quot;A8&quot;: 0.005183456883130119,
+    &quot;A9&quot;: 0.0059290269922557095,
+    &quot;A10&quot;: 0.006675879251813448,
+    &quot;A11&quot;: 0.007424018079206888,
+    &quot;A12&quot;: 0.00817344791470801,
+    &quot;B1&quot;: 0.0,
+    &quot;B2&quot;: 0.0007367168550425374,
+    &quot;B3&quot;: 0.0014746855660056778,
+    &quot;B4&quot;: 0.002213910394529728,
+    &quot;B5&quot;: 0.0029543956240535405,
+    &quot;B6&quot;: 0.0036961455599637317,
+    &quot;B7&quot;: 0.004439164529744682,
+    &quot;B8&quot;: 0.005183456883130119,
+    &quot;B9&quot;: 0.0059290269922557095,
+    &quot;B10&quot;: 0.006675879251813448,
+    &quot;B11&quot;: 0.007424018079206888,
+    &quot;B12&quot;: 0.00817344791470801,
+    &quot;C1&quot;: 0.0,
+    &quot;C2&quot;: 0.0007367168550425374,
+    &quot;C3&quot;: 0.0014746855660056778,
+    &quot;C4&quot;: 0.002213910394529728,
+    &quot;C5&quot;: 0.0029543956240535405,
+    &quot;C6&quot;: 0.0036961455599637317,
+    &quot;C7&quot;: 0.004439164529744682,
+    &quot;C8&quot;: 0.005183456883130119,
+    &quot;C9&quot;: 0.0059290269922557095,
+    &quot;C10&quot;: 0.006675879251813448,
+    &quot;C11&quot;: 0.007424018079206888,
+    &quot;C12&quot;: 0.00817344791470801,
+    &quot;D1&quot;: 0.0,
+    &quot;D2&quot;: 0.0007367168550425374,
+    &quot;D3&quot;: 0.0014746855660056778,
+    &quot;D4&quot;: 0.002213910394529728,
+    &quot;D5&quot;: 0.0029543956240535405,
+    &quot;D6&quot;: 0.0036961455599637317,
+    &quot;D7&quot;: 0.004439164529744682,
+    &quot;D8&quot;: 0.005183456883130119,
+    &quot;D9&quot;: 0.0059290269922557095,
+    &quot;D10&quot;: 0.006675879251813448,
+    &quot;D11&quot;: 0.007424018079206888,
+    &quot;D12&quot;: 0.00817344791470801,
+    &quot;E1&quot;: 0.0,
+    &quot;E2&quot;: 0.0007367168550425374,
+    &quot;E3&quot;: 0.0014746855660056778,
+    &quot;E4&quot;: 0.002213910394529728,
+    &quot;E5&quot;: 0.0029543956240535405,
+    &quot;E6&quot;: 0.0036961455599637317,
+    &quot;E7&quot;: 0.004439164529744682,
+    &quot;E8&quot;: 0.005183456883130119,
+    &quot;E9&quot;: 0.0059290269922557095,
+    &quot;E10&quot;: 0.006675879251813448,
+    &quot;E11&quot;: 0.007424018079206888,
+    &quot;E12&quot;: 0.00817344791470801,
+    &quot;F1&quot;: 0.0,
+    &quot;F2&quot;: 0.0007367168550425374,
+    &quot;F3&quot;: 0.0014746855660056778,
+    &quot;F4&quot;: 0.002213910394529728,
+    &quot;F5&quot;: 0.0029543956240535405,
+    &quot;F6&quot;: 0.0036961455599637317,
+    &quot;F7&quot;: 0.004439164529744682,
+    &quot;F8&quot;: 0.005183456883130119,
+    &quot;F9&quot;: 0.0059290269922557095,
+    &quot;F10&quot;: 0.006675879251813448,
+    &quot;F11&quot;: 0.007424018079206888,
+    &quot;F12&quot;: 0.00817344791470801,
+    &quot;G1&quot;: 0.0,
+    &quot;G2&quot;: 0.0007367168550425374,
+    &quot;G3&quot;: 0.0014746855660056778,
+    &quot;G4&quot;: 0.002213910394529728,
+    &quot;G5&quot;: 0.0029543956240535405,
+    &quot;G6&quot;: 0.0036961455599637317,
+    &quot;G7&quot;: 0.004439164529744682,
+    &quot;G8&quot;: 0.005183456883130119,
+    &quot;G9&quot;: 0.0059290269922557095,
+    &quot;G10&quot;: 0.006675879251813448,
+    &quot;G11&quot;: 0.007424018079206888,
+    &quot;G12&quot;: 0.00817344791470801,
+    &quot;H1&quot;: 0.0,
+    &quot;H2&quot;: 0.0007367168550425374,
+    &quot;H3&quot;: 0.0014746855660056778,
+    &quot;H4&quot;: 0.002213910394529728,
+    &quot;H5&quot;: 0.0029543956240535405,
+    &quot;H6&quot;: 0.0036961455599637317,
+    &quot;H7&quot;: 0.004439164529744682,
+    &quot;H8&quot;: 0.005183456883130119,
+    &quot;H9&quot;: 0.0059290269922557095,
+    &quot;H10&quot;: 0.006675879251813448,
+    &quot;H11&quot;: 0.007424018079206888,
+    &quot;H12&quot;: 0.00817344791470801
+  }
+}</pre></td></tr><tr><td>52</td><td>2026-12-01T12:50:22.187484Z</td><td>curve.wait</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:31:27.804000Z&quot;
+}</pre></td></tr><tr><td>53</td><td>2026-12-01T12:50:22.187569Z</td><td>curve.read</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:31:31.145000Z&quot;,
+  &quot;wavelength_nm&quot;: 492,
+  &quot;readings&quot;: {
+    &quot;A1&quot;: 0.0,
+    &quot;A2&quot;: 0.0007367168550425374,
+    &quot;A3&quot;: 0.0014746855660056778,
+    &quot;A4&quot;: 0.002213910394529728,
+    &quot;A5&quot;: 0.0029543956240535405,
+    &quot;A6&quot;: 0.0036961455599637317,
+    &quot;A7&quot;: 0.004439164529744682,
+    &quot;A8&quot;: 0.005183456883130119,
+    &quot;A9&quot;: 0.0059290269922557095,
+    &quot;A10&quot;: 0.006675879251813448,
+    &quot;A11&quot;: 0.007424018079206888,
+    &quot;A12&quot;: 0.00817344791470801,
+    &quot;B1&quot;: 0.0,
+    &quot;B2&quot;: 0.0007367168550425374,
+    &quot;B3&quot;: 0.0014746855660056778,
+    &quot;B4&quot;: 0.002213910394529728,
+    &quot;B5&quot;: 0.0029543956240535405,
+    &quot;B6&quot;: 0.0036961455599637317,
+    &quot;B7&quot;: 0.004439164529744682,
+    &quot;B8&quot;: 0.005183456883130119,
+    &quot;B9&quot;: 0.0059290269922557095,
+    &quot;B10&quot;: 0.006675879251813448,
+    &quot;B11&quot;: 0.007424018079206888,
+    &quot;B12&quot;: 0.00817344791470801,
+    &quot;C1&quot;: 0.0,
+    &quot;C2&quot;: 0.0007367168550425374,
+    &quot;C3&quot;: 0.0014746855660056778,
+    &quot;C4&quot;: 0.002213910394529728,
+    &quot;C5&quot;: 0.0029543956240535405,
+    &quot;C6&quot;: 0.0036961455599637317,
+    &quot;C7&quot;: 0.004439164529744682,
+    &quot;C8&quot;: 0.005183456883130119,
+    &quot;C9&quot;: 0.0059290269922557095,
+    &quot;C10&quot;: 0.006675879251813448,
+    &quot;C11&quot;: 0.007424018079206888,
+    &quot;C12&quot;: 0.00817344791470801,
+    &quot;D1&quot;: 0.0,
+    &quot;D2&quot;: 0.0007367168550425374,
+    &quot;D3&quot;: 0.0014746855660056778,
+    &quot;D4&quot;: 0.002213910394529728,
+    &quot;D5&quot;: 0.0029543956240535405,
+    &quot;D6&quot;: 0.0036961455599637317,
+    &quot;D7&quot;: 0.004439164529744682,
+    &quot;D8&quot;: 0.005183456883130119,
+    &quot;D9&quot;: 0.0059290269922557095,
+    &quot;D10&quot;: 0.006675879251813448,
+    &quot;D11&quot;: 0.007424018079206888,
+    &quot;D12&quot;: 0.00817344791470801,
+    &quot;E1&quot;: 0.0,
+    &quot;E2&quot;: 0.0007367168550425374,
+    &quot;E3&quot;: 0.0014746855660056778,
+    &quot;E4&quot;: 0.002213910394529728,
+    &quot;E5&quot;: 0.0029543956240535405,
+    &quot;E6&quot;: 0.0036961455599637317,
+    &quot;E7&quot;: 0.004439164529744682,
+    &quot;E8&quot;: 0.005183456883130119,
+    &quot;E9&quot;: 0.0059290269922557095,
+    &quot;E10&quot;: 0.006675879251813448,
+    &quot;E11&quot;: 0.007424018079206888,
+    &quot;E12&quot;: 0.00817344791470801,
+    &quot;F1&quot;: 0.0,
+    &quot;F2&quot;: 0.0007367168550425374,
+    &quot;F3&quot;: 0.0014746855660056778,
+    &quot;F4&quot;: 0.002213910394529728,
+    &quot;F5&quot;: 0.0029543956240535405,
+    &quot;F6&quot;: 0.0036961455599637317,
+    &quot;F7&quot;: 0.004439164529744682,
+    &quot;F8&quot;: 0.005183456883130119,
+    &quot;F9&quot;: 0.0059290269922557095,
+    &quot;F10&quot;: 0.006675879251813448,
+    &quot;F11&quot;: 0.007424018079206888,
+    &quot;F12&quot;: 0.00817344791470801,
+    &quot;G1&quot;: 0.0,
+    &quot;G2&quot;: 0.0007367168550425374,
+    &quot;G3&quot;: 0.0014746855660056778,
+    &quot;G4&quot;: 0.002213910394529728,
+    &quot;G5&quot;: 0.0029543956240535405,
+    &quot;G6&quot;: 0.0036961455599637317,
+    &quot;G7&quot;: 0.004439164529744682,
+    &quot;G8&quot;: 0.005183456883130119,
+    &quot;G9&quot;: 0.0059290269922557095,
+    &quot;G10&quot;: 0.006675879251813448,
+    &quot;G11&quot;: 0.007424018079206888,
+    &quot;G12&quot;: 0.00817344791470801,
+    &quot;H1&quot;: 0.0,
+    &quot;H2&quot;: 0.0007367168550425374,
+    &quot;H3&quot;: 0.0014746855660056778,
+    &quot;H4&quot;: 0.002213910394529728,
+    &quot;H5&quot;: 0.0029543956240535405,
+    &quot;H6&quot;: 0.0036961455599637317,
+    &quot;H7&quot;: 0.004439164529744682,
+    &quot;H8&quot;: 0.005183456883130119,
+    &quot;H9&quot;: 0.0059290269922557095,
+    &quot;H10&quot;: 0.006675879251813448,
+    &quot;H11&quot;: 0.007424018079206888,
+    &quot;H12&quot;: 0.00817344791470801
+  }
+}</pre></td></tr><tr><td>54</td><td>2026-12-01T12:50:22.187629Z</td><td>curve.agreement</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:31:52.243000Z&quot;
+}</pre></td></tr></tbody></table></html>

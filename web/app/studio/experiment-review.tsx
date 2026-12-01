@@ -5,11 +5,12 @@ import { useEffect, useRef, useState } from "react"
 import { api } from "../../src/client/api"
 import type { WorkflowPlan } from "../../src/client/contracts.generated"
 import { errorMessage } from "./errors"
+import {Clarification} from "./clarification"
 import { Requirements } from "./requirements"
 
 type Experiment = Awaited<ReturnType<typeof api.experiment>>
 
-export function ExperimentReview({ id }: { id: string }) {
+export function ExperimentReview({id,planningError,onEdited}: {id:string;planningError?:string;onEdited?:(id:string)=>Promise<void>}) {
   const [experiment, setExperiment] = useState<Experiment>()
   const [plan, setPlan] = useState<WorkflowPlan>()
   const [reload, setReload] = useState(0)
@@ -77,15 +78,20 @@ export function ExperimentReview({ id }: { id: string }) {
     }
   }
 
+  if(experiment && !plan && onEdited && (experiment.spec?.ambiguities?.length || (planningError && experiment.spec && !/HTTP 5\d\d|unavailable|connection|fetch/i.test(planningError)))){
+    return <Clarification id={id} source={experiment.protocol_text} mode={experiment.mode}
+      ambiguities={experiment.spec?.ambiguities ?? []} onEdited={onEdited}/>
+  }
   return <>
-    <p role="status">{busy || (plan ? `Plan ${plan.plan_version} is ready for review.` : "")}</p>
+    {planningError && !error && !plan && !busy && <p role="alert">{planningError}</p>}
+    <p role="status">{busy || (plan ? `Plan ${plan.plan_version.length > 24 ? plan.plan_version.slice(0,12)+"…" : plan.plan_version} is ready for review.` : "")}</p>
     {error && <div role="alert">
       <p>{error}</p>
       {!retryPlan && <button onClick={() => setReload(count => count + 1)}>Retry loading</button>}
     </div>}
     {experiment && <>
       <p className="studio-mode">{experiment.mode === "local_mock" ? "Local mock" : "Platform simulation"}</p>
-      <p>Experiment <code>{experiment.experiment_id}</code></p>
+      <p className="studio-record-key">Experiment <code>{experiment.experiment_id}</code></p>
       <div className="studio-columns">
         <section>
           <h2>Protocol requirements</h2>
@@ -101,10 +107,10 @@ export function ExperimentReview({ id }: { id: string }) {
         <section>
           <h2>Workflow plan</h2>
           {plan ? <>
-            <p>Version <code>{plan.plan_version}</code></p>
+            <details className="studio-source"><summary>Plan version</summary><pre>{plan.plan_version}</pre></details>
             <p>{plan.reason}</p>
             <Link className="primary" href={"/plan?" + new URLSearchParams({
-              experiment: id, version: plan.plan_version,
+              experiment: id, version: plan.plan_version, ...(plan.evidence_ids?.some(ref=>ref.startsWith("protocol-sha256:")) ? {demo:"midnight-express"} : {}),
             })}>Review plan</Link>
           </> : <button disabled={!!busy || (!!error && !retryPlan)} onClick={() => void createPlan()}>
             {retryPlan ? "Retry planning" : "Create plan"}

@@ -156,18 +156,35 @@ class Controller:
         observer = getattr(self.platform, "observe_started", self.platform.observe)
         return observer(job["remote"], job["id"], job["slug"])
 
-    def tick(self):
-        """Advance the oldest unfinished job once. Unknown writes hold the device reservation."""
+    def tick(self, run_id: str | None = None):
+        """Observe the held reservation, or advance one untouched job (FIFO unless selected)."""
         with self._worker(), self._db() as db:
+            # A selected job may have a later rowid than queued peers. Its first durable
+            # command intent gives it priority on subsequent ticks, including after restart.
             job = db.execute(
-                "SELECT * FROM controller_jobs WHERE status != 'completed' "
-                "AND checkpoint NOT IN ('prerequisite_incomplete','released','withdrawn') ORDER BY rowid LIMIT 1"
+                "SELECT *, (status='queued' AND checkpoint='queued' AND remote IS NULL AND form IS NULL) AS untouched "
+                "FROM controller_jobs WHERE status != 'completed' "
+                "AND checkpoint NOT IN ('prerequisite_incomplete','released','withdrawn') "
+                "ORDER BY untouched, (id = ?) DESC, rowid LIMIT 1",
+                (run_id,),
             ).fetchone()
+            if run_id is not None:
+                if job and not job["untouched"]:
+                    message = f"Local job {job['id']} holds the reservation. Use tick or reconcile its checkpoint."
+                    raise Conflict(message)
+                if not job or job["id"] != run_id:
+                    message = "The requested local job is not queued in this controller."
+                    raise Conflict(message)
             if not job:
                 return None
-            if job["checkpoint"] == "queued":
-                if job["after_id"] and self._job(db, job["after_id"])["status"] != "completed":
-                    return self._mark(job, "stopped", "prerequisite_incomplete")
+            if job["untouched"]:
+                if job["after_id"]:
+                    prerequisite = self._job(db, job["after_id"])
+                    if run_id is not None and prerequisite["status"] == "queued":
+                        message = "The prerequisite is still queued. Advance it first."
+                        raise Conflict(message)
+                    if prerequisite["status"] != "completed":
+                        return self._mark(job, "stopped", "prerequisite_incomplete")
                 if tuple(self.approved(job["experiment"], job["version"])) != (job["slug"], job["revision"]):
                     raise PermissionError("Queued artifact no longer matches approval")
                 self.platform.preflight(job["slug"], job["revision"])
@@ -185,15 +202,22 @@ class Controller:
             return self._snapshot(job)
 
     def _record_logs(self, db, job, evidence):
-        for log in evidence:
-            if not isinstance(log, dict) or not structured.safe_id(log.get("id")):
-                continue
+        slug = job["slug"]
+        logs = [log for log in evidence if isinstance(log, dict) and structured.safe_id(log.get("id"))]
+        records = [
+            log["observation"]
+            if "observation" in log
+            else structured.log_record(log.get("message"), log.get("at"), slug)
+            for log in logs
+        ]
+        bindings = structured.service_roles(records, slug)
+        for log, record in zip(logs, records, strict=True):
             message = log.get("message")
-            record = log.get("observation")
-            if isinstance(message, str) and message.startswith(structured.PREFIX):
-                record = structured.parse(message)
-                message = None
-            obs = structured.observation(record, self.platform.assignment[1]) if record is not None else None
+            obs = (
+                structured.observation(record, self.platform.assignment[1], slug, bindings)
+                if record is not None
+                else None
+            )
             if not obs and (
                 "observation" in log or not isinstance(message, str) or not message.startswith(structured.LOG_PREFIXES)
             ):

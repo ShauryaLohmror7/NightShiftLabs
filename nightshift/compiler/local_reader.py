@@ -47,3 +47,10 @@ def checked_reader(spec: ExperimentSpec, plan: WorkflowPlan, action_id: str) -> 
         msg = f"Stopped before {action_id}: " + ", ".join(issue.rule_id for issue in issues)
         raise RuntimeError(msg)
     return reader
+
+
+def checked_reader_json(spec_json: str, plan_json: str, action_id: str) -> LocalReader:
+    """Resolve the mock-only bundle's immutable wire documents at the bound host."""
+    spec = ExperimentSpec.model_validate_json(spec_json)
+    plan = WorkflowPlan.model_validate_json(plan_json)
+    return checked_reader(spec, plan, action_id)

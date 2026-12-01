@@ -375,3 +375,42 @@ def test_local_reader_requires_bound_fixture_and_local_snapshot():
     with bind_local_reader(local), pytest.raises(RuntimeError, match="local_mock observation"):
         checked_reader(SPEC, PLAN, "close-carrier")
     read.assert_not_awaited()
+
+
+def test_bundle_rejects_lazy_self_absolute_import(tmp_path, monkeypatch):
+    from nightshift.compiler.check_bundle import check_bundle
+
+    dest = tmp_path / "reader-recheck"
+    package = require_package(compile_plan(SPEC, PLAN, PASS, dest))
+    loc = package.action_map["close-carrier"]
+    workflow = dest / "src/reader_recheck/workflow.py"
+    source = workflow.read_text()
+    sibling = f"from .{Path(loc.path).stem} import {loc.function}"
+    # Reproduce the deployed failure shape with a function-local import.
+    nested = source.replace(sibling + "\n", "").replace(
+        "async def compiled_flow() -> dict:", "async def compiled_flow() -> dict:\n    " + sibling
+    )
+    assert nested != source
+    workflow.write_text(nested)
+    assert check_bundle(dest).startswith("PASS ")
+    workflow.write_text(nested.replace(sibling, sibling.replace("from .", "from reader_recheck.")))
+    monkeypatch.setenv("PYTHONPATH", str(dest / "src"))
+    with pytest.raises(ValueError, match="self-absolute import of reader_recheck"):
+        check_bundle(dest)
+    workflow.write_text(nested.replace(sibling, "from .lost_phase import " + loc.function))
+    with pytest.raises(ValueError, match=r"unresolved sibling import \.lost_phase"):
+        check_bundle(dest)
+
+
+def test_bundle_rejects_missing_import_instead_of_placeholder(tmp_path, monkeypatch):
+    from nightshift.compiler.check_bundle import check_bundle
+
+    dest = tmp_path / "dependency-check"
+    require_package(compile_plan(SPEC, PLAN, PASS, dest))
+    workflow = dest / "src/dependency_check/workflow.py"
+    # This file is in the ZIP, but src/ is not an import root on the worker.
+    (dest / "src/missing_bundle_dependency.py").write_text("value = 1\n")
+    monkeypatch.setenv("PYTHONPATH", str(dest / "src"))
+    workflow.write_text("import missing_bundle_dependency\n" + workflow.read_text())
+    with pytest.raises(ValueError, match="No module named 'missing_bundle_dependency'"):
+        check_bundle(dest)

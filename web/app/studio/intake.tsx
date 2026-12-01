@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
+import Link from "next/link"
 import { api } from "../../src/client/api"
 import { MAX_PROTOCOL_BYTES, readProtocolFile } from "../../src/client/drafts"
 import { restoreDraft, saveDraft, storedDraft, type Draft } from "./draft"
@@ -39,6 +40,7 @@ export function Intake({ onCreated }: { onCreated: (id: string, level?: number) 
   const textRef = useRef<HTMLTextAreaElement>(null)
   const active = useRef(true)
   const submitting = useRef(false)
+  const submissionKey=useRef<{text:string;key:string} | null>(null)
 
   useEffect(() => {
     active.current = true
@@ -118,7 +120,8 @@ export function Intake({ onCreated }: { onCreated: (id: string, level?: number) 
     submitting.current = true
     setBusy("Submitting protocol…")
     try {
-      const receipt = await api.createExperiment(protocol, "local_mock")
+      if(submissionKey.current?.text!==protocol)submissionKey.current={text:protocol,key:crypto.randomUUID()}
+      const receipt = await api.createExperiment(protocol, "local_mock",submissionKey.current.key)
       if (active.current) onCreated(receipt.experiment_id, editedCopy ? undefined : source?.level)
     } catch (cause) {
       submitting.current = false
@@ -129,20 +132,20 @@ export function Intake({ onCreated }: { onCreated: (id: string, level?: number) 
   }
 
   return <>
-    <p className="studio-mode">Local mock</p>
-    <p>Submit a protocol to review its requirements and prepare a plan.</p>
-    <div className="studio-columns">
-      <form noValidate onSubmit={event => { event.preventDefault(); void submit() }}>
+    <Link className="studio-feature" href="/studio?demo=midnight-express"><span>Featured custom protocol</span><strong>Midnight Express</strong><span>Open protocol →</span></Link>
+    <p className="studio-lede">Choose a challenge or bring your own protocol to prepare a local experiment.</p>
+    <div className={source ? "studio-columns" : "studio-compose"}>
+      <form noValidate aria-busy={!!busy} onSubmit={event => { event.preventDefault(); void submit() }}>
         <fieldset disabled={!!busy}>
           <ProtocolPicker selected={source} onSelect={option => void selectSource(option)} />
           <label htmlFor="protocol">Protocol text</label>
           {source && <p className="studio-origin" role="status">
             {editedCopy ? "Edited copy" : "Published protocol"} · {source.filename}
           </p>}
-          <textarea ref={textRef} id="protocol" rows={10} value={protocol}
+          <textarea ref={textRef} id="protocol" placeholder="Enter your protocol, or select an official challenge above…" rows={7} value={protocol}
             aria-describedby={inputError ? "protocol-help intake-error" : "protocol-help"} aria-invalid={inputError}
             onChange={event => edit(event.target.value)} />
-          <label htmlFor="source-file">Import protocol</label>
+          <label className="studio-upload" htmlFor="source-file">Import protocol</label>
           <p id="protocol-help">Paste text above or choose a UTF-8 .txt or .md file, up to 64 KiB.</p>
           <input id="source-file" type="file" accept=".txt,.md,text/plain,text/markdown"
             onChange={event => {
@@ -160,7 +163,7 @@ export function Intake({ onCreated }: { onCreated: (id: string, level?: number) 
         {failedImport && <button className="studio-secondary" disabled={!!busy} type="button"
           onClick={() => void selectSource(failedImport)}>Retry protocol import</button>}
       </form>
-      {source ? <SourcePreview text={protocol} title={source.title} edited={editedCopy}/> : <FixturePreview />}
+      {source ? <SourcePreview text={protocol} title={source.title} edited={editedCopy}/> : <details className="studio-example"><summary>View example requirements</summary><FixturePreview /></details>}
     </div>
   </>
 }

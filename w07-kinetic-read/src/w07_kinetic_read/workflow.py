@@ -1,5 +1,7 @@
 import asyncio
 import json
+from datetime import datetime
+from tempfile import TemporaryDirectory
 
 from shared.library.science import kinetic_rates
 from unitelabs.sdk import get_logger, workflow
@@ -10,6 +12,7 @@ from .phase_03_prewarm import phase_prewarm
 from .phase_04_settle import phase_settle
 from .phase_05_read import FIRST_PREP_S, INTERVAL_S, TOLERANCE_S, phase_read
 from .phase_06_return import phase_return
+from .shake_admission import close_gate
 
 
 @workflow(name="Kinetic Read")
@@ -18,11 +21,31 @@ async def kinetic_read_flow() -> None:
     log.info("Starting the five-read kinetic assay")
     cell = await phase_setup()
     # Let the independent sibling reach its stable checkpoint, including clamp cleanup, on failure.
-    parallel = await asyncio.gather(phase_mix(cell), phase_prewarm(cell.devices["hettich"]), return_exceptions=True)
+    with TemporaryDirectory(prefix="kinetic-shake-") as directory:
+
+        async def mix_and_close():
+            try:
+                return await phase_mix(cell, directory)
+            finally:
+                # Also wake the sibling on transfer, clamp or native phase setup failure.
+                close_gate(directory)
+
+        async with asyncio.timeout(420):
+            parallel = await asyncio.gather(
+                mix_and_close(), phase_prewarm(cell.devices["hettich"], directory), return_exceptions=True
+            )
     for outcome in parallel:
         if isinstance(outcome, BaseException):
             raise outcome
     (cell, mix), warm = parallel
+    start, end = (datetime.fromisoformat(mix[key]) for key in ("started_at", "ended_at"))
+    heat_start = datetime.fromisoformat(warm["started_at"])
+    if not (
+        start <= heat_start < min(end, datetime.fromisoformat(warm["reached_at"]))
+        and any(start <= datetime.fromisoformat(s["at"]) < end for s in warm["temperatures"])
+    ):
+        message = "Hettich update and temperature observation did not occur during the timed shake"
+        raise RuntimeError(message)
     cell, settle = await phase_settle(cell, warm)
     reads = []
     first_at = None

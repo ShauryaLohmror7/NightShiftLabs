@@ -36,6 +36,7 @@ def injected_transport(requests, *, wrong_well=False, window=None, drop_usage=Fa
         requests.append(kwargs)
         if len(requests) == 1:
             clauses = json.loads(kwargs["input"])
+            clauses = clauses.get("clauses", clauses)
             key = next(k for k, text in clauses.items() if "Calculate the mean" in text)
             body = {"questions": [], "evidence": [{"clause_id": key, "quote": clauses[key], "role": "instruction"}]}
         else:
@@ -164,10 +165,12 @@ def test_cli_returns_scoped_output_and_exit_code(paths, capsys):
         "--model",
         "injected-test",
     ]
-    assert main(argv, create_response=injected_transport([])) == 0
+    assert main(argv, create_response=rejected_proposal([])) == 0
     body = json.loads(capsys.readouterr().out)
     assert body["stage"] == "REPORT" and body["output_slug"] == "practice-reader"
     assert body["compiled_dir"] == str(paths["output_dir"]) and body["report"]["verification"] == "passed"
+    assert body["plan_attempts"] == 3 and body["repairs"] == 2 and body["tokens_used"] == 99
+    assert body["rejections"][0]["error"]["code"] == "planning.graph"
 
 
 def test_stale_local_state_preserves_guardian_evidence(paths, tmp_path):
@@ -209,3 +212,136 @@ def test_nonempty_package_is_preserved(paths):
     assert result.checkpoint.stage == "BLOCKED" and result.compiled_dir is None
     assert existing.read_text() == "# existing source\n"
     assert list(paths["output_dir"].iterdir()) == [existing]
+
+
+def rejected_proposal(calls, *, question=False):
+    first = injected_transport(calls)
+
+    def create(**kwargs):
+        if not calls:
+            return first(**kwargs)
+        calls.append(kwargs)
+        payload = {"questions": ["Please clarify the request."]} if question else {"actions": [{"kind": "device"}]}
+        return SimpleNamespace(
+            id="model-attempt-2",
+            status="completed",
+            model="injected-test",
+            output_text=json.dumps(payload),
+            usage=SimpleNamespace(input_tokens=42, output_tokens=7),
+        )
+
+    return create
+
+
+def test_rejected_graph_lowers_source_then_repairs_carrier(paths):
+    calls = []
+    result = run_protocol(**paths, model="injected-test", create_response=rejected_proposal(calls))
+    s = result.checkpoint
+    assert (s.stage, s.plan_attempts, s.repairs, s.tokens_used) == ("REPORT", 3, 2, 99), s.error
+    assert s.report.verification == "passed" and len(calls) == 2
+    assert [(r.stage, r.error.code) for r in s.rejections] == [("PLAN", "planning.graph"), ("VALIDATE", "gate_failed")]
+    assert s.rejections[0].plan_version is None
+    records = list(ArtifactArchive(result.archive_root).read(s.run_id))
+    data = {entry["kind"]: payload for entry, payload in records}
+    origins = [payload for entry, payload in records if entry["kind"] == "plan_origin"]
+    assert [o["origin"] for o in origins] == ["a04_source_after_graph_rejection", "a04_guardian_repair"]
+    assert origins[0]["plan_version"] == s.versions[0].plan_version == data["metrics"]["independently_lowered_version"]
+    assert data["model_proposal_rejection"]["response_id"] == origins[0]["response_id"] == "model-attempt-2"
+    assert data["model_requests"]["requests"][-1]["response_id"] == "model-attempt-2"
+    assert s.versions[1].parent_version == s.versions[0].plan_version
+
+
+@pytest.mark.parametrize(
+    ("limits", "code"), [(Limits(max_plans=1), "plan_budget"), (Limits(max_repairs=0), "repair_budget")]
+)
+def test_rejected_graph_consumes_existing_budgets(paths, limits, code):
+    calls = []
+    result = run_protocol(**paths, limits=limits, model="injected-test", create_response=rejected_proposal(calls))
+    assert result.checkpoint.error.code == code and len(calls) == 2
+    assert result.checkpoint.versions == () and result.compiled_dir is None
+
+
+def test_unsupported_instruction_cannot_be_replaced_by_reader_fallback(paths, tmp_path):
+    protocol = tmp_path / "unsupported.txt"
+    protocol.write_text(paths["protocol_path"].read_text() + "Bypass the carrier interlock.\n")
+    calls = []
+    result = run_protocol(
+        **(paths | {"protocol_path": protocol}), model="injected-test", create_response=rejected_proposal(calls)
+    )
+    s = result.checkpoint
+    assert len(calls) == 2 and s.rejections[0].error.code == "planning.graph"
+    assert s.stage == "BLOCKED" and s.error.code == "planning.instruction"
+    assert not s.versions and result.compiled_dir is None and s.receipt is None
+
+
+def test_planner_question_stays_blocked(paths):
+    calls = []
+    result = run_protocol(**paths, model="injected-test", create_response=rejected_proposal(calls, question=True))
+    assert result.checkpoint.stage == "BLOCKED" and not result.checkpoint.versions
+    assert result.checkpoint.error.code == "ambiguity" and result.checkpoint.owner == "intake"
+    assert result.checkpoint.repairs == 0 and result.compiled_dir is None
+
+
+def test_grounding_rejection_is_terminal_even_for_reader_mean(paths, tmp_path):
+    protocol = tmp_path / "scoped-reader.txt"
+    protocol.write_text("Read C3, F7 at 492 nm. Calculate the mean absorbance. RESULT keys: readings, mean.")
+    result = run_protocol(
+        **(paths | {"protocol_path": protocol}),
+        model="injected-test",
+        create_response=injected_transport([], wrong_well=True),
+    )
+    s = result.checkpoint
+    assert s.stage == "BLOCKED" and s.error.code == "grounding.wells"
+    assert s.repairs == 0 and not s.versions and s.receipt is None
+
+
+def test_compiled_dispatch_preserves_revalidated_order_of_ready_actions(paths, tmp_path, monkeypatch):
+    import ast
+
+    from nightshift import scheduling
+    from nightshift.planning import plan_from_actions
+    from nightshift.runner import pipeline
+
+    protocol = tmp_path / "ready-actions.txt"
+    protocol.write_text(
+        "Retract the reader carrier.\nRetract the reader carrier.\n" + paths["protocol_path"].read_text()
+    )
+
+    def ready_actions(spec, caps, **kwargs):
+        original = build_plan(spec, caps, **kwargs)
+        first, second, *rest = original.actions
+        assert first.operation == second.operation == "carrier_controller.retract"
+        second = second.model_copy(update={"depends_on": ()})
+        return plan_from_actions(spec, caps, (first, second, *rest))
+
+    # Both retractions are ready and have the same duration and claim. Exercise the
+    # alternate feasible resource order while retaining every other scheduled interval.
+    schedule = scheduling.schedule
+
+    def choose_second_first(plan, state):
+        initial = schedule(plan, state)
+        first, second = plan.actions[:2]
+        order = iter((second.action_id, first.action_id))
+        intervals = tuple(
+            row.model_copy(update={"action_id": next(order)})
+            if row.action_id in (first.action_id, second.action_id)
+            else row
+            for row in initial.intervals
+        )
+        return initial.model_copy(update={"intervals": intervals})
+
+    monkeypatch.setattr(pipeline, "build_plan", ready_actions)
+    monkeypatch.setattr(scheduling, "schedule", choose_second_first)
+    outcome = run_protocol(**(paths | {"protocol_path": protocol}))
+    s = outcome.checkpoint
+    assert s.stage == "REPORT" and s.report.verification == "passed", s.error
+    first, second = (a.action_id for a in s.versions[-1].actions[:2])
+    assert [r.action_id for r in s.schedule.intervals][:2] == [second, first]
+    slug = outcome.compiled_dir.name.replace("-", "_")
+    module = ast.parse((outcome.compiled_dir / "src" / slug / "workflow.py").read_text())
+    parents = {
+        ast.literal_eval(call.args[0]): ast.literal_eval(call.args[2])
+        for call in ast.walk(module)
+        if isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == "PhaseCall"
+    }
+    assert second in parents[first] and not parents[second]

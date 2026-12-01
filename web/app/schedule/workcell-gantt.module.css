@@ -1,0 +1,37 @@
+.gantt{min-width:0;margin:.65rem 0 1rem;padding:clamp(.8rem,1.4vw,1.2rem);background:#102b30;color:#f2efe3;border:1px solid #47635f;border-radius:8px;overflow-wrap:anywhere;--label:minmax(90px,18%);}
+.header,.switches,.meta,.label,.meta time,.legend,.legend span{display:flex;align-items:center;gap:.45rem}
+.header{justify-content:space-between;gap:1rem}
+.label,.meta,.axis,.legend,.details{font:500 .72rem/1.45 ui-monospace,monospace}
+.label{text-transform:uppercase;letter-spacing:.06em;color:#a6d9c8}.header h2{margin:.06rem 0 0;font:650 clamp(1.25rem,2vw,1.65rem)/1.2 var(--font-sans);color:#f4f1e5;letter-spacing:-.03em}
+.switches{gap:0;border:1px solid #4d706b;border-radius:5px;overflow:hidden}
+.switches button{border:0;background:transparent;color:#c7d7ce;padding:.38rem .7rem;font:600 .77rem/1.4 var(--font-sans);cursor:pointer}
+.switches button[aria-pressed=true]{background:#325855;color:#edfff0}
+.meta{color:#c7d9cf;gap:.4rem 1rem;flex-wrap:wrap;margin:.6rem 0;font-size:.72rem}.meta time{margin-left:auto;color:#f7bd83;font-variant-numeric:tabular-nums}
+.chart{margin-top:.45rem;max-height:21rem;overflow:auto;overscroll-behavior:contain}
+.axis,.row{display:grid;grid-template-columns:var(--label) minmax(0,1fr);align-items:center;gap:.7rem;padding:.1rem .42rem}
+.axis{position:sticky;top:0;background:#163438;z-index:3;font-size:.63rem;color:#c5d5cb}.axis>div{display:flex;justify-content:space-between}
+.row{border-bottom:1px solid #2b4747}.row>b{font:500 .72rem/1.25 var(--font-sans);color:#d9e8dc}
+.track{position:relative;min-width:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#304949 calc(25% - 1px) 25%)}
+.track button{position:absolute;height:10px;min-width:4px;padding:0;border:0;border-radius:2px;background:#86bdac;cursor:pointer}
+.track button[data-type=point]{width:8px;height:8px;border-radius:50%;transform:translateX(-50%);background:#abd6c6}.track button[data-operator=true]{background:#f0a36f}
+.track button[data-basis=planned]{border:1px solid #aebed9;background:#61778e}.track button[data-active=true]{outline:1px solid #fff3cd;z-index:1;background:#d6e586}
+.track button[aria-pressed=true],.track button:focus-visible{outline:2px solid #ffd1a6;z-index:2}
+.cursor{position:absolute;top:0;bottom:0;width:1px;z-index:2;pointer-events:none;background:#ffc189;box-shadow:0 0 0 1px #ffb97922}
+.legend{gap:1rem;color:#b9cbbf;margin:.52rem 0;font-size:.65rem;flex-wrap:wrap}
+.legend i{width:12px;height:6px;border-radius:2px;background:#91c9b4}.legend span:nth-child(2):not(:last-child) i{width:7px;height:7px;border-radius:50%}.legend span:last-child i{width:2px;height:11px;background:#ffc189}
+.details{color:#c5d7ca;padding:.3rem 0 0;border:none;background:none;max-width:100%;margin:0}.details summary{cursor:pointer}.details label{display:grid;gap:.2rem;margin:.5rem 0}.details select{width:100%;min-width:0;max-width:100%;background:#213e41;color:#f3f1e5;border:1px solid #5b8076;padding:.35rem}.details p,.empty{margin:.45rem 0 0;color:#d0dfd3;font-size:.82rem}
+@media(max-width:550px){.gantt{--label:minmax(76px,29%)}.switches button{padding:.35rem .45rem}.meta{display:grid;grid-template-columns:1fr;font-size:.65rem;gap:.2rem}.meta time{margin:0}.row,.axis{gap:.42rem}.row>b{font-size:.64rem}.axis{font-size:.55rem}.chart{max-height:16rem}}
+@media(prefers-reduced-motion:reduce){.gantt *{scroll-behavior:auto;transition:none}}
+
+.tools{display:flex;gap:.4rem;align-items:center}.tools .collapse{display:grid;place-items:center;width:30px;height:29px;padding:0;border:1px solid #496b65;border-radius:4px;color:#c5d8ca;background:#1a363a;cursor:pointer}
+.collapse[aria-expanded=true] svg{transform:rotate(180deg)}
+@media(max-width:550px){.chart{max-height:12.5rem}.tools{gap:.22rem}.header{gap:.45rem}}
+
+.gantt{--label:clamp(7.5rem,15%,10.5rem)}
+.chart{max-height:24rem;scrollbar-gutter:stable}
+.track,.axis>div{margin-inline:4px}
+.axis>div{position:relative;height:1.55em}
+.axis>div span{position:absolute;white-space:nowrap;transform:translateX(-50%)}
+.axis>div span:first-child{left:0;transform:none}.axis>div span:nth-child(2){left:25%}.axis>div span:nth-child(3){left:50%}.axis>div span:nth-child(4){left:75%}.axis>div span:last-child{right:0;transform:none}
+@media(max-width:600px){.gantt{--label:clamp(4.7rem,25%,6.7rem)}.chart{max-height:19rem}.axis>div span:nth-child(2),.axis>div span:nth-child(4){display:none}.axis,.row{padding-inline:.15rem}.meta{display:flex;flex-wrap:wrap;gap:.22rem .7rem}.axis{font-size:.64rem}}
+@media(max-width:380px){.axis>div span:nth-child(3){display:none}}

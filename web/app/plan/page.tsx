@@ -9,6 +9,9 @@ import type { ValidationResult, WorkflowPlan } from "../../src/client/contracts.
 import { bundledExample, checkVersion, loadReview, revise, type Review } from "./data"
 import { ActionDetails, Issues, RevisionDiff } from "./details"
 import { connections, planUrl } from "./model"
+import { RevisionReasonEvidence, readRevisionReason, type RevisionReason } from "../revision-reason"
+import {MidnightReview} from "./midnight-review"
+import { AgentPreparation } from "./preparation"
 import { OfficialImplementation } from "./implementation"
 import "./plan.css"
 
@@ -34,6 +37,7 @@ function message(error: unknown) {
 
 function RevisionRequest({ plan, accept }: { plan: WorkflowPlan, accept: (child: WorkflowPlan) => void }) {
   const [reason, setReason] = useState("")
+  const [suggestion, setSuggestion] = useState<RevisionReason | null>(null)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState("")
   const mounted = useRef(false)
@@ -48,13 +52,19 @@ function RevisionRequest({ plan, accept }: { plan: WorkflowPlan, accept: (child:
     lock.current = true
     setPending(true)
     setError("")
+    setSuggestion(null)
     try {
       const child = await revise(plan, reason)
       accept(child)
       if (mounted.current) {
         window.history.pushState(null, "", planUrl(plan.experiment_id, child.plan_version))
       }
-    } catch (e) { setError(message(e)) }
+    } catch (e) {
+      if (mounted.current) {
+        setError(message(e))
+        setSuggestion(readRevisionReason(e, plan.plan_version, reason.trim()))
+      }
+    }
     finally { lock.current = false; setPending(false) }
   }
   return <form className="plan-form" onSubmit={submit}>
@@ -62,6 +72,7 @@ function RevisionRequest({ plan, accept }: { plan: WorkflowPlan, accept: (child:
     <textarea id="plan-reason" value={reason} onChange={event => setReason(event.target.value)} required rows={2} />
     <button disabled={pending || !reason.trim()}>{pending ? "Requesting…" : "Request revision"}</button>
     {error && <p role="alert">{error}</p>}
+    {suggestion?.parent === plan.plan_version && <RevisionReasonEvidence result={suggestion} value={reason} change={setReason} disabled={pending}/>}
   </form>
 }
 
@@ -130,6 +141,7 @@ function ReviewPage({ experiment, version, actionId, run, retry }: {
     {error && <div role="alert" className="plan-alert">{fixture ? "Showing the bundled local fixture. " : ""}{error} <button onClick={retry}>Retry</button></div>}
     {!review && !error && <p role="status">Loading plan history…</p>}
     {review && !versions.length && <p>No plan versions have been published for this experiment. <button onClick={retry}>Refresh history</button></p>}
+    {experiment && !run && review?.source === "Local mock" && <AgentPreparation key={experiment} experiment={experiment}/>}
     {experiment && <OfficialImplementation key={experiment} experiment={experiment} />}
     {!!versions.length && <nav aria-label="Version timeline" className="plan-history">
       <div className="plan-head"><h2>Version history</h2>
@@ -181,6 +193,7 @@ function QueryReview() {
   const query = useSearchParams()
   const experiment = query.get("experiment")
   const [attempt, setAttempt] = useState(0)
+  if(query.get("demo")==="midnight-express" && experiment)return <MidnightReview key={experiment+"/"+query.get("version")} experiment={experiment} version={query.get("version")}/>
   return <ReviewPage key={JSON.stringify([experiment, attempt])} experiment={experiment}
     run={query.get("run")} version={query.get("version")} actionId={query.get("action")} retry={() => setAttempt(n => n + 1)} />
 }

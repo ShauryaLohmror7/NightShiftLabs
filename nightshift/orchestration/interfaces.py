@@ -118,6 +118,26 @@ class Controller(Executor, Protocol):
     def authorize(self, request: ExecutionRequest) -> bool: ...
 
 
+class ScheduledCompiler(Protocol):
+    def __call__(
+        self, spec: ExperimentSpec, plan: WorkflowPlan, verdict: ValidationResult, out: Path, /, *, schedule: Schedule
+    ) -> object: ...
+
+
+class ScheduledCompilerRepair(Protocol):
+    def __call__(
+        self,
+        spec: ExperimentSpec,
+        plan: WorkflowPlan,
+        verdict: ValidationResult,
+        out: Path,
+        error: ErrorEnvelope,
+        /,
+        *,
+        schedule: Schedule,
+    ) -> object: ...
+
+
 @dataclass(frozen=True, kw_only=True)
 class Services:
     extract_spec: Callable[[str, str], ExperimentSpec | ErrorEnvelope]
@@ -126,7 +146,7 @@ class Services:
     local_mock: LocalCheck
     chaos: StressCheck
     schedule: Callable[[WorkflowPlan, LabState], Schedule | ErrorEnvelope]
-    compile_plan: Callable[[ExperimentSpec, WorkflowPlan, ValidationResult, Path], object]
+    compile_plan: Callable[[ExperimentSpec, WorkflowPlan, ValidationResult, Path], object] | ScheduledCompiler
     check: Callable[[ExperimentSpec, WorkflowPlan, Schedule, object], Gate]
     local_executor: Executor
     verify: Callable[[ExperimentSpec, WorkflowPlan, ObservationBatch], ExperimentResult | ErrorEnvelope]
@@ -135,5 +155,7 @@ class Services:
         Callable[[WorkflowPlan, LabState, Schedule | None, ErrorEnvelope], Schedule | ErrorEnvelope] | None
     ) = None
     repair_compilation: (
-        Callable[[ExperimentSpec, WorkflowPlan, ValidationResult, Path, ErrorEnvelope], object] | None
+        Callable[[ExperimentSpec, WorkflowPlan, ValidationResult, Path, ErrorEnvelope], object]
+        | ScheduledCompilerRepair
+        | None
     ) = None

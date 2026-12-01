@@ -1,0 +1,63 @@
+{
+  "schema_version": "1",
+  "source": "platform",
+  "team_name": "team-pipette",
+  "device_set": "sim-1",
+  "observed_at": "2026-12-01T12:51:03.064103+00:00",
+  "devices": [
+    {
+      "display_name": "BioShake 3000-T elm - Sim 1",
+      "services": [
+        {
+          "service_id": "33650ccc-c759-4d3b-a0f5-da8d6aec2985",
+          "status": "available"
+        }
+      ]
+    },
+    {
+      "display_name": "Infinite 200 Pro - Sim 1",
+      "services": [
+        {
+          "service_id": "307a2f94-51bb-4457-b10e-03a863df42f0",
+          "status": "available"
+        }
+      ]
+    },
+    {
+      "display_name": "Microplate Centrifuge - Sim 1",
+      "services": [
+        {
+          "service_id": "530a1ee2-9c97-4c32-8c13-d50782299241",
+          "status": "available"
+        }
+      ]
+    },
+    {
+      "display_name": "PF400 750 mm, extended reach, on rail - Sim 1",
+      "services": [
+        {
+          "service_id": "8845f30c-7014-4630-9e5a-135e6d24a0d5",
+          "status": "available"
+        }
+      ]
+    },
+    {
+      "display_name": "SBS 300 Robotic - Sim 1",
+      "services": [
+        {
+          "service_id": "c149f768-dfc7-48e9-8895-ce90c040a292",
+          "status": "available"
+        }
+      ]
+    },
+    {
+      "display_name": "STX110-HCBT - Sim 1",
+      "services": [
+        {
+          "service_id": "a247b433-d49f-4a78-9ead-bdb026f48f31",
+          "status": "available"
+        }
+      ]
+    }
+  ]
+}

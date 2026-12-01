@@ -1,36 +1,35 @@
 {
   "agent": "A14",
   "branch": "nightshift/A14",
-  "base": "d54cc1c",
+  "base": "98cde41",
   "state": "handoff",
   "changes": [
-    "nightshift/verification",
-    "tests/a14",
+    "nightshift/verification/_capture_inputs.py",
+    "nightshift/verification/advanced.py",
+    "nightshift/verification/_spin_down.py",
+    "tests/a14/test_workcell_records.py",
+    "tests/a14/test_spin_capture.py",
     ".brain/status/A14.json",
-    ".brain/handoffs/A14-to-A01-offline-level1-capture.md",
-    ".brain/handoffs/A14-to-A01-levels1-7-capture-verification.md"
+    ".brain/handoffs/A14-to-A01-level2-spin-receipt-and-runtime.md"
   ],
   "checks": [
     {
-      "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a14/test_capture.py",
-      "result": "22 passed"
+      "command": "env -i HOME=\"$(mktemp -d)\" PATH=/opt/homebrew/bin:/usr/bin:/bin LANG=en_US.UTF-8 PREFECT_SERVER_ANALYTICS_ENABLED=false PYTHONPATH=\"$PWD:$PWD/w03-spin-down/src\" w01-hello-world/.venv/bin/python -m pytest -q --color=no --tb=short tests/a14 tests/a15/test_spin_receipt.py w03-spin-down/tests/test_spin_down.py",
+      "result": "142 passed in 3.86s"
     },
     {
-      "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a14 tests/foundation",
-      "result": "93 passed"
-    },
-    {
-      "check": "A15 pure bind_verification at 20ac779d against synthetic enriched export",
-      "result": "canonical report accepted; matching capture digest"
+      "check": "Historical read-only re-verification and runtime partition included in gate",
+      "result": "Spin unverified. 96 wells, mean 0.0040750706375378394. Elapsed 755.599s, helper spans 478.446s, eight handoffs 273.957s, residual 3.195s."
     }
   ],
   "dependencies": [
-    "A15 sanitized capture; enriched events for a canonical ExperimentResult",
-    "A01 ArtifactArchive",
-    "Shared scientific reducers; dated and plate-associated measurements for kinetics"
+    "A03 workflow emits actual per-attempt update settings and closed start/acknowledgement path",
+    "A15 allowlisted spin receipt and public replay IDs",
+    "A01 owns genuine captures, publication and run prioritization"
   ],
   "blockers": [
-    "Git metadata outside worker writable roots. Higher-level verdicts retain explicit gaps for unavailable observations."
+    "Historical run lacks a command receipt. Recorded clock boundaries cannot isolate pure runner delay.",
+    "Shared Git metadata is outside writable roots. Scoped diff available for A01 review."
   ],
-  "next": "A01 reviews the scoped diff and runs the offline CLI against the same frozen capture used for publication."
+  "next": "A01 reviews the scoped diff and can verify a future same-run export containing the spin receipt. Timing recommendations and minimal diagnostics are in the handoff."
 }

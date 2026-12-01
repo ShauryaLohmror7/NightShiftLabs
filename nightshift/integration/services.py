@@ -21,7 +21,7 @@ def _optional(package):
     try:
         return import_module(name)
     except ModuleNotFoundError as error:
-        if error.name != name:
+        if error.name != name and not name.startswith(f"{error.name}."):
             raise
         return None
 
@@ -136,7 +136,15 @@ def local_mock_services(
 
     def schedule(spec, plan):
         require_valid(spec, plan)
-        candidate = scheduler.schedule(plan, snapshot.model_copy(deep=True))
+        state = snapshot.model_copy(deep=True)
+        if "operation_duration_estimates_s" in state.resource_states:
+            gate = _optional("runner._gates")
+            if gate is None:
+                raise Problem(503, "integration.runner", "Install the local runner for operation duration estimates.")
+            # A02 projects fixture estimates onto this revision. B02 persists the returned schedule itself.
+            candidate = gate.scheduled(plan, state, record=lambda *_args, **_kwargs: None)
+        else:
+            candidate = scheduler.schedule(plan, state)
         if isinstance(candidate, ErrorEnvelope):
             raise Problem(422, candidate.code, candidate.message, candidate.issues)
         if isinstance(candidate, ValidationResult) and candidate.status != "passed":
@@ -157,4 +165,36 @@ def local_mock_services(
         schedule=schedule if can_validate and scheduler is not None else None,
         start_mock=partial(execution.start_mock, state=snapshot, device_set=scope) if execution is not None else None,
         respond_mock=execution.respond_mock if execution is not None else None,
+    )
+
+
+def configured_planning_services(services: "Services", *, device_set: str) -> "Services":
+    """Enable model planning only under explicit server configuration from B01's local-mode branch."""
+    if os.getenv("NIGHTSHIFT_OPENAI_PLANNING") != "1":
+        return services
+
+    from nightshift.api.errors import Problem
+
+    try:
+        from nightshift.evidence import ArtifactArchive
+        from nightshift.model_api import Budget
+
+        from .openai import openai_planning_services
+    except ImportError:
+        raise Problem(503, "model.dependencies", "Install the server model planning dependencies.") from None
+
+    try:
+        model = os.environ["NIGHTSHIFT_OPENAI_MODEL"]
+        budget = Budget.model_validate_json(os.environ["NIGHTSHIFT_OPENAI_BUDGET"])
+    except (KeyError, ValueError):
+        raise Problem(
+            503, "model.configuration", "Configure NIGHTSHIFT_OPENAI_MODEL and NIGHTSHIFT_OPENAI_BUDGET."
+        ) from None
+    return openai_planning_services(
+        services,
+        device_set=device_set,
+        use_openai=True,
+        model=model,
+        budget=budget,
+        journal=ArtifactArchive(os.getenv("NIGHTSHIFT_PLANNING_JOURNAL", "instance/planning-evidence")),
     )

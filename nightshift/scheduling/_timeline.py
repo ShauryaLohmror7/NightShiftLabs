@@ -49,11 +49,22 @@ def deadline(job, starts, jobs):
     return starts[anchor] + offset + Decimal(str(window.latest_s))
 
 
-def first_conflict(jobs, starts):
+def downstream_work(jobs):
+    """Duration of the longest dependent chain released by finishing each job."""
+    tails = dict.fromkeys(jobs, ZERO)
+    for key in reversed(jobs):  # build_jobs emits topological order
+        job = jobs[key]
+        for parent in job.parents:
+            tails[parent] = max(tails[parent], job.duration + tails[key])
+    return tails
+
+
+def first_conflict(jobs, starts, tails):
     # When a deadline is close, put the constrained job ahead of a flexible
-    # one. Ties use earliest start and the plan's stable topological order.
+    # one. At equal starts and deadlines, the second pass prefers the job
+    # releasing the longest downstream chain. Remaining ties are stable.
     previous = {}
-    for key in sorted(jobs, key=lambda k: (starts[k], deadline(jobs[k], starts, jobs))):
+    for key in sorted(jobs, key=lambda k: (starts[k], deadline(jobs[k], starts, jobs), -tails.get(k, ZERO))):
         job = jobs[key]
         if not job.duration:
             continue
@@ -69,7 +80,7 @@ def first_conflict(jobs, starts):
     return None
 
 
-def solve(jobs, edges, fixed, now, state):
+def solve(jobs, edges, fixed, now, state, tails):
     # Bounded deterministic fallback to the opposite orientation when the
     # first greedy choice blocks a deadline or an ordered load.
     pending = [()]
@@ -80,7 +91,7 @@ def solve(jobs, edges, fixed, now, state):
         decisions = pending.pop()
         try:
             starts = earliest(jobs, edges + decisions, fixed, now)
-            conflict = first_conflict(jobs, starts)
+            conflict = first_conflict(jobs, starts, tails)
             if not conflict:
                 check_workcell(jobs, starts, state, fixed)
                 return starts
@@ -163,14 +174,27 @@ def make_schedule(plan, state, fixed, now):
             baseline = rows(jobs, serial)
         except Issue:
             pass  # An illegal sequential comparator cannot supply a makespan.
-    try:
-        candidate = rows(jobs, solve(jobs, edges, fixed, now, state))
-    except Issue:
-        if not baseline:
-            raise
-        candidate = baseline
-    if baseline and max(r.end_s for r in baseline) < max(r.end_s for r in candidate):
-        candidate = baseline
+    # Try the original stable order and a critical-path tie break. Retain the
+    # shortest feasible finish, including the serial comparator when available.
+    unconstrained = earliest(jobs, edges, fixed, now)
+    lower_bound = max(unconstrained[k] + j.duration for k, j in jobs.items())
+    candidate = baseline
+    best_end = max((r.end_s for r in baseline), default=float("inf"))
+    tails = downstream_work(jobs)
+    last_error = None
+    for priority in [{}, tails] if any(tails.values()) else [{}]:
+        try:
+            trial = rows(jobs, solve(jobs, edges, fixed, now, state, priority))
+        except Issue as exc:
+            last_error = exc
+            continue
+        finish = max(r.end_s for r in trial)
+        if finish < best_end or (finish == best_end and candidate is baseline):
+            candidate, best_end = trial, finish
+        if Decimal(str(best_end)) == lower_bound:
+            break
+    if not candidate:
+        raise last_error
     return Schedule(
         plan_version=plan.plan_version,
         basis="observed" if len(fixed) == len(jobs) else "estimated",

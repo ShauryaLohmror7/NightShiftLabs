@@ -7,7 +7,8 @@ from pathlib import Path
 
 from fastapi import APIRouter
 
-from nightshift.evidence.levels import LevelRegister
+from .development import development_status
+from .feed import snapshot_root
 
 ROOT = Path(__file__).resolve().parents[2]
 Function = ast.FunctionDef | ast.AsyncFunctionDef
@@ -84,11 +85,15 @@ def _describe_package(root: Path, path: Path, config: dict) -> dict:
             "parallel_calls": groups}
 
 
+def official_protocol(protocol: str, root: Path = ROOT):
+    return next(((level, doc) for level in range(1, 8)
+                 for doc in sorted((root / "challenges").glob(f"level-{level}-*.md"))
+                 if doc.read_bytes().decode("utf-8") == protocol), None)
+
+
 def official_implementation(protocol: str, root: Path = ROOT) -> dict | None:
     root = root.resolve()
-    match = next(((level, doc) for level in range(1, 8)
-                  for doc in sorted((root / "challenges").glob(f"level-{level}-*.md"))
-                  if doc.read_bytes().decode("utf-8") == protocol), None)
+    match = official_protocol(protocol, root)
     if not match:
         return None
     level, doc = match
@@ -101,17 +106,20 @@ def official_implementation(protocol: str, root: Path = ROOT) -> dict | None:
             except (OSError, ValueError, SyntaxError, KeyError):
                 packages.append({"package": manifest.parent.name, "manifest": manifest.relative_to(root).as_posix(),
                                  "error": "Source inspection unavailable for this package."})
-    try:
-        record = LevelRegister(root / "evidence").get(level)
-        development = {k: record[k] for k in ("stage", "source", "updated_at", "reason", "evidence_refs")}
-    except (OSError, ValueError, KeyError):
-        development = None
+    record, _ = development_status(snapshot_root(root), level)
+    development = ({k: record[k] for k in ("stage", "source", "updated_at", "reason", "evidence_refs")}
+                   if record else None)
     return {"level": level, "protocol_path": doc.relative_to(root).as_posix(), "packages": packages,
             "development": development, "development_path": f"evidence/development/level-{level}/status.json"}
 
 
 def implementation_router(get_protocol: Callable[[str], str]) -> APIRouter:
     router = APIRouter(tags=["Workflow source"])
+
+    @router.get("/api/experiments/{experiment_id}/official-level")
+    def official_level(experiment_id: str):
+        match = official_protocol(get_protocol(experiment_id))
+        return {"experiment_id": experiment_id, "level": match[0] if match else None}
 
     @router.get("/api/experiments/{experiment_id}/implementation")
     def implementation(experiment_id: str):

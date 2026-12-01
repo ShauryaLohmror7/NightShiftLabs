@@ -1,0 +1,152 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Level 5 platform recording</title>
+<style>body{font:18px/1.5 system-ui;color:#102e30;max-width:76rem;margin:4vw}h1,h2{line-height:1.15}
+td,th{text-align:left;padding:.45rem;vertical-align:top;border-bottom:1px solid #bbb}table{border-collapse:collapse}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.83em}summary{cursor:pointer}</style>
+<h1>Level 5 · Platform simulation recording</h1>
+<p>Platform run <code>f8acb75d-1fca-47d5-b3ae-41270bb074f9</code></p>
+<p>Execution <strong>completed</strong> · Capture verification <strong>passed</strong></p>
+<h2>Observed timeline</h2><table><thead><tr><th>Sequence</th><th>Recorded at</th><th>Event</th>
+<th>Public details</th></tr></thead><tbody><tr><td>4</td><td>2026-12-01T12:35:46.455284Z</td><td>remote_identity</td><td><pre>{
+  &quot;receipt&quot;: &quot;started&quot;
+}</pre></td></tr><tr><td>5</td><td>2026-12-01T12:35:52.889125Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;SCHEDULED&quot;
+}</pre></td></tr><tr><td>6</td><td>2026-12-01T12:36:12.830732Z</td><td>operator_prompt_logged</td><td><pre>{
+  &quot;prompt&quot;: &quot;OPERATOR ACTION REQUIRED: Keep the plate on the bench. Enter its barcode and your initials, choose full plate or columns 1-6, and indicate whether the lid is off.&quot;,
+  &quot;logged_at&quot;: &quot;2026-12-01T12:36:06.842000Z&quot;
+}</pre></td></tr><tr><td>7</td><td>2026-12-01T12:36:12.831770Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;AWAITING_INPUT&quot;
+}</pre></td></tr><tr><td>9</td><td>2026-12-01T12:36:20.521775Z</td><td>operator_answer_accepted</td><td></td></tr><tr><td>10</td><td>2026-12-01T12:36:21.995545Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;RUNNING&quot;
+}</pre></td></tr><tr><td>11</td><td>2026-12-01T12:36:28.696545Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;AWAITING_INPUT&quot;
+}</pre></td></tr><tr><td>12</td><td>2026-12-01T12:36:38.446073Z</td><td>operator_prompt_logged</td><td><pre>{
+  &quot;prompt&quot;: &quot;OPERATOR ACTION REQUIRED: Take the lid off plate [sample] on the bench. Indicate whether the lid is now off.&quot;,
+  &quot;logged_at&quot;: &quot;2026-12-01T12:36:26.974000Z&quot;
+}</pre></td></tr><tr><td>13</td><td>2026-12-01T12:36:38.449357Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;AWAITING_INPUT&quot;
+}</pre></td></tr><tr><td>15</td><td>2026-12-01T12:36:41.264974Z</td><td>operator_answer_accepted</td><td></td></tr><tr><td>16</td><td>2026-12-01T12:36:42.896036Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;RUNNING&quot;
+}</pre></td></tr><tr><td>17</td><td>2026-12-01T12:36:49.303053Z</td><td>instrument.operation.started</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:36:48.448000Z&quot;
+}</pre></td></tr><tr><td>18</td><td>2026-12-01T12:36:49.303236Z</td><td>workcell.resources.observed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:36:48.507000Z&quot;
+}</pre></td></tr><tr><td>19</td><td>2026-12-01T12:36:49.303272Z</td><td>instrument.operation.completed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:36:48.509000Z&quot;
+}</pre></td></tr><tr><td>20</td><td>2026-12-01T12:36:49.303303Z</td><td>operator_prompt_logged</td><td><pre>{
+  &quot;prompt&quot;: &quot;OPERATOR ACTION REQUIRED: Place lidless plate [sample] from the bench onto the extended carrier of Infinite 200 Pro - Sim 1, well A1 at the back left. Confirm when the plate is seated and your hands are clear.&quot;,
+  &quot;logged_at&quot;: &quot;2026-12-01T12:36:48.517000Z&quot;
+}</pre></td></tr><tr><td>21</td><td>2026-12-01T12:36:49.303952Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;AWAITING_INPUT&quot;
+}</pre></td></tr><tr><td>23</td><td>2026-12-01T12:36:56.909881Z</td><td>operator_answer_accepted</td><td></td></tr><tr><td>24</td><td>2026-12-01T12:36:58.378094Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;RUNNING&quot;
+}</pre></td></tr><tr><td>25</td><td>2026-12-01T12:37:04.857169Z</td><td>instrument.operation.started</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:36:58.840000Z&quot;
+}</pre></td></tr><tr><td>26</td><td>2026-12-01T12:37:04.857318Z</td><td>workcell.resources.observed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:36:58.885000Z&quot;
+}</pre></td></tr><tr><td>27</td><td>2026-12-01T12:37:04.857367Z</td><td>instrument.operation.completed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:36:58.886000Z&quot;
+}</pre></td></tr><tr><td>28</td><td>2026-12-01T12:37:04.857406Z</td><td>instrument.operation.started</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:36:59.083000Z&quot;
+}</pre></td></tr><tr><td>29</td><td>2026-12-01T12:37:04.857426Z</td><td>instrument.operation.completed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:37:02.192000Z&quot;
+}</pre></td></tr><tr><td>30</td><td>2026-12-01T12:37:04.857460Z</td><td>instrument.measurement</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:37:02.196000Z&quot;,
+  &quot;wavelength_nm&quot;: 492,
+  &quot;readings&quot;: {
+    &quot;A1&quot;: 0.0,
+    &quot;A2&quot;: 0.0007367168550425374,
+    &quot;A3&quot;: 0.0014746855660056778,
+    &quot;A4&quot;: 0.002213910394529728,
+    &quot;A5&quot;: 0.0029543956240535405,
+    &quot;A6&quot;: 0.0036961455599637317,
+    &quot;B1&quot;: 0.0,
+    &quot;B2&quot;: 0.0007367168550425374,
+    &quot;B3&quot;: 0.0014746855660056778,
+    &quot;B4&quot;: 0.002213910394529728,
+    &quot;B5&quot;: 0.0029543956240535405,
+    &quot;B6&quot;: 0.0036961455599637317,
+    &quot;C1&quot;: 0.0,
+    &quot;C2&quot;: 0.0007367168550425374,
+    &quot;C3&quot;: 0.0014746855660056778,
+    &quot;C4&quot;: 0.002213910394529728,
+    &quot;C5&quot;: 0.0029543956240535405,
+    &quot;C6&quot;: 0.0036961455599637317,
+    &quot;D1&quot;: 0.0,
+    &quot;D2&quot;: 0.0007367168550425374,
+    &quot;D3&quot;: 0.0014746855660056778,
+    &quot;D4&quot;: 0.002213910394529728,
+    &quot;D5&quot;: 0.0029543956240535405,
+    &quot;D6&quot;: 0.0036961455599637317,
+    &quot;E1&quot;: 0.0,
+    &quot;E2&quot;: 0.0007367168550425374,
+    &quot;E3&quot;: 0.0014746855660056778,
+    &quot;E4&quot;: 0.002213910394529728,
+    &quot;E5&quot;: 0.0029543956240535405,
+    &quot;E6&quot;: 0.0036961455599637317,
+    &quot;F1&quot;: 0.0,
+    &quot;F2&quot;: 0.0007367168550425374,
+    &quot;F3&quot;: 0.0014746855660056778,
+    &quot;F4&quot;: 0.002213910394529728,
+    &quot;F5&quot;: 0.0029543956240535405,
+    &quot;F6&quot;: 0.0036961455599637317,
+    &quot;G1&quot;: 0.0,
+    &quot;G2&quot;: 0.0007367168550425374,
+    &quot;G3&quot;: 0.0014746855660056778,
+    &quot;G4&quot;: 0.002213910394529728,
+    &quot;G5&quot;: 0.0029543956240535405,
+    &quot;G6&quot;: 0.0036961455599637317,
+    &quot;H1&quot;: 0.0,
+    &quot;H2&quot;: 0.0007367168550425374,
+    &quot;H3&quot;: 0.0014746855660056778,
+    &quot;H4&quot;: 0.002213910394529728,
+    &quot;H5&quot;: 0.0029543956240535405,
+    &quot;H6&quot;: 0.0036961455599637317
+  }
+}</pre></td></tr><tr><td>31</td><td>2026-12-01T12:37:04.857496Z</td><td>instrument.operation.started</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:37:02.607000Z&quot;
+}</pre></td></tr><tr><td>32</td><td>2026-12-01T12:37:04.857515Z</td><td>workcell.resources.observed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:37:02.651000Z&quot;
+}</pre></td></tr><tr><td>33</td><td>2026-12-01T12:37:04.857531Z</td><td>instrument.operation.completed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:37:02.653000Z&quot;
+}</pre></td></tr><tr><td>34</td><td>2026-12-01T12:37:04.857554Z</td><td>operator_prompt_logged</td><td><pre>{
+  &quot;prompt&quot;: &quot;OPERATOR ACTION REQUIRED: Take plate [sample] off the extended carrier of Infinite 200 Pro - Sim 1 and place it on the bench. Indicate whether the plate is off the carrier and whether liquid spilled on the carrier.&quot;,
+  &quot;logged_at&quot;: &quot;2026-12-01T12:37:02.659000Z&quot;
+}</pre></td></tr><tr><td>35</td><td>2026-12-01T12:37:04.858531Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;AWAITING_INPUT&quot;
+}</pre></td></tr><tr><td>37</td><td>2026-12-01T12:37:12.095776Z</td><td>operator_answer_accepted</td><td></td></tr><tr><td>38</td><td>2026-12-01T12:37:13.781456Z</td><td>operator_prompt_logged</td><td><pre>{
+  &quot;prompt&quot;: &quot;OPERATOR ACTION REQUIRED: Clean the empty carrier of Infinite 200 Pro - Sim 1 with 70 % ethanol on a lint-free tissue, then dry it. Indicate whether the carrier is clean and dry and your hands are clear.&quot;,
+  &quot;logged_at&quot;: &quot;2026-12-01T12:37:12.777000Z&quot;
+}</pre></td></tr><tr><td>39</td><td>2026-12-01T12:37:13.782452Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;AWAITING_INPUT&quot;
+}</pre></td></tr><tr><td>41</td><td>2026-12-01T12:37:21.047021Z</td><td>operator_answer_accepted</td><td></td></tr><tr><td>42</td><td>2026-12-01T12:37:22.573780Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;RUNNING&quot;
+}</pre></td></tr><tr><td>43</td><td>2026-12-01T12:37:28.989009Z</td><td>instrument.operation.started</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:37:23.096000Z&quot;
+}</pre></td></tr><tr><td>44</td><td>2026-12-01T12:37:28.989156Z</td><td>workcell.resources.observed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:37:23.142000Z&quot;
+}</pre></td></tr><tr><td>45</td><td>2026-12-01T12:37:28.989210Z</td><td>instrument.operation.completed</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:37:23.143000Z&quot;
+}</pre></td></tr><tr><td>46</td><td>2026-12-01T12:37:28.989274Z</td><td>reported_result</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:37:23.205000Z&quot;
+}</pre></td></tr><tr><td>47</td><td>2026-12-01T12:37:28.990251Z</td><td>run_state</td><td><pre>{
+  &quot;status&quot;: &quot;COMPLETED&quot;
+}</pre></td></tr><tr><td>48</td><td>2026-12-01T12:53:30.392134Z</td><td>manual_read.operator</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:36:26.973000Z&quot;
+}</pre></td></tr><tr><td>49</td><td>2026-12-01T12:53:30.392688Z</td><td>manual_read.operator</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:36:47.108000Z&quot;
+}</pre></td></tr><tr><td>50</td><td>2026-12-01T12:53:30.392787Z</td><td>manual_read.carrier</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:36:48.516000Z&quot;
+}</pre></td></tr><tr><td>51</td><td>2026-12-01T12:53:30.392830Z</td><td>manual_read.operator</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:36:58.643000Z&quot;
+}</pre></td></tr><tr><td>52</td><td>2026-12-01T12:53:30.392885Z</td><td>manual_read.carrier</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:36:58.892000Z&quot;
+}</pre></td></tr><tr><td>53</td><td>2026-12-01T12:53:30.392962Z</td><td>manual_read.carrier</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:37:02.659000Z&quot;
+}</pre></td></tr><tr><td>54</td><td>2026-12-01T12:53:30.392989Z</td><td>manual_read.operator</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:37:12.776000Z&quot;
+}</pre></td></tr><tr><td>55</td><td>2026-12-01T12:53:30.393015Z</td><td>manual_read.operator</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:37:22.894000Z&quot;
+}</pre></td></tr><tr><td>56</td><td>2026-12-01T12:53:30.393051Z</td><td>manual_read.carrier</td><td><pre>{
+  &quot;logged_at&quot;: &quot;2026-12-01T12:37:23.148000Z&quot;
+}</pre></td></tr></tbody></table></html>

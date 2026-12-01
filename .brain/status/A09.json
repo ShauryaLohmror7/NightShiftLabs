@@ -2,28 +2,26 @@
   "agent": "A09",
   "branch": "nightshift/A09",
   "state": "handoff",
-  "base": "d54cc1c",
+  "base": "98cde41",
   "changes": [
     "nightshift/integration/services.py",
-    "tests/a09/integration_services_test.py",
+    "tests/a09/integration_openai_test.py",
     ".brain/status/A09.json",
-    ".brain/handoffs/A09-to-A01-B01-execution-binding.md"
+    ".brain/handoffs/A09-to-A01-B01-repaired-reader-schedule.md"
   ],
   "checks": [
-    "Fixture + B01/B02 HTTP + B04 SQLite focused suite: 17 passed, 1 skipped (A13 absent from crosscheck)",
-    "A09, A10 callbacks, A14, foundation, crosscheck API/storage regression: 175 passed, 34 subtests passed, 1 skipped (same A13 case)",
-    "Same skipped scheduler case using ../A13/nightshift: 1 passed",
-    "Exact commands in .brain/handoffs/A09-to-A01-B01-execution-binding.md",
-    "Scoped Ruff, git diff --check and protected-file diff: passed"
+    "Reproduced HTTP 422 schedule.duration_unknown for abs_read-retract-carrier before the change",
+    "Focused repaired reader-mean schedule and dependency checks: 8 passed",
+    "A09, A13, A02 CLI integration and B02/B04 regression: 206 passed, 34 subtests passed, 1 skipped (A13 installed)",
+    "Ruff, whitespace and protected-file checks passed",
+    "Exact commands in .brain/handoffs/A09-to-A01-B01-repaired-reader-schedule.md"
   ],
   "dependencies": [
-    "Reviewed A10 local_execution cb55951",
-    "B01 mode routing, B02 and B04 read-only crosscheck 28f3c14",
-    "A03/A04/A05/A09/A14 local facades"
+    "A02 nightshift.runner._gates.scheduled for operation-keyed local fixture estimates",
+    "A13 schedule and A09 Guardian validation",
+    "B02 evaluation journal and B04 storage"
   ],
-  "next": "A01 reviews and publishes the scoped files. B01 selects local_mock_services() from installed_services(mode) for local_mock requests.",
-  "blockers": [
-    "Worker Git metadata outside writable roots; A01 commits and sends SHA to B01."
-  ],
-  "previous_handoff": ".brain/handoffs/A09-to-A01-B01-local-services.md"
+  "next": "A01 reviews and commits the scoped diff and replays its archived provider receipts through GET /schedule for the repaired version.",
+  "blockers": ["Worker Git metadata is read-only. A01 owns publication."],
+  "previous_handoff": ".brain/handoffs/A09-to-A01-B01-opt-in-model-planning.md"
 }

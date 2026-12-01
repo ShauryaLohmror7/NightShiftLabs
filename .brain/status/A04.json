@@ -1,42 +1,34 @@
 {
   "agent": "A04",
   "branch": "nightshift/A04",
-  "foundation": "4e945c6",
+  "foundation": "910c028",
   "state": "handoff",
   "changes": [
-    "nightshift/planning/",
-    "tests/a04/",
-    ".brain/status/A04.json",
-    ".brain/handoffs/A04-to-A06-plan-vocabulary.md"
+    "w05-lights-out/tests/parallel_candidate/stage-cw.patch",
+    "w05-lights-out/tests/parallel_probe.py",
+    "w05-lights-out/tests/test_parallel_candidate.py",
+    ".brain/handoffs/A04-to-A01-A15-level4-parallel-candidate.md",
+    ".brain/status/A04.json"
   ],
   "checks": [
     {
-      "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a04",
-      "outcome": "42 passed"
+      "command": "w05-lights-out/.venv/bin/python -B -m pytest --import-mode=importlib -q -s --color=no --tb=line w05-lights-out/tests tests/a07 tests/a08 tests/foundation/test_event_rules.py",
+      "outcome": "187 passed. Isolated subprocesses ran 1 serial comparison and 30 candidate tests. Virtual makespan 235.504 to 215.613 s."
     },
     {
-      "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests w01-hello-world/tests",
-      "outcome": "72 passed, including protected-byte checks"
-    },
-    {
-      "command": "w01-hello-world/.venv/bin/python -B -c 'import nightshift, runpy; nightshift.__path__.extend(f\"../{owner}/nightshift\" for owner in (\"A03\", \"A05\", \"A06\", \"A09\")); runpy.run_path(\"tests/a04/integration_smoke.py\", run_name=\"__main__\")'",
-      "outcome": "Exit 0. Guardian rejected the mock read, passed its revision, and retained the dispatch-time guard. Separate operator/wait plan compiled."
-    },
-    {
-      "command": "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff check --no-cache nightshift/planning tests/a04",
-      "outcome": "Passed"
+      "command": "git diff --exit-code HEAD -- w05-lights-out/src w05-lights-out/pyproject.toml w05-lights-out/uv.lock",
+      "outcome": "Exit 0. Official approved package still reconstructs."
     }
   ],
   "dependencies": [
-    "A01 frozen v1 models",
-    "A03 ExperimentSpec",
-    "A05 scoped catalog",
-    "A09 validation issues",
-    "A06 reviewed compiler templates"
+    "A07 shaker/Access2/reader steps",
+    "A08 guarded PF400 transfers",
+    "approved w05 package 33ec13f207a41367ca7ec873fba628d41f3f5be3f2afeb0fdcb7e2b087a07821",
+    "archived Sim1 Level 6/7 operation timings",
+    "A15 exclusive workcell ownership"
   ],
   "blockers": [
-    "Shared Git metadata is outside this worker's writable roots. Lead commit required.",
-    "Physical workflow compilation returns unbound_runtime_guard until A06/A15 bind dispatch-time checks. Standalone plate_mean and anchored-window compilation also require A06 templates."
+    "Shared Git metadata outside writable roots. A01 owns commit. Actual Level 4 speedup awaits a completed baseline and separately approved candidate run."
   ],
-  "next": "A01 review and commit the scoped paths. A02 can wire build_plan, route PlanningError.envelope and enforce the revision budget. Rerun the integration smoke after merging dependencies."
+  "next": "A15 baseline first. A01 and A15 review the patch and modeled margin before authorizing a separate candidate. No queue or approved package changes."
 }

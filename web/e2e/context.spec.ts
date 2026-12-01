@@ -10,8 +10,14 @@ test("selected experiment survives navigation and reload; new intake clears its 
   await expect(page).toHaveURL(new RegExp("experiment="+id))
   const nav=page.getByRole("navigation",{name:"Experiment workflow"})
   for(const entry of ["Planner","ChaosLab","Optimizer","Mission Control","Operator Console","Results","Protocol Studio"]){
-    await nav.getByRole("link",{name:entry,exact:true}).click()
-    await expect(nav.getByRole("link",{name:entry,exact:true})).toHaveAttribute("aria-current","page")
+    if (["Planner","Optimizer","Operator Console","Results"].includes(entry)) {
+      await page.getByRole("button",{name:"Workspace tools",exact:true}).click()
+      await page.getByRole("dialog",{name:"Workspace tools"}).getByRole("link",{name:entry,exact:true}).click()
+      await expect(page.getByRole("button",{name:"Workspace tools"})).toContainText(entry)
+    } else {
+      await nav.getByRole("link",{name:entry,exact:true}).click()
+      await expect(nav.getByRole("link",{name:entry,exact:true})).toHaveAttribute("aria-current","page")
+    }
     await expect(selection).toHaveValue(id)
     expect(new URL(page.url()).searchParams.get("experiment")).toBe(id)
   }

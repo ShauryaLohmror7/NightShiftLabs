@@ -1,44 +1,34 @@
 {
   "agent": "A08",
   "branch": "nightshift/A08",
-  "base": "95e0855",
-  "state": "handoff",
-  "assignment": "Official Level 6 kinetic read",
+  "base": "98cde41",
+  "assignment": "Level 6 pre-retry timing audit",
+  "state": "completed",
+  "source": "local_mock",
+  "input_source": "platform",
+  "handoff_at": "2026-12-01T13:32:33.932554+00:00",
+  "handoff": ".brain/handoffs/A08-level6-retry-capture-replay.md",
+  "previous_handoff": ".brain/handoffs/A08-level6-realtime-soak.md",
   "changes": [
-    "w07-kinetic-read/",
-    ".brain/status/A08.json",
-    ".brain/handoffs/A08-level6-kinetic-read.md"
+    "w07-kinetic-read/tests/replay_platform_timing.py",
+    ".brain/handoffs/A08-level6-retry-capture-replay.md",
+    ".brain/status/A08.json"
+  ],
+  "dependencies": [
+    "Level 7 Sim 1 capture through events 303 and 389",
+    "L4/L5/L6 captures",
+    "w07 local package fixtures and integrated primitives"
   ],
   "checks": [
     {
-      "command": "PYTHONPATH=/tmp/a08-654aeeb/shared/src w07-kinetic-read/.venv/bin/python -m pytest -q --color=no w07-kinetic-read/tests",
-      "outcome": "11 passed"
+      "command": "env -i HOME=/tmp/a08-soak-home PATH=/usr/bin:/bin LANG=en_US.UTF-8 w07-kinetic-read/.venv/bin/python -m pytest -q --color=no w07-kinetic-read/tests/replay_platform_timing.py",
+      "outcome": "2 passed"
     },
     {
-      "command": "PYTHONPATH=/tmp/a08-654aeeb/shared/src w07-kinetic-read/.venv/bin/python -m pytest -q --color=no w07-kinetic-read/tests tests/a07 tests/a08 tests/a14 tests/foundation/test_event_rules.py",
-      "outcome": "222 passed"
-    },
-    {
-      "command": "UV_CACHE_DIR=/tmp/a08-kinetic-uv uv lock --offline --check --project w07-kinetic-read",
-      "outcome": "passed; offline frozen sync also passed"
-    },
-    {
-      "command": "ruff check w07-kinetic-read/src w07-kinetic-read/tests",
-      "outcome": "passed; formatting check also passed"
-    },
-    {
-      "command": "w07-kinetic-read/.venv/bin/python scripts/check.py",
-      "outcome": "Level 6 and protected files passed; exit 1 for missing worker .env and SUBMISSION.md"
+      "command": "env -i HOME=/tmp/a08-soak-home PATH=/usr/bin:/bin LANG=en_US.UTF-8 A08_CAPTURE_ROOT=/tmp/a08-retry-snapshot-Up6Ad2 w07-kinetic-read/.venv/bin/python -m pytest --color=no -q --log-cli-level=INFO w07-kinetic-read/tests/replay_platform_timing.py w07-kinetic-read/tests/test_kinetic_read.py tests/a08",
+      "outcome": "88 passed"
     }
   ],
-  "dependencies": [
-    "A01 shared.utils.evidence and integrated adapters at 654aeeb",
-    "A07 device steps and STX sync, A08 guarded robot transport, A14 kinetic_rates"
-  ],
-  "blockers": [
-    "Worker Git metadata is outside writable roots. A01 commits and registers the package.",
-    "Platform timeline, timing and final state require A15 execution."
-  ],
-  "next": "A01 reviews the scoped workflow and integrates with the evidence helper. A15 owns exclusive platform verification.",
-  "previous_handoff": ".brain/handoffs/A08-workcell-transfers-v1.md"
+  "blockers": [],
+  "next": "Retain the production timing pin. Capture actual L6 timing on the authorized retry."
 }
