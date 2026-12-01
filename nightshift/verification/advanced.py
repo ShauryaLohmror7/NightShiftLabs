@@ -1,13 +1,14 @@
 """Recompute the published protocol fields supported by independently observed inputs."""
 
-from datetime import UTC, datetime
+from datetime import datetime
 from decimal import Decimal
 
-from shared.library.science import PlateMap, WELLS, kinetic_rates, plate_mean, standard_curve_result
+from shared.library.science import PlateMap, WELLS, plate_mean, standard_curve_result
 from shared.library.science.curve import _read_difference
 
 from ._capture_inputs import MissingObservation, measurements, ordered_reads
 from ._manual_read import check_carrier, check_operator_steps
+from .workcell_results import check_workcell
 
 CURVE_LAYOUT = PlateMap.from_columns(
     blanks=[f"{row}1" for row in "ABCDEFGH"], standard_rows="AB",
@@ -81,22 +82,6 @@ def _curve(audit, barcode):
         audit.compare(field, expected[field], rows + choices)
 
 
-def _history(audit):
-    moves = audit.events("plate.location.observed")
-    reported = audit.result.get("history")
-    if moves and isinstance(reported, list):
-        # A15 exports robot moves. STX and loader internal moves can also occur in history.
-        for r in moves:
-            move = {k: r[k] for k in ("from", "to")}
-            move.update(plate=r["plate_id"], at=r["timestamp"])
-            matched = any(isinstance(v, dict) and all(v.get(k) == move[k] for k in ("from", "to", "plate"))
-                          and datetime.fromisoformat(v["at"]) == datetime.fromisoformat(move["at"]) for v in reported)
-            if not matched:
-                audit.note("history", "failed", "Observed robot move is missing or differs in RESULT", [r])
-                break
-    audit.note("history", "unverified", "Full independently timed loader and storage history unavailable", moves)
-
-
 def _manual(audit):
     requests = _answers(audit, "read_mode")
     if not requests:
@@ -142,88 +127,9 @@ def _manual(audit):
         _mean(audit, WELLS if mode == "full plate" else [w for w in WELLS if int(w[1:]) <= 6])
 
 
-def _rates(audit, reads, result, *, prefix="", count):
-    ordered = ordered_reads(reads)
-    series = [{"at": item["at"], "readings": item["readings"]} for item in ordered]
-    rows = [item["row"] for item in ordered]
-    windows = [(540, 660)] if count == 2 else [(300*i-30, 300*i+30) for i in range(1, 5)]
-    values = kinetic_rates(series, expected_count=count)
-    for key in ("rates", "mean_rate"):
-        audit.compare(prefix + key, values[key], rows, actual=result.get(key))
-    for i, observation in enumerate(series, 1):
-        if count == 2:
-            reported = result.get(f"read_{i}", {})
-        else:
-            reported = result["reads"][i-1]
-            if reported.get("read") != i or len(result["reads"]) != count:
-                raise ValueError("Reported kinetic reads have incorrect ordinals or count")
-        audit.compare(f"{prefix}read_{i}.readings", observation["readings"], [rows[i-1]], actual=reported.get("readings"))
-        at = datetime.fromisoformat(reported["at"])
-        audit.compare(f"{prefix}read_{i}.at", datetime.fromisoformat(observation["at"]).astimezone(UTC).isoformat(),
-                      [rows[i-1]], actual=at.astimezone(UTC).isoformat() if at.utcoffset() is not None else None)
-    elapsed = [(datetime.fromisoformat(r["at"]) - datetime.fromisoformat(series[0]["at"])).total_seconds()
-               for r in series[1:]]
-    if any(not low <= t <= high for t, (low, high) in zip(elapsed, windows, strict=True)):
-        audit.note(prefix+"read_windows", "failed", "Observed read outside protocol timing window", rows)
-
-
-def _five(audit):
-    items = audit.result.get("plates")
-    if not isinstance(items, list) or len(items) != 5 or {p.get("plate") for p in items} != {f"P{i}" for i in range(1, 6)}:
-        raise ValueError("RESULT must contain five distinct plates P1 through P5")
-    known_barcodes = {}
-    for p in items:
-        field = f"barcode_{p['plate'][1:]}"
-        try:
-            barcode, rows = audit.barcode(field, compare=False)
-        except MissingObservation as error:
-            audit.note(field, "unverified", str(error))
-        else:
-            known_barcodes.setdefault(barcode, set()).add(p["plate"])
-            audit.compare(p["plate"]+".barcode", barcode, rows, actual=p.get("barcode"))
-    _history(audit)
-    audit.note("schedule", "unverified", "Missing independently identified first command, final storage move and spin settings")
-    observed = measurements(audit, None)
-    if len(observed) != 10:
-        audit.note("acquisitions", "unverified", f"Expected ten plate acquisitions, found {len(observed)}")
-    groups = {f"P{i}": [] for i in range(1, 6)}
-    reader_moves = [r for r in audit.rows if r["kind"] in ("plate.location.observed", "plate.location.uncertain")
-                    and "READER" in (r["from"], r["to"])]
-    ordered_moves = sorted(reader_moves, key=lambda r: datetime.fromisoformat(r["timestamp"]))
-    for read in observed:
-        plate = read["plate_id"]
-        # The reader itself can omit plate_id. Match the actual acquisition to an observed
-        # stay on the reader bounded by a completed placement and removal of the same plate.
-        if not plate and read["at"]:
-            at = datetime.fromisoformat(read["at"])
-            before = [r for r in ordered_moves if datetime.fromisoformat(r["timestamp"]) < at]
-            after = [r for r in ordered_moves if datetime.fromisoformat(r["timestamp"]) > at]
-            if before and after:
-                put, take = before[-1], after[0]
-                if (put["kind"] == take["kind"] == "plate.location.observed" and put["to"] == take["from"] == "READER"
-                        and put["plate_id"] == take["plate_id"]
-                        and all(datetime.fromisoformat(r["timestamp"]) != at for r in ordered_moves)):
-                    plate = put["plate_id"]
-        identities = ({plate} if plate in groups else set()) | known_barcodes.get(plate, set())
-        if len(identities) != 1:
-            audit.note("plate_association", "unverified", "Missing or ambiguous plate identities on reader acquisitions", [read["row"]])
-            continue
-        plate, = identities
-        groups[plate].append(read)
-    for p in items:
-        reads = groups[p["plate"]]
-        if len(reads) != 2:
-            audit.note(p["plate"], "unverified", "Cannot associate exactly two reads with this plate")
-            continue
-        try:
-            _rates(audit, reads, p, prefix=p["plate"]+".", count=2)
-        except MissingObservation as error:
-            audit.note(p["plate"], "unverified", str(error), [r["row"] for r in reads])
-
-
 def check_advanced(level, audit):
-    if level == 7:
-        _five(audit)
+    if level in (4, 6, 7):
+        check_workcell(level, audit)
         return
     try:
         barcode, _ = audit.barcode()
@@ -234,12 +140,5 @@ def check_advanced(level, audit):
         _spin(audit)
     elif level == 3:
         _curve(audit, barcode)
-    elif level == 4:
-        _history(audit)
-        _mean(audit, wavelength=False)
     elif level == 5:
         _manual(audit)
-    elif level == 6:
-        _history(audit)
-        audit.note("instrument_settings", "unverified", "Missing independent prewarm temperatures and spin/mix settings")
-        _rates(audit, measurements(audit, 5), audit.result, count=5)

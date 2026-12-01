@@ -116,9 +116,16 @@ def compile_plan(
         files, action_map = generate(spec, plan, pkg, name, local_reader_mock=local_reader_mock)
         if local_reader_mock:
             files[f"src/{pkg}/_mock_plan.py"] = (
-                "from nightshift.contracts import ExperimentSpec, WorkflowPlan\n\n"
-                f"SPEC = ExperimentSpec.model_validate_json({spec.model_dump_json()!r})\n"
-                f"PLAN = WorkflowPlan.model_validate_json({plan.model_dump_json()!r})\n"
+                '"""Local reader fixture boundary. The deploy bundle has no host fixture."""\n'
+                "import sys\n\n"
+                f"SPEC_JSON = {spec.model_dump_json()!r}\n"
+                f"PLAN_JSON = {plan.model_dump_json()!r}\n\n\n"
+                "def checked_reader(action_id):\n"
+                "    # bind_local_reader loads the host and installs its run-local fixture.\n"
+                "    host = sys.modules.get('nightshift.compiler.local_reader')\n"
+                "    if host is None:\n"
+                "        raise RuntimeError('Local reader workflow requires an explicitly bound fixture')\n"
+                "    return host.checked_reader_json(SPEC_JSON, PLAN_JSON, action_id)\n"
             )
         files[f"src/{pkg}/__init__.py"] = '"""Compiled UniteLabs workflow."""\n'
         files[f"src/{pkg}/__main__.py"] = (
