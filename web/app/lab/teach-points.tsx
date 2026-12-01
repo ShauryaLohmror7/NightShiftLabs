@@ -55,7 +55,7 @@ export function TeachPoints() {
       <p>{doc.points.length} stored targets across {choices.length} station groups. Select a station to inspect its programmed coordinates.</p>
       {choices.length > 0 && <label>Target station <select value={selected} onChange={event => setStation(event.target.value)}>
         {choices.map(site => <option key={site}>{site}</option>)}</select></label>}
-      <TargetProfile key={selected} points={points ?? []}/>
+      <TargetProfile key={selected} points={points ?? []} snapshot={doc}/>
       <details><summary>Compare all target coordinates</summary>
       <div className={styles.tableWrap} role="region" aria-label="Assigned joint targets" tabIndex={0}><table>
         <caption>Published PF400 joint targets from the assigned inventory</caption>

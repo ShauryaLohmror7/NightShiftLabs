@@ -116,7 +116,9 @@ def target_router(root: Path) -> APIRouter:
         return target_dir
 
     @router.get("")
-    def latest():
+    def latest(at: datetime | None = None, device_id: NativeId | None = None, service_id: NativeId | None = None):
+        if at is not None and (at.utcoffset() is None or at.utcoffset().total_seconds() != 0):
+            raise HTTPException(422, "A UTC inventory cutoff is required")
         try:
             target_dir = directory()
             latest_doc, latest_time = None, None
@@ -127,6 +129,10 @@ def target_router(root: Path) -> APIRouter:
                     if NAME.fullmatch(path.name):
                         doc = read_snapshot(path)
                         order = (datetime.fromisoformat(doc["observed_at"]),doc["snapshot_sha256"])
+                        if ((at is not None and order[0] > at)
+                                or (device_id is not None and doc["device"]["id"] != device_id)
+                                or (service_id is not None and doc["device"]["service_id"] != service_id)):
+                            continue
                         if latest_time is None or order > latest_time:
                             latest_doc, latest_time = doc, order
             return {"snapshot": latest_doc}

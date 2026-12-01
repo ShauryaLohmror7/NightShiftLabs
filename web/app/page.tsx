@@ -8,6 +8,12 @@ import styles from "./home.module.css"
 export default function Home() {
   return <article className={styles.home}>
     <section className={styles.hero} aria-labelledby="cover-title">
+      <figure className={styles.art}>
+        <Image src="/landing/microplate-three-quarter.webp" alt="Clear 96-well microplate viewed from above its front-right corner on a dark teal bench"
+          width={1044} height={670} sizes="(max-width: 760px) 96vw, 56vw" preload/>
+        <PlateOptics/>
+        <figcaption>Microplate optics <span> / </span> Illustration</figcaption>
+      </figure>
       <div className={styles.copy}>
         <p className={styles.eyebrow}><span/>Scientific workbench</p>
         <h1 id="cover-title">Put protocols<br/>to the <em>test.</em></h1>
@@ -18,10 +24,7 @@ export default function Home() {
         </div>
         <Link className={styles.studio} href="/studio"><FlaskConical size={15}/> Start a protocol in Studio <ArrowUpRight size={14}/></Link>
       </div>
-      <figure className={styles.photo}><div className={styles.image}>
-        <Image src="/landing/microplate.webp" alt="Amber light passing through the wells of a microplate" width={1672} height={941}
-          preload unoptimized sizes="(max-width: 760px) 100vw, 55vw"/><PlateOptics/>
-      </div><figcaption><span>Microplate optics</span><span>Illustration</span></figcaption></figure>
+
     </section>
     <LandingRuns/>
   </article>

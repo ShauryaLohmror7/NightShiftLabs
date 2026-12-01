@@ -18,6 +18,7 @@ export type Workcell = {
   sequence: number
   connection: Connection
   snapshot: Evidence | null
+  robotInvalidatedAtMs?: number
   resumedAtMs: number
   staleAfterMs: number
   robotLocationKey: string | null
@@ -151,6 +152,10 @@ export function applyWorkcellEvent(state: Workcell, event: ExecutionEvent): Work
     robot = updateTrack(robot, location, evidence, arrivalMs, state.staleAfterMs)
   }
 
+  const explicitPose = configuredKey && Object.hasOwn(resources, configuredKey) || Object.hasOwn(resources, "robot.pose")
+  if (explicitPose && !robot.samples.length && evidence.atMs >= state.robot.updatedAtMs)
+    advanced.robotInvalidatedAtMs = evidence.atMs
+
   const activities = new Map(state.activities)
   if (event.kind === "workcell.reconciled") activities.clear()
   if (patch.started) activities.set(patch.started.startEventId, patch.started)
@@ -248,7 +253,7 @@ export function selectWorkcell(state: Workcell, { nowMs, replay = false }: { now
     activities, operations, operationsByDevice, placementReceipts: state.placementReceipts, transfers: state.transfers,
     resources: Array.from(state.resources.keys(), field), gripper: field("robot.gripper"),
     runId: state.runId, source: state.source, replay, sequence: state.sequence, connection, snapshot: state.snapshot,
-    robot: marker(state.robot, reservations.find(activity => activity.mover === "robot")),
+    robotInvalidatedAtMs: state.robotInvalidatedAtMs, robot: marker(state.robot, reservations.find(activity => activity.mover === "robot")),
     plates: Array.from(state.plates, ([id, track]) => ({ id, ...marker(track, inFlight.get(id)) })),
   }
 }

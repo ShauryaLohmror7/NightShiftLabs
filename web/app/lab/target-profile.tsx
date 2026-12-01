@@ -2,11 +2,12 @@
 
 import { useState } from "react"
 import styles from "./target-profile.module.css"
+import {PlanarChain} from "./planar-chain"
 
 export type NativeTarget = { id: string; name: string; station: string | null; kind: string; origin: string | null;
   joints: Partial<Record<"rail" | "column" | "shoulder" | "elbow" | "wrist" | "gripper", number | null>> }
 
-export function TargetProfile({ points }: { points: NativeTarget[] }) {
+export function TargetProfile({ points, snapshot }: { points: NativeTarget[]; snapshot:unknown }) {
   const [picked, setPicked] = useState("")
   const target = points.find(point => point.id === picked) ?? points.find(point => point.kind === "NEST") ?? points[0]
   if (!target) return null
@@ -33,5 +34,6 @@ export function TargetProfile({ points }: { points: NativeTarget[] }) {
           <span>{angle == null ? "Unreported" : angle + "°"}</span></dd></div>
       })}</dl>
     </div>
+    <PlanarChain snapshot={snapshot} joints={joints}/>
   </section>
 }

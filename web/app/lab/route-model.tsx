@@ -1,6 +1,6 @@
 import { Quaternion, Vector3 } from "three"
 import type { Point } from "./geometry"
-import type { RouteSample } from "./transfer-replay"
+import type { TimedRoute } from "./route-continuity"
 
 const amber = "#ffb46f"
 function Linkage({ from, to, width }: { from: Point; to: Point; width: number }) {
@@ -15,7 +15,7 @@ function Linkage({ from, to, width }: { from: Point; to: Point; width: number })
 
 // This overlay locates the tool using a schematic linkage. It never writes to the
 // observed scene or determines the replay's measured plate or gripper state.
-export function RouteModel({ sample }: { sample: RouteSample }) {
+export function RouteModel({ sample }: { sample: TimedRoute }) {
   const { carriage, tool, plate, jaw } = sample
   const shoulder: Point = [carriage[0], tool[1] + .55, carriage[2]]
   const wrist: Point = [tool[0], tool[1] + .55, tool[2]]
@@ -34,7 +34,7 @@ export function RouteModel({ sample }: { sample: RouteSample }) {
     <mesh position={[tool[0],tool[1]+.27,tool[2]]}><boxGeometry args={[gap*2+.10,.12,.18]}/><meshStandardMaterial color={amber}/></mesh>
     {[-1,1].map(side => <mesh key={side} position={[tool[0]+side*gap,tool[1]+.15,tool[2]]}>
       <boxGeometry args={[.06,.21,.17]}/><meshStandardMaterial color={amber}/></mesh>)}
-    <mesh position={[plate[0],plate[1]+.06,plate[2]]}>
-      <boxGeometry args={[.8,.12,.53]}/><meshStandardMaterial wireframe color="#ffca91"/></mesh>
+    {sample.heldAt === undefined && <mesh position={[plate[0],plate[1]+.06,plate[2]]}>
+      <boxGeometry args={[.8,.12,.53]}/><meshStandardMaterial wireframe color="#ffca91"/></mesh>}
   </group>
 }

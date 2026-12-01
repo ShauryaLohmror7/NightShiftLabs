@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { type ReactNode } from "react"
 import { WorkspaceNav } from "./workspace-nav"
 import "./platform.css"
+import "./studio/studio.css"
 
 export const metadata: Metadata = {
   title: "Nightshift Labs",

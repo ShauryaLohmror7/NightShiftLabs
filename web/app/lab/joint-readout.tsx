@@ -1,3 +1,4 @@
+import {MeasuredPlanarChain} from "./planar-chain"
 import { jointAxes, type JointCursor } from "./joint-reading"
 import styles from "./lab.module.css"
 
@@ -15,6 +16,7 @@ export function JointReadout({ cursor, device, unavailable, waiting, error, coun
         <dd>{unit === "°" && <span aria-hidden="true" className={styles.angleGlyph}
           style={{ transform: "rotate(" + sample.axes[axis] + "deg)" }}/>}
           {sample.axes[axis]} <small>{unit}</small></dd></div>)}</dl>
+      <MeasuredPlanarChain sample={sample} stale={!current}/>
     </> : count > 0 && <p>{count} samples in this recording.</p>}
   </section>
 }

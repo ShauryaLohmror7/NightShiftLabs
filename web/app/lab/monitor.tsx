@@ -1,5 +1,7 @@
 "use client"
 
+import {WorkcellGantt,liveTimingRecord,type PlannedTiming} from "../schedule/workcell-gantt"
+import {retainedRoute} from "./route-continuity"
 import {SpinCycle} from "./spin-cycle"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { api } from "../../src/client/api"
@@ -13,7 +15,7 @@ import { firstJointAfter, jointAt, type JointSample } from "./joint-reading"
 import { useLiveJointScope } from "./use-live-joint-scope"
 import { useJointSessions } from "./use-joint-sessions"
 import { shakeIntervals, shakeCueAt, type ShakeCue } from "./shake-playback"
-import { recordedTransfers, sampleRoute, type RecordedTransfer, type RouteSample } from "./transfer-replay"
+import { recordedTransfers, type RecordedTransfer, type RouteSample } from "./transfer-replay"
 import { canonicalEntry, decodeCapture, readEventFile, indexRecording, sourceNames, type Entry, type Recording } from "./recording"
 import Viewer from "./viewer"
 import { ObservationPanel } from "./observations"
@@ -47,22 +49,23 @@ function measurementLabel(entry?: Entry) {
     .filter(Boolean).join(" · ")
 }
 
-function Monitor({ frame, entries, now, interpolate, extended, controls, nativeOnly, reconstruction, shake, measured, lastJoint, axisReadout }: {
-  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean; controls?: ReactNode; nativeOnly?: boolean; shake?: ShakeCue; reconstruction?: RouteSample | null; measured?: JointSample; lastJoint?: JointSample; axisReadout?: ReactNode
+function Monitor({ frame, entries, now, interpolate, extended, controls, nativeOnly, reconstruction, shake, measured, lastJoint, axisReadout, gantt, poseClockMs }: {
+  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean; controls?: ReactNode; nativeOnly?: boolean; shake?: ShakeCue; reconstruction?: RouteSample | null; measured?: JointSample; lastJoint?: JointSample; axisReadout?: ReactNode; gantt?: ReactNode; poseClockMs?:number
 }) {
   const visibleFrame = useMemo(() => reconcileJointFrame(frame,lastJoint),[frame,lastJoint])
   const hasPositions = !nativeOnly && (!extended || Boolean(frame.resources))
-  return <><Viewer measured={measured} shake={shake} reconstruction={measured ? undefined : reconstruction} readerMeasurement={measurementLabel(entries.at(-1))} positions={hasPositions ? visibleFrame : undefined}
+  return <><Viewer measured={measured} lastJoint={lastJoint} poseClockMs={poseClockMs} shake={shake} reconstruction={measured ? undefined : reconstruction} readerMeasurement={measurementLabel(entries.at(-1))} positions={hasPositions ? visibleFrame : undefined}
     nowMs={now} interpolate={interpolate} />
-    {controls}{axisReadout}
+    {gantt}{controls}{axisReadout}
     {hasPositions ? <div className={styles.evidence}><ObservationPanel frame={visibleFrame} measured={measured} /><EventList entries={entries} /></div> : <>
       <p>{nativeOnly ? "Plate and robot positions are unavailable in this controller timeline." :
         "Position and instrument details require the extended workcell selector."}</p><EventList entries={entries}/></>}
   </>
 }
 
-function Live({ id }: { id: string }) {
+function Live({ id,experiment }: { id: string;experiment?:string }) {
   const [state, setState] = useState<Workcell | null>(null)
+  const [runVersion,setRunVersion]=useState<string>()
   const [platformVersion, setPlatformVersion] = useState<string>()
   const scope = useLiveJointScope(id,platformVersion)
   const jointFeed = useJointSessions(scope, scope?.until === undefined)
@@ -71,6 +74,8 @@ function Live({ id }: { id: string }) {
   const [error, setError] = useState("")
   const [attempt, setAttempt] = useState(0)
   const [events, setEvents] = useState<ExecutionEvent[]>([])
+  const [timing,setTiming]=useState<ExecutionEvent[]>([])
+  const declared=timing[0]?.kind==="run.started" ? timing[0].payload.experiment_id : undefined
   const [extended, setExtended] = useState(false)
   const [now, setNow] = useState(0)
   useEffect(() => {
@@ -79,6 +84,7 @@ function Live({ id }: { id: string }) {
     api.run(id).then(receipt => {
       if (cancelled) return
       if (receipt.run_id !== id) throw new Error("The run receipt identifies another run.")
+      setRunVersion(receipt.plan_version)
       setPlatformVersion(receipt.source === "platform" ? receipt.plan_version : undefined)
       setNow(Date.now())
       setState(createWorkcell(id, receipt.source))
@@ -87,7 +93,9 @@ function Live({ id }: { id: string }) {
         setNow(Date.now())
         setState(previous => previous && applyWorkcellEvent(previous, event))
         if (needsExtendedSelector(event)) setExtended(true)
-        setEvents(previous => [...previous.slice(-7), event])
+        setEvents(previous => [...previous.slice(-7),event])
+        const stamp=liveTimingRecord(event)
+        if(stamp)setTiming(previous=>[...previous,stamp])
       }, status => {
         if (cancelled) return
         setTransport(status)
@@ -119,8 +127,9 @@ function Live({ id }: { id: string }) {
   }, [state])
   return <>
     <p className={styles.mode}>Run stream · {state ? sourceNames[state.source] + " · " : ""}{id} · {transport}</p>
-    {(error || transport === "invalid") && <p role="alert">{error || "The event stream failed validation."} <button onClick={() => { setError(""); setTransport("connecting"); setState(null); setEvents([]); setExtended(false); setAttempt(n => n + 1) }}>Retry run</button></p>}
-    {state ? <Monitor lastJoint={axes.sample} measured={!jointFeed?.failed && axes.current && scope?.until === undefined ? axes.sample : undefined}
+    {(error || transport === "invalid") && <p role="alert">{error || "The event stream failed validation."} <button onClick={() => { setError(""); setTransport("connecting"); setState(null); setEvents([]); setTiming([]); setExtended(false); setAttempt(n => n + 1) }}>Retry run</button></p>}
+    {state ? <Monitor poseClockMs={jointFeed?.wall} gantt={<WorkcellGantt run={id} source={state.source} version={runVersion} experiment={experiment ?? (typeof declared==="string" ? declared : undefined)}
+        events={timing} clock={events.length ? Date.parse(events[events.length-1].timestamp) : undefined}/>} lastJoint={axes.sample} measured={!jointFeed?.failed && axes.current && scope?.until === undefined ? axes.sample : undefined}
       axisReadout={platformVersion && <JointReadout cursor={{ ...axes, current: Boolean(!jointFeed?.failed && axes.current && scope?.until === undefined) }}
         device={jointFeed?.data?.device} unavailable={!scope || Boolean(jointFeed && !jointFeed.data?.samples.length)}
         waiting={Boolean(scope && !jointFeed)} count={jointFeed?.data?.samples.length ?? 0} error={jointFeed?.failed}/>}
@@ -130,7 +139,7 @@ function Live({ id }: { id: string }) {
 
 const noSamples: JointSample[] = []
 
-export function Playback({ recording }: { recording: Recording }) {
+export function Playback({ recording,planned }: { recording: Recording;planned?:PlannedTiming }) {
   const { source, run } = recording
   const extended = useMemo(() => recording.events.some(needsExtendedSelector), [recording])
   const activeCapture = Boolean(recording.platformId && !terminalCapture(recording.status))
@@ -217,7 +226,7 @@ export function Playback({ recording }: { recording: Recording }) {
   }, [playing, speed, times, indexAt, entries, samples, playbackEnd, showRoute, transfer, clipRevision, mixes])
   const recent = entries.slice(Math.max(0, index - 7), index + 1)
   const clock = { nowMs: now, replay: true }
-  const preview = showRoute && transfer && !follow && index < transfer.finalIndex ? sampleRoute(transfer, now) : null
+  const preview = showRoute && transfer && !follow ? retainedRoute(transfer,now) : null
   function playAxes() {
     if (!samples.length || !entries.length) return
     const sample = samples[0], i = indexAt(sample.time), entry = entries[i]
@@ -297,7 +306,8 @@ export function Playback({ recording }: { recording: Recording }) {
   </div>
   return <div ref={content}>
     <p className={styles.mode}>Replay · {sourceNames[source]} · {recording.platformId ?? run}{recording.status && " · " + recording.status}</p>
-    <Monitor lastJoint={joint.sample} measured={measured} axisReadout={readout} shake={follow ? undefined : shakeCueAt(mixes,now)} reconstruction={preview} controls={controls} frame={selectWorkcell(state, clock)} entries={recent} extended={extended}
+    <Monitor poseClockMs={follow && activeCapture ? jointFeed?.wall : now} gantt={<WorkcellGantt run={run} source={source} version={recording.events[0]?.plan_version}
+      events={recording.events} native={recording.timeline} clock={entries.length ? now : undefined} planned={planned}/>} lastJoint={joint.sample} measured={measured} axisReadout={readout} shake={follow ? undefined : shakeCueAt(mixes,now)} reconstruction={preview} controls={controls} frame={selectWorkcell(state, clock)} entries={recent} extended={extended}
       nativeOnly={Boolean(recording.timeline?.length && !recording.events.length)} now={now} interpolate={playing} />
   </div>
 }
@@ -349,10 +359,11 @@ export default function MissionControl({ run, capture, level, experiment, invali
       standalone && loading ? <><p role="status">Loading recording…</p><Viewer /></> :
       standalone && file ? <Playback key={file.key} recording={file.recording} /> :
       invalid ? <><p role="alert">Select one run, or a capture with its level.</p><Viewer /></> :
-      capture && level ? <Capture key={level + ":" + capture} level={level} id={capture} /> : run ? <Live id={run} /> :
+      capture && level ? <Capture key={level + ":" + capture} level={level} id={capture} /> : run ? <Live id={run} experiment={experiment} /> :
       <><p className={styles.mode}>Station reference</p>
         {experiment && <p role="status">No run selected for experiment {experiment}.</p>}
-        <Viewer reference /></>}
+        <Viewer reference /><section className={styles.mode} aria-label="Workcell Gantt"><h2>Workcell Gantt</h2>
+          <p>Choose a run or recording to inspect its device lanes and timing evidence.</p></section></>}
     {standalone && <details className={styles.sources}><summary>Recording tools</summary><div>
       <label>Open redacted event file <input type="file" accept=".json,.jsonl,.ndjson,application/json"
         onChange={e => { if (e.target.files?.[0]) void load(e.target.files[0]); e.target.value = "" }} /></label>

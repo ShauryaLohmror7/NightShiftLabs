@@ -158,5 +158,5 @@
 .joints dd { margin:0; font:.9rem/1.5 var(--font-mono),monospace; }
 .angleGlyph { display:inline-block; position:relative; vertical-align:middle; border-radius:50%; width:.85rem; height:.85rem; border:1px solid #739e94; margin-right:.35rem; }
 .angleGlyph::after { content:""; position:absolute; width:1px; height:45%; left:50%; bottom:50%; background:#98dac8; }
-.measuredLegend { position:absolute; z-index:3; top:4.15rem; left:.85rem; padding:.35rem .65rem; border:1px solid #78c8b3; color:#b6efdb; background:#102a2bf0; font:.75rem var(--font-mono),monospace; }
+.poseLegends{position:absolute;z-index:3;top:4.15rem;left:.85rem;right:.85rem;display:flex;gap:.35rem;flex-wrap:wrap;align-items:flex-start;pointer-events:none}.poseLegends .modelLegend,.poseLegends .measuredLegend{position:static;max-width:100%;overflow-wrap:anywhere}.measuredLegend small,.modelLegend small {display:block;margin-top:.18rem;font-size:.66rem;color:#c4cfc5}.measuredLegend { position:absolute; z-index:3; top:4.15rem; left:.85rem; padding:.35rem .65rem; border:1px solid #78c8b3; color:#b6efdb; background:#102a2bf0; font:.75rem var(--font-mono),monospace; }
 .joints code { overflow-wrap:anywhere; }

@@ -30,7 +30,7 @@ type Run = Awaited<ReturnType<typeof api.runs>>[number]
 export function WorkspaceNav({ children }: { children: ReactNode }) {
   const path = usePathname()
   if (!sections.some(([url]) => url === path)) return <><WorkbenchHeader path={path}/><main id="content">{children}</main></>
-  return <Suspense fallback={<><WorkbenchHeader path={path}/><main id="content" className="workspace">Opening workspace…</main></>}>
+  return <Suspense fallback={<><WorkbenchHeader path={path}/><main id="content" data-workspace={path} className="workspace">Opening workspace…</main></>}>
     <Workspace path={path}>{children}</Workspace>
   </Suspense>
 }
@@ -250,7 +250,7 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
         <Link className={styles.newExperiment} href="/studio?new=1" aria-label="New experiment"><span aria-hidden="true">＋</span> New experiment</Link></div>
       {error && <p role="alert">{error}</p>}
     </section>
-    <main id="content">
+    <main id="content" data-workspace={path}>
       {path === "/lab" && exp && !run && !capture && active?.mode === "platform" &&
         <ControllerLaunch key={exp+"/"+version} experiment={exp} version={version}/>}
       {path === "/lab" && run && !runMismatch && selectedRun?.value?.source === "platform" &&

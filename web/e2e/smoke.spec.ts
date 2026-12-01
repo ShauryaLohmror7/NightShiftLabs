@@ -2,6 +2,18 @@ import { expect, test } from "@playwright/test"
 import spec from "../../contracts/v1/fixtures/ExperimentSpec.json"
 import event from "../../contracts/v1/fixtures/ExecutionEvent.json"
 
+test("direct Studio links paint a dark viewport for both intake and recorded protocols", async ({page}) => {
+  await page.emulateMedia({colorScheme:"light"})
+  for (const path of ["/studio?level=3&capture=284c8156-23b4-4280-adc2-397b3638ee56","/studio?new=1"]) {
+    await page.goto(path)
+    await expect(page.getByRole("heading",{level:1})).toBeVisible()
+    await expect(page.locator("html")).toHaveCSS("color-scheme","dark")
+    await expect(page.locator("html")).toHaveCSS("background-color","rgb(21, 44, 49)")
+    await expect(page.locator("body")).toHaveCSS("background-color","rgb(21, 44, 49)")
+    await expect(page.getByLabel("Active experiment",{exact:true})).toHaveCSS("color-scheme","dark")
+  }
+})
+
 test("open Studio, import a protocol and restore its tab draft", async ({ page }) => {
   await page.goto("/")
   await page.locator('main a[href="/studio"]').first().click()
