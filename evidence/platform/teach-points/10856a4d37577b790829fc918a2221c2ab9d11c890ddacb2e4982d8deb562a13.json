@@ -1,0 +1,628 @@
+{
+  "schema_version": "1",
+  "kind": "pf400.teach_points",
+  "source": "platform",
+  "team_name": "team-pipette",
+  "device_set": "sim-1",
+  "device": {
+    "id": "4d72d491-7cdc-43f7-9209-b59d020e0312",
+    "display_name": "PF400 750 mm, extended reach, on rail - Sim 1",
+    "service_id": "8845f30c-7014-4630-9e5a-135e6d24a0d5"
+  },
+  "observed_at": "2026-12-01T13:24:36.903629+00:00",
+  "points": [
+    {
+      "id": "4ef568ae-0a50-4dd0-9885-7bd9a20abd19",
+      "name": "APPROACH_BIOSHAKE 3000-T ELM - SIM 1",
+      "kind": "APPROACH",
+      "station": "BIOSHAKE",
+      "joints": {
+        "rail": -110,
+        "elbow": 126.122,
+        "wrist": -65.539,
+        "column": 140,
+        "gripper": 124,
+        "shoulder": -60.582
+      },
+      "origin": "CALCULATED",
+      "created_at": "2026-12-01T07:03:59.912000+00:00",
+      "updated_at": "2026-12-01T07:03:59.912000+00:00"
+    },
+    {
+      "id": "16ed2c11-7fa5-470b-95d3-9d1d55c93390",
+      "name": "APPROACH_INFINITE 200 PRO - SIM 1 - CARRIER",
+      "kind": "APPROACH",
+      "station": "READER",
+      "joints": {
+        "rail": 150,
+        "elbow": 132.568,
+        "wrist": -69.151,
+        "column": 130,
+        "gripper": 124,
+        "shoulder": -63.418
+      },
+      "origin": "CALCULATED",
+      "created_at": "2026-12-01T07:04:00.090000+00:00",
+      "updated_at": "2026-12-01T07:04:00.090000+00:00"
+    },
+    {
+      "id": "94577d7f-31b2-4a5b-8b1c-09e9920600da",
+      "name": "APPROACH_MICROPLATE CENTRIFUGE - SIM 1 - ACCESS2 STAGE",
+      "kind": "APPROACH",
+      "station": "VSPIN_LOADER",
+      "joints": {
+        "rail": 500,
+        "elbow": 122.95,
+        "wrist": -73.988,
+        "column": 205,
+        "gripper": 124,
+        "shoulder": -48.961
+      },
+      "origin": "CALCULATED",
+      "created_at": "2026-12-01T07:04:00.513000+00:00",
+      "updated_at": "2026-12-01T07:04:00.513000+00:00"
+    },
+    {
+      "id": "115f30fa-90d1-40c5-b34a-9a1e9c6fb6b2",
+      "name": "APPROACH_PLATE STAND - SIM 1 - IN_1",
+      "kind": "APPROACH",
+      "station": "IN_1",
+      "joints": {
+        "rail": -500,
+        "elbow": 247.015,
+        "wrist": 96.178,
+        "column": 120,
+        "gripper": 124,
+        "shoulder": 16.807
+      },
+      "origin": "CALCULATED",
+      "created_at": "2026-12-01T07:03:59.447000+00:00",
+      "updated_at": "2026-12-01T07:03:59.447000+00:00"
+    },
+    {
+      "id": "700604fc-1c24-4e70-a47b-24e1c0d66b8f",
+      "name": "APPROACH_PLATE STAND - SIM 1 - IN_2",
+      "kind": "APPROACH",
+      "station": "IN_2",
+      "joints": {
+        "rail": -500,
+        "elbow": 126.543,
+        "wrist": -51.632,
+        "column": 120,
+        "gripper": 124,
+        "shoulder": -74.911
+      },
+      "origin": "CALCULATED",
+      "created_at": "2026-12-01T07:03:59.563000+00:00",
+      "updated_at": "2026-12-01T07:03:59.563000+00:00"
+    },
+    {
+      "id": "93e241f9-3b3f-4607-879b-3ce95cf7592b",
+      "name": "APPROACH_PLATE STAND - SIM 1 - OUT_1",
+      "kind": "APPROACH",
+      "station": "OUT_1",
+      "joints": {
+        "rail": -430,
+        "elbow": 128.289,
+        "wrist": -66.744,
+        "column": 120,
+        "gripper": 124,
+        "shoulder": -61.546
+      },
+      "origin": "CALCULATED",
+      "created_at": "2026-12-01T07:03:59.680000+00:00",
+      "updated_at": "2026-12-01T07:03:59.680000+00:00"
+    },
+    {
+      "id": "fe1fa5af-4b2f-4353-9479-71bc4077bcc3",
+      "name": "APPROACH_PLATE STAND - SIM 1 - OUT_2",
+      "kind": "APPROACH",
+      "station": "OUT_2",
+      "joints": {
+        "rail": -295,
+        "elbow": 128.289,
+        "wrist": -66.744,
+        "column": 120,
+        "gripper": 124,
+        "shoulder": -61.546
+      },
+      "origin": "CALCULATED",
+      "created_at": "2026-12-01T07:03:59.797000+00:00",
+      "updated_at": "2026-12-01T07:03:59.797000+00:00"
+    },
+    {
+      "id": "e3dd071b-018e-4eab-b48f-ca76c29b191e",
+      "name": "APPROACH_SBS 300 ROBOTIC - SIM 1 - ROTOR DOOR",
+      "kind": "APPROACH",
+      "station": "HETTICH",
+      "joints": {
+        "rail": 500,
+        "elbow": 90.585,
+        "wrist": -0.396,
+        "column": 445,
+        "gripper": 124,
+        "shoulder": -0.188
+      },
+      "origin": "CALCULATED",
+      "created_at": "2026-12-01T07:04:00.713000+00:00",
+      "updated_at": "2026-12-01T07:04:00.713000+00:00"
+    },
+    {
+      "id": "c9d4174a-d47c-4ebe-8857-dece49e64c16",
+      "name": "APPROACH_STX110-HCBT - SIM 1 - TRANSFER STATION",
+      "kind": "APPROACH",
+      "station": "STX_TRANSFER",
+      "joints": {
+        "rail": -500,
+        "elbow": 90.585,
+        "wrist": -92.734,
+        "column": 355,
+        "gripper": 124,
+        "shoulder": -87.85
+      },
+      "origin": "CALCULATED",
+      "created_at": "2026-12-01T07:03:59.333000+00:00",
+      "updated_at": "2026-12-01T07:03:59.333000+00:00"
+    },
+    {
+      "id": "197e00a2-eb3c-4d12-b87a-ae730cc24b38",
+      "name": "NEST_BIOSHAKE 3000-T ELM - SIM 1",
+      "kind": "NEST",
+      "station": "BIOSHAKE",
+      "joints": {
+        "rail": -110,
+        "elbow": 126.122,
+        "wrist": -65.539,
+        "column": 115,
+        "gripper": 124,
+        "shoulder": -60.582
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.826000+00:00",
+      "updated_at": "2026-12-01T07:03:59.826000+00:00"
+    },
+    {
+      "id": "1bd0db86-a2bc-4fbb-9b1d-ea687c5e926e",
+      "name": "NEST_INFINITE 200 PRO - SIM 1 - CARRIER",
+      "kind": "NEST",
+      "station": "READER",
+      "joints": {
+        "rail": 150,
+        "elbow": 132.568,
+        "wrist": -69.151,
+        "column": 105,
+        "gripper": 124,
+        "shoulder": -63.418
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.939000+00:00",
+      "updated_at": "2026-12-01T07:03:59.939000+00:00"
+    },
+    {
+      "id": "b92901a9-09ea-4306-bfed-84af1221e685",
+      "name": "NEST_MICROPLATE CENTRIFUGE - SIM 1 - ACCESS2 STAGE",
+      "kind": "NEST",
+      "station": "VSPIN_LOADER",
+      "joints": {
+        "rail": 500,
+        "elbow": 122.95,
+        "wrist": -73.988,
+        "column": 180,
+        "gripper": 124,
+        "shoulder": -48.961
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:04:00.174000+00:00",
+      "updated_at": "2026-12-01T07:04:00.174000+00:00"
+    },
+    {
+      "id": "718bc123-6705-47c6-b2d9-219b10e9c42d",
+      "name": "NEST_PLATE STAND - SIM 1 - IN_1",
+      "kind": "NEST",
+      "station": "IN_1",
+      "joints": {
+        "rail": -500,
+        "elbow": 247.015,
+        "wrist": 96.178,
+        "column": 95,
+        "gripper": 124,
+        "shoulder": 16.807
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.363000+00:00",
+      "updated_at": "2026-12-01T07:03:59.363000+00:00"
+    },
+    {
+      "id": "bdb606b0-a88b-447a-aeb5-c1347180ea69",
+      "name": "NEST_PLATE STAND - SIM 1 - IN_2",
+      "kind": "NEST",
+      "station": "IN_2",
+      "joints": {
+        "rail": -500,
+        "elbow": 126.543,
+        "wrist": -51.632,
+        "column": 95,
+        "gripper": 124,
+        "shoulder": -74.911
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.479000+00:00",
+      "updated_at": "2026-12-01T07:03:59.479000+00:00"
+    },
+    {
+      "id": "92b8c15d-3fe4-4449-afbe-8863f76bb42a",
+      "name": "NEST_PLATE STAND - SIM 1 - OUT_1",
+      "kind": "NEST",
+      "station": "OUT_1",
+      "joints": {
+        "rail": -430,
+        "elbow": 128.289,
+        "wrist": -66.744,
+        "column": 95,
+        "gripper": 124,
+        "shoulder": -61.546
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.592000+00:00",
+      "updated_at": "2026-12-01T07:03:59.592000+00:00"
+    },
+    {
+      "id": "e60522e5-09ab-4d6b-9f5a-780b2e9fb64b",
+      "name": "NEST_PLATE STAND - SIM 1 - OUT_2",
+      "kind": "NEST",
+      "station": "OUT_2",
+      "joints": {
+        "rail": -295,
+        "elbow": 128.289,
+        "wrist": -66.744,
+        "column": 95,
+        "gripper": 124,
+        "shoulder": -61.546
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.708000+00:00",
+      "updated_at": "2026-12-01T07:03:59.708000+00:00"
+    },
+    {
+      "id": "c3d65ac1-8c03-43e2-b4c0-90efb582b47b",
+      "name": "NEST_SBS 300 ROBOTIC - SIM 1 - ROTOR DOOR",
+      "kind": "NEST",
+      "station": "HETTICH",
+      "joints": {
+        "rail": 500,
+        "elbow": 90.585,
+        "wrist": -0.396,
+        "column": 420,
+        "gripper": 124,
+        "shoulder": -0.188
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:04:00.571000+00:00",
+      "updated_at": "2026-12-01T07:04:00.571000+00:00"
+    },
+    {
+      "id": "c129e262-0d0c-46c5-952d-5344a017975b",
+      "name": "NEST_STX110-HCBT - SIM 1 - TRANSFER STATION",
+      "kind": "NEST",
+      "station": "STX_TRANSFER",
+      "joints": {
+        "rail": -500,
+        "elbow": 90.585,
+        "wrist": -92.734,
+        "column": 330,
+        "gripper": 124,
+        "shoulder": -87.85
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.236000+00:00",
+      "updated_at": "2026-12-01T07:03:59.236000+00:00"
+    },
+    {
+      "id": "6b8e5d0c-c3ad-46bf-b37f-057e84a45494",
+      "name": "SAFE_BIOSHAKE 3000-T ELM - SIM 1",
+      "kind": "SAFE",
+      "station": "BIOSHAKE",
+      "joints": {
+        "rail": -110,
+        "elbow": 180,
+        "wrist": 0,
+        "column": 350,
+        "gripper": 124,
+        "shoulder": 0
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.883000+00:00",
+      "updated_at": "2026-12-01T07:03:59.883000+00:00"
+    },
+    {
+      "id": "9117c0c7-4cca-4736-8d8b-919103f622e2",
+      "name": "SAFE_INFINITE 200 PRO - SIM 1 - CARRIER",
+      "kind": "SAFE",
+      "station": "READER",
+      "joints": {
+        "rail": 150,
+        "elbow": 180,
+        "wrist": 0,
+        "column": 350,
+        "gripper": 124,
+        "shoulder": 0
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.998000+00:00",
+      "updated_at": "2026-12-01T07:03:59.998000+00:00"
+    },
+    {
+      "id": "35dcc2fa-d4c7-4189-a1a4-7245bbd9c06f",
+      "name": "SAFE_MICROPLATE CENTRIFUGE - SIM 1 - ACCESS2 STAGE",
+      "kind": "SAFE",
+      "station": "VSPIN_LOADER",
+      "joints": {
+        "rail": 500,
+        "elbow": 180,
+        "wrist": 0,
+        "column": 350,
+        "gripper": 124,
+        "shoulder": 0
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:04:00.423000+00:00",
+      "updated_at": "2026-12-01T07:04:00.423000+00:00"
+    },
+    {
+      "id": "ab892b46-634d-48bc-8811-0f84297cb203",
+      "name": "SAFE_PLATE STAND - SIM 1 - IN_1",
+      "kind": "SAFE",
+      "station": "IN_1",
+      "joints": {
+        "rail": -500,
+        "elbow": 180,
+        "wrist": 0,
+        "column": 350,
+        "gripper": 124,
+        "shoulder": 0
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.419000+00:00",
+      "updated_at": "2026-12-01T07:03:59.419000+00:00"
+    },
+    {
+      "id": "bf1b85c2-8edb-479b-90c4-4dc5cc08436d",
+      "name": "SAFE_PLATE STAND - SIM 1 - IN_2",
+      "kind": "SAFE",
+      "station": "IN_2",
+      "joints": {
+        "rail": -500,
+        "elbow": 180,
+        "wrist": 0,
+        "column": 350,
+        "gripper": 124,
+        "shoulder": 0
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.534000+00:00",
+      "updated_at": "2026-12-01T07:03:59.534000+00:00"
+    },
+    {
+      "id": "7aae2695-b531-46ab-be6b-67acbbe7120f",
+      "name": "SAFE_PLATE STAND - SIM 1 - OUT_1",
+      "kind": "SAFE",
+      "station": "OUT_1",
+      "joints": {
+        "rail": -430,
+        "elbow": 180,
+        "wrist": 0,
+        "column": 350,
+        "gripper": 124,
+        "shoulder": 0
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.645000+00:00",
+      "updated_at": "2026-12-01T07:03:59.645000+00:00"
+    },
+    {
+      "id": "def04252-89f5-41af-9153-3a84087f4d8d",
+      "name": "SAFE_PLATE STAND - SIM 1 - OUT_2",
+      "kind": "SAFE",
+      "station": "OUT_2",
+      "joints": {
+        "rail": -295,
+        "elbow": 180,
+        "wrist": 0,
+        "column": 350,
+        "gripper": 124,
+        "shoulder": 0
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.767000+00:00",
+      "updated_at": "2026-12-01T07:03:59.767000+00:00"
+    },
+    {
+      "id": "2cc1996a-2389-42c6-a85c-f1fc20f0a212",
+      "name": "SAFE_SBS 300 ROBOTIC - SIM 1 - ROTOR DOOR",
+      "kind": "SAFE",
+      "station": "HETTICH",
+      "joints": {
+        "rail": 500,
+        "elbow": 180,
+        "wrist": 0,
+        "column": 350,
+        "gripper": 124,
+        "shoulder": 0
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:04:00.666000+00:00",
+      "updated_at": "2026-12-01T07:04:00.666000+00:00"
+    },
+    {
+      "id": "cc4b67a2-4bfc-4f4e-89f8-a42e5cb0415a",
+      "name": "SAFE_STX110-HCBT - SIM 1 - TRANSFER STATION",
+      "kind": "SAFE",
+      "station": "STX_TRANSFER",
+      "joints": {
+        "rail": -500,
+        "elbow": 180,
+        "wrist": 0,
+        "column": 350,
+        "gripper": 124,
+        "shoulder": 0
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.299000+00:00",
+      "updated_at": "2026-12-01T07:03:59.299000+00:00"
+    },
+    {
+      "id": "59324f18-5bb9-4c63-8ff4-4572f2b7b5d1",
+      "name": "TRANSITION_BIOSHAKE 3000-T ELM - SIM 1",
+      "kind": "TRANSITION",
+      "station": "BIOSHAKE",
+      "joints": {
+        "rail": -110,
+        "elbow": 157.102,
+        "wrist": -84.75,
+        "column": 235,
+        "gripper": 124,
+        "shoulder": -72.352
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.857000+00:00",
+      "updated_at": "2026-12-01T07:03:59.857000+00:00"
+    },
+    {
+      "id": "065b74d3-3881-4e55-b7f0-dc323f88b2b1",
+      "name": "TRANSITION_INFINITE 200 PRO - SIM 1 - CARRIER",
+      "kind": "TRANSITION",
+      "station": "READER",
+      "joints": {
+        "rail": 150,
+        "elbow": 163.059,
+        "wrist": -89.931,
+        "column": 225,
+        "gripper": 124,
+        "shoulder": -73.127
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.969000+00:00",
+      "updated_at": "2026-12-01T07:03:59.969000+00:00"
+    },
+    {
+      "id": "3b0547e0-5f27-487e-ae22-e08600441598",
+      "name": "TRANSITION_MICROPLATE CENTRIFUGE - SIM 1 - ACCESS2 STAGE",
+      "kind": "TRANSITION",
+      "station": "VSPIN_LOADER",
+      "joints": {
+        "rail": 500,
+        "elbow": 153.225,
+        "wrist": -103.23,
+        "column": 300,
+        "gripper": 124,
+        "shoulder": -49.995
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:04:00.339000+00:00",
+      "updated_at": "2026-12-01T07:04:00.339000+00:00"
+    },
+    {
+      "id": "a5371cdc-cc1e-4135-b7b8-d7896f1bad11",
+      "name": "TRANSITION_PLATE STAND - SIM 1 - IN_1",
+      "kind": "TRANSITION",
+      "station": "IN_1",
+      "joints": {
+        "rail": -500,
+        "elbow": 225.171,
+        "wrist": 132.073,
+        "column": 215,
+        "gripper": 124,
+        "shoulder": 2.757
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.392000+00:00",
+      "updated_at": "2026-12-01T07:03:59.392000+00:00"
+    },
+    {
+      "id": "e73fb334-7e75-4c01-a403-4321f27ccabe",
+      "name": "TRANSITION_PLATE STAND - SIM 1 - IN_2",
+      "kind": "TRANSITION",
+      "station": "IN_2",
+      "joints": {
+        "rail": -500,
+        "elbow": 146.298,
+        "wrist": -55.068,
+        "column": 215,
+        "gripper": 124,
+        "shoulder": -91.23
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.506000+00:00",
+      "updated_at": "2026-12-01T07:03:59.506000+00:00"
+    },
+    {
+      "id": "977c77a7-5843-45cd-b072-79724dedb95e",
+      "name": "TRANSITION_PLATE STAND - SIM 1 - OUT_1",
+      "kind": "TRANSITION",
+      "station": "OUT_1",
+      "joints": {
+        "rail": -430,
+        "elbow": 159.091,
+        "wrist": -86.344,
+        "column": 215,
+        "gripper": 124,
+        "shoulder": -72.747
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.619000+00:00",
+      "updated_at": "2026-12-01T07:03:59.619000+00:00"
+    },
+    {
+      "id": "681b468a-3b6c-4825-b00b-1f6cdd210b2e",
+      "name": "TRANSITION_PLATE STAND - SIM 1 - OUT_2",
+      "kind": "TRANSITION",
+      "station": "OUT_2",
+      "joints": {
+        "rail": -295,
+        "elbow": 159.091,
+        "wrist": -86.344,
+        "column": 215,
+        "gripper": 124,
+        "shoulder": -72.747
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.736000+00:00",
+      "updated_at": "2026-12-01T07:03:59.736000+00:00"
+    },
+    {
+      "id": "23f413f6-c3f2-42ea-9d1c-3a2bce068686",
+      "name": "TRANSITION_SBS 300 ROBOTIC - SIM 1 - ROTOR DOOR",
+      "kind": "TRANSITION",
+      "station": "HETTICH",
+      "joints": {
+        "rail": 500,
+        "elbow": 112.103,
+        "wrist": 7.375,
+        "column": 540,
+        "gripper": 124,
+        "shoulder": -29.478
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:04:00.615000+00:00",
+      "updated_at": "2026-12-01T07:04:00.615000+00:00"
+    },
+    {
+      "id": "aa60794a-a04b-4ba6-a34c-7acf72a1107f",
+      "name": "TRANSITION_STX110-HCBT - SIM 1 - TRANSFER STATION",
+      "kind": "TRANSITION",
+      "station": "STX_TRANSFER",
+      "joints": {
+        "rail": -500,
+        "elbow": 112.103,
+        "wrist": -123.221,
+        "column": 450,
+        "gripper": 124,
+        "shoulder": -78.883
+      },
+      "origin": "TAUGHT",
+      "created_at": "2026-12-01T07:03:59.269000+00:00",
+      "updated_at": "2026-12-01T07:03:59.269000+00:00"
+    }
+  ],
+  "snapshot_sha256": "10856a4d37577b790829fc918a2221c2ab9d11c890ddacb2e4982d8deb562a13"
+}
