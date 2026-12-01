@@ -8,15 +8,18 @@ import re
 import sqlite3
 import sys
 import tempfile
-import tomllib
 from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Never
 
-from nightshift.contracts import ExecutionEvent
+import tomllib
 
+from nightshift.contracts import ExecutionEvent, ExperimentResult
+
+from . import _structured as structured
 from ._public_fields import OMIT, SECRET, WELL, PublicFields, finite_number
+from ._register import bind_verification, sync_register
 
 ROOT = Path(__file__).resolve().parents[2]
 REMOTE_ID = re.compile(r"[A-Za-z0-9_-]+")
@@ -80,7 +83,9 @@ def read_run(database, run_id):
             or not re.fullmatch(r"sim-(?:[1-9]|10)", device_set)
         ):
             _refuse("Expected an assigned platform controller")
-        job = db.execute("SELECT id, version, slug, remote FROM controller_jobs WHERE id=?", (run_id,)).fetchone()
+        job = db.execute(
+            "SELECT id, version, experiment, slug, remote FROM controller_jobs WHERE id=?", (run_id,)
+        ).fetchone()
         if not job or not job["remote"] or not REMOTE_ID.fullmatch(job["remote"]) or SECRET.search(job["remote"]):
             _refuse("Missing or invalid platform run identity")
         events = []
@@ -174,19 +179,65 @@ def build_export(database: Path, run_id: str, root: Path):
     result = line = status = started = ended = None
     result_sequence = None
     timeline = []
+    replay = []
+    if not all(
+        fields.public_text(job[key]) and structured.safe_id(job[key]) for key in ("id", "experiment", "version")
+    ):
+        _refuse("Non-public controller identity")
 
     def record(event, kind, **payload):
-        timeline.append({"sequence": event.sequence, "observed_at": utc(event.timestamp), "kind": kind, **payload})
+        if not structured.safe_id(event.event_id):
+            _refuse("Invalid controller event identity")
+        observed_at = payload.pop("received_at", None) or utc(event.timestamp)
+        row = {"sequence": event.sequence, "observed_at": observed_at, "kind": kind, **payload}
+        timeline.append(row)
+        # Public replay omits private checkpoints. Its dense cursor is independent of the database cursor.
+        replay_event = event.model_copy(
+            update={
+                "sequence": len(replay) + 1,
+                "kind": kind,
+                "payload": {**payload, "controller_sequence": event.sequence},
+                "action_id": None,
+                "device_id": None,
+                "plate_id": None,
+            }
+        )
+        replay.append(replay_event.model_dump(mode="json"))
 
     record(receipt, "remote_identity", receipt=receipt.kind)
     for event in events:
         p, kind = event.payload, event.kind
-        if kind in OBSERVED:
+        if kind in structured.KINDS:
+            projection = structured.observation(event.model_dump(mode="json"), device_set)
+            log_id = p.get("log_id")
+            if not projection or not structured.safe_id(log_id) or log_id in seen_logs:
+                continue
+            seen_logs.add(log_id)
+            if not all(
+                fields.public_text(v)
+                for v in (projection.get("action_id"), projection.get("plate_id"), log_id)
+                if v is not None
+            ):
+                continue
+            public = projection["payload"]
+            if "error_type" in public and not fields.public_text(public["error_type"]):
+                del public["error_type"]
+            public["log_id"] = log_id
+            if at := structured.timestamp(p.get("logged_at")):
+                public["logged_at"] = at
+            record(event, kind, received_at=structured.timestamp(p.get("received_at")), **public)
+            for key in ("device_id", "action_id", "plate_id"):
+                replay[-1][key] = projection.get(key)
+                if projection.get(key) is not None:
+                    timeline[-1][key] = projection[key]
+            timeline[-1]["timestamp"] = projection["timestamp"]
+        elif kind in OBSERVED:
             status = kind
             if p.get("start_time"):
                 started = utc(p["start_time"])
             ended = utc(p["end_time"]) if p.get("end_time") else None
-            record(event, "run_state", status=kind, **({"end_time": ended} if ended else {}))
+            times = {key: utc(p[key]) for key in ("start_time", "end_time") if p.get(key)}
+            record(event, "run_state", status=kind, **times)
             form = p.get("pending_form")
             if (
                 form
@@ -198,6 +249,7 @@ def build_export(database: Path, run_id: str, root: Path):
                 forms[form["form_id"]] = schema["properties"]
                 prompt = form["prompt"] if fields.public_text(form["prompt"]) else None
                 timeline[-1]["form"] = {"form_id": form["form_id"], "prompt": prompt, "fields_schema": schema}
+                replay[-1]["payload"]["form"] = timeline[-1]["form"]
         elif kind == "resume_intent" and p.get("form_id") in forms:
             allowed = forms[p["form_id"]]
             answers = {
@@ -241,6 +293,10 @@ def build_export(database: Path, run_id: str, root: Path):
         "platform_run_id": job["remote"],
         "level": level,
         "workflow_slug": job["slug"],
+        "controller_run_id": job["id"],
+        "experiment_id": job["experiment"],
+        "plan_version": job["version"],
+        "events": replay,
         "team_name": team,
         "device_set": device_set,
         "start_time": started,
@@ -255,7 +311,14 @@ def build_export(database: Path, run_id: str, root: Path):
     }
 
 
-def export_run(database: Path, run_id: str, *, root: Path = ROOT) -> Path:
+def export_run(
+    database: Path,
+    run_id: str,
+    *,
+    root: Path = ROOT,
+    update_register: bool = False,
+    verification: ExperimentResult | None = None,
+) -> Path:
     # All publishers acquire this advisory directory lock before taking the SQLite snapshot.
     # The controller never takes it. No lock file or database write is needed.
     fd = os.open(root, os.O_RDONLY)
@@ -267,11 +330,9 @@ def export_run(database: Path, run_id: str, *, root: Path = ROOT) -> Path:
         if path.resolve() != path.absolute():
             _refuse("Evidence destination must be inside the repository")
         directory.mkdir(parents=True, exist_ok=True)
-        data = (json.dumps(latest, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
+        prior = previous = None
         if path.exists():
             prior = path.read_bytes()
-            if prior == data:
-                return path
             previous = json.loads(prior)
             if any(
                 previous[key] != latest[key]
@@ -280,18 +341,27 @@ def export_run(database: Path, run_id: str, *, root: Path = ROOT) -> Path:
                 _refuse("Existing file belongs to a different run scope")
             if previous["timeline"][-1]["sequence"] > latest["timeline"][-1]["sequence"]:
                 _refuse("A newer controller snapshot has already been published")
-        with tempfile.NamedTemporaryFile(dir=directory, delete=False) as tmp:
-            try:
-                tmp.write(data)
-                tmp.flush()
-                os.fsync(tmp.fileno())
-                tmp.close()
-                Path(tmp.name).replace(path)
-            finally:
-                Path(tmp.name).unlink(missing_ok=True)
+        bind_verification(latest, verification)
+        data = (json.dumps(latest, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
+        if prior != data:
+            _publish(directory, path, data)
+        if update_register:
+            sync_register(root, database, latest)
         return path
     finally:
         os.close(fd)
+
+
+def _publish(directory, path, data):
+    with tempfile.NamedTemporaryFile(dir=directory, delete=False) as tmp:
+        try:
+            tmp.write(data)
+            tmp.flush()
+            os.fsync(tmp.fileno())
+            tmp.close()
+            Path(tmp.name).replace(path)
+        finally:
+            Path(tmp.name).unlink(missing_ok=True)
 
 
 def main(argv=None):
@@ -305,12 +375,23 @@ def main(argv=None):
         default=ROOT / ".env.controller/db.sqlite3",
         help="Controller database or consistent snapshot",
     )
+    parser.add_argument(
+        "--update-register", action="store_true", help="Refresh LevelRegister from this verified capture"
+    )
+    parser.add_argument(
+        "--verification-report", type=Path, help="Trusted independently generated ExperimentResult JSON"
+    )
     args = parser.parse_args(argv)
     try:
         if args.list:
             sys.stdout.write(json.dumps(list_jobs(args.db), indent=2) + "\n")
             return 0
-        path = export_run(args.db, args.run_id, root=ROOT)
+        report = (
+            ExperimentResult.model_validate_json(args.verification_report.read_bytes())
+            if args.verification_report
+            else None
+        )
+        path = export_run(args.db, args.run_id, root=ROOT, update_register=args.update_register, verification=report)
     except ExportError as exc:
         parser.exit(1, f"Export refused. {exc}\n")
     except (ValueError, KeyError, TypeError, AttributeError, IndexError, OSError, sqlite3.Error):
