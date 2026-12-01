@@ -3,6 +3,8 @@
 import json
 import runpy
 import sqlite3
+import sys
+from types import ModuleType
 from contextlib import closing
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -15,7 +17,7 @@ from fastapi.testclient import TestClient
 from nightshift.api.app import create_app
 from nightshift.api.foundation import CONTRACT_ROOT
 from nightshift.api.models import ScenarioOutcome, StressResult
-from nightshift.api.services import Services
+from nightshift.api.services import Services, installed_services
 from nightshift.contracts import (
     ErrorEnvelope, ExecutionEvent, ExperimentResult, ExperimentSpec, FaultScenario, Schedule,
     ValidationResult, WorkflowPlan,
@@ -348,3 +350,61 @@ def test_platform_experiment_never_uses_local_bindings(store, services):
         problem(client.post(exp + "/stress-test", json=VERSION), 503)
         problem(client.get(exp + "/schedule", params=VERSION), 503)
         assert client.get(exp + "/evaluations").json() == []
+
+
+def test_invalid_evaluation_is_never_recorded(store, services):
+    wrong_service = replace(services, validate=lambda *_: fixture(Schedule))
+    with TestClient(create_app(store=store, services=wrong_service), base_url=BASE) as client:
+        exp = experiment(client)
+        assert client.post(exp + "/plan", json={}).status_code == 201
+        problem(client.post(exp + "/validate", json=VERSION), 503)
+        assert client.get(exp + "/evaluations").json() == []
+
+
+def test_installation_resolves_local_factories_only_for_local_mode(monkeypatch, services):
+    integrations = ModuleType("nightshift.integration")
+    integrations.local_mock_services = Mock(return_value=services)
+    monkeypatch.setitem(sys.modules, integrations.__name__, integrations)
+    monkeypatch.setenv("DEVICE_SET", "sim-4")
+    assert installed_services("platform").start_mock is None
+    integrations.local_mock_services.assert_not_called()
+    actual = installed_services("local_mock")
+    integrations.local_mock_services.assert_called_once_with(device_set="sim-4")
+    assert actual is services
+
+
+def test_real_fault_events_and_rejections_are_scoped_to_the_reviewed_plan(tmp_path, monkeypatch):
+    pytest.importorskip("nightshift.integration")
+    pytest.importorskip("nightshift.resilience")
+    pytest.importorskip("nightshift.recovery")
+    monkeypatch.setenv("DEVICE_SET", "sim-1")
+    path = tmp_path / "fault-evidence.sqlite3"
+    with TestClient(create_app(db_path=path), base_url=BASE) as client:
+        good = "Collect lot (text). Retract the empty reader carrier. RESULT keys: lot, carrier_retracted."
+        blocked = "Read A1, H12 at 492 nm. Calculate the mean absorbance. RESULT keys: readings, mean."
+        def create_plan(protocol):
+            experiment = client.post("/api/experiments", json={"mode": "local_mock", "protocol_text": protocol})
+            url = "/api/experiments/" + experiment.json()["experiment_id"]
+            plan = client.post(url + "/plan", json={})
+            assert plan.status_code == 201
+            return url, {"plan_version": plan.json()["plan_version"]}
+
+        good_url, version = create_plan(good)
+        stress = client.post(good_url + "/stress-test", json=version)
+        assert stress.status_code == 200 and stress.json()["scenarios"]
+        latest = client.get(good_url + "/evaluations", params=version).json()[-1]
+        event_path = f'/evaluations/{latest["evaluation_id"]}/events'
+        events = client.get(good_url + event_path).json()
+        ids = {e["event_id"] for e in events}
+        assert all(e["source"] == "local_mock" and e["plan_version"] == version["plan_version"] for e in events)
+        assert "resilience.operator_required" in {e["kind"] for e in events}
+        assert all(eid in ids for trial in stress.json()["scenarios"] for eid in trial["evidence_ids"])
+        blocked_url, other_version = create_plan(blocked)
+        problem(client.get(blocked_url + event_path), 404)
+        refused = client.post(blocked_url + "/stress-test", json=other_version)
+        problem(refused, 422)
+        records = client.get(blocked_url + "/evaluations", params=other_version).json()
+        assert records[-1]["result"] == {**other_version, "http_status": 422, "error": refused.json()}
+        assert refused.json()["code"] == "validation.failed"
+    with TestClient(create_app(db_path=path), base_url=BASE) as client:
+        assert client.get(good_url + event_path).json() == events

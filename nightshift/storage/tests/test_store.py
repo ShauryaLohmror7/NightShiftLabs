@@ -241,7 +241,7 @@ class StoreTests(unittest.TestCase):
             self.assertEqual(upgraded.get_experiment(self.experiment)["spec"], self.spec.model_dump(mode="json"))
             upgraded.save_receipt("caller", "endpoint", "resource", "key", {}, {"ok": True})
         with closing(sqlite3.connect(path)) as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 3)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 4)
             db.execute("PRAGMA user_version=100")
         with self.assertRaisesRegex(RuntimeError, "Unsupported"):
             SQLiteStore(path)

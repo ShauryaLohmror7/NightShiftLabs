@@ -1,0 +1,9 @@
+.receipts {margin:0 auto 5rem;padding:0 var(--gutter);max-width:85rem}
+.receipts h2 {font:400 2.4rem var(--font-editorial);margin:0}
+.receipts p {color:var(--muted);max-width:75ch}
+.table {overflow:auto}
+.table table {border-collapse:collapse;width:100%;text-align:left}
+.table td,.table th {border-block-end:1px solid var(--rule);padding:.8rem .7rem .8rem 0}
+.table thead {font:500 .78rem var(--font-mono);color:var(--muted);white-space:nowrap}
+.table td {font-size:.85rem}
+.table code {overflow-wrap:anywhere}

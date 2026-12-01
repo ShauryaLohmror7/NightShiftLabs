@@ -8,6 +8,7 @@ if (!["localhost", "127.0.0.1", "[::1]"].includes(backend.hostname) ||
 
 /** @type {import('next').NextConfig} */
 const config = {
+  devIndicators: false,
   async rewrites() {
     return { fallback: [{ source: "/api/:path*", destination: backend.origin + "/api/:path*" }] }
   },

@@ -9,6 +9,7 @@ from pathlib import Path
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
+from .wash_check import reconcile_wash
 from nightshift.contracts import ErrorEnvelope, ExecutionEvent
 from nightshift.events.mapping import RUN_STATUS
 from nightshift.storage._data import check_content
@@ -155,7 +156,8 @@ def load_capture(path: Path, level: int) -> dict:
         last_recorded = timeline[-1]["observed_at"]
     metadata = {k: data[k] for k in ("workflow_slug", "team_name", "device_set", "workflow_status",
                                      "terminal_state", "scientific_verdict", "result_sequence") if k in data}
-    return {**metadata, "level": level, "platform_run_id": path.stem, "run_id": run_id, "plan_version": version,
+    wash_check = reconcile_wash(result, timeline, data.get("result_sequence")) if level == 1 else None
+    return {**metadata, "wash_check": wash_check, "level": level, "platform_run_id": path.stem, "run_id": run_id, "plan_version": version,
             "source": "platform", "status": status, "verification": verdict, "events": events,
             "reported_result": result, "last_event_at": last_recorded,
             "timeline": timeline, "original_result_line": line, "start_time": started_at, "end_time": ended_at,

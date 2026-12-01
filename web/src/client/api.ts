@@ -58,8 +58,11 @@ export const api = {
   runContext: (id: string) => request(run(id) + "/context", value => ({
     ...receipt(value), experiment_id: string(object(value).experiment_id),
   })),
+  evaluationEvents: (id: string, evaluation: number) => request(exp(id) + "/evaluations/" + evaluation + "/events",
+    value => array(value).map(wire("ExecutionEvent"))),
   evaluations: (id: string, version?: string) => request(exp(id) + "/evaluations" + (version ? "?plan_version=" + encodeURIComponent(version) : ""), value => array(value).map(item => {
     const x = object(item)
+    if (typeof x.evaluation_id !== "number" || !Number.isSafeInteger(x.evaluation_id)) throw Error("Invalid evaluation identifier")
     return { evaluation_id: x.evaluation_id, experiment_id: string(x.experiment_id), plan_version: string(x.plan_version),
       kind: oneOf(x.kind, ["validation", "stress_test", "schedule"]), recorded_at: string(x.recorded_at), result: object(x.result) }
   })),

@@ -57,7 +57,15 @@ def _create_evaluations(db: sqlite3.Connection) -> None:
     _immutable(db, "evaluations")
 
 
-_MIGRATIONS = (_create_evidence_tables, _create_receipts, _create_evaluations)
+def _create_evaluation_events(db: sqlite3.Connection) -> None:
+    db.execute("""CREATE TABLE evaluation_events (
+        evaluation_id INTEGER NOT NULL REFERENCES evaluations, position INTEGER NOT NULL,
+        event_id TEXT NOT NULL, document TEXT NOT NULL,
+        PRIMARY KEY(evaluation_id, position), UNIQUE(evaluation_id, event_id))""")
+    _immutable(db, "evaluation_events")
+
+
+_MIGRATIONS = (_create_evidence_tables, _create_receipts, _create_evaluations, _create_evaluation_events)
 
 
 def migrate(db: sqlite3.Connection) -> None:

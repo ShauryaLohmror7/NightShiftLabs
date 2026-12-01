@@ -165,13 +165,31 @@ class SQLiteStore:
             return {"experiment_id": row["experiment_id"], "run_id": run_id, "plan_version": row["version"],
                     "source": row["source"], "status": row["status"]}
 
-    def append_evaluation(self, experiment_id: str, plan_version: str, kind: str, result: dict) -> None:
+    def append_evaluation(self, experiment_id: str, plan_version: str, kind: str, result: dict,
+                          *, events: tuple[ExecutionEvent, ...] | list[ExecutionEvent] = ()) -> None:
         if result.get("plan_version") != plan_version or kind not in ("validation", "stress_test", "schedule"):
             raise InvalidData("Invalid evaluation kind or plan version")
         data = encode(result)
         with self.transaction():
-            self._db.execute("""INSERT INTO evaluations(experiment_id, plan_version, kind, document)
+            row = self._db.execute("""INSERT INTO evaluations(experiment_id, plan_version, kind, document)
                 VALUES (?, ?, ?, ?)""", (experiment_id, plan_version, kind, data))
+
+            for position, event in enumerate(events):
+                observed, payload = document(ExecutionEvent, event)
+                if kind != "stress_test" or observed.source != "local_mock" or observed.plan_version != plan_version:
+                    raise Conflict("Trial evidence must belong to this local plan revision")
+                self._db.execute("INSERT INTO evaluation_events VALUES (?, ?, ?, ?)",
+                                 (row.lastrowid, position, observed.event_id, payload))
+
+    def evaluation_events(self, experiment_id: str, evaluation_id: int) -> list[ExecutionEvent]:
+        with self._lock:
+            owner = self._db.execute("SELECT experiment_id FROM evaluations WHERE evaluation_id = ?",
+                                     (evaluation_id,)).fetchone()
+            if owner is None or owner["experiment_id"] != experiment_id:
+                raise NotFound("Unknown evaluation for this experiment")
+            rows = self._db.execute("SELECT document FROM evaluation_events WHERE evaluation_id = ? ORDER BY position",
+                                    (evaluation_id,)).fetchall()
+        return [ExecutionEvent.model_validate_json(row["document"]) for row in rows]
 
     def list_evaluations(self, experiment_id: str, plan_version: str | None = None) -> list[dict]:
         query = """SELECT evaluation_id, experiment_id, plan_version, kind, recorded_at, document

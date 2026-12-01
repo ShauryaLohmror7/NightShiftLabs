@@ -6,6 +6,7 @@ import { MAX_PROTOCOL_BYTES, readProtocolFile } from "../../src/client/drafts"
 import { restoreDraft, saveDraft, storedDraft, type Draft } from "./draft"
 import { errorMessage } from "./errors"
 import { FixturePreview } from "./fixture-preview"
+import { SourcePreview } from "./source-preview"
 import { ProtocolPicker } from "./protocol-picker"
 import { publishedProtocol, type ProtocolOption } from "./published-protocols"
 
@@ -159,7 +160,7 @@ export function Intake({ onCreated }: { onCreated: (id: string, level?: number) 
         {failedImport && <button className="studio-secondary" disabled={!!busy} type="button"
           onClick={() => void selectSource(failedImport)}>Retry protocol import</button>}
       </form>
-      <FixturePreview />
+      {source ? <SourcePreview text={protocol} title={source.title} edited={editedCopy}/> : <FixturePreview />}
     </div>
   </>
 }

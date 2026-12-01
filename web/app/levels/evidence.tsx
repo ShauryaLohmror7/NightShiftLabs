@@ -1,10 +1,11 @@
+import { WashFinding, type WashCheck } from "../wash-finding"
 import Link from "next/link"
 import type { ExecutionEvent } from "../../src/client/contracts.generated"
 import styles from "./levels.module.css"
 
 export type EventWindow = { earliest_at: string | null; latest_at: string | null; span_s: number | null }
 export type Summary = {
-  source: "platform"; platform_run_id: string; run_id: string | null; plan_version: string | null;
+  wash_check?: WashCheck|null; source: "platform"; platform_run_id: string; run_id: string | null; plan_version: string | null;
   status: string; verification: string; start_time: string | null; end_time: string | null;
   duration_s: number | null; event_window: EventWindow
 }
@@ -46,11 +47,11 @@ export function DevelopmentRecord({ record, unreadable }: { record: Development 
 }
 
 export function RunEvidence({ run }: { run: RecordedRun }) {
-  return <dl className={styles.facts}>
+  return <>{run.wash_check && <WashFinding value={run.wash_check}/>}<dl className={styles.facts}>
     <dt>Platform execution</dt><dd>{run.status}</dd>
     <dt>Scientific verdict</dt><dd>{run.verification}</dd>
     <dt>RESULT</dt><dd>{run.has_result ? "Recorded" : "Pending"}</dd>
     <dt>{run.end_time ? "Platform end" : "Latest recorded event"}</dt><dd>{run.end_time ?? run.event_window.latest_at ?? "Unknown"}</dd>
     <dt>Run duration</dt><dd>{run.duration_s == null ? "Unknown" : run.duration_s + " s"}</dd>
-  </dl>
+  </dl></>
 }

@@ -12,8 +12,9 @@ from fastapi import APIRouter, FastAPI, Header, Query, Request
 from fastapi.responses import StreamingResponse
 from jsonschema import Draft202012Validator
 from referencing import Registry
+from pydantic import ValidationError
 
-from nightshift.contracts import ErrorEnvelope, ExperimentResult, Schedule, Text, ValidationResult, WorkflowPlan
+from nightshift.contracts import ErrorEnvelope, ExecutionEvent, ExperimentResult, Schedule, Text, ValidationResult, WorkflowPlan
 
 from .errors import Problem, conflict, register_errors, unavailable
 from .foundation import CONTRACT_ROOT, fixture_router
@@ -22,6 +23,8 @@ from .models import (
     EvaluationRecord, ExperimentSummary, RunContext, StressResult, VersionRequest, Versions,
 )
 from .services import Services, installed_services
+from nightshift.platform.implementations import implementation_router
+from nightshift.platform.smoke import smoke_router
 from nightshift.platform.levels import level_router
 
 Key = Annotated[Text, Header(alias="Idempotency-Key")]
@@ -97,9 +100,9 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
                fixture_root: Path = CONTRACT_ROOT,
                web_origins: tuple[str, ...] = _WEB_ORIGINS) -> FastAPI:
     """Supply a B04 store and local service bindings for tests or server composition."""
-    def bindings(mode):
+    def bindings(mode, *, stress_events=None):
         configured = services if mode == "local_mock" else platform_services
-        return configured if configured is not None else installed_services(mode)
+        return configured if configured is not None else installed_services(mode, stress_events=stress_events)
 
     if not all(_local_origin(origin) for origin in web_origins):
         raise ValueError("The web origin must be a loopback HTTP origin.")
@@ -156,11 +159,14 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
 
     app.include_router(fixture_router(fixture_root))
     app.include_router(level_router())
+    app.include_router(smoke_router())
     errors = {status: {"model": ErrorEnvelope} for status in (403, 404, 409, 422, 503)}
     router = APIRouter(prefix="/api", responses=errors)
 
     def db():
         return _required(store, "Experiment storage")
+
+    app.include_router(implementation_router(lambda id: db().get_experiment(id)["protocol_text"]))
 
     @router.get("/experiments")
     def experiments() -> list[ExperimentSummary]:
@@ -173,6 +179,10 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
     @router.get("/experiments/{experiment_id}/evaluations")
     def evaluations(experiment_id: str, plan_version: Annotated[Text | None, Query()] = None) -> list[EvaluationRecord]:
         return [EvaluationRecord(**item) for item in db().list_evaluations(experiment_id, plan_version)]
+
+    @router.get("/experiments/{experiment_id}/evaluations/{evaluation_id}/events")
+    def evaluation_events(experiment_id: str, evaluation_id: int) -> list[ExecutionEvent]:
+        return db().evaluation_events(experiment_id, evaluation_id)
 
     @router.get("/runs/{run_id}/context")
     def run_context(run_id: str) -> RunContext:
@@ -215,30 +225,43 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
     def versions(experiment_id: str) -> Versions:
         return Versions(versions=tuple(db().list_versions(experiment_id)))
 
-    def evaluate(experiment_id, version, method, service, kind):
+    def evaluate(experiment_id, version, method, service, kind, schema):
         store = db()
         detail = _experiment(store, experiment_id)
         plan = next((p for p in store.list_versions(experiment_id) if p.plan_version == version), None)
         if plan is None:
             raise conflict("The requested plan version is unavailable for this experiment.")
-        callback = getattr(bindings(detail.mode), method)
-        result = _required(callback, service)(detail.spec, plan)
+        events = []
+        selected = bindings(detail.mode, stress_events=events if kind == "stress_test" else None)
+        callback = _required(getattr(selected, method), service)
+        try:
+            result = callback(detail.spec, plan)
+        except Problem as error:
+            if error.status in (409, 422):
+                record = {"plan_version": version, "http_status": error.status,
+                          "error": error.envelope.model_dump(mode="json")}
+                store.append_evaluation(experiment_id, version, kind, record, events=events)
+            raise
+        try:
+            result = schema.model_validate_json(result.model_dump_json())
+        except (AttributeError, TypeError, ValidationError):
+            raise unavailable(f"{service} result") from None
         if result.plan_version != version:
             raise unavailable(f"{service} for this version")
-        store.append_evaluation(experiment_id, version, kind, result.model_dump(mode="json"))
+        store.append_evaluation(experiment_id, version, kind, result.model_dump(mode="json"), events=events)
         return result
 
     @router.post("/experiments/{experiment_id}/validate")
     def validate(experiment_id: str, body: VersionRequest) -> ValidationResult:
-        return evaluate(experiment_id, body.plan_version, "validate", "Validation", "validation")
+        return evaluate(experiment_id, body.plan_version, "validate", "Validation", "validation", ValidationResult)
 
     @router.post("/experiments/{experiment_id}/stress-test")
     def stress_test(experiment_id: str, body: VersionRequest) -> StressResult:
-        return evaluate(experiment_id, body.plan_version, "stress_test", "Local stress testing", "stress_test")
+        return evaluate(experiment_id, body.plan_version, "stress_test", "Local stress testing", "stress_test", StressResult)
 
     @router.get("/experiments/{experiment_id}/schedule")
     def schedule(experiment_id: str, plan_version: Annotated[Text, Query()]) -> Schedule:
-        return evaluate(experiment_id, plan_version, "schedule", "Scheduling", "schedule")
+        return evaluate(experiment_id, plan_version, "schedule", "Scheduling", "schedule", Schedule)
 
     @router.post("/experiments/{experiment_id}/execute", status_code=202)
     def execute(experiment_id: str, body: VersionRequest, request: Request, key: Key) -> RunReceipt:

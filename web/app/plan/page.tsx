@@ -9,6 +9,7 @@ import type { ValidationResult, WorkflowPlan } from "../../src/client/contracts.
 import { bundledExample, checkVersion, loadReview, revise, type Review } from "./data"
 import { ActionDetails, Issues, RevisionDiff } from "./details"
 import { connections, planUrl } from "./model"
+import { OfficialImplementation } from "./implementation"
 import "./plan.css"
 
 const Graph = dynamic(() => import("./graph"), { ssr: false, loading: () => <p role="status">Loading graph…</p> })
@@ -129,6 +130,7 @@ function ReviewPage({ experiment, version, actionId, run, retry }: {
     {error && <div role="alert" className="plan-alert">{fixture ? "Showing the bundled local fixture. " : ""}{error} <button onClick={retry}>Retry</button></div>}
     {!review && !error && <p role="status">Loading plan history…</p>}
     {review && !versions.length && <p>No plan versions have been published for this experiment. <button onClick={retry}>Refresh history</button></p>}
+    {experiment && <OfficialImplementation key={experiment} experiment={experiment} />}
     {!!versions.length && <nav aria-label="Version timeline" className="plan-history">
       <div className="plan-head"><h2>Version history</h2>
         {!fixture && <button className="plan-text-button" onClick={retry}>Refresh history</button>}</div>

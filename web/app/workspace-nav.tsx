@@ -159,14 +159,14 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
     <p>{runs.id === exp && runs.items.length ? "Choose a run for this experiment above." : "This experiment has no selected run."}</p>
     <Link href={href("/lab",context)}>Open Mission Control</Link></section>
   return <>
-    <section className={styles.bar} aria-label="Active experiment">
+    <section className={styles.bar} aria-label="Experiment selection">
       <label className={styles.picker}><span>Active experiment</span>
-        <select value={exp} onChange={e => chooseExperiment(e.target.value)}>
+        <select aria-label="Active experiment" value={exp} onChange={e => chooseExperiment(e.target.value)}>
           <option value="">{capture ? "Level " + level + " · recorded platform run" : "Choose an experiment"}</option>
           {exp && !active && <option value={exp}>{exp}</option>}
           {inventory.map(e => <option key={e.experiment_id} value={e.experiment_id}>{e.title} · {e.experiment_id.slice(0,7)}</option>)}
         </select></label>
-      {exp && <label className={styles.picker}><span>Run</span><select value={run} onChange={e=>chooseRun(e.target.value)}>
+      {exp && <label className={styles.picker}><span>Run</span><select aria-label="Active run" value={run} onChange={e=>chooseRun(e.target.value)}>
         <option value="">Plan workspace</option>
         {run && (runs.id !== exp || !runs.items.some(r=>r.run_id===run)) && <option value={run}>{run}</option>}
         {runs.id === exp && runs.items.map(r=><option key={r.run_id} value={r.run_id}>{r.run_id.slice(0,9)} · {r.status} · {r.plan_version}</option>)}
@@ -180,7 +180,7 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
       <Link key={url} href={href(url,context)} aria-current={path === url ? "page" : undefined}>{name}</Link>
     )}</nav>
     <main id="content">{view}
-      {exp && !capture && path === "/plan" && <ExperimentActivity experiment={exp} version={version} />}
+      {exp && !capture && ["/plan","/chaos"].includes(path) && <ExperimentActivity experiment={exp} version={version} />}
     </main>
   </>
 }

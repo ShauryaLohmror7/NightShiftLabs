@@ -1,5 +1,6 @@
 """Backend composition hooks. Platform commands and credentials belong to A15."""
 
+import os
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
@@ -26,7 +27,7 @@ class Services:
     respond_mock: Callable[["SQLiteStore", str, str, Fields], None] | None = None
 
 
-def installed_services(mode="local_mock") -> Services:
+def installed_services(mode="local_mock", *, stress_events=None) -> Services:
     """Discover server-side adapters in this checkout, keeping device modes independent."""
     try:
         from nightshift.intake import extract_spec
@@ -40,10 +41,30 @@ def installed_services(mode="local_mock") -> Services:
         return services
 
     try:
-        from nightshift.local_execution import respond_mock, start_mock
+        from nightshift.integration import local_mock_services
     except ModuleNotFoundError as error:
-        if error.name != "nightshift.local_execution":
+        if error.name != "nightshift.integration":
             raise
-    else:
-        services = replace(services, start_mock=start_mock, respond_mock=respond_mock)
-    return services
+        return services
+
+    # A09 binds planning, scheduling and A10 execution to one attributed
+    # local bench. The catalog scope alone never opens a device connection.
+    scope = os.getenv("DEVICE_SET", "sim-1")
+    services = local_mock_services(device_set=scope)
+    if stress_events is None or services.stress_test is None:
+        return services
+
+    from nightshift.capabilities import catalog
+    from nightshift.recovery import RecoveryPolicy
+
+    def stress_test(spec, plan):
+        verdict = services.validate(spec, plan)
+        # Reviewed plans grant no automatic retry or maintenance permissions.
+        policy = RecoveryPolicy(plan, catalog(scope), verdict)
+        trial = local_mock_services(
+            device_set=scope, fault_handler=policy.handle,
+            record_stress_report=lambda report: stress_events.extend(report.events),
+        )
+        return trial.stress_test(spec, plan)
+
+    return replace(services, stress_test=stress_test)
