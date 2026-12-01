@@ -152,7 +152,9 @@ def details(node, source_parameters):
         ) from exc
     # Providers sometimes echo the literal command arguments without the parameters wrapper.
     # Normalize only an exact, type-preserving match to the independently parsed source.
-    if source_parameters is not None and json.dumps(extra, sort_keys=True) == json.dumps(source_parameters, sort_keys=True):
+    if source_parameters is not None and json.dumps(extra, sort_keys=True) == json.dumps(
+        source_parameters, sort_keys=True
+    ):
         return {"parameters": source_parameters}
     allowed = {
         "parameters",

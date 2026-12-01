@@ -164,11 +164,14 @@ def test_explicitly_questioned_result_keys_are_never_auto_answered():
 
 def test_compact_planner_grounding_uses_the_node_response_shape():
     context = Grounding.from_protocol("reader", EXAMPLE.read_text())
-    body = context.prepare("planning", {
-        "instructions": "Choose source-bound nodes.",
-        "input": "{}",
-        "text": {"format": {"name": "workflow_graph"}},
-    })
+    body = context.prepare(
+        "planning",
+        {
+            "instructions": "Choose source-bound nodes.",
+            "input": "{}",
+            "text": {"format": {"name": "workflow_graph"}},
+        },
+    )
     assert body["instructions"].startswith("Choose source-bound nodes.")
     assert "details_json to null" in body["instructions"]
     assert "source_facts" in json.loads(body["input"])
