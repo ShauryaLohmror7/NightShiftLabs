@@ -1,45 +1,61 @@
 {
   "agent": "A14",
   "branch": "nightshift/A14",
-  "base": "8773a97",
+  "base": "8d954cb",
   "state": "handoff",
   "changes": [
-    "nightshift/verification/_manual_read.py",
     "nightshift/verification/advanced.py",
+    "nightshift/verification/capture.py",
+    "nightshift/verification/_workcell.py",
+    "nightshift/verification/workcell_results.py",
+    "nightshift/verification/local_workcell.py",
+    "nightshift/verification/soak.py",
     "tests/a14/test_manual_capture.py",
-    ".brain/handoffs/A14-to-A15-manual-read-workflow-clocks.md",
-    ".brain/status/A14.json"
+    "tests/a14/test_workcell_records.py",
+    "tests/a14/soak_with_records.py",
+    ".brain/status/A14.json",
+    ".brain/handoffs/A14-to-A01-workcell-observation-verification.md",
+    ".brain/handoffs/A14-level6-real-clock-recording.json.gz",
+    ".brain/handoffs/A14-level7-virtual-clock-recording.json.gz"
   ],
   "checks": [
     {
-      "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a14/test_manual_capture.py",
-      "result": "12 passed on A14, including the legacy exporter retaining unverified"
+      "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no --tb=short tests/a14/test_workcell_records.py",
+      "result": "17 passed"
     },
     {
-      "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a14 tests/foundation",
-      "result": "105 passed on A14"
+      "command": "w01-hello-world/.venv/bin/python -m pytest -q -rs --color=no --tb=short tests/a14 tests/foundation tests/a15/test_workflow_records.py w05-lights-out/tests/test_local_entrypoint.py w07-kinetic-read/tests/test_kinetic_read.py w08-five-plates/tests/test_five_plates.py",
+      "result": "185 passed in 4.40s; offline dependencies and exact environment in handoff"
     },
     {
-      "command": "git diff --check",
+      "check": "Fresh A08 real-clock mock with retained measurements; exact invocation in handoff",
+      "result": "1 passed in 1560.23s; 222 independent replay checks passed"
+    },
+    {
+      "check": "Replay retained L7 virtual-clock workflow emissions",
+      "result": "passed; 65 moves, 10 acquisitions, 480 well rates, 2943.4 s makespan"
+    },
+    {
+      "check": "Read-only A01 public exports at 69f7d19",
+      "result": "L4 failed run/unverified; L5 passed; L6 failed run/unverified with evidence IDs for first completed move, 600 rpm shake and prewarm interruption"
+    },
+    {
+      "check": "ruff check and format on new Python files, git diff --check and protected-file diff",
       "result": "passed"
     },
     {
-      "check": "Same integration test with A15's in-progress controller loaded read-only",
-      "result": "1 failed: expected passed, observed unverified. A15 parser did not expose either manual-read prefix."
-    },
-    {
-      "check": "Read-only public capture verification for Levels 1, 2, 3, 5",
-      "result": "passed (assay flag false), unverified (spin), passed, unverified (workflow pause and carrier-return clocks)"
+      "check": "Read-only public L7 at 2121d15",
+      "result": "Running snapshot: ten transfers, P1/P2 reciprocal settle, two 37.0 \u00b0C samples and 192 first-read wells; both settle-to-read windows pass. Full verdict unverified. Separate failed run has no scientific observations."
     }
   ],
   "dependencies": [
-    "A15 allowlisted manual-read event projection and stable per-log IDs",
-    "A01 re-export of recoverable genuine run observations"
+    "A15 allowlisted scoped observations and original event IDs",
+    "A08 retained timing evidence and local device fixtures",
+    "A01 controller captures and publication"
   ],
   "blockers": [
-    "The checked A15 parser does not export the w06 workflow-clock records. Event names in the handoff are proposed pending A15 confirmation.",
-    "No Level 2 settings payload in historical logs or artifacts.",
-    "Shared Git metadata is outside this worktree's writable roots."
+    "Genuine L4 and L6 exports ended without RESULT. At 2121d15 the genuine L7 running snapshot lacks second reads and final RESULT; its separate failed run has no scientific inputs.",
+    "Git metadata lies outside writable roots; left scoped diff for lead."
   ],
-  "next": "A15 implements the scoped parser handoff. Run the combined collector\u2192exporter\u2192verifier test on the integrated revision. A01 applies the verifier to the genuine redacted export and publishes the resulting verdict."
+  "next": "A01 reviews and integrates. Apply verify_capture to each new genuine A15 export, preserving the local recordings as local_mock."
 }
