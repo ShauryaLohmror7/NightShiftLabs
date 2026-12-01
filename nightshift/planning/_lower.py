@@ -6,6 +6,7 @@ from collections import defaultdict
 
 from nightshift.contracts import Action, Condition, OperatorForm
 
+from ._markdown import OUTPUT, result_fields, section_roles
 from ._validation import PlanningError, Rule, parameter_unit, quantity_value
 
 
@@ -20,6 +21,8 @@ def clean(quote):
 NUMBER = r"(?:\d+(?:\.\d+)?|\.\d+)"
 TIME = rf"({NUMBER})\s*(milliseconds?|ms|seconds?|secs?|s|minutes?|mins?|min)"
 STATION = r"(BENCH|OPERATOR|IN_[12]|OUT_[12]|BIOSHAKE|READER)"
+WELL = r"[A-H](?:1[0-2]|[1-9])"
+WELL_LIST = rf"{WELL}(?:(?:,\s*(?:and\s+)?|\s+and\s+){WELL})*"
 FIELD = r"[A-Za-z_]\w*"
 EFFECTS = {
     ("reader", "carrier_controller.extend"): ("carrier", "extended", "carrier_retracted"),
@@ -62,6 +65,9 @@ def from_prose(spec, catalog):
     actions = []
     producers = defaultdict(list)
     result_reqs = []
+
+    groups = clauses(spec)
+    sections = section_roles(spec, groups)
 
     def lower_clause(group):
         req = group[0]
@@ -193,9 +199,20 @@ def from_prose(spec, catalog):
                 block("Name a unique unconditional producer and a scalar comparison value.")
             condition = Condition(action_id=sources[0].action_id, field=field, equals=value)
 
-        if m := re.fullmatch(r"(?:result|output)(?: keys| fields)?\s*:\s*(.+)", text, re.I):
-            names = [name.strip(" `") for name in re.split(r"\s*,\s*|\s+and\s+", m[1])]
-            if condition or not names or not set(names) <= set(spec.output_keys):
+        declaration = re.fullmatch(r"(?:result|output)(?: keys| fields)?\s*:\s*(.+)", text, re.I)
+        section, fenced = sections[req.source.start]
+        if fenced and not req.source.quote.startswith("{"):
+            block("Use a JSON object with null placeholders inside an output keys fence.")
+        if section == "operator inputs" and not re.fullmatch(
+            r"(?:ask(?: the operator)? for|collect|enter) .+", text, re.I
+        ):
+            block("Specify a typed operator field in the operator inputs section.")
+        if declaration or section in OUTPUT:
+            fields = declaration[1] if declaration else text
+            names = result_fields(fields, section)
+            if condition or not names:
+                block("Declare the exact top-level RESULT field names.")
+            if len(names) != len(set(names)) or not set(names) <= set(spec.output_keys):
                 block("Clarify the RESULT field declaration.")
             result_reqs.append((ids, names))
         elif m := re.fullmatch(r"(extend|retract) (?:the )?(?:empty )?(?:reader(?:'s)? |plate )?carrier", text, re.I):
@@ -205,7 +222,8 @@ def from_prose(spec, catalog):
             verb = m[1].lower()
             device(verb, "bioshake", f"clamp_controller.{verb}")
         elif m := re.fullmatch(
-            rf"(?:ask the operator to|operator:) move plate ([\w-]+) from {STATION} to {STATION}",
+            rf"(?:ask the operator to|have the operator|operator:) (?:move|transfer) plate ([\w-]+) "
+            rf"from {STATION} to {STATION}",
             text,
             re.I,
         ):
@@ -249,16 +267,27 @@ def from_prose(spec, catalog):
             device("mix", "bioshake", "shaker_controller.start_for_time", params)
             device("release", "bioshake", "clamp_controller.release")
         elif m := re.fullmatch(
-            rf"read (?:the absorbance of )?(all 96 wells|[A-H](?:[1-9]|1[0-2])"
-            rf"(?:,\s*[A-H](?:[1-9]|1[0-2]))*) at ({NUMBER}) nm",
+            rf"(?:read (?:the absorbance of )?|measure absorbance (?:in|of) )(?:wells? )?"
+            rf"(all 96 wells|{WELL_LIST}|{WELL}:{WELL}) at ({NUMBER}) nm",
             text,
             re.I,
         ):
-            wells = (
-                [f"{r}{c}" for r in "ABCDEFGH" for c in range(1, 13)]
-                if m[1].lower() == "all 96 wells"
-                else re.split(r",\s*", m[1].upper())
-            )
+            selection = m[1].upper()
+            if selection == "ALL 96 WELLS":
+                wells = [f"{r}{c}" for r in "ABCDEFGH" for c in range(1, 13)]
+            elif ":" in selection:
+                first, last = selection.split(":")
+                if first[0] > last[0] or int(first[1:]) > int(last[1:]):
+                    block("Specify a rectangular well range from top left to bottom right.")
+                wells = [
+                    f"{chr(row)}{col}"
+                    for row in range(ord(first[0]), ord(last[0]) + 1)
+                    for col in range(int(first[1:]), int(last[1:]) + 1)
+                ]
+            else:
+                wells = re.findall(WELL, selection)
+            if len(wells) != len(set(wells)):
+                block("Specify each measured well once.")
             op = "measurement_controller.read_absorbance"
             cap = catalog.get(("reader", op))
             properties = cap.parameters_schema.get("properties", {}) if cap else {}
@@ -267,7 +296,7 @@ def from_prose(spec, catalog):
             device("retract", "reader", "carrier_controller.retract")
             device("read", "reader", op, params)
         elif m := re.fullmatch(
-            r"(?:calculate|compute|find) (?:the )?mean (?:optical density|absorbance|OD)"
+            r"(?:calculate|compute|find) (?:the )?mean (?:optical density|absorbance|OD|of (?:those|the) readings)"
             r"(?: of the plate)?",
             text,
             re.I,
@@ -325,7 +354,7 @@ def from_prose(spec, catalog):
         else:
             block("Provide a reviewed action graph for this clause or clarify the instruction.")
 
-    for group in clauses(spec):
+    for group in groups:
         lower_clause(group)
 
     # Attach each result declaration to its actual producer, never to an arbitrary final action.

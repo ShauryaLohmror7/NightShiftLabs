@@ -35,6 +35,8 @@ class Rule(StrEnum):
     LINEAGE = "planning.lineage"
     NO_CHANGE = "planning.no_change"
     OUTPUTS = "planning.outputs"
+    PACKAGE = "planning.reviewed_package"
+    REVIEW = "planning.source_review_only"
     PROPOSAL = "planning.proposal"
     QUANTITY = "planning.quantity"
     REFERENCE = "planning.reference"

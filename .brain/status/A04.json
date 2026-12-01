@@ -1,42 +1,41 @@
 {
   "agent": "A04",
   "branch": "nightshift/A04",
-  "foundation": "4e945c6",
+  "foundation": "172199b",
   "state": "handoff",
   "changes": [
     "nightshift/planning/",
     "tests/a04/",
-    ".brain/status/A04.json",
-    ".brain/handoffs/A04-to-A06-plan-vocabulary.md"
+    ".brain/handoffs/A04-to-B01-A09-reviewed-protocols.md",
+    ".brain/status/A04.json"
   ],
   "checks": [
     {
-      "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a04",
-      "outcome": "42 passed"
+      "command": "A04_TEST_PACKAGE_ROOT=/Users/shaur/NightShiftLabs-a01 w01-hello-world/.venv/bin/python -B -c 'import nightshift, pytest; nightshift.__path__.append(\"/Users/shaur/NightShiftLabs-crosscheck/nightshift\"); raise SystemExit(pytest.main([\"--import-mode=importlib\", \"-q\", \"-rs\", \"--color=no\", \"tests/a04\"]))'",
+      "outcome": "69 passed, including all seven HTTP plan and validation roundtrips"
     },
     {
-      "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests w01-hello-world/tests",
-      "outcome": "72 passed, including protected-byte checks"
-    },
-    {
-      "command": "w01-hello-world/.venv/bin/python -B -c 'import nightshift, runpy; nightshift.__path__.extend(f\"../{owner}/nightshift\" for owner in (\"A03\", \"A05\", \"A06\", \"A09\")); runpy.run_path(\"tests/a04/integration_smoke.py\", run_name=\"__main__\")'",
-      "outcome": "Exit 0. Guardian rejected the mock read, passed its revision, and retained the dispatch-time guard. Separate operator/wait plan compiled."
+      "command": "w01-hello-world/.venv/bin/python -m pytest --import-mode=importlib -q --tb=line --color=no tests w01-hello-world/tests",
+      "outcome": "652 passed, 19 skipped in split checkout"
     },
     {
       "command": "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff check --no-cache nightshift/planning tests/a04",
-      "outcome": "Passed"
+      "outcome": "All checks passed"
+    },
+    {
+      "command": "git diff --check",
+      "outcome": "Exit 0"
     }
   ],
   "dependencies": [
-    "A01 frozen v1 models",
-    "A03 ExperimentSpec",
-    "A05 scoped catalog",
-    "A09 validation issues",
-    "A06 reviewed compiler templates"
+    "A03 canonical intake",
+    "A05 device catalog",
+    "Pinned installed workflow source and locks",
+    "B01/B02 local API and B04 storage for endpoint test",
+    "A09 Guardian"
   ],
   "blockers": [
-    "Shared Git metadata is outside this worker's writable roots. Lead commit required.",
-    "Physical workflow compilation returns unbound_runtime_guard until A06/A15 bind dispatch-time checks. Standalone plate_mean and anchored-window compilation also require A06 templates."
+    "Git metadata outside writable roots. A01 must commit the scoped diff."
   ],
-  "next": "A01 review and commit the scoped paths. A02 can wire build_plan, route PlanningError.envelope and enforce the revision budget. Rerun the integration smoke after merging dependencies."
+  "next": "A01 integrate. B01 render plan_checkpoint origin and source references. A09 bind reviewed_plan_verdict before ordinary preflight."
 }
