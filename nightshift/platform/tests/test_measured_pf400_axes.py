@@ -17,7 +17,8 @@ from nightshift.controller import joint_positions as host
 from nightshift.platform import joint_positions as api
 
 ROOT = Path(__file__).resolve().parents[3]
-CAPTURE = next((ROOT/"evidence/platform/level-6").glob("*.json"))
+# This completed observation window ends between the second and third fixture samples.
+CAPTURE = ROOT / "evidence/platform/level-6/edc1942e-5927-43ea-91b7-e298d7c5d64a.json"
 REAL = json.loads(CAPTURE.read_bytes())
 AXES = {"column":1., "elbow":2., "shoulder":3., "wrist":4., "gripper":125., "rail":-11.}
 NATIVE = {k.title():v for k,v in AXES.items()}
