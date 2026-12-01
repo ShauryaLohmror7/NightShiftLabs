@@ -1,26 +1,27 @@
 {
   "agent": "A15",
   "branch": "nightshift/A15",
-  "base": "d893959",
-  "state": "workflow_observation_replay_ready_for_review",
+  "base": "515c27f",
+  "state": "manual_read_terminal_refresh_ready_for_collection",
   "changes": [
-    "nightshift/controller/_workflow_records.py",
+    "nightshift/controller/_manual_read.py",
     "nightshift/controller/_structured.py",
-    "nightshift/controller/observe.py",
-    "nightshift/controller/queue.py",
     "nightshift/controller/export.py",
-    "tests/a15/test_workflow_records.py",
-    "tests/a15/workflow_twin.ts",
-    ".brain/handoffs/A15-to-A01-A14-B01-phase-observation-replay.md",
+    "tests/a15/test_manual_refresh.py",
+    ".brain/handoffs/A15-to-A01-A14-L5-terminal-audit-refresh.md",
     ".brain/status/A15.json"
   ],
   "checks": [
     {
-      "command": "A15_TWIN_DEPS=/var/folders/ys/r20k9fjs4dl_cltth8mkhlf80000gn/T/a15-twin.Ymlzzfin/node_modules w01-hello-world/.venv/bin/python -m pytest --color=no -q tests/a15/test_workflow_records.py tests/a15/test_queue.py tests/a15/test_export.py tests/a14/test_capture.py tests/foundation/test_workflow_evidence.py tests/foundation/test_evidence_archive.py",
-      "result": "90 passed, including the B01 TypeScript twin"
+      "command": "A15_TWIN_DEPS=/var/folders/ys/r20k9fjs4dl_cltth8mkhlf80000gn/T/a15-twin.Ymlzzfin/node_modules w01-hello-world/.venv/bin/python -m pytest --color=no -q tests/a15/test_manual_refresh.py tests/a15/test_export.py tests/a15/test_queue.py tests/a15/test_workflow_records.py tests/a14/test_capture.py",
+      "result": "94 passed"
     },
     {
-      "command": "ruff check --select E4,E7,E9,F,I nightshift/controller/{_workflow_records,_structured,export,observe,queue}.py tests/a15/test_workflow_records.py",
+      "command": "w01-hello-world/.venv/bin/python -B -c 'import nightshift.controller.export, pytest; nightshift.__path__.insert(0,\"../A14/nightshift\"); raise SystemExit(pytest.main([\"-p\",\"no:cacheprovider\",\"-q\",\"--color=no\",\"--rootdir=.\",\"../A14/tests/a14/test_manual_capture.py\"]))'",
+      "result": "12 passed, including original w06 phase logs through A15 and A14 numerical verification. One pytest plugin import warning."
+    },
+    {
+      "command": "ruff check --select E4,E7,E9,F,I nightshift/controller/{_manual_read,_structured,export}.py tests/a15/test_manual_refresh.py",
       "result": "All checks passed"
     },
     {
@@ -31,12 +32,12 @@
   "platform": {
     "a15_platform_requests_this_task": 0,
     "live_queue_accessed": false,
-    "reported_by_user": "A01 completed Levels 1 and 2. Level 3 was running at assignment."
+    "reported_by_user": "Genuine Level 5 completed. Full numerical verification awaits collection."
   },
   "dependencies": [
-    "A01 integration, polling and publication from the authenticated controller database",
-    "A trusted matching ExperimentResult for independent scientific verification"
+    "A01 integrates the A15 diff and refreshes the existing completed Level 5 local job",
+    "A14 manual-read verifier for the freshly collected audit and result"
   ],
   "blockers": [],
-  "next": "A01 integrates the uncommitted worktree diff and polls or refreshes before exporting. B01 can consume the canonical replay. A14 can use the new labeled readings and phase records for scientific checks."
+  "next": "A01 follows the collection commands in the handoff and recomputes the scientific report from the refreshed capture."
 }
