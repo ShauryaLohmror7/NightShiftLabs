@@ -1,29 +1,27 @@
 {
   "agent": "A15",
   "branch": "nightshift/A15",
-  "base": "72ad8ce",
-  "state": "live_follow_and_spin_receipts_ready_for_review",
+  "base": "910c028",
+  "state": "level8_result_review_ready_for_integration",
   "changes": [
     "nightshift/controller/export.py",
-    "nightshift/controller/_structured.py",
-    "nightshift/controller/_workflow_records.py",
-    "tests/a15/test_follow.py",
-    "tests/a15/test_spin_receipt.py",
+    "nightshift/controller/_level8.py",
+    "tests/a15/test_level8_output.py",
     ".brain/status/A15.json",
-    ".brain/handoffs/A15-to-A01-B01-A14-live-follow-and-spin.md"
+    ".brain/handoffs/A15-to-A01-B01-level8-reviewed-result.md"
   ],
   "checks": [
     {
-      "command": "A15_TWIN_DEPS=/var/folders/ys/r20k9fjs4dl_cltth8mkhlf80000gn/T/a15-twin.Ymlzzfin/node_modules w01-hello-world/.venv/bin/python -m pytest --color=no -q tests/a15/test_follow.py tests/a15/test_spin_receipt.py tests/a15/test_export.py tests/a15/test_queue.py tests/a15/test_manual_refresh.py tests/a15/test_workflow_records.py tests/a14/test_capture.py tests/foundation/test_evidence_archive.py",
-      "result": "123 passed, including live B01 file discovery and canonical replay on fixtures"
+      "command": "A15_TWIN_DEPS=/var/folders/ys/r20k9fjs4dl_cltth8mkhlf80000gn/T/a15-twin.Ymlzzfin/node_modules w01-hello-world/.venv/bin/python -m pytest --color=no -q tests/a15/test_level8_output.py tests/a15/test_export.py tests/a15/test_follow.py tests/a15/test_manual_refresh.py tests/a15/test_spin_receipt.py tests/a15/test_workflow_records.py tests/a15/test_queue.py tests/a15/test_receipted_identity.py tests/a15/test_inventory.py tests/a14/test_capture.py tests/foundation/test_evidence_archive.py",
+      "result": "150 passed, including 25 Level 8 tests on temporary fixtures and B01 canonical imports"
     },
     {
-      "command": "PYTHONPATH=w03-spin-down/src w01-hello-world/.venv/bin/python -m pytest --color=no -q w03-spin-down/tests/test_spin_down.py",
-      "result": "19 passed on local fixture services"
-    },
-    {
-      "command": "ruff check --select E4,E7,E9,F,I nightshift/controller/{_workflow_records,_structured,export}.py tests/a15/{test_spin_receipt,test_follow}.py",
+      "command": "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff check --select E4,E7,E9,F,I nightshift/controller/_level8.py nightshift/controller/export.py tests/a15/test_level8_output.py",
       "result": "All checks passed"
+    },
+    {
+      "command": "w01-hello-world/.venv/bin/python -m nightshift.controller.export --help",
+      "result": "exit 0; one-shot and follow expose --level8-output-spec"
     },
     {
       "command": "git diff --check",
@@ -33,12 +31,13 @@
   "platform": {
     "a15_platform_requests_this_task": 0,
     "live_queue_accessed": false,
-    "reported_by_user": "A01 owns active publication."
+    "credentials_accessed": false
   },
   "dependencies": [
-    "A01 integrates the scoped diff and keeps the selected local job updated in the controller DB",
-    "A14 consumes actual spin receipts for verification on future reviewed W03 runs"
+    "Timed agent reviews the released output requirements and binds them to the authenticated capture",
+    "A01 integrates the owner-scoped diff and owns genuine publication"
   ],
   "blockers": [],
-  "next": "A01 can follow the existing local job from the integrated checkout. B01 can discover the during-run file immediately after publication."
+  "delivery": "Uncommitted worktree changes. The linked Git index is outside the writable roots.",
+  "next": "The existing exporter can publish Level 8 status immediately after integration. The timed agent supplies the reviewed spec for result disclosure."
 }
