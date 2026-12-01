@@ -3,15 +3,14 @@
 import { useEffect, useState } from "react"
 import { request } from "../../src/client/transport"
 import { stations } from "./geometry"
+import { TargetProfile, type NativeTarget } from "./target-profile"
 import styles from "./lab.module.css"
 
 const axes = [["rail", "Rail (mm)"], ["column", "Column (mm)"], ["shoulder", "Shoulder (°)"],
   ["elbow", "Elbow (°)"], ["wrist", "Wrist (°)"], ["gripper", "Gripper (mm)"]] as const
 const order = ["SAFE", "TRANSITION", "APPROACH", "NEST", "HOTEL", "HOTEL_APPROACH"]
-type Target = { id: string; name: string; station: string | null; kind: string; origin: string | null;
-  joints: Partial<Record<typeof axes[number][0], number | null>> }
 type Snapshot = { observed_at: string; device_set: string; team_name: string; source: string; kind: string;
-  device: { display_name: string }; snapshot_sha256: string; points: Target[] }
+  device: { display_name: string }; snapshot_sha256: string; points: NativeTarget[] }
 
 function snapshot(body: unknown) {
   if (!body || typeof body !== "object" || !("snapshot" in body)) throw Error("Invalid target inventory")
@@ -53,15 +52,17 @@ export function TeachPoints() {
     {error && <p role="alert">Could not refresh the published target inventory.{doc && " Showing the last received snapshot."}</p>}
     {doc ? <>
       <p>{doc.device.display_name} · {doc.team_name} · <time>{doc.observed_at}</time></p>
-      <p>These are stored joint targets from this inventory snapshot. Historical transfers retain their own execution receipts.</p>
+      <p>{doc.points.length} stored targets across {choices.length} station groups. Select a station to inspect its programmed coordinates.</p>
       {choices.length > 0 && <label>Target station <select value={selected} onChange={event => setStation(event.target.value)}>
         {choices.map(site => <option key={site}>{site}</option>)}</select></label>}
+      <TargetProfile key={selected} points={points ?? []}/>
+      <details><summary>Compare all target coordinates</summary>
       <div className={styles.tableWrap} role="region" aria-label="Assigned joint targets" tabIndex={0}><table>
         <caption>Published PF400 joint targets from the assigned inventory</caption>
         <thead><tr><th>Teach point</th>{axes.map(([key,label]) => <th key={key}>{label}</th>)}</tr></thead>
         <tbody>{points?.map(point => <tr key={point.id}><th scope="row">{point.name}<small> · {point.origin ?? "Origin unreported"}</small></th>
           {axes.map(([axis]) => <td key={axis}>{point.joints[axis] ?? "Unreported"}</td>)}</tr>)}</tbody>
-      </table></div>
+      </table></div></details>
       <a href={"/api/workcell/teach-points/" + doc.snapshot_sha256}>Open this immutable snapshot ↗</a>
     </> : !error && <p>{doc === null ? "Awaiting a published snapshot from the assigned PF400." : "Reading published targets…"}</p>}
   </details>

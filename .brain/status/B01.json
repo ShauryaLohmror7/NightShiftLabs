@@ -1,13 +1,52 @@
 {
   "agent": "B01",
   "branch": "codex/b01-platform",
+  "state": "integrating_platform_observations",
   "contract_commit": "4e945c6a2a0f32717253d70ca8916bd71d640050",
   "worker_dispatch_commit": "9b82209573f58a4601223500a080a5d555a57be6",
-  "state": "integrating",
-  "workers_queued": 14,
-  "max_parallel": 6,
-  "reviewed_workers": ["B02", "B03", "B04", "B14"],
-  "tests": ["115 Python tests and 34 subtests passed on the first integrated API batch", "23 client and proxy tests passed", "Production build and typecheck passed", "B05 landing passed four real browser viewport and motion configurations"],
-  "handoff": "Private GitHub issue 1 and PR 2",
-  "platform_runs": 0
+  "reviewed_workers": [
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08",
+    "B09",
+    "B10",
+    "B11",
+    "B12",
+    "B13",
+    "B14",
+    "B15"
+  ],
+  "responsibilities": [
+    "Next.js workspaces and shared experiment context",
+    "FastAPI, SQLite, event streams and controller authorization",
+    "Scientific provenance, challenge tracking and browser integration testing"
+  ],
+  "worker_notes": [
+    "B02–B15 original assignments integrated. B15 timed out and B01 reviewed and tested the preserved changes.",
+    "B01 works with A01 on canonical runtime contracts and A15 on genuine platform evidence."
+  ],
+  "runtime": {
+    "frontend": "http://127.0.0.1:3100",
+    "backend": "http://127.0.0.1:8100/api/docs",
+    "catalog": "http://127.0.0.1:8100/api/levels",
+    "feed": "http://127.0.0.1:8100/api/platform/feed",
+    "platform_owner": "A15",
+    "b01_platform_launches": 0
+  },
+  "verified": [
+    "Chromium local experiment creation, planning, validation, operator interaction and scientific report",
+    "Published provider practice across seven workspaces, including ChaosLab and scheduling",
+    "Production Next build and seven Playwright tests",
+    "Recorded L6 transfer and 600 rpm setpoint mixing interval in Mission Control"
+  ],
+  "external_dependencies": [
+    "Designated authenticated controller host for platform launch/resume and measured PF400 observations",
+    "A15 publication of run evidence and A14 independent validation",
+    "Organizer timed session and Level 8 release"
+  ],
+  "handoff": ".brain/handoffs/B01-platform-bootstrap.md"
 }

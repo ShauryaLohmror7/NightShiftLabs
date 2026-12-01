@@ -1,0 +1,21 @@
+.profile { margin: .85rem 0; padding: 1rem clamp(.8rem,2vw,1.4rem); border: 1px solid #3c625e; border-radius: .4rem; background: #102f32; }
+.head, .railTitle, .ticks, .linear { display: flex; justify-content: space-between; gap: .75rem; align-items: baseline; }
+.head h3 { margin: 0; font: 600 1rem var(--font-sans),sans-serif; }
+.head span, .ticks, .linear, .angles dt, .railTitle span { color: #b7cac1; font: .75rem/1.45 var(--font-mono),monospace; }
+.choices { display: flex; flex-wrap: wrap; gap: .3rem; margin: .8rem 0 1.15rem; }
+.choices button { border: 1px solid #4f7169; padding: .35rem .65rem; background: transparent; color: #cedbd0; font: .72rem/1.3 var(--font-mono),monospace; }
+.choices button[aria-pressed=true] { border-color: #eba473; color: #ffd3af; background: #35423a; }
+.body { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: clamp(1.25rem,4vw,4rem); align-items: center; }
+.railTitle strong,.linear b,.angles dd { font: 500 .9rem/1.4 var(--font-mono),monospace; color: #f4eedb; }
+.track { position: relative; margin: .8rem .35rem .25rem; height: 8px; border-block: 1px solid #6b8c81; background: repeating-linear-gradient(to right,#45655d 0 1px,transparent 1px 5%); }
+.track i { position: absolute; top: -4px; height: 14px; width: 7px; transform: translateX(-50%); background: #ff9a61; border-radius: 2px; }
+.ticks { font-size: .65rem; }
+.linear { margin-top: .8rem; flex-wrap: wrap; }
+.linear b { margin-left: .3rem; }
+.angles { display: grid; margin: 0; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .6rem; }
+.angles dt { text-transform: capitalize; }
+.angles dd { display: flex; flex-direction: column; align-items: start; gap: .35rem; margin: .3rem 0 0; font-size: .82rem; }
+.angles i { position: relative; display: block; width: 2rem; height: 2rem; border: 1px solid #709b8d; border-radius: 50%; background: linear-gradient(90deg,transparent 49%,#35564d 50%,transparent 51%),linear-gradient(transparent 49%,#35564d 50%,transparent 51%); }
+.angles em { position: absolute; bottom: 50%; left: 50%; width: 2px; height: 42%; transform-origin: center bottom; background: #ffab73; }
+@media (max-width: 700px) { .body { grid-template-columns: minmax(0,1fr); gap: 1.1rem; } }
+@media (prefers-reduced-motion:no-preference) { .angles em { transition: transform 160ms ease-out; } .track i { transition: left 160ms ease-out; } }
