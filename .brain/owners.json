@@ -49,7 +49,8 @@
     "shared/src/shared/steps/vspin",
     "shared/src/shared/steps/stx",
     "tests/a07",
-    "w03-spin-down"
+    "w03-spin-down",
+    "w08-five-plates"
   ],
   "A08": [
     "nightshift/workcell",
@@ -77,8 +78,7 @@
   ],
   "A13": [
     "nightshift/scheduling",
-    "tests/a13",
-    "w08-five-plates"
+    "tests/a13"
   ],
   "A14": [
     "shared/src/shared/library/science",
