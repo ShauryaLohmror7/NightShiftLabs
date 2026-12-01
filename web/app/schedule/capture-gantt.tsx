@@ -5,11 +5,13 @@ import type { PlatformCapture } from "../../src/client/platform-capture"
 import { selectInstrumentOperation } from "../../src/workcell/evidence"
 import "./capture-gantt.css"
 
-type Capture = Pick<PlatformCapture, "events" | "timeline"> & {
+type Capture = {
+  source?: "platform" | "local_mock" | "replay"
+  events: Readonly<PlatformCapture["events"]>; timeline: Readonly<PlatformCapture["timeline"]>
   start_time?: string | null; end_time?: string | null; duration_s?: number | null
 }
 type Mark = { at: number; stamp: string; ref: string; sequence?: number }
-type Item = { lane: string; name: string; start: Mark; end?: Mark; detail?: string; reported?: number | null }
+export type GanttItem = { lane: string; name: string; start: Mark; end?: Mark; detail?: string; reported?: number | null }
 type Fields = Record<string, unknown>
 const states = new Set(["SCHEDULED","QUEUED","RUNNING","PENDING","AWAITING_INPUT","AWAITING_OPERATOR","PAUSED",
   "COMPLETED","BLOCKED","FAILED","STOPPED","CANCELLED","CRASHED"])
@@ -25,13 +27,14 @@ function formId(value: unknown) {
 }
 
 export function captureIntervals(record: Capture) {
-  const items: Item[] = []
-  const pending = new Map<string, Item | null>()
-  function begin(key: string, item: Item) {
+  const source=record.source ?? "platform"
+  const items: GanttItem[] = []
+  const pending = new Map<string, GanttItem | null>()
+  function begin(key: string, item: GanttItem) {
     items.push(item)
     pending.set(key, pending.has(key) ? null : item)
   }
-  function finish(key: string, item: Item) {
+  function finish(key: string, item: GanttItem) {
     const earlier = pending.get(key)
     pending.delete(key)
     if (earlier && item.start.at >= earlier.start.at) {
@@ -45,9 +48,18 @@ export function captureIntervals(record: Capture) {
   const rows: Row[]=[]
   const canonicalIds=new Map<number,string>()
   for (const event of record.events) {
-    if (event.source !== "platform") continue
+    if (event.source !== source) continue
     const mapped=event.payload.controller_sequence
     if (typeof mapped==="number" && Number.isSafeInteger(mapped)) canonicalIds.set(mapped,event.event_id)
+    if(source!=="platform"){
+      const sample=mark(event.timestamp,event.event_id,event.sequence)
+      if(sample && (/^run\.(started|blocked|completed|failed|stopped)$/.test(event.kind) || ["local.action_observed","action.skipped"].includes(event.kind))){
+        const run=event.kind.startsWith("run.")
+        items.push({lane:run ? "Run state" : text(event.device_id) ?? (event.payload.basis==="recomputed" ? "Computation" : "Actions"),
+          name:run ? event.kind.slice(4) : text(event.payload.operation) ?? text(event.action_id) ?? event.kind,
+          detail:text(event.action_id) ?? undefined,start:sample})
+      }
+    }
     if (!record.timeline.length) {
       const sample=mark(event.timestamp,event.event_id,event.sequence)
       if (sample) rows.push({kind:event.kind,fields:event.payload,sample})
@@ -84,7 +96,7 @@ export function captureIntervals(record: Capture) {
     }
   }
   for (const event of record.events) {
-    if (event.source!=="platform") continue
+    if (event.source!==source) continue
     const op=selectInstrumentOperation(event)
     const sample=mark(event.timestamp,event.event_id,event.sequence)
     if (!op || !sample) continue
@@ -104,7 +116,7 @@ export function captureIntervals(record: Capture) {
 
 const seconds=(value:number)=>value.toLocaleString("en",{maximumFractionDigits:3})+" s"
 const reference=(point:Mark)=>(point.sequence===undefined?"":"#"+point.sequence+" · ")+point.ref
-const key=(item:Item)=>JSON.stringify([item.lane,item.start.sequence,item.start.stamp,item.name])
+const key=(item:GanttItem)=>JSON.stringify([item.lane,item.start.sequence,item.start.stamp,item.name])
 
 export function CaptureGantt({record}:{record:Capture}) {
   const items=captureIntervals(record)

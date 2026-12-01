@@ -59,9 +59,11 @@ function Recovery({data,prompts=false}:{data:Practice;prompts?:boolean}) {
 function Twin({data}:{data:Practice}) {
   const [which,setWhich] = useState<"execution"|"rehearsal">("execution")
   const run = data[which]
+  const matched=data.plans.find(p=>p.experiment_id===data.spec.experiment_id && p.plan_version===run.plan_version)
+  const planned=matched && data.schedule.plan_version===run.plan_version ? {plan:matched,schedule:data.schedule} : undefined
   return <><div className={styles.buttons}>{(["execution","rehearsal"] as const).map(key =>
     <button aria-pressed={key===which} onClick={()=>setWhich(key)} key={key}>{key==="execution"?"Execution":"Rehearsal"} · {data[key].events.length} events</button>)}</div>
-    <Playback key={run.run_id} recording={{run:run.run_id,source:"local_mock",events:run.events,status:run.status}}/></>
+    <Playback key={run.run_id} planned={planned} recording={{run:run.run_id,source:"local_mock",events:run.events,status:run.status}}/></>
 }
 function Content({path,data}:{path:string;data:Practice}) {
   switch(path) {
