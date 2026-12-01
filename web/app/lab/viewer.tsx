@@ -29,6 +29,7 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
 type ViewerProps = { readerMeasurement?: string; reference?: boolean; positions?: Frame; nowMs?: number; interpolate?: boolean }
 export default function Viewer({ reference = false, readerMeasurement, positions, nowMs = 0, interpolate = false }: ViewerProps) {
   const [requested, setRequested] = useState(true)
+  const [angle, setAngle] = useState<"overview" | "rail" | "overhead">("overview")
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
   const [visible, setVisible] = useState(false)
@@ -79,7 +80,8 @@ export default function Viewer({ reference = false, readerMeasurement, positions
   return <>
     <figure className={styles.figure}>
       <div className={styles.bar}>
-        <span>Bench schematic</span>
+        <div className={styles.figureTitle}><span className={styles.twinMark} aria-hidden="true">⌬</span>
+          <div><small>Digital twin</small><strong>UniteLabs workcell</strong></div></div>
         <div role="group" aria-label="Workcell view" className={styles.switch}>
           <button type="button" aria-pressed={!show3D} onClick={() => { setRequested(false); setReady(false) }}>2D</button>
           <button type="button" aria-pressed={show3D} disabled={motion !== true}
@@ -107,12 +109,16 @@ export default function Viewer({ reference = false, readerMeasurement, positions
           </>}
           {show3D && <div className={styles.canvas} role="img" aria-label="Three-dimensional schematic of six workcell station groups">
             <SceneBoundary onFailure={onFailure}>
-              <Scene mechanisms={mechanisms} interpolate={interpolate} measured={readerMeasurement !== undefined} markers={markers} arm={arm ?? null} grip={grip} arrows={arrows} observed={observed} selected={selected} onSelect={setSelected}
+              <Scene angle={angle} mechanisms={mechanisms} interpolate={interpolate} measured={readerMeasurement !== undefined} markers={markers} arm={arm ?? null} grip={grip} arrows={arrows} observed={observed} selected={selected} onSelect={setSelected}
                 active={visible} onReady={onReady} onFailure={onFailure} />
             </SceneBoundary>
           </div>}
         </div>
       </div>
+      {show3D && <div className={styles.cameraBar} role="group" aria-label="Camera presets">
+        {(["overview", "rail", "overhead"] as const).map(view => <button key={view} type="button" aria-pressed={angle === view}
+          onClick={() => { setSelected(null); setAngle(view) }}>{view === "overview" ? "Overview" : view === "rail" ? "Rail view" : "Overhead"}</button>)}
+      </div>}
       <figcaption className={styles.caption}><span role="status">{caption}</span>
         <span>{reference ? "Illustrative instrument shapes and PF400 rest pose." :
           "Schematic shapes and joint pose. Motion between observed locations is visual interpolation."}</span></figcaption>

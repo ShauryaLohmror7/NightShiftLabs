@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
+import { LatestRecording } from "./latest"
 import MissionControl from "./monitor"
 import { groups, stations } from "./geometry"
 import styles from "./lab.module.css"
 
-export const metadata: Metadata = { title: "Workcell · Nightshift Labs" }
+export const metadata: Metadata = { title: "Mission Control · Nightshift Labs" }
 
 export default async function Lab({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { run, capture, level, experiment } = await searchParams
@@ -11,15 +12,16 @@ export default async function Lab({ searchParams }: { searchParams: Promise<Reco
     (run !== undefined && capture !== undefined) || (capture !== undefined && level === undefined)
   return <section className={styles.page}>
     <header className={styles.intro}>
-      <h1>The workcell</h1>
-      <p>Five instruments and a four-nest plate stand share one side of the PreciseFlex 400 rail.</p>
+      <div><p className={styles.eyebrow}>Execution workspace</p><h1>Mission Control</h1></div>
+      {!experiment && !run && !capture && !level && !invalid ? <LatestRecording/> :
+        <p className={styles.topology}>6 station groups <span> / </span> PreciseFlex 400 rail</p>}
     </header>
     <MissionControl key={JSON.stringify([run, capture, level, experiment])} invalid={invalid}
       experiment={typeof experiment === "string" ? experiment : undefined}
       run={typeof run === "string" ? run : undefined} capture={typeof capture === "string" ? capture : undefined}
       level={typeof level === "string" ? level : undefined} />
-    <section className={styles.register}>
-      <header><h2>Station register</h2><p>Bench Y locates the nest along the bench. Rail gives the carriage coordinate for that nest.</p></header>
+    <details className={styles.register}>
+      <summary>Station coordinates <small>9 nests</small></summary><p>Bench Y locates the nest along the bench. Rail gives the carriage coordinate for that nest.</p>
       <div className={styles.tableWrap} role="region" aria-label="Station coordinates" tabIndex={0}>
         <table>
           <caption>Documented nest coordinates, from the Hettich to the incubator</caption>
@@ -31,6 +33,6 @@ export default async function Lab({ searchParams }: { searchParams: Promise<Reco
           </tr>)}</tbody>
         </table>
       </div>
-    </section>
+    </details>
   </section>
 }

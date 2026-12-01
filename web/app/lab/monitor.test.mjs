@@ -213,7 +213,7 @@ test("active canonical capture follows new receipts, preserves scrubbed time thr
   const clock = captureClock(t)
   reply = exportRows([4, 7])
   await mount({ level: "4", capture: "capture" })
-  const follow = document.querySelector("button[aria-pressed]")
+  const follow = [...document.querySelectorAll("button")].find(button => button.textContent === "Follow latest observation")
   const slider = document.querySelector("input[type=range]")
   assert.equal(follow.getAttribute("aria-pressed"), "true")
   assert.equal(slider.value, "1")

@@ -96,6 +96,7 @@ test("keyboard users can inspect a station and scrub the local SDK rehearsal in 
     await page.goto(url)
     await page.getByLabel("Inspect station").selectOption("vspin")
     await page.getByText("The arm serves the Access2 stage.", { exact: false }).waitFor()
+    await page.getByText("Recording tools", { exact: true }).click()
     await page.getByRole("button", { name: "Replay local SDK rehearsal" }).click()
     await page.getByText(/Replay · Local mock · local-sdk-/).waitFor()
     const slider = page.getByRole("slider", { name: "Recording event" })

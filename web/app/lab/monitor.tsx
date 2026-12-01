@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { api } from "../../src/client/api"
 import { terminalCapture, usePublishedCapture } from "../../src/client/use-published-capture"
 import type { StreamStatus } from "../../src/client/events"
@@ -39,13 +39,16 @@ function measurementLabel(entry?: Entry) {
     .filter(Boolean).join(" · ")
 }
 
-function Monitor({ frame, entries, now, interpolate, extended }: {
-  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean
+function Monitor({ frame, entries, now, interpolate, extended, controls, nativeOnly }: {
+  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean; controls?: ReactNode; nativeOnly?: boolean
 }) {
-  if (extended && !frame.resources) return <><Viewer />
-    <p>Position and instrument details require the extended workcell selector.</p><EventList entries={entries} /></>
-  return <><Viewer readerMeasurement={measurementLabel(entries.at(-1))} positions={frame} nowMs={now} interpolate={interpolate} />
-    <div className={styles.evidence}><ObservationPanel frame={frame} /><EventList entries={entries} /></div>
+  const hasPositions = !nativeOnly && (!extended || Boolean(frame.resources))
+  return <><Viewer readerMeasurement={measurementLabel(entries.at(-1))} positions={hasPositions ? frame : undefined}
+    nowMs={now} interpolate={interpolate} />
+    {controls}
+    {hasPositions ? <div className={styles.evidence}><ObservationPanel frame={frame} /><EventList entries={entries} /></div> : <>
+      <p>{nativeOnly ? "Plate and robot positions are unavailable in this controller timeline." :
+        "Position and instrument details require the extended workcell selector."}</p><EventList entries={entries}/></>}
   </>
 }
 
@@ -107,7 +110,7 @@ function Live({ id }: { id: string }) {
   </>
 }
 
-function Playback({ recording }: { recording: Recording }) {
+export function Playback({ recording }: { recording: Recording }) {
   const { source, run } = recording
   const extended = useMemo(() => recording.events.some(needsExtendedSelector), [recording])
   const { stateAt, indexAt, times, entries, unpairedRows } = useMemo(() => indexRecording(recording), [recording])
@@ -150,8 +153,7 @@ function Playback({ recording }: { recording: Recording }) {
   }, [playing, speed, times, indexAt, entries])
   const recent = entries.slice(Math.max(0, index - 7), index + 1)
   const clock = { nowMs: now, replay: true }
-  return <>
-    <p className={styles.mode}>Replay · {sourceNames[source]} · {recording.platformId ?? run}{recording.status && " · " + recording.status}</p>
+  const controls = <div className={styles.controls}>
     {recording.platformId && <button className={styles.follow} type="button" aria-pressed={follow} onClick={() => {
       if (follow && entries.length) seek(index)
       else { setPlaying(false); setFollow(!follow) }
@@ -174,10 +176,11 @@ function Playback({ recording }: { recording: Recording }) {
       <summary>Original controller observations without a replay mapping ({unpairedRows.length})</summary>
       <ol>{unpairedRows.map(row => <li key={row.sequence}>Controller #{row.sequence} · {row.kind} · {row.observed_at}</li>)}</ol>
     </details>}
-    {recording.timeline?.length && !recording.events.length ? <>
-      <Viewer readerMeasurement={measurementLabel(entries[index])} /><p>Plate and robot positions are unavailable in this controller timeline.</p>
-      <EventList entries={recent} />
-    </> : <Monitor frame={selectWorkcell(state, clock)} entries={recent} extended={extended} now={now} interpolate={playing} />}
+  </div>
+  return <>
+    <p className={styles.mode}>Replay · {sourceNames[source]} · {recording.platformId ?? run}{recording.status && " · " + recording.status}</p>
+    <Monitor controls={controls} frame={selectWorkcell(state, clock)} entries={recent} extended={extended}
+      nativeOnly={Boolean(recording.timeline?.length && !recording.events.length)} now={now} interpolate={playing} />
   </>
 }
 
@@ -185,16 +188,16 @@ function Capture({ level, id }: { level: string; id: string }) {
   const { capture, error, checked, refresh } = usePublishedCapture(level, id, decodeCapture)
   const observation = capture?.timeline?.at(-1)?.observed_at
   return <>
+    {error && <p role="alert">{capture && "Showing the last successful export. "}{error} <button onClick={refresh}>Retry capture</button></p>}
+    {capture ? <Playback recording={capture}/> : <>
+      {!error && <p role="status">Loading capture…</p>}<Viewer/>
+    </>}
     {capture && <div className={styles.feed}>
       <span>{terminalCapture(capture.status) ? "Published terminal capture" : "Checking published capture every 10 s"}</span>
       {observation && <span>Last controller observation <time dateTime={observation}>{new Date(observation).toISOString().slice(11, 19)} UTC</time></span>}
       {checked && <span>Last successful check <time dateTime={checked}>{checked.slice(11, 19)} UTC</time></span>}
       {!error && <button onClick={refresh}>Refresh capture</button>}
     </div>}
-    {error && <p role="alert">{capture && "Showing the last successful export. "}{error} <button onClick={refresh}>Retry capture</button></p>}
-    {capture ? <Playback recording={capture}/> : <>
-      {!error && <p role="status">Loading capture…</p>}<Viewer/>
-    </>}
   </>
 }
 
@@ -224,12 +227,6 @@ export default function MissionControl({ run, capture, level, experiment, invali
     } finally { if (id === requestId.current) setLoading(false) }
   }
   return <>
-    {standalone && <div className={styles.sources}>
-      <label>Open redacted event file <input type="file" accept=".json,.jsonl,.ndjson,application/json"
-        onChange={e => { if (e.target.files?.[0]) void load(e.target.files[0]); e.target.value = "" }} /></label>
-      {file || fileError ? <button onClick={() => { setFile(undefined); setFileError("") }}>Close recording</button> :
-        standalone && !loading && <button onClick={() => void load()}>Replay local SDK rehearsal</button>}
-    </div>}
     {standalone && fileError ? <><p role="alert">{fileError}</p><Viewer /></> :
       standalone && loading ? <><p role="status">Loading recording…</p><Viewer /></> :
       standalone && file ? <Playback key={file.key} recording={file.recording} /> :
@@ -238,5 +235,11 @@ export default function MissionControl({ run, capture, level, experiment, invali
       <><p className={styles.mode}>Station reference</p>
         {experiment && <p role="status">No run selected for experiment {experiment}.</p>}
         <Viewer reference /></>}
+    {standalone && <details className={styles.sources}><summary>Recording tools</summary><div>
+      <label>Open redacted event file <input type="file" accept=".json,.jsonl,.ndjson,application/json"
+        onChange={e => { if (e.target.files?.[0]) void load(e.target.files[0]); e.target.value = "" }} /></label>
+      {file || fileError ? <button onClick={() => { setFile(undefined); setFileError("") }}>Close recording</button> :
+        standalone && !loading && <button onClick={() => void load()}>Replay local SDK rehearsal</button>}
+    </div></details>}
   </>
 }

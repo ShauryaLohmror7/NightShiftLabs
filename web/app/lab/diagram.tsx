@@ -1,16 +1,19 @@
 import { memo } from "react"
 import { armForGrip, benchParts, finishes, instruments, mechanismOffset, type Mechanisms, project, type Group, type Part, type Point } from "./geometry"
 
+// Match SVG attributes across the server and browser math libraries.
+const pointText = (point: [number, number]) => point.map(v => v.toFixed(3)).join(",")
+
 function Solid({ part }: { part: Part }) {
   const { center: [x, y, z], size: [w, h, d], finish } = part
   const [top, front, side] = finishes[finish]
   const corner = (dx: number, dy: number, dz: number) =>
-    project([x + (dx*w*Math.cos(part.yaw ?? 0) + dz*d*Math.sin(part.yaw ?? 0))/2, y + dy*h/2,
-      z + (dz*d*Math.cos(part.yaw ?? 0) - dx*w*Math.sin(part.yaw ?? 0))/2]).join(",")
+    pointText(project([x + (dx*w*Math.cos(part.yaw ?? 0) + dz*d*Math.sin(part.yaw ?? 0))/2, y + dy*h/2,
+      z + (dz*d*Math.cos(part.yaw ?? 0) - dx*w*Math.sin(part.yaw ?? 0))/2]))
   if (part.round) {
     const rim = (bottom: boolean) => Array.from({ length: 24 }, (_, i) => {
       const angle = 2 * Math.PI * i / 24
-      return project([x + w/2 * Math.cos(angle), y + (bottom ? -h : h)/2, z + d/2 * Math.sin(angle)]).join(",")
+      return pointText(project([x + w/2 * Math.cos(angle), y + (bottom ? -h : h)/2, z + d/2 * Math.sin(angle)]))
     })
     const lid = rim(false), base = rim(true)
     return <g><polygon fill={side} points={base.join(" ")} />
