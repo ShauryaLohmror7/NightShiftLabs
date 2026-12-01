@@ -51,10 +51,20 @@ def _definition(module, name, decorator):
     raise ValueError(msg)
 
 
-def _calls(node, context=()):
+def _calls(node, context=(), local_functions=None, expanding=frozenset()):
     """Yield syntactic call sites with enclosing arms. A call site is never a runtime receipt."""
+    if local_functions is None:
+        local_functions = {
+            child.name: child
+            for child in ast.walk(node)
+            if child is not node and isinstance(child, ast.AsyncFunctionDef)
+        }
     if isinstance(node, ast.Call):
         yield node, list(context)
+        if isinstance(node.func, ast.Name):
+            name = node.func.id
+            if name in local_functions and name not in expanding:
+                yield from _calls(local_functions[name], context, local_functions, expanding | {name})
     for field, children in ast.iter_fields(node):
         scopes = context
         if isinstance(node, ast.If) and field in {"body", "orelse"}:
@@ -72,8 +82,8 @@ def _calls(node, context=()):
         elif isinstance(node, ast.Call) and ast.unparse(node.func) == "asyncio.gather" and field == "args":
             scopes += ("asyncio.gather",)
         for child in children if isinstance(children, list) else [children]:
-            if isinstance(child, ast.AST):
-                yield from _calls(child, scopes)
+            if isinstance(child, ast.AST) and not isinstance(child, (ast.AsyncFunctionDef, ast.FunctionDef)):
+                yield from _calls(child, scopes, local_functions, expanding)
 
 
 def _ref(package, path, node):
