@@ -1,5 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-export default {
+const config = {
   content: ["./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   corePlugins: { preflight: false },
   theme: {
@@ -12,3 +12,5 @@ export default {
     },
   },
 }
+
+export default config

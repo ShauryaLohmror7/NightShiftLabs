@@ -1,23 +1,42 @@
 "use client"
+
 import { useEffect, useRef } from "react"
 
-// A static 96-well diagram remains visible when rendering or motion is unavailable.
+// Leave the server-rendered photograph in place throughout enhancement and teardown.
 export function PlateOptics() {
-  const ref = useRef<HTMLDivElement>(null)
+  const surface = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const node = ref.current
-    if (!node) return
-    const media = matchMedia("(prefers-reduced-motion: reduce)")
-    function update() {
-      const offset = media.matches ? 0 : Math.min(window.scrollY / 18, 12)
-      node?.style.setProperty("--tilt", `${offset}deg`)
+    const host = surface.current
+    if (!host || !("IntersectionObserver" in window)) return
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let visible = false
+    let disposed = false
+    let cleanup: (() => void) | undefined
+    let generation = 0
+
+    function sync() {
+      const current = ++generation
+      cleanup?.()
+      cleanup = undefined
+      if (!host || disposed || !visible || document.hidden || preference.matches) return
+      void import("./optical-sweep").then(({ startSweep }) => {
+        if (generation === current && !disposed) cleanup = startSweep(host)
+      }).catch(() => { /* The photograph also serves clients without the shader chunk. */ })
     }
-    update()
-    window.addEventListener("scroll", update, { passive: true })
-    media.addEventListener("change", update)
-    return () => { window.removeEventListener("scroll", update); media.removeEventListener("change", update) }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    })
+    observer.observe(host)
+    preference.addEventListener("change", sync)
+    document.addEventListener("visibilitychange", sync)
+    return () => {
+      disposed = true
+      cleanup?.()
+      observer.disconnect()
+      preference.removeEventListener("change", sync)
+      document.removeEventListener("visibilitychange", sync)
+    }
   }, [])
-  return <div ref={ref} className="plate-stage" aria-hidden="true"><div className="plate">
-    {Array.from({ length: 96 }, (_, i) => <i key={i}/>)}
-  </div></div>
+  return <div ref={surface} className="optics-surface" aria-hidden="true" />
 }

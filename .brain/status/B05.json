@@ -1,0 +1,28 @@
+{
+  "agent": "B05",
+  "branch": "nightshift/B05",
+  "base": "9b82209",
+  "state": "ready_for_lead_review",
+  "changed_paths": [
+    "web/app/page.tsx", "web/app/plate-optics.tsx", "web/app/optical-sweep.ts", "web/app/platform.css",
+    "web/package.json", "web/package-lock.json", "web/tsconfig.json", "web/eslint.config.mjs",
+    "web/postcss.config.mjs", "web/tailwind.config.mjs", "web/public/landing/lobster.ttf",
+    "web/public/landing/OFL.txt", "web/public/landing/microplate.webp",
+    ".brain/status/B05.json", ".brain/handoffs/B05-web-dependency-checkpoint.md"
+  ],
+  "dependencies": ["B01 client fixes d7f5332 and navigation 0561d5c", "B06 studio", "B01-approved web stack and jsdom", "v1 local fixtures"],
+  "tests": [
+    {"command": "npm ci --offline --no-audit --no-fund", "result": "passed in a clean snapshot, 547 packages"},
+    {"command": "npm run lint", "result": "passed on integration snapshot"},
+    {"command": "npm run typecheck", "result": "passed on integration snapshot"},
+    {"command": "npm test", "result": "20 passed on integration snapshot, 5 passed on dispatch branch"},
+    {"command": "STUDIO_PYTHON=<w01 Python> PYTHONPATH=.. PYTHONDONTWRITEBYTECODE=1 node --test app/studio/studio.test.mjs", "result": "9 passed on local B06 + B02/B04 integration snapshot"},
+    {"command": "NEXT_TELEMETRY_DISABLED=1 npm run build", "result": "passed on integration snapshot"},
+    {"command": "node /private/tmp/nightshift-B05.lvqIaC/acceptance.cjs", "result": "B01 verified all four browser modes, keyboard to /studio, image fallback, no overflow or external assets"},
+    {"command": "git diff --check", "result": "passed; separate protected-file diff empty"}
+  ],
+  "blockers": ["Worker Git metadata is read-only. Source is available as a scoped worktree diff for B01."],
+  "tooling_note": "npm warns that dev-only ESLint 9 is end-of-support. The React plugin in the current Next preset declares support up to ESLint 9.",
+  "handoff": ".brain/handoffs/B05-web-dependency-checkpoint.md",
+  "next": "B01 reviews the B05 paths, copies the updated jsdom lock and integrates with B01/B06 fixes."
+}
