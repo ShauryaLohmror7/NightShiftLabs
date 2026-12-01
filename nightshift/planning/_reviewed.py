@@ -8,7 +8,7 @@ from pathlib import Path
 
 from nightshift.contracts import Action, ValidationIssue, ValidationResult, WorkflowPlan
 
-from ._pins import REVIEWED
+from ._pins import PREFECT_DELEGATES, REVIEWED
 from ._validation import PlanningError, Rule, version_id
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -80,13 +80,76 @@ def _ref(package, path, node):
     return f"{package}/{path}:{node.lineno}"
 
 
+def _imports(module, provider, name):
+    return any(
+        isinstance(node, ast.ImportFrom)
+        and node.level == 0
+        and node.module == provider
+        and any(a.name == name and not a.asname for a in node.names)
+        for node in module.body
+    )
+
+
+def _prefect_flow(module, symbol):
+    flow, label = _definition(module, symbol, "flow")
+    if len(flow.decorator_list) == 1 and _imports(module, "prefect", "flow"):
+        decorator = flow.decorator_list[0]
+        options = {kw.arg: ast.unparse(kw.value) for kw in decorator.keywords}
+        if not decorator.args and options == {"name": repr(label), "retries": "0"}:
+            return flow, label
+    msg = f"Expected the reviewed zero-retry Prefect flow {symbol}"
+    raise ValueError(msg)
+
+
+def _delegate(slug, files, entrypoint, path, module):
+    reviewed_entry, symbol = PREFECT_DELEGATES[slug]
+    if entrypoint != reviewed_entry:
+        msg = f"Expected the reviewed Prefect entrypoint {reviewed_entry}"
+        raise ValueError(msg)
+    wrapper, label = _prefect_flow(module, entrypoint.split(":")[1])
+    # Compare syntax only. Never resolve a module name on sys.path or invoke .fn().
+    body = module.body[1:] if ast.get_docstring(module) is not None else module.body
+    if (
+        len(body) != 2
+        or ast.unparse(body[0]) != "from prefect import flow"
+        or body[1] is not wrapper
+        or [ast.unparse(stmt) for stmt in wrapper.body] != [f"from .protocol import {symbol}", f"await {symbol}.fn()"]
+    ):
+        msg = f"Expected a direct lazy import and awaited call to the reviewed sibling protocol {symbol}"
+        raise ValueError(msg)
+    native_path = Path(path).with_name("protocol.py").as_posix()
+    native_module = ast.parse(files[native_path])
+    if not _imports(native_module, "unitelabs.sdk", "workflow"):
+        msg = "Expected the native SDK workflow import in the delegated protocol"
+        raise ValueError(msg)
+    native_flow, native_label = _definition(native_module, symbol, "workflow")
+    header = {
+        "workflow_name": label,
+        "entrypoint_ref": _ref(slug, path, wrapper),
+        "protocol_delegate": {
+            "symbol": symbol,
+            "workflow_name": native_label,
+            "import_ref": _ref(slug, path, wrapper.body[0]),
+            "call_ref": _ref(slug, path, wrapper.body[1]),
+            "definition_ref": _ref(slug, native_path, native_flow),
+            "phase_decorator": "prefect.flow",
+        },
+    }
+    return native_path, native_module, native_flow, header
+
+
 def _introspect(slug, files):
     metadata = tomllib.loads(files["pyproject.toml"])["tool"]["unitelabs"]["workflow"]
     filename, entry = metadata["entrypoint"].split(":")
     directory = Path("src") / slug.replace("-", "_")
     path = (directory / filename).as_posix()
     module = ast.parse(files[path])
-    flow, name = _definition(module, entry, "workflow")
+    delegated = slug in PREFECT_DELEGATES
+    if delegated:
+        path, module, flow, header = _delegate(slug, files, metadata["entrypoint"], path, module)
+    else:
+        flow, name = _definition(module, entry, "workflow")
+        header = {"workflow_name": name, "entrypoint_ref": _ref(slug, path, flow)}
     phases = {}
     for imp in module.body:
         if isinstance(imp, ast.ImportFrom) and imp.level == 1 and imp.module and imp.module.startswith("phase_"):
@@ -109,9 +172,13 @@ def _introspect(slug, files):
                     {"ref": _ref(slug, path, call), "expression": ast.unparse(message), "enclosing_control": context}
                 )
         if target not in phases:
+            if delegated and target.startswith("phase_"):
+                msg = f"Unresolved sibling phase {target}"
+                raise ValueError(msg)
             continue
         symbol, phase_path = phases[target]
-        phase, label = _definition(ast.parse(files[phase_path]), symbol, "phase")
+        phase_module = ast.parse(files[phase_path])
+        phase, label = _prefect_flow(phase_module, symbol) if delegated else _definition(phase_module, symbol, "phase")
         # Record awaited calls as written, including delegation to local workcell helpers.
         # A definition reference covers synchronous computation, returns and control flow too.
         awaited = {id(n.value) for n in ast.walk(phase) if isinstance(n, ast.Await)}
@@ -136,9 +203,8 @@ def _introspect(slug, files):
         raise ValueError(msg)
     return {
         "display_name": metadata["display_name"],
-        "workflow_name": name,
         "entrypoint": entry,
-        "entrypoint_ref": _ref(slug, path, flow),
+        **header,
         "entrypoint_result_logs": result_logs,
         "checkpoints": checkpoints,
     }
@@ -167,6 +233,16 @@ def reviewed_manifest(spec, *, root=None):
         ) from exc
     if actual != expected:
         raise PlanningError(Rule.PACKAGE, actual, expected, slug, "Review the changed workflow source and lock.")
+    try:
+        inspection = _introspect(slug, files)
+    except (KeyError, ValueError, SyntaxError) as exc:
+        raise PlanningError(
+            Rule.PACKAGE,
+            str(exc),
+            "reviewed workflow entrypoint and phase call sites",
+            slug,
+            "Review the unsupported source path before publishing a package checkpoint.",
+        ) from exc
     return {
         "origin": "reviewed_installed_package",
         "scope": "workflow source and lock",
@@ -174,7 +250,7 @@ def reviewed_manifest(spec, *, root=None):
         "protocol_sha256": digest,
         "package": slug,
         "package_sha256": actual,
-        **_introspect(slug, files),
+        **inspection,
     }
 
 
