@@ -94,7 +94,7 @@ test("canonical capture starts at its first observed event and keeps its platfor
   assert.match(document.body.textContent, /Replay · Platform simulation · capture · completed/)
   assert.match(document.querySelector("dl").textContent, /STX_C1_L2 · outside schematic/)
 })
-test("live run uses the receipt and SSE, clears markers on loss and closes SSE when switching to replay", async () => {
+test("live run uses the receipt and SSE, clears markers on loss and closes SSE when leaving the run", async () => {
   reply = { run_id: "fixture-run", plan_version: "plan", source: "local_mock", status: "running", pending_form: null }
   await mount({ run: "fixture-run" })
   assert.deepEqual(calls, [["/api/runs/fixture-run", "GET"]])
@@ -105,9 +105,9 @@ test("live run uses the receipt and SSE, clears markers on loss and closes SSE w
   assert.match(document.querySelector("dl").textContent, /sampleBIOSHAKE/)
   await React.act(async () => stream.onerror())
   assert.match(document.querySelector("dl").textContent, /samplestale/)
-  await upload(JSON.stringify([event]))
+  assert.equal(document.querySelector("input[type=file]"), null)
+  await mount()
   assert.ok(stream.closed)
-  assert.match(document.body.textContent, /Replay · Local mock/)
 })
 test("SDK rehearsal opens the original offline trace with its run identity and recorded clock", async () => {
   reply = JSON.parse(readFileSync(new URL("../../public/replays/local-sdk-transfer.json", import.meta.url), "utf8"))
@@ -146,9 +146,25 @@ test("native controller capture plays a sparse timeline without inventing robot 
       { sequence: 12, kind: "run_state", observed_at: new Date(50).toISOString(), status: "COMPLETED" },
     ] }
   await mount({ level: "2", capture: "captured-run" })
+  assert.equal(document.querySelector("input[type=file]"), null)
   assert.match(document.body.textContent, /positions are unavailable in this controller timeline/)
   await click("Play")
   await React.act(async () => { await new Promise(resolve => setTimeout(resolve, 120)) })
   assert.match(document.querySelector("ol").textContent, /run_stateCOMPLETED#12/)
   assert.equal(document.querySelector("dl"), null)
+})
+
+
+test("controller reader measurement marks only its selected observation", async () => {
+  reply = { level: 1, platform_run_id: "fixture-capture", run_id: null, plan_version: null,
+    source: "platform", status: "running", events: [], timeline: [
+      { sequence: 11, kind: "remote_identity", observed_at: new Date(0).toISOString(), receipt: "started" },
+      { sequence: 17, kind: "reader_measurement", observed_at: new Date(50).toISOString(), readings: { A1: 0 } },
+    ] }
+  await mount({ level: "1", capture: "fixture-capture" })
+  assert.doesNotMatch(document.body.textContent, /Reader measurement · event/)
+  await click("Play")
+  await React.act(async () => { await new Promise(resolve => setTimeout(resolve, 120)) })
+  assert.match(document.body.textContent, /Reader measurement · controller #17/)
+  assert.equal(document.querySelector("input[type=file]"), null)
 })

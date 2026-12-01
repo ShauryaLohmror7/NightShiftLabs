@@ -4,7 +4,7 @@ import dynamic from "next/dynamic"
 import { Component, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { samplePosition } from "../../src/workcell"
 import Diagram, { ArmDrawing } from "./diagram"
-import { carriageAnchor, descriptions, groups, instruments, project, stationAnchor, stations, type DrawingMarker, type Group, type Point } from "./geometry"
+import { carriageAnchor, descriptions, groups, instruments, project, stationAnchor, stations, type DrawingMarker, type Mechanisms, type Group, type Point } from "./geometry"
 import { observedInstruments, transferArrows, type Frame } from "./projection"
 import styles from "./lab.module.css"
 
@@ -26,8 +26,8 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
   render() { return this.state.failed ? null : this.props.children }
 }
 
-type ViewerProps = { reference?: boolean; positions?: Frame; nowMs?: number; interpolate?: boolean }
-export default function Viewer({ reference = false, positions, nowMs = 0, interpolate = false }: ViewerProps) {
+type ViewerProps = { readerMeasurement?: string; reference?: boolean; positions?: Frame; nowMs?: number; interpolate?: boolean }
+export default function Viewer({ reference = false, readerMeasurement, positions, nowMs = 0, interpolate = false }: ViewerProps) {
   const [requested, setRequested] = useState(true)
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -39,9 +39,17 @@ export default function Viewer({ reference = false, positions, nowMs = 0, interp
   const onReady = useCallback(() => setReady(true), [])
   const onFailure = useCallback(() => { setFailed(true); setReady(false) }, [])
   const options = { reducedMotion: !motion || !interpolate }
+  const readings = positions?.resources ?? []
+  const observedValue = (key: string) => readings.find(field => field.key === key && field.status === "observed")?.value
+  const carrier = observedValue("reader.carrier"), clamp = observedValue("bioshake.clamp")
+  const mechanisms: Mechanisms | undefined = reference ? undefined : {
+    carrier: carrier === "extended" || carrier === "retracted" ? carrier : undefined,
+    clamp: clamp === "secured" || clamp === "released" ? clamp : undefined,
+  }
   const markers: DrawingMarker[] = []
   for (const plate of positions?.plates ?? []) {
     const position = samplePosition(plate, stationAnchor, nowMs, options)
+    if (plate.location === "READER" && carrier === "retracted") continue // Inside the instrument.
     if (position) markers.push({ id: plate.id, kind: "plate", position })
   }
   const arrows = transferArrows(positions)
@@ -81,7 +89,7 @@ export default function Viewer({ reference = false, positions, nowMs = 0, interp
       <div className={styles.scroll} role="region" aria-label="Workcell drawing" tabIndex={0} ref={frame}>
         <div className={styles.stage}>
           {(!show3D || !ready) && <>
-            <Diagram observed={observed} selected={selected} onSelect={setSelected} />
+            <Diagram mechanisms={mechanisms} measured={readerMeasurement !== undefined} observed={observed} selected={selected} onSelect={setSelected} />
             <svg viewBox="0 0 1080 330" className={styles.markers} aria-hidden="true">
               <defs><marker id="transfer-tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
                 <path d="M0 0 L6 3 L0 6" fill="none" stroke="#ffb57d" /></marker></defs>
@@ -99,7 +107,7 @@ export default function Viewer({ reference = false, positions, nowMs = 0, interp
           </>}
           {show3D && <div className={styles.canvas} role="img" aria-label="Three-dimensional schematic of six workcell station groups">
             <SceneBoundary onFailure={onFailure}>
-              <Scene markers={markers} arm={arm ?? null} grip={grip} arrows={arrows} observed={observed} selected={selected} onSelect={setSelected}
+              <Scene mechanisms={mechanisms} interpolate={interpolate} measured={readerMeasurement !== undefined} markers={markers} arm={arm ?? null} grip={grip} arrows={arrows} observed={observed} selected={selected} onSelect={setSelected}
                 active={visible} onReady={onReady} onFailure={onFailure} />
             </SceneBoundary>
           </div>}
@@ -109,6 +117,7 @@ export default function Viewer({ reference = false, positions, nowMs = 0, interp
         <span>{reference ? "Illustrative instrument shapes and PF400 rest pose." :
           "Schematic shapes and joint pose. Motion between observed locations is visual interpolation."}</span></figcaption>
     </figure>
+    {readerMeasurement !== undefined && <p className={styles.key}>◆ Reader measurement · {readerMeasurement}</p>}
     {(observed.size > 0 || arrows.length > 0) && <p className={styles.key}>
       {observed.size > 0 && "● Instrument with a current observation. "}
       {arrows.length > 0 && "→ Observed transfer endpoints. The path is schematic."}
