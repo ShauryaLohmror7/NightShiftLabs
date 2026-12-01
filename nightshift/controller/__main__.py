@@ -5,7 +5,7 @@ import json
 import sys
 import time
 
-from . import Controller, OfficialPlatform, reviewed_revision
+from . import Conflict, Controller, OfficialPlatform, reviewed_revision
 from .platform import ROOT
 
 
@@ -17,7 +17,9 @@ def main():
     for arg in ("experiment", "version", "key"):
         add.add_argument(arg)
     add.add_argument("--after", help="Require this local run to complete first")
-    commands.add_parser("tick")
+    commands.add_parser("tick").add_argument(
+        "--run-id", help="Advance this untouched local job if the reservation is free"
+    )
     commands.add_parser("watch")
     commands.add_parser("show").add_argument("run_id")
     commands.add_parser("refresh").add_argument("run_id")
@@ -49,10 +51,19 @@ def main():
     queue = Controller(directory / "db.sqlite3", OfficialPlatform(config["team"], config["device_set"]), approved)
     if args.command == "enqueue":
         result = queue.enqueue("controller", args.experiment, args.version, args.key, after=args.after)
-    elif args.command in ("tick", "watch"):
+    elif args.command == "tick":
+        try:
+            result = queue.tick(run_id=args.run_id)
+        except Conflict as exc:
+            if args.run_id is None:
+                raise
+            error = {"error": "selection_conflict", "run_id": args.run_id, "message": str(exc)}
+            sys.stderr.write(json.dumps(error) + "\n")
+            return 1
+    elif args.command == "watch":
         while True:
             result = queue.tick()
-            if args.command == "tick" or not result or result["status"] != "running":
+            if not result or result["status"] != "running":
                 break
             time.sleep(5)
     elif args.command == "show":
