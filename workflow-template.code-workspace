@@ -5,6 +5,10 @@
       "path": "w01-hello-world"
     },
     {
+      "name": "Workflow: w02-wash-check",
+      "path": "w02-wash-check"
+    },
+    {
       "name": "Shared",
       "path": "shared"
     },
