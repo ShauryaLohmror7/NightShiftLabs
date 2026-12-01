@@ -1,6 +1,5 @@
 import { Suspense } from "react"
 import { StudioRoute } from "./studio-route"
-import "./studio.css"
 
 export default function StudioPage() {
   return <section className="workspace studio">

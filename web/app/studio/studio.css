@@ -1,4 +1,4 @@
-body:has(main[data-workspace="/studio"]) {
+:root:has(main[data-workspace="/studio"]) {
   color-scheme: dark;
   --studio-base: #152c31;
   --studio-panel: #1c373c;
@@ -9,9 +9,15 @@ body:has(main[data-workspace="/studio"]) {
   --studio-muted: #b7cbc4;
   --studio-accent: #ff9a65;
   --studio-focus: #96e5d6;
+  --paper:var(--studio-panel);
+  --ink:var(--studio-text);
+  --muted:var(--studio-muted);
+  --rule:var(--studio-line);
+  --accent:var(--studio-accent);
   background: var(--studio-base);
   color: var(--studio-text);
 }
+:root:has(main[data-workspace="/studio"]) body {min-height:100vh;min-height:100dvh;background:var(--studio-base);color:var(--studio-text)}
 body:has(main[data-workspace="/studio"]) :is(select,option,optgroup) {color-scheme:dark}
 body:has(main[data-workspace="/studio"]) :is(option,optgroup) {background:var(--studio-inset);color:var(--studio-text)}
 body:has(main[data-workspace="/studio"]) :is(option,optgroup):disabled {color:#97aba6}
