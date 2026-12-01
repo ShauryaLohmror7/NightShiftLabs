@@ -3,13 +3,14 @@
 import json
 import re
 from datetime import UTC, datetime
+from uuid import UUID
 
 from shared.devices import DEVICE_SETS
-from shared.steps.robot.routing import LOCATIONS, SAFE_POSES
 
 from nightshift.capabilities._fixtures import DEVICES
 
-from ._public_fields import CREDENTIAL_NAME, SECRET, WELL, finite_number
+from . import _workflow_records as wf
+from ._public_fields import CREDENTIAL_NAME, SECRET, finite_number
 
 PREFIX = "NIGHTSHIFT_EVENT "
 LOG_PREFIXES = (
@@ -40,15 +41,9 @@ OPERATIONS = {
     "stx": {"initialize incubator", "set CO2", "load incubator slot", "unload incubator slot"},
     "robot": {"home PF400", "transfer plate"},
 }
-RESOURCES = {
-    "reader.carrier": ("extended", "retracted"),
-    "bioshake.clamp": ("secured", "released"),
-    "robot.homed": (True,),
-    "robot.pose": SAFE_POSES,
-}
 OPERATING = {"instrument.operation.started", "instrument.operation.completed", "instrument.operation.interrupted"}
 MOVEMENT = {"plate.location.observed", "plate.location.uncertain"}
-KINDS = OPERATING | MOVEMENT | {"instrument.measurement", "workcell.resources.observed"}
+KINDS = wf.KINDS | OPERATING | MOVEMENT | {"instrument.measurement", "workcell.resources.observed"}
 
 
 def safe_id(value):
@@ -70,7 +65,7 @@ def timestamp(value):
     return None
 
 
-def parse(message):
+def parse(message, prefix=PREFIX):
     def unique(pairs):
         obj = dict(pairs)
         if len(obj) != len(pairs):
@@ -78,37 +73,109 @@ def parse(message):
         return obj
 
     try:
-        return json.loads(message[len(PREFIX) :], object_pairs_hook=unique)
+        return json.loads(message[len(prefix) :], object_pairs_hook=unique)
     except (ValueError, RecursionError):
         return None
 
 
-def observation(record, device_set):
-    """Return a scoped projection, or None when a required observation cannot be substantiated."""
-    if not isinstance(record, dict) or not isinstance(record.get("kind"), str) or record["kind"] not in KINDS:
+def _service_uuid(device):
+    try:
+        return isinstance(device, str) and str(UUID(device)) == device.lower()
+    except ValueError:
+        return False
+
+
+def service_roles(records, slug):
+    """In Bench, these reviewed helper completions follow check_device AND the model-specific connector check."""
+    roles = {}
+    if slug != "w05-lights-out":
+        return roles
+    for r in records:
+        if not isinstance(r, dict) or r.get("kind") != "instrument.operation.completed":
+            continue
+        device, payload = r.get("device_id"), r.get("payload")
+        if not _service_uuid(device) or not isinstance(payload, dict) or not timestamp(r.get("timestamp")):
+            continue
+        duration, operation = payload.get("duration_s"), payload.get("operation")
+        if not finite_number(duration) or duration < 0 or not isinstance(operation, str):
+            continue
+        for role, commands in OPERATIONS.items():
+            if operation in commands:
+                roles.setdefault(device, set()).add(role)
+    return {k: next(iter(v)) for k, v in roles.items() if len(v) == 1}
+
+
+def log_record(message, at, slug):
+    if not isinstance(message, str):
         return None
-    kind, p = record["kind"], record.get("payload")
+    if message.startswith(PREFIX):
+        row = parse(message)
+        if isinstance(row, dict) and isinstance(row.get("kind"), str) and row["kind"] in wf.CURVE_LOGS.values():
+            return None  # The curve package emits these through dedicated, labeled log prefixes only.
+        return row
+    if slug == "w04-standard-curve":
+        for prefix, kind in wf.CURVE_LOGS.items():
+            if message.startswith(prefix):
+                return {"kind": kind, "timestamp": at, "payload": parse(message, prefix)}
+    return None
+
+
+def observation(record, device_set, slug=None, bindings=None):
+    """Project a scoped observation, ignoring untrusted envelope identity and unreviewed payload fields."""
+    try:
+        return _observation(record, device_set, slug, bindings or {})
+    except (wf.InvalidRecord, KeyError, TypeError):
+        return None
+
+
+def _observation(record, device_set, slug, bindings):
+    def ident(value):
+        wf.check(safe_id(value))
+        return value
+
+    def utc(value):
+        return wf.check(timestamp(value))
+
+    wf.check(isinstance(record, dict))
+    kind, p = wf.member(record["kind"], KINDS), record["payload"]
+    wf.check(isinstance(p, dict))
+    suffix = DEVICE_SETS[device_set]
     device = record.get("device_id")
-    suffix = DEVICE_SETS.get(device_set)
-    instrument = next((name for name, (base, _) in DEVICES.items() if device == f"{base} - {suffix}"), None)
-    when = timestamp(record.get("timestamp"))
-    if not suffix or not instrument or not when or not isinstance(p, dict):
-        return None
-    out = {"kind": kind, "timestamp": when, "device_id": device}
+    role = next((name for name, (base, _) in DEVICES.items() if device == f"{base} - {suffix}"), None)
+    if (
+        not role
+        and slug == "w07-kinetic-read"
+        and device in DEVICES
+        and kind in wf.KINDS | {"workcell.resources.observed"}
+    ):
+        role = device  # Cell emits its scoped logical device key; retain that exact identifier.
+    if not role and slug == "w05-lights-out":
+        role = bindings.get(device)
+    if kind in wf.KINDS:
+        wf.check(kind in wf.BY_WORKFLOW.get(slug, ()))
+    anonymous = {
+        "w05-lights-out": {"operator.setup.confirmed"},
+        "w07-kinetic-read": {"workcell.inventory.confirmed"},
+        "w08-five-plates": {"workcell.inventory.confirmed", "connection.stale"},
+        "w04-standard-curve": set(wf.CURVE_LOGS.values()),
+    }
+    if kind in anonymous.get(slug, ()):
+        wf.check(device is None)
+    else:
+        wf.check(role)
+    when = utc(record["timestamp"])
+    out = {"kind": kind, "timestamp": when}
+    if role:
+        out["device_id"] = device
     for key in ("action_id", "plate_id"):
         if record.get(key) is not None:
-            if not safe_id(record[key]):
-                return None
-            out[key] = record[key]
-    payload = {}
+            out[key] = ident(record[key])
+    plate = out.get("plate_id")
     if kind in OPERATING:
-        if not isinstance(p.get("operation"), str) or p["operation"] not in OPERATIONS[instrument]:
-            return None
-        payload["operation"] = p["operation"]
+        payload = {"operation": wf.member(p["operation"], OPERATIONS[role])}
         if kind != "instrument.operation.started":
-            duration = p.get("duration_s")
-            if not finite_number(duration) or duration < 0:
-                return None
+            duration = wf.number(p["duration_s"])
+            wf.check(duration >= 0)
             payload["duration_s"] = duration
         error = p.get("error_type")
         if (
@@ -118,38 +185,26 @@ def observation(record, device_set):
         ):
             payload["error_type"] = error
     elif kind == "workcell.resources.observed":
-        if not isinstance(p.get("resources"), dict):
-            return None
-        states = {
-            k: v
-            for k, v in p["resources"].items()
-            if k in RESOURCES
-            and k.startswith(instrument + ".")
-            and any(type(v) is type(allowed) and v == allowed for allowed in RESOURCES[k])
-        }
-        if not states:
-            return None
-        payload["resources"] = states
+        payload = {"resources": wf.check(wf.resources(p["resources"], role, utc))}
     elif kind in MOVEMENT:
-        if instrument != "robot" or not out.get("plate_id") or not out.get("action_id"):
-            return None
-        if not all(isinstance(p.get(k), str) and p[k] in LOCATIONS for k in ("from", "to")) or p["from"] == p["to"]:
-            return None
-        payload.update({"from": p["from"], "to": p["to"]})
-        if kind == "plate.location.observed":
-            if p.get("mover") != "robot":
-                return None
-            payload["mover"] = p["mover"]
+        wf.check(plate and out.get("action_id"))
+        payload = wf.route(p, role)
+        if kind.endswith(".uncertain"):
+            del payload["mover"]
+        else:
+            wf.check(p["mover"] == role)
+    elif kind == "instrument.measurement":
+        wf.check(role == "reader")
+        payload = {
+            "read_started_at": utc(p["read_started_at"]),
+            "wavelength_nm": wf.number(p["wavelength_nm"]),
+            "readings": wf.readings(p["readings"]),
+        }
+    elif kind in wf.TRANSFERS:
+        wf.check(out.get("action_id"))
+        payload = wf.transfer(kind, p, role, plate, utc, when, slug)
+    elif kind in wf.INVENTORIES:
+        payload = wf.inventory(kind, p, ident, utc)
     else:
-        at, wells = timestamp(p.get("read_started_at")), p.get("readings")
-        if (
-            instrument != "reader"
-            or not at
-            or not finite_number(p.get("wavelength_nm"))
-            or not isinstance(wells, dict)
-            or not wells
-            or not all(WELL.fullmatch(k) and finite_number(v) for k, v in wells.items())
-        ):
-            return None
-        payload.update(read_started_at=at, wavelength_nm=p["wavelength_nm"], readings=wells)
+        payload = wf.phase(kind, p, role, plate, ident, utc)
     return {**out, "payload": payload}
