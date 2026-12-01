@@ -1,0 +1,20 @@
+# B03 event stream for B02, B04 and B10
+
+The public facade lives in `nightshift.events`. B02 checks run existence and parses the cursor with `parse_cursor(last_event_id)` before opening the response. Stream `stream_events(read_after, run_id, after)` as `text/event-stream` with caching and proxy buffering disabled. Invalid cursor syntax maps to the v1 422 error envelope.
+
+`read_after(run_id, after)` is a synchronous callback returning a finite batch of committed `ExecutionEvent` models, in contiguous sequence order strictly after the cursor. B04 owns durable, atomic sequence assignment and unique event IDs. B02 can bind batch size on its adapter. Each subscriber maintains its own cursor. Heartbeats carry no ID. A disconnect discards the iterator and reconnect uses the last sequence the client applied.
+
+For B02, wrap the iterator in `StreamingResponse(..., media_type="text/event-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})`. The reader is invoked on a worker thread. Use a thread-safe store reader or open a connection per call. A storage failure ends the stream so the browser reconnects from its applied cursor. For explicitly selected fixture mode, `fixture_events_after` reads A01's committed local example. For a finite export use `follow=False`. Never substitute the fixture for an unavailable run.
+
+| Producer | Function in `nightshift.events` | Evidence carried |
+| --- | --- | --- |
+| A15 controller | `platform_log_event(run_id, plan_version, sequence, sdk_run_id, record, *, public_message=None)` | Map the organizer's `id`, `loggedAt` and `message`. Publish a log reference. The controller can supply sanitized public text. Prompt and RESULT lines are references to logged claims. |
+| A15 controller | `platform_status_event(run_id, plan_version, sequence, sdk_run_id, record)` | Use `status` and `statusSince` from the status endpoint. The payload retains the upstream status and its v1 equivalent, or null for an unknown status. Repeated polls of the same transition have the same ID. |
+| A02 local engine | `local_event(run_id, plan_version, sequence, *, record_id, timestamp, kind, payload, action_id=None, device_id=None, plate_id=None)` | Supply a stable producer record ID and public payload. The mapper always sets the source to `local_mock`. |
+| A08 state observer | `observed_state_event(run_id, plan_version, sequence, *, record_id, state)` | Supply a v1 LabState with evidence IDs. The event kind is `lab_state.observed`. Its payload is the full LabState, including null positions. Source and timestamp come from the snapshot. |
+
+B04 assigns the sequence in the write transaction. Resolve stable event IDs idempotently there before consuming a sequence. An identical repoll returns the stored event. Conflicting content for an existing ID is a write conflict. Replay reads the original event, including source, timestamp, plan version and ID.
+
+B10 can project `lab_state.observed` snapshots for the selected run/source. A command target, log line, operator prompt or run completion cannot establish a position. Keep older snapshots as history. Use the snapshot timestamp and explicit connection state for freshness. `observation_connection(state, now=..., stale_after=...)` returns stale at the age threshold and preserves explicit stale/disconnected states. Use the replay playhead for historical views. SSE heartbeats refresh only transport liveness. The browser's current transport timeout is 45 seconds. The default heartbeat interval is 15 seconds. `mode_label(source, replay=True)` labels playback alongside the original source.
+
+Mapping references are the organizer's `scripts/run.py` and the UniteLabs docs MCP entries for “Check status” and “The AWAITING_INPUT run state”. Development checks used local inputs only. B02's route and B04's database remain integration dependencies on the dispatch base. Include `nightshift/events/tests` explicitly in the integration run because the foundation script collects the root tests directory.

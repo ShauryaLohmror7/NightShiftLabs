@@ -1,0 +1,22 @@
+{
+  "agent": "B03",
+  "branch": "nightshift/B03",
+  "base": "9b82209",
+  "state": "ready_for_lead_review",
+  "changed_paths": ["nightshift/events/", ".brain/status/B03.json", ".brain/handoffs/B03-event-stream.md"],
+  "handoff": ".brain/handoffs/B03-event-stream.md",
+  "tests": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 ../../NightShiftLabs/w01-hello-world/.venv/bin/python -m pytest -q nightshift/events/tests tests/foundation tests/platform",
+      "result": "52 passed"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHON=../../NightShiftLabs/w01-hello-world/.venv/bin/python node --experimental-eventsource --experimental-strip-types --test nightshift/events/tests/ui-fixture.test.mjs web/src/client/events.test.ts",
+      "result": "3 passed"
+    }
+  ],
+  "dependencies": ["A01 v1 models and fixtures", "B01 browser subscriber", "B04 transactional sequence assignment and committed reader", "B02 SSE route", "A15 platform observation feed"],
+  "platform_runs": 0,
+  "blockers": ["The linked Git directory is outside the writable roots. Lead commit is required."],
+  "next_action": "Lead reviews the scoped files and commits them. B02 binds the B04 committed reader to stream_events; A15 supplies sanitized observations."
+}
