@@ -12,23 +12,31 @@
     ".brain/DECISIONS.md",
     ".brain/DEMO_SCRIPT.md",
     ".brain/owners.json",
-    ".brain/INTEGRATION.md"
+    ".brain/INTEGRATION.md",
+    "nightshift/evidence",
+    "evidence/development",
+    "shared/src/shared/utils/evidence.py"
   ],
   "A02": [
     "nightshift/orchestration",
-    "tests/a02"
+    "tests/a02",
+    "nightshift/runner"
   ],
   "A03": [
     "nightshift/intake",
-    "tests/a03"
+    "tests/a03",
+    "w06-manual-read"
   ],
   "A04": [
     "nightshift/planning",
-    "tests/a04"
+    "tests/a04",
+    "w05-lights-out"
   ],
   "A05": [
     "nightshift/capabilities",
-    "tests/a05"
+    "tests/a05",
+    "nightshift/model_api",
+    "scripts/nightshift-model.py"
   ],
   "A06": [
     "nightshift/compiler",
@@ -40,20 +48,24 @@
     "shared/src/shared/steps/hettich",
     "shared/src/shared/steps/vspin",
     "shared/src/shared/steps/stx",
-    "tests/a07"
+    "tests/a07",
+    "w03-spin-down"
   ],
   "A08": [
     "nightshift/workcell",
     "shared/src/shared/steps/robot",
-    "tests/a08"
+    "tests/a08",
+    "w07-kinetic-read"
   ],
   "A09": [
     "nightshift/guardian",
-    "tests/a09"
+    "tests/a09",
+    "nightshift/integration"
   ],
   "A10": [
     "nightshift/chaos",
-    "tests/a10"
+    "tests/a10",
+    "nightshift/local_execution"
   ],
   "A11": [
     "nightshift/resilience",
@@ -65,12 +77,14 @@
   ],
   "A13": [
     "nightshift/scheduling",
-    "tests/a13"
+    "tests/a13",
+    "w08-five-plates"
   ],
   "A14": [
     "shared/src/shared/library/science",
     "nightshift/verification",
-    "tests/a14"
+    "tests/a14",
+    "w04-standard-curve"
   ],
   "A15": [
     "nightshift/controller",
@@ -81,7 +95,9 @@
   "B01": [
     "web/app/layout.tsx",
     "web/src/client",
-    "web/app/api"
+    "web/app/api",
+    "nightshift/platform",
+    "web/app/levels"
   ],
   "B02": [
     "nightshift/api"
