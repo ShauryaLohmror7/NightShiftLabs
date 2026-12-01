@@ -118,7 +118,7 @@ export default function Scene({ angle, reconstruction, mechanisms, interpolate, 
       <Assembly parts={fixed} selected={selected === group} />
       {moving.map(({ kind, parts }) => {
         const offset = mechanismOffset(kind, mechanisms)
-        return offset && <MovingAssembly key={kind} parts={parts} offset={offset} animate={interpolate} />
+        return offset && <MovingAssembly key={kind} parts={parts} offset={offset} animate={interpolate && !(group === "shaker" && mechanisms?.orbit?.some(Boolean))} />
       })}
       <StationLabel text={(measured && group === "reader" ? "◆ " : observed.has(group) ? "● " : "") + label}
         highlighted={observed.has(group) || measured && group === "reader"} selected={selected === group}

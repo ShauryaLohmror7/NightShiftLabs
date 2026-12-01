@@ -6,6 +6,7 @@ import { terminalCapture, usePublishedCapture } from "../../src/client/use-publi
 import type { StreamStatus } from "../../src/client/events"
 import type { ExecutionEvent } from "../../src/client/contracts.generated"
 import { applyWorkcellEvent, applyWorkcellTransport, createWorkcell, selectWorkcell, type Workcell } from "../../src/workcell"
+import { shakeIntervals, shakeCueAt, type ShakeCue } from "./shake-playback"
 import { recordedTransfers, sampleRoute, type RecordedTransfer, type RouteSample } from "./transfer-replay"
 import { canonicalEntry, decodeCapture, readEventFile, indexRecording, sourceNames, type Entry, type Recording } from "./recording"
 import Viewer from "./viewer"
@@ -40,11 +41,11 @@ function measurementLabel(entry?: Entry) {
     .filter(Boolean).join(" · ")
 }
 
-function Monitor({ frame, entries, now, interpolate, extended, controls, nativeOnly, reconstruction }: {
-  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean; controls?: ReactNode; nativeOnly?: boolean; reconstruction?: RouteSample | null
+function Monitor({ frame, entries, now, interpolate, extended, controls, nativeOnly, reconstruction, shake }: {
+  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean; controls?: ReactNode; nativeOnly?: boolean; shake?: ShakeCue; reconstruction?: RouteSample | null
 }) {
   const hasPositions = !nativeOnly && (!extended || Boolean(frame.resources))
-  return <><Viewer reconstruction={reconstruction} readerMeasurement={measurementLabel(entries.at(-1))} positions={hasPositions ? frame : undefined}
+  return <><Viewer shake={shake} reconstruction={reconstruction} readerMeasurement={measurementLabel(entries.at(-1))} positions={hasPositions ? frame : undefined}
     nowMs={now} interpolate={interpolate} />
     {controls}
     {hasPositions ? <div className={styles.evidence}><ObservationPanel frame={frame} /><EventList entries={entries} /></div> : <>
@@ -116,11 +117,19 @@ export function Playback({ recording }: { recording: Recording }) {
   const extended = useMemo(() => recording.events.some(needsExtendedSelector), [recording])
   const indexed = useMemo(() => indexRecording(recording), [recording])
   const { stateAt, indexAt, times, entries, unpairedRows } = indexed
+  const mixes = useMemo(() => shakeIntervals(recording.events),[recording.events])
   const transfers = useMemo(() => recordedTransfers(indexed), [indexed])
   const [chosenTransfer, setChosenTransfer] = useState("")
   const [clipRevision, setClipRevision] = useState(0)
   const [showRoute, setShowRoute] = useState(false)
-  const clip = useRef<RecordedTransfer | null>(null)
+  const content = useRef<HTMLDivElement>(null)
+  const clip = useRef<Pick<RecordedTransfer,"ended"|"finalIndex"> | null>(null)
+  function revealWorkcell() {
+    const figure = content.current?.querySelector("figure")
+    const box = figure?.getBoundingClientRect()
+    if (box && (box.bottom < window.innerHeight * .35 || box.top > window.innerHeight * .65))
+      figure?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"})
+  }
   const transfer = transfers.find(t => t.action === chosenTransfer) ?? transfers[0]
   const [cursor, setCursor] = useState<{ index: number; eventId?: string; controllerSequence?: number; time: number }>()
   const [follow, setFollow] = useState(Boolean(recording.platformId && !terminalCapture(recording.status)))
@@ -143,6 +152,7 @@ export function Playback({ recording }: { recording: Recording }) {
   }
   function playTransfer() {
     if (!transfer) return
+    revealWorkcell()
     seek(transfer.startIndex)
     clip.current = transfer
     setClipRevision(n => n + 1)
@@ -173,12 +183,12 @@ export function Playback({ recording }: { recording: Recording }) {
       if (i === times.length - 1) { setPlaying(false); return }
       // Smooth a newly evidenced move. During quiet intervals update the clock
       // at most once per second, waking at the next recorded event.
-      const delay = (showRoute && transfer && time >= transfer.started && time <= transfer.ended) || time - times[i] < 300 ? 32 : 1000
+      const delay = (showRoute && transfer && time >= transfer.started && time <= transfer.ended) || shakeCueAt(mixes,time) || time - times[i] < 300 ? 32 : 1000
       timer = setTimeout(advance, Math.min(delay, (times[i + 1] - time) / speed))
     }
     timer = setTimeout(advance, 0)
     return () => clearTimeout(timer)
-  }, [playing, speed, times, indexAt, entries, showRoute, transfer, clipRevision])
+  }, [playing, speed, times, indexAt, entries, showRoute, transfer, clipRevision, mixes])
   const recent = entries.slice(Math.max(0, index - 7), index + 1)
   const clock = { nowMs: now, replay: true }
   const preview = showRoute && transfer && !follow && index < transfer.finalIndex ? sampleRoute(transfer, now) : null
@@ -203,6 +213,17 @@ export function Playback({ recording }: { recording: Recording }) {
       </details>
       {preview && <output>Reconstructed {preview.label} · {((now-transfer.started)/1000).toFixed(2)} s elapsed</output>}
     </section>}
+    {mixes.length>0 && <details><summary>Recorded mixing operations ({mixes.length})</summary>
+      {mixes.map(m=><p key={m.sequence}><button type="button" onClick={()=>{
+        revealWorkcell()
+        seek(indexAt(m.start))
+        clip.current={ended:m.end,finalIndex:indexAt(m.end)}
+        base.current=m.start
+        setClipRevision(n=>n+1)
+        setPlaying(true)
+      }}>Replay BioShake mix</button> {m.rpm} rpm setpoint · {((m.end-m.start)/1000).toFixed(3)} s · receipt #{m.sequence}</p>)}
+      <p>The shaded platform shows a schematic orbit during the acknowledged command interval. The receipt gives the speed setpoint and clock times.</p>
+    </details>}
     {recording.platformId && <button className={styles.follow} type="button" aria-pressed={follow} onClick={() => {
       if (follow && entries.length) seek(index)
       else { setPlaying(false); setFollow(!follow) }
@@ -227,11 +248,11 @@ export function Playback({ recording }: { recording: Recording }) {
       <ol>{unpairedRows.map(row => <li key={row.sequence}>Controller #{row.sequence} · {row.kind} · {row.observed_at}</li>)}</ol>
     </details>}
   </div>
-  return <>
+  return <div ref={content}>
     <p className={styles.mode}>Replay · {sourceNames[source]} · {recording.platformId ?? run}{recording.status && " · " + recording.status}</p>
-    <Monitor reconstruction={preview} controls={controls} frame={selectWorkcell(state, clock)} entries={recent} extended={extended}
+    <Monitor shake={follow ? undefined : shakeCueAt(mixes,now)} reconstruction={preview} controls={controls} frame={selectWorkcell(state, clock)} entries={recent} extended={extended}
       nativeOnly={Boolean(recording.timeline?.length && !recording.events.length)} now={now} interpolate={playing} />
-  </>
+  </div>
 }
 
 function Capture({ level, id }: { level: string; id: string }) {

@@ -58,13 +58,15 @@ export const finishes: Record<Finish, [string, string, string]> = {
   metal: ["#668a83", "#365952", "#274a47"],
   nest: ["#305451", "#426760", "#385950"],
 }
-export type Mechanism = "reader carrier" | "left clamp" | "right clamp"
-export type Mechanisms = { carrier?: "extended" | "retracted"; clamp?: "secured" | "released" }
+export type Mechanism = "reader carrier" | "left clamp" | "right clamp" | "shaker deck"
+export type Mechanisms = { orbit?: Point; carrier?: "extended" | "retracted"; clamp?: "secured" | "released" }
 
 export function mechanismOffset(kind: Mechanism, state?: Mechanisms): Point | null {
   if (!state) return [0, 0, 0] // Station reference only.
   if (kind === "reader carrier") return state.carrier ? [0, 0, state.carrier === "extended" ? 0 : -1.05] : null
-  return state.clamp ? [state.clamp === "released" ? (kind === "left clamp" ? -0.13 : 0.13) : 0, 0, 0] : null
+  const orbit = state.orbit ?? [0,0,0]
+  if (kind === "shaker deck") return [orbit[0],0,orbit[2]]
+  return state.clamp ? [orbit[0] + (state.clamp === "released" ? (kind === "left clamp" ? -0.13 : 0.13) : 0), 0, orbit[2]] : null
 }
 
 export type Part = { mechanism?: Mechanism; center: Point; size: Point; finish: Finish; round?: boolean; yaw?: number }
@@ -177,10 +179,11 @@ export const instruments = (Object.keys(groups) as Group[]).map(group => {
     const offset = parts.length
     parts.push(box([nx, 0.23, nz], [1.05, 0.46, 0.79], "trim"))
     parts.push(box([nx, 0.495, nz], [0.85, 0.07, 0.59], "nest"))
+    if (group === "shaker") parts[parts.length-1].mechanism = "shaker deck"
     if (group === "reader") for (const part of parts.slice(offset)) part.mechanism = "reader carrier"
   }
   const fixed = parts.filter(part => !part.mechanism)
-  const moving = (["reader carrier", "left clamp", "right clamp"] as const)
+  const moving = (["reader carrier", "left clamp", "right clamp", "shaker deck"] as const)
     .map(kind => ({ kind, parts: parts.filter(part => part.mechanism === kind) })).filter(item => item.parts.length)
   return { group, x, parts, fixed, moving, ...groups[group] }
 })
