@@ -4,6 +4,7 @@ import asyncio
 import os
 from collections.abc import Callable
 from datetime import UTC, datetime
+from functools import partial
 from importlib import import_module
 from typing import TYPE_CHECKING
 
@@ -45,7 +46,7 @@ def local_mock_services(
     fault_handler: "FaultHandler | None" = None,
     record_stress_report: "Callable[[StressReport], None] | None" = None,
 ) -> "Services":
-    """Create B02 services for local fixture analysis. All device execution stays unbound.
+    """Create B02 services for local fixture analysis and explicit, persisted mock runs.
 
     A caller may provide a different local snapshot for a mock bench, independent
     of the protocol. State is copied once at configuration and per evaluation.
@@ -146,10 +147,14 @@ def local_mock_services(
         return candidate
 
     can_validate = capabilities is not None and guardian is not None
+    # A10 imports B04 at module load. Analysis also runs in checkouts without storage.
+    execution = _optional("local_execution") if can_validate and _optional("storage") is not None else None
     return Services(
         extract_spec=intake.extract_spec if intake is not None else None,
         plan=plan if planner is not None and can_validate else None,
         validate=validate if can_validate else None,
         stress_test=stress_test if can_validate and resilience is not None and chaos is not None else None,
         schedule=schedule if can_validate and scheduler is not None else None,
+        start_mock=partial(execution.start_mock, state=snapshot, device_set=scope) if execution is not None else None,
+        respond_mock=execution.respond_mock if execution is not None else None,
     )
