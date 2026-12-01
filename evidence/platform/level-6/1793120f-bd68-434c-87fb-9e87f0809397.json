@@ -1,0 +1,132 @@
+{
+  "schema_version": "1",
+  "source": "platform",
+  "platform_run_id": "1793120f-bd68-434c-87fb-9e87f0809397",
+  "level": 6,
+  "workflow_slug": "w07-kinetic-read",
+  "controller_run_id": "a0f0472a-49ae-49be-99e3-a847ce482645",
+  "run_id": "a0f0472a-49ae-49be-99e3-a847ce482645",
+  "experiment_id": "level-6",
+  "plan_version": "v3",
+  "events": [
+    {
+      "schema_version": "1",
+      "event_id": "68dd8c67-13ff-4c7b-9fb2-4bf6bc42273c",
+      "run_id": "a0f0472a-49ae-49be-99e3-a847ce482645",
+      "sequence": 1,
+      "timestamp": "2026-12-01T14:37:09.660466Z",
+      "source": "platform",
+      "kind": "remote_identity",
+      "plan_version": "v3",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "receipt": "started",
+        "controller_sequence": 4
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "510d61ed-00b1-4ee1-ba66-9eb5fa6db9ef",
+      "run_id": "a0f0472a-49ae-49be-99e3-a847ce482645",
+      "sequence": 2,
+      "timestamp": "2026-12-01T14:37:48.175314Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v3",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Confirm the barcoded sample P1 is on IN_1 and its balanced counterweight CW is on IN_2. Enter the barcode of P1 and clear the robot workcell.",
+        "log_id": "01a2320a-1d69-7211-ad70-6cba5430848b",
+        "logged_at": "2026-12-01T14:37:31.449000Z",
+        "controller_sequence": 5
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "642fd166-0bc6-49be-af0d-dab1cbc37234",
+      "run_id": "a0f0472a-49ae-49be-99e3-a847ce482645",
+      "sequence": 3,
+      "timestamp": "2026-12-01T14:37:48.180062Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v3",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T14:37:31.035000Z",
+        "controller_sequence": 6,
+        "form": {
+          "form_id": "4c5f542c-2bae-4db3-a6d0-1971e76f626e/01a2320a-1d69-7211-ad70-6cba5430848b",
+          "prompt": "OPERATOR ACTION REQUIRED: Confirm the barcoded sample P1 is on IN_1 and its balanced counterweight CW is on IN_2. Enter the barcode of P1 and clear the robot workcell.",
+          "fields_schema": {
+            "properties": {
+              "barcode": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "type": "object",
+            "required": [
+              "barcode"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "team_name": "team-pipette",
+  "device_set": "sim-1",
+  "start_time": "2026-12-01T14:37:31.035000Z",
+  "workflow_status": "AWAITING_INPUT",
+  "terminal_state": null,
+  "end_time": null,
+  "scientific_verdict": "unverified",
+  "reported_result": null,
+  "original_result_line": null,
+  "result_sequence": null,
+  "timeline": [
+    {
+      "sequence": 4,
+      "observed_at": "2026-12-01T14:37:09.660466Z",
+      "kind": "remote_identity",
+      "receipt": "started"
+    },
+    {
+      "sequence": 5,
+      "observed_at": "2026-12-01T14:37:48.175314Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Confirm the barcoded sample P1 is on IN_1 and its balanced counterweight CW is on IN_2. Enter the barcode of P1 and clear the robot workcell.",
+      "log_id": "01a2320a-1d69-7211-ad70-6cba5430848b",
+      "logged_at": "2026-12-01T14:37:31.449000Z"
+    },
+    {
+      "sequence": 6,
+      "observed_at": "2026-12-01T14:37:48.180062Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T14:37:31.035000Z",
+      "form": {
+        "form_id": "4c5f542c-2bae-4db3-a6d0-1971e76f626e/01a2320a-1d69-7211-ad70-6cba5430848b",
+        "prompt": "OPERATOR ACTION REQUIRED: Confirm the barcoded sample P1 is on IN_1 and its balanced counterweight CW is on IN_2. Enter the barcode of P1 and clear the robot workcell.",
+        "fields_schema": {
+          "properties": {
+            "barcode": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "type": "object",
+          "required": [
+            "barcode"
+          ]
+        }
+      }
+    }
+  ]
+}
