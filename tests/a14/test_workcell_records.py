@@ -68,7 +68,7 @@ def test_five_plate_observations(five_run):
     assert all(c["evidence_paths"] for c in report["checks"] if c["check"] != "protocol")
 
 
-def a15_export(monkeypatch, recording):
+def a15_export(monkeypatch, recording, *, slug=None, accepted_forms=()):
     """Use the production export builder on a mock event snapshot; open no database."""
     from datetime import UTC, datetime
 
@@ -77,7 +77,11 @@ def a15_export(monkeypatch, recording):
     from nightshift.verification.local_workcell import SLUGS
 
     job = dict(
-        id="fixture-job", remote="fixture-run", experiment="fixture", version="v1", slug=SLUGS[recording["level"]]
+        id="fixture-job",
+        remote="fixture-run",
+        experiment="fixture",
+        version="v1",
+        slug=slug or SLUGS[recording["level"]],
     )
     received = datetime(2026, 12, 1, 23, tzinfo=UTC)
     events = []
@@ -99,6 +103,13 @@ def a15_export(monkeypatch, recording):
         )
 
     emit("started", {"platform_run_id": job["remote"]})
+    for i, answers in enumerate(accepted_forms):
+        form_id = f"form-{i}"
+        properties = {k: {"type": "string" if isinstance(v, str) else "number"} for k, v in answers.items()}
+        form = dict(form_id=form_id, prompt="Fixture prompt", fields_schema={"properties": properties})
+        emit("PAUSED", {"pending_form": form})
+        emit("resume_intent", {"form_id": form_id, "answers": answers})
+        emit("resumed", {"form_id": form_id})
     for i, r in enumerate(recording["records"]):
         ids = {k: r[k] for k in ("device_id", "plate_id", "action_id") if k in r}
         emit(
