@@ -1,0 +1,38 @@
+.schedule-desk { overflow-wrap: anywhere; }
+.schedule-controls, .schedule-form, .schedule-source, .schedule-filter { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem 1.5rem; }
+.schedule-controls { border-block: 1px solid var(--rule); padding: .8rem 0; }
+.schedule-controls summary { cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+.schedule-controls summary:focus-visible, .schedule-scroller:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.schedule-form { padding-block: 1rem; align-items: flex-end; }
+.schedule-form input { display: block; width: min(16rem, 100%); }
+.schedule-desk .schedule-refresh { padding: .3rem 0; color: var(--deep); background: transparent; text-decoration: underline; text-underline-offset: .2em; }
+.schedule-desk .schedule-refresh:hover:enabled { color: var(--accent); background: transparent; }
+.schedule-source { font: .85rem/1.5 ui-monospace, monospace; margin: 2rem 0 .4rem; }
+.schedule-source span { color: #435b58; }
+.schedule-desk h2 { margin: .4rem 0; }
+.schedule-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: 1rem; padding: 1rem 0; border-block: 1px solid var(--rule); }
+.schedule-summary dt { color: #435b58; }
+.schedule-summary dd { margin: .35rem 0 0; font: 1.3rem ui-monospace, monospace; }
+.schedule-filter { justify-content: space-between; margin-block: 2rem .75rem; }
+.schedule-scroller { overflow-x: auto; }
+.schedule-gantt { width: 100%; min-width: 37rem; border-collapse: collapse; table-layout: fixed; }
+.schedule-gantt caption { text-align: left; padding-bottom: .8rem; }
+.schedule-gantt th, .schedule-gantt td { text-align: left; padding: .65rem .6rem; border-bottom: 1px solid var(--rule); }
+.schedule-gantt thead th { vertical-align: top; font-size: .85rem; }
+.schedule-gantt thead th:nth-child(2) { width: 43%; }
+.schedule-gantt thead th:first-child { width: 27%; }
+.schedule-gantt small { display: block; font-size: .83rem; font-weight: normal; }
+.schedule-group { background: var(--deep); color: var(--paper); }
+.schedule-axis { display: flex; justify-content: space-between; font: .78rem ui-monospace, monospace; }
+.schedule-track { position: relative; height: 1.6rem; border-inline: 1px solid #8a9b95; background: repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px 25%); }
+.schedule-bar, .schedule-band { position: absolute; min-width: 2px; }
+.schedule-bar { top: .55rem; height: .5rem; background: #126767; }
+.schedule-baseline { background: #536463; }
+.schedule-band { top: .15rem; height: 1.3rem; border: 1px dashed #455b57; background: #c9e4df70; }
+.schedule-flagged { background: #9c3816; }
+.schedule-issue { color: #923514; font-weight: 600; }
+@media (max-width: 42rem) {
+  .schedule-gantt { min-width: 32rem; }
+  .schedule-gantt thead th:nth-child(2) { width: 30%; }
+  .schedule-gantt thead th:first-child { width: 28%; }
+}

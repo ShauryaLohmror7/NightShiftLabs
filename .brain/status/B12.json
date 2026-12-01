@@ -1,0 +1,59 @@
+{
+  "agent": "B12",
+  "branch": "nightshift/B12",
+  "base": "d7f5332",
+  "integration_test_base": "e932dd7",
+  "state": "ready_for_lead_review",
+  "changed_paths": [
+    "web/app/schedule/data.ts",
+    "web/app/schedule/page.tsx",
+    "web/app/schedule/schedule-chart.tsx",
+    "web/app/schedule/schedule-desk.tsx",
+    "web/app/schedule/schedule.css",
+    "web/app/schedule/schedule.integration.test.mjs",
+    "web/app/schedule/schedule.test.tsx",
+    "web/app/schedule/test-support/asgi.py",
+    "web/app/schedule/timeline.ts",
+    ".brain/status/B12.json",
+    ".brain/handoffs/B12-schedule-timeline-review.md"
+  ],
+  "tests": [
+    {
+      "command": "npm run lint",
+      "outcome": "passed on integration snapshot; dispatch base has an existing Studio lint error"
+    },
+    {
+      "command": "npm run typecheck",
+      "outcome": "passed"
+    },
+    {
+      "command": "npm run build",
+      "outcome": "passed; /schedule included"
+    },
+    {
+      "command": "npm test",
+      "outcome": "23 passed on integration snapshot"
+    },
+    {
+      "command": "PYTHONPATH=.. SCHEDULE_PYTHON=/Users/jivitheshanagani/.codex/worktrees/nightshift-platform/NightShiftLabs/w01-hello-world/.venv/bin/python node --import tsx --test app/schedule/schedule.test.tsx app/schedule/schedule.integration.test.mjs",
+      "outcome": "9 passed on integration snapshot"
+    },
+    {
+      "command": "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py",
+      "outcome": "passed in B12 worktree"
+    }
+  ],
+  "dependencies": [
+    "B01 v1 browser client",
+    "B02 API and B04 SQLite",
+    "A13 scheduling callback",
+    "B05 integrated web lock"
+  ],
+  "blockers": [
+    "Live scheduler callback unavailable in tested snapshot.",
+    "Sandbox denies loopback listening and Git metadata writes."
+  ],
+  "platform_runs": 0,
+  "handoff": ".brain/handoffs/B12-schedule-timeline-review.md",
+  "next_action": "B01 reviews and commits scoped patch. B02/A13 bind the scheduler and verify a populated experiment."
+}
