@@ -1,0 +1,39 @@
+# Designated controller host
+
+The standard preview serves published recordings and local experiments. The optional host binding connects an authenticated operator to A15’s existing queue. A15’s existing worker retains responsibility for deployment, device ownership checks, observing runs and reconciling lost receipts.
+
+The designated host supplies its configured `Controller`, with A02’s `PlatformHandoff` installed as the queue’s approved-version resolver. Its callbacks load independent package reviews, read current assigned-workcell evidence and check explicit operator approvals. Register reviews under their real A15 experiment and immutable version identifiers in a separate B04 workbench database. Register parent revisions before their children. Use the same host objects for the lifetime of the app.
+
+```python
+from nightshift.api.app import create_app
+from nightshift.api.platform_host import ControllerHost, register_platform_review
+
+for review in independent_platform_reviews:
+    register_platform_review(workbench_store, review)
+
+host = ControllerHost(
+    queue=existing_controller,
+    lookup_approval=lookup_operator_approval,
+    list_approved=list_operator_package_versions,
+    authorize_run=authorize_operator_run_access,
+)
+app = create_app(store=workbench_store, controller_host=host)
+```
+
+The host’s authentication middleware validates its server session and sets `request.state.nightshift_caller` to the verified operator identity and `request.state.nightshift_controller` to `True`. The app takes these values from trusted ASGI state. The API accepts no controller credential, role or actor fields from the browser.
+
+- `lookup_approval(actor, experiment_id, plan_version)` returns the host’s existing explicit `OperatorApproval` or `None`.
+- `list_approved(actor)` returns candidate pairs of A15 experiment ID and version. The package picker rechecks each displayed package through the canonical preflight.
+- `authorize_run(actor, queue_run_id, operation)` returns a boolean for `read` or `respond`. It must check the actual run scope. Status, run context, recordings and SSE require read access. An operator response requires both permissions.
+
+The host picker reads `GET /api/platform/packages`. `GET /api/experiments/{id}/platform-capability?plan_version=...` checks the current observation, package hash, independent review, team and assignment before enabling the launch control. Its response is advisory. `POST /api/experiments/{id}/execute` calls `PlatformHandoff.offer` and rechecks the package inside A15’s queue transaction. The header `Idempotency-Key` identifies the browser request. A15 uses the host’s approval ID as its durable offer identity. Reuse an identical key for a retry.
+
+`GET /api/runs/{id}` returns the current queue snapshot. `GET /api/runs/{id}/operator-capability` checks the separate response permission and identifies the pending form. Submit that form through `POST /api/runs/{id}/operator-responses` with its exact ID, answers and an idempotency key. A15 holds the reservation on an uncertain resume. Check the same run and receipt before further operator action.
+
+`GET /api/runs/{id}/platform-recording` returns the A15 queue ID and its receipted remote ID. The level becomes available when the public index contains a matching validated recording for the same team, device set, workflow, experiment, queue ID and plan version. Independent result verification remains in that published evidence.
+
+Run the host integration suite from the repository root. Tests use an inert in-process transport and temporary databases.
+
+```sh
+uv run --frozen --project w01-hello-world --extra test python -m pytest -q nightshift/api/tests/test_platform_host.py tests/a02/test_platform_offer.py tests/a15/test_queue.py
+```

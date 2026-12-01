@@ -117,7 +117,10 @@ def load_capture(path: Path, level: int) -> dict:
     if not (projected or canonical):
         raise ValueError("Missing timeline")
     run_id, version = data.get("run_id"), data.get("plan_version")
-    for identifier in (run_id, version):
+    controller_id = data.get("controller_run_id", run_id)
+    if run_id is not None and controller_id != run_id:
+        raise ValueError("Conflicting controller run identity")
+    for identifier in (controller_id, version):
         if identifier is None and projected:
             continue
         if not isinstance(identifier, str) or not identifier.strip():
@@ -140,7 +143,7 @@ def load_capture(path: Path, level: int) -> dict:
     if not isinstance(events, list) or not isinstance(timeline, list):
         raise ValueError("Invalid event list")
     started_at = data.get("start_time")
-    timestamps, ended_at = _canonical_times(events, path.stem, run_id, version, status, data.get("end_time"))
+    timestamps, ended_at = _canonical_times(events, path.stem, controller_id, version, status, data.get("end_time"))
     if projected:
         timestamps = _timeline_times(timeline)
     start = _utc(started_at) if started_at is not None else None
@@ -156,7 +159,7 @@ def load_capture(path: Path, level: int) -> dict:
     last_recorded = events[-1]["timestamp"] if events else None
     if timeline:
         last_recorded = timeline[-1]["observed_at"]
-    metadata = {k: data[k] for k in ("workflow_slug", "team_name", "device_set", "workflow_status",
+    metadata = {k: data[k] for k in ("workflow_slug", "team_name", "device_set", "experiment_id", "controller_run_id", "workflow_status",
                                      "terminal_state", "scientific_verdict", "result_sequence") if k in data}
     wash_check = reconcile_wash(result, timeline, data.get("result_sequence")) if level == 1 else None
     return {**metadata, "wash_check": wash_check, "level": level, "platform_run_id": path.stem, "run_id": run_id, "plan_version": version,
