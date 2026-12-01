@@ -1,0 +1,28 @@
+{
+  "agent": "A02",
+  "branch": "nightshift/A02",
+  "base": "4e945c6",
+  "state": "handoff",
+  "changes": [
+    "nightshift/orchestration/",
+    "tests/a02/",
+    ".brain/status/A02.json",
+    ".brain/handoffs/A02-to-A01-B02-orchestration-v1.md"
+  ],
+  "checks": [
+    "w01-hello-world/.venv/bin/python -m pytest -q tests/a02 — 40 passed",
+    "w01-hello-world/.venv/bin/python -m pytest -q tests w01-hello-world/tests — 70 passed",
+    "tests/a02/published_facades.py against archived lead commit 2c09591 — 1 passed, exact command in handoff",
+    "Ruff 0.16.7 check --no-cache nightshift/orchestration tests/a02 — passed",
+    "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py — empty"
+  ],
+  "dependencies": [
+    "A03/A05/A09/A10/A14/A15 exercised offline at 2c09591",
+    "A04/A06/A13 fixture-bound",
+    "B02/B04 backend composition and checkpoint persistence"
+  ],
+  "blockers": [
+    "Shared Git metadata outside permitted write roots; lead commit/fetch required."
+  ],
+  "next": "A01 review and commit the four scoped paths, then run the integration gate with A04/A06/A13 and B02/B04."
+}
