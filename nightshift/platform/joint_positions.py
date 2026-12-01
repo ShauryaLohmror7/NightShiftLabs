@@ -11,9 +11,7 @@ from pydantic import Field
 from nightshift.contracts import Model, UTC
 from nightshift.storage._data import check_content
 from .feed import snapshot_root
-from .inventory import FILENAME, read_inventory
-from .levels import load_capture
-from .teach_points import ASSIGNMENT, Device, DIRECTORY as TARGET_DIR, NAME as TARGET_NAME, arm_name, read_snapshot
+from .teach_points import Device, DIRECTORY as TARGET_DIR, NAME as TARGET_NAME, arm_name, read_snapshot
 
 GROUP = Path("evidence/platform/joint-positions")
 ID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
@@ -102,6 +100,7 @@ def at(value):
 
 
 def assigned_identity(root, doc):
+    from .inventory import FILENAME, read_inventory
     start = at(doc["started_at"])
     # Only independently published metadata captured before this session may corroborate its identity.
     folders = ((Path("evidence/platform/inventory"),FILENAME,read_inventory),
@@ -143,6 +142,7 @@ def matched(doc, capture):
 
 
 def joint_router(root: Path, *, designated_host=False):
+    from .levels import load_capture
     router = APIRouter(prefix="/api/workcell/runs",tags=["Measured PF400 axes"])
 
     @router.get("/{platform_id}/joint-positions")
