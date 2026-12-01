@@ -1,0 +1,26 @@
+{
+  "agent": "A08",
+  "branch": "nightshift/A08",
+  "base": "4e945c6",
+  "state": "handoff",
+  "changes": [
+    "nightshift/workcell/",
+    "shared/src/shared/steps/robot/",
+    "tests/a08/",
+    ".brain/status/A08.json",
+    ".brain/handoffs/A08-workcell-transfers-v1.md"
+  ],
+  "checks": [
+    {"command": "w01-hello-world/.venv/bin/python -m pytest -q tests/a08 --color=no", "outcome": "75 passed"},
+    {"command": "w01-hello-world/.venv/bin/python -m pytest -q tests w01-hello-world/tests --color=no", "outcome": "105 passed"},
+    {"command": "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff check nightshift/workcell shared/src/shared/steps/robot tests/a08", "outcome": "passed"},
+    {"command": "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py", "outcome": "exit 0"}
+  ],
+  "dependencies": [
+    "A01 v1 LabState and ExecutionEvent, A05 PF400 catalog, organizer DEVICES.md and installed SDK 0.23",
+    "A07 instrument observations and loader commands, A09 transfer guard binding, A06 runtime binding, A13 resource claims",
+    "A15 single controller and B03/B04 durable event ordering and duplicate suppression; B09/B10 consume payload.state"
+  ],
+  "blockers": ["Lead commit and fetch required because the linked worktree Git metadata is outside writable roots."],
+  "next": "A01 reviews and commits the scoped files. Consumers can use the local replay fixture and handoff now. A15 owns platform verification."
+}
