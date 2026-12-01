@@ -5,6 +5,7 @@
   "level": 5,
   "workflow_slug": "w06-manual-read",
   "controller_run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+  "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
   "experiment_id": "level-5",
   "plan_version": "v1",
   "events": [
@@ -1030,6 +1031,220 @@
         "end_time": "2026-12-01T12:37:23.232000Z",
         "controller_sequence": 47
       }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "9376d386-dd38-4ac5-aff3-abeb868da0ed",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 40,
+      "timestamp": "2026-12-01T12:36:26.973507Z",
+      "source": "platform",
+      "kind": "manual_read.operator",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "step": "read request",
+        "asked_at": "2026-12-01T12:36:06.842120+00:00",
+        "answered_at": "2026-12-01T12:36:26.973507+00:00",
+        "log_id": "01a2319b-445e-70b3-81bb-5a966c5248d5",
+        "logged_at": "2026-12-01T12:36:26.973000Z",
+        "controller_sequence": 48,
+        "answer": {
+          "barcode": "TEAM-PIPETTE-L5-001",
+          "initials": "NS",
+          "read_mode": "columns 1-6",
+          "lid_removed": false
+        },
+        "form_id": "5753b47d-fe55-4152-ad92-c18a91cd4109/01a2319a-f622-7752-9766-ebd8b93a0225",
+        "accepted_event_id": "803d72c8-e0e8-480d-ac9c-c468aefb2028"
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "642d7d14-65db-4396-a162-abc039da7cd1",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 41,
+      "timestamp": "2026-12-01T12:36:47.108382Z",
+      "source": "platform",
+      "kind": "manual_read.operator",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "step": "lid",
+        "asked_at": "2026-12-01T12:36:26.974281+00:00",
+        "answered_at": "2026-12-01T12:36:47.108382+00:00",
+        "log_id": "01a2319b-929a-7948-b506-da78628e57e5",
+        "logged_at": "2026-12-01T12:36:47.108000Z",
+        "controller_sequence": 49,
+        "answer": {
+          "lid_removed": true
+        },
+        "form_id": "5753b47d-fe55-4152-ad92-c18a91cd4109/01a2319b-445e-74c0-829e-b9f1e45b6eb3",
+        "accepted_event_id": "48d6d0b6-939b-4e68-b518-154111cec923"
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "ccdec45d-c584-4379-bb25-caec064ad41a",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 42,
+      "timestamp": "2026-12-01T12:36:48.516660Z",
+      "source": "platform",
+      "kind": "manual_read.carrier",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "action": "extend",
+        "at": "2026-12-01T12:36:48.516660+00:00",
+        "log_id": "01a2319b-929a-7c1f-b047-dd6675c94264",
+        "logged_at": "2026-12-01T12:36:48.516000Z",
+        "controller_sequence": 50
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "da3be6d1-cab7-4aeb-be33-2d131d4604b9",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 43,
+      "timestamp": "2026-12-01T12:36:58.643286Z",
+      "source": "platform",
+      "kind": "manual_read.operator",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "step": "load plate",
+        "asked_at": "2026-12-01T12:36:48.517354+00:00",
+        "answered_at": "2026-12-01T12:36:58.643286+00:00",
+        "log_id": "01a2319b-b9e6-77aa-ae21-5cf1c18864bc",
+        "logged_at": "2026-12-01T12:36:58.643000Z",
+        "controller_sequence": 51,
+        "answer": {
+          "confirmed": true
+        },
+        "form_id": "3cee85c0-8756-4e70-9dbc-44b9511da6b5/01a2319b-929a-7b1e-86f3-2fa9b554bcb6",
+        "accepted_event_id": "009167f4-874b-4910-a253-e3f43bd7b0d2"
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "1533eb12-2a6d-4a82-b908-900f5ace9221",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 44,
+      "timestamp": "2026-12-01T12:36:58.892361Z",
+      "source": "platform",
+      "kind": "manual_read.carrier",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "action": "retract",
+        "at": "2026-12-01T12:36:58.892361+00:00",
+        "log_id": "01a2319b-b9e6-7d59-9c52-68b951d642e1",
+        "logged_at": "2026-12-01T12:36:58.892000Z",
+        "controller_sequence": 52
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "d4e6f097-eb0b-42d8-b267-494f68c374f4",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 45,
+      "timestamp": "2026-12-01T12:37:02.659064Z",
+      "source": "platform",
+      "kind": "manual_read.carrier",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "action": "extend",
+        "at": "2026-12-01T12:37:02.659064+00:00",
+        "log_id": "01a2319b-c9b0-76eb-8d00-a3bea881a570",
+        "logged_at": "2026-12-01T12:37:02.659000Z",
+        "controller_sequence": 53
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "b4de7261-abde-406b-9115-24fe587f82f4",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 46,
+      "timestamp": "2026-12-01T12:37:12.776743Z",
+      "source": "platform",
+      "kind": "manual_read.operator",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "step": "unload plate",
+        "asked_at": "2026-12-01T12:37:02.659719+00:00",
+        "answered_at": "2026-12-01T12:37:12.776743+00:00",
+        "log_id": "01a2319b-f0e0-7536-bfea-c2d8f3f8fd59",
+        "logged_at": "2026-12-01T12:37:12.776000Z",
+        "controller_sequence": 54,
+        "answer": {
+          "plate_removed": true,
+          "spill": true
+        },
+        "form_id": "1eac2274-844c-4c65-8c3e-c03d9fa80ab8/01a2319b-c9b0-74e3-9b5b-87c9687c4557",
+        "accepted_event_id": "90a93541-9af5-46d2-9e7c-97aa9b8772b0"
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "924a26d8-6221-4bfe-997b-7ea3ad707f21",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 47,
+      "timestamp": "2026-12-01T12:37:22.894427Z",
+      "source": "platform",
+      "kind": "manual_read.operator",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "step": "cleaned",
+        "asked_at": "2026-12-01T12:37:12.777406+00:00",
+        "answered_at": "2026-12-01T12:37:22.894427+00:00",
+        "log_id": "01a2319c-1813-7725-87b8-bf2aa618d6e4",
+        "logged_at": "2026-12-01T12:37:22.894000Z",
+        "controller_sequence": 55,
+        "answer": {
+          "cleaned": true
+        },
+        "form_id": "1eac2274-844c-4c65-8c3e-c03d9fa80ab8/01a2319b-f0e0-74b2-848d-5f4fdf0a15ce",
+        "accepted_event_id": "bcb0184c-a4c1-4f8d-8fee-73bfdf097988"
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "7a4a0de4-0eef-4aa7-bdf7-73c16db79f35",
+      "run_id": "9ab3af96-1540-4f57-846f-46bb211edf88",
+      "sequence": 48,
+      "timestamp": "2026-12-01T12:37:23.148912Z",
+      "source": "platform",
+      "kind": "manual_read.carrier",
+      "plan_version": "v1",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "action": "retract",
+        "at": "2026-12-01T12:37:23.148912+00:00",
+        "log_id": "01a2319c-18d4-7bd2-adf1-bd3506eb04dc",
+        "logged_at": "2026-12-01T12:37:23.148000Z",
+        "controller_sequence": 56
+      }
     }
   ],
   "team_name": "team-pipette",
@@ -1038,7 +1253,7 @@
   "workflow_status": "COMPLETED",
   "terminal_state": "COMPLETED",
   "end_time": "2026-12-01T12:37:23.232000Z",
-  "scientific_verdict": "unverified",
+  "scientific_verdict": "passed",
   "reported_result": {
     "protocol": "L5",
     "plate": "TEAM-PIPETTE-L5-001",
@@ -1789,6 +2004,153 @@
       "status": "COMPLETED",
       "start_time": "2026-12-01T12:36:06.448000Z",
       "end_time": "2026-12-01T12:37:23.232000Z"
+    },
+    {
+      "sequence": 48,
+      "observed_at": "2026-12-01T12:53:30.392134Z",
+      "kind": "manual_read.operator",
+      "step": "read request",
+      "asked_at": "2026-12-01T12:36:06.842120+00:00",
+      "answered_at": "2026-12-01T12:36:26.973507+00:00",
+      "log_id": "01a2319b-445e-70b3-81bb-5a966c5248d5",
+      "logged_at": "2026-12-01T12:36:26.973000Z",
+      "timestamp": "2026-12-01T12:36:26.973507Z",
+      "answer": {
+        "barcode": "TEAM-PIPETTE-L5-001",
+        "initials": "NS",
+        "read_mode": "columns 1-6",
+        "lid_removed": false
+      },
+      "form_id": "5753b47d-fe55-4152-ad92-c18a91cd4109/01a2319a-f622-7752-9766-ebd8b93a0225",
+      "accepted_event_id": "803d72c8-e0e8-480d-ac9c-c468aefb2028"
+    },
+    {
+      "sequence": 49,
+      "observed_at": "2026-12-01T12:53:30.392688Z",
+      "kind": "manual_read.operator",
+      "step": "lid",
+      "asked_at": "2026-12-01T12:36:26.974281+00:00",
+      "answered_at": "2026-12-01T12:36:47.108382+00:00",
+      "log_id": "01a2319b-929a-7948-b506-da78628e57e5",
+      "logged_at": "2026-12-01T12:36:47.108000Z",
+      "timestamp": "2026-12-01T12:36:47.108382Z",
+      "answer": {
+        "lid_removed": true
+      },
+      "form_id": "5753b47d-fe55-4152-ad92-c18a91cd4109/01a2319b-445e-74c0-829e-b9f1e45b6eb3",
+      "accepted_event_id": "48d6d0b6-939b-4e68-b518-154111cec923"
+    },
+    {
+      "sequence": 50,
+      "observed_at": "2026-12-01T12:53:30.392787Z",
+      "kind": "manual_read.carrier",
+      "action": "extend",
+      "at": "2026-12-01T12:36:48.516660+00:00",
+      "log_id": "01a2319b-929a-7c1f-b047-dd6675c94264",
+      "logged_at": "2026-12-01T12:36:48.516000Z",
+      "timestamp": "2026-12-01T12:36:48.516660Z"
+    },
+    {
+      "sequence": 51,
+      "observed_at": "2026-12-01T12:53:30.392830Z",
+      "kind": "manual_read.operator",
+      "step": "load plate",
+      "asked_at": "2026-12-01T12:36:48.517354+00:00",
+      "answered_at": "2026-12-01T12:36:58.643286+00:00",
+      "log_id": "01a2319b-b9e6-77aa-ae21-5cf1c18864bc",
+      "logged_at": "2026-12-01T12:36:58.643000Z",
+      "timestamp": "2026-12-01T12:36:58.643286Z",
+      "answer": {
+        "confirmed": true
+      },
+      "form_id": "3cee85c0-8756-4e70-9dbc-44b9511da6b5/01a2319b-929a-7b1e-86f3-2fa9b554bcb6",
+      "accepted_event_id": "009167f4-874b-4910-a253-e3f43bd7b0d2"
+    },
+    {
+      "sequence": 52,
+      "observed_at": "2026-12-01T12:53:30.392885Z",
+      "kind": "manual_read.carrier",
+      "action": "retract",
+      "at": "2026-12-01T12:36:58.892361+00:00",
+      "log_id": "01a2319b-b9e6-7d59-9c52-68b951d642e1",
+      "logged_at": "2026-12-01T12:36:58.892000Z",
+      "timestamp": "2026-12-01T12:36:58.892361Z"
+    },
+    {
+      "sequence": 53,
+      "observed_at": "2026-12-01T12:53:30.392962Z",
+      "kind": "manual_read.carrier",
+      "action": "extend",
+      "at": "2026-12-01T12:37:02.659064+00:00",
+      "log_id": "01a2319b-c9b0-76eb-8d00-a3bea881a570",
+      "logged_at": "2026-12-01T12:37:02.659000Z",
+      "timestamp": "2026-12-01T12:37:02.659064Z"
+    },
+    {
+      "sequence": 54,
+      "observed_at": "2026-12-01T12:53:30.392989Z",
+      "kind": "manual_read.operator",
+      "step": "unload plate",
+      "asked_at": "2026-12-01T12:37:02.659719+00:00",
+      "answered_at": "2026-12-01T12:37:12.776743+00:00",
+      "log_id": "01a2319b-f0e0-7536-bfea-c2d8f3f8fd59",
+      "logged_at": "2026-12-01T12:37:12.776000Z",
+      "timestamp": "2026-12-01T12:37:12.776743Z",
+      "answer": {
+        "plate_removed": true,
+        "spill": true
+      },
+      "form_id": "1eac2274-844c-4c65-8c3e-c03d9fa80ab8/01a2319b-c9b0-74e3-9b5b-87c9687c4557",
+      "accepted_event_id": "90a93541-9af5-46d2-9e7c-97aa9b8772b0"
+    },
+    {
+      "sequence": 55,
+      "observed_at": "2026-12-01T12:53:30.393015Z",
+      "kind": "manual_read.operator",
+      "step": "cleaned",
+      "asked_at": "2026-12-01T12:37:12.777406+00:00",
+      "answered_at": "2026-12-01T12:37:22.894427+00:00",
+      "log_id": "01a2319c-1813-7725-87b8-bf2aa618d6e4",
+      "logged_at": "2026-12-01T12:37:22.894000Z",
+      "timestamp": "2026-12-01T12:37:22.894427Z",
+      "answer": {
+        "cleaned": true
+      },
+      "form_id": "1eac2274-844c-4c65-8c3e-c03d9fa80ab8/01a2319b-f0e0-74b2-848d-5f4fdf0a15ce",
+      "accepted_event_id": "bcb0184c-a4c1-4f8d-8fee-73bfdf097988"
+    },
+    {
+      "sequence": 56,
+      "observed_at": "2026-12-01T12:53:30.393051Z",
+      "kind": "manual_read.carrier",
+      "action": "retract",
+      "at": "2026-12-01T12:37:23.148912+00:00",
+      "log_id": "01a2319c-18d4-7bd2-adf1-bd3506eb04dc",
+      "logged_at": "2026-12-01T12:37:23.148000Z",
+      "timestamp": "2026-12-01T12:37:23.148912Z"
     }
-  ]
+  ],
+  "verification": "passed",
+  "verification_evidence": {
+    "capture_sha256": "0d48e72c28a550c3ba61c0037c951f9b4fb5b061fdc844f28bb18540ec3880fb",
+    "report_sha256": "703f31e11b3b56d2f8603cea2d7b8974ab1b9fcc2c16d6d609b19dafa200baf2",
+    "evidence_ids": [
+      "009167f4-874b-4910-a253-e3f43bd7b0d2",
+      "07cf9a06-ff26-423f-bd0e-f7602a64ac6f",
+      "1533eb12-2a6d-4a82-b908-900f5ace9221",
+      "2e16b47f-9226-4f5e-b03d-b079edb46898",
+      "48d6d0b6-939b-4e68-b518-154111cec923",
+      "642d7d14-65db-4396-a162-abc039da7cd1",
+      "7a4a0de4-0eef-4aa7-bdf7-73c16db79f35",
+      "803d72c8-e0e8-480d-ac9c-c468aefb2028",
+      "90a93541-9af5-46d2-9e7c-97aa9b8772b0",
+      "924a26d8-6221-4bfe-997b-7ea3ad707f21",
+      "9376d386-dd38-4ac5-aff3-abeb868da0ed",
+      "b4de7261-abde-406b-9115-24fe587f82f4",
+      "bcb0184c-a4c1-4f8d-8fee-73bfdf097988",
+      "ccdec45d-c584-4379-bb25-caec064ad41a",
+      "d4e6f097-eb0b-42d8-b267-494f68c374f4",
+      "da3be6d1-cab7-4aeb-be33-2d131d4604b9"
+    ]
+  }
 }
