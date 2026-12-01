@@ -1,0 +1,5 @@
+A lidless 96-well plate is already loaded in the event reader with the carrier retracted.
+Read the absorbance of only well D6 at 492 nm once.
+Use reference_wavelength=0 (no reference), bandwidth=10 nm, flashes=10, settle_time=0 ms and plate_layout="96".
+Leave the plate in the reader. Report the measured optical density under D6 in the readings map and the measurement wavelength in wavelength_nm.
+RESULT keys: readings, wavelength_nm.
