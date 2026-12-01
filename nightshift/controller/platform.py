@@ -90,5 +90,9 @@ class OfficialPlatform:
         output = self._run([sys.executable, "-m", "nightshift.controller.observe", platform_id, run_id, slug])
         return json.loads(output)
 
+    def observe_started(self, platform_id: str, run_id: str, slug: str) -> dict:
+        output = self._run([sys.executable, "-m", "nightshift.controller.observe", platform_id, run_id, slug, "started"])
+        return json.loads(output)
+
     def resume(self, platform_id: str, answers: dict) -> None:
         self._run(["uv", "run", "scripts/run.py", "resume", platform_id, "--data", json.dumps(answers)], mutate=True)
