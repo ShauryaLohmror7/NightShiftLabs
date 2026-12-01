@@ -1,36 +1,45 @@
 {
   "agent": "A14",
   "branch": "nightshift/A14",
-  "base": "d54cc1c",
+  "base": "8773a97",
   "state": "handoff",
   "changes": [
-    "nightshift/verification",
-    "tests/a14",
-    ".brain/status/A14.json",
-    ".brain/handoffs/A14-to-A01-offline-level1-capture.md",
-    ".brain/handoffs/A14-to-A01-levels1-7-capture-verification.md"
+    "nightshift/verification/_manual_read.py",
+    "nightshift/verification/advanced.py",
+    "tests/a14/test_manual_capture.py",
+    ".brain/handoffs/A14-to-A15-manual-read-workflow-clocks.md",
+    ".brain/status/A14.json"
   ],
   "checks": [
     {
-      "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a14/test_capture.py",
-      "result": "22 passed"
+      "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a14/test_manual_capture.py",
+      "result": "12 passed on A14, including the legacy exporter retaining unverified"
     },
     {
       "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a14 tests/foundation",
-      "result": "93 passed"
+      "result": "105 passed on A14"
     },
     {
-      "check": "A15 pure bind_verification at 20ac779d against synthetic enriched export",
-      "result": "canonical report accepted; matching capture digest"
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "check": "Same integration test with A15's in-progress controller loaded read-only",
+      "result": "1 failed: expected passed, observed unverified. A15 parser did not expose either manual-read prefix."
+    },
+    {
+      "check": "Read-only public capture verification for Levels 1, 2, 3, 5",
+      "result": "passed (assay flag false), unverified (spin), passed, unverified (workflow pause and carrier-return clocks)"
     }
   ],
   "dependencies": [
-    "A15 sanitized capture; enriched events for a canonical ExperimentResult",
-    "A01 ArtifactArchive",
-    "Shared scientific reducers; dated and plate-associated measurements for kinetics"
+    "A15 allowlisted manual-read event projection and stable per-log IDs",
+    "A01 re-export of recoverable genuine run observations"
   ],
   "blockers": [
-    "Git metadata outside worker writable roots. Higher-level verdicts retain explicit gaps for unavailable observations."
+    "The checked A15 parser does not export the w06 workflow-clock records. Event names in the handoff are proposed pending A15 confirmation.",
+    "No Level 2 settings payload in historical logs or artifacts.",
+    "Shared Git metadata is outside this worktree's writable roots."
   ],
-  "next": "A01 reviews the scoped diff and runs the offline CLI against the same frozen capture used for publication."
+  "next": "A15 implements the scoped parser handoff. Run the combined collector\u2192exporter\u2192verifier test on the integrated revision. A01 applies the verifier to the genuine redacted export and publishes the resulting verdict."
 }
