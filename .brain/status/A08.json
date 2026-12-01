@@ -1,26 +1,44 @@
 {
   "agent": "A08",
   "branch": "nightshift/A08",
-  "base": "4e945c6",
+  "base": "95e0855",
   "state": "handoff",
+  "assignment": "Official Level 6 kinetic read",
   "changes": [
-    "nightshift/workcell/",
-    "shared/src/shared/steps/robot/",
-    "tests/a08/",
+    "w07-kinetic-read/",
     ".brain/status/A08.json",
-    ".brain/handoffs/A08-workcell-transfers-v1.md"
+    ".brain/handoffs/A08-level6-kinetic-read.md"
   ],
   "checks": [
-    {"command": "w01-hello-world/.venv/bin/python -m pytest -q tests/a08 --color=no", "outcome": "75 passed"},
-    {"command": "w01-hello-world/.venv/bin/python -m pytest -q tests w01-hello-world/tests --color=no", "outcome": "105 passed"},
-    {"command": "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff check nightshift/workcell shared/src/shared/steps/robot tests/a08", "outcome": "passed"},
-    {"command": "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py", "outcome": "exit 0"}
+    {
+      "command": "PYTHONPATH=/tmp/a08-654aeeb/shared/src w07-kinetic-read/.venv/bin/python -m pytest -q --color=no w07-kinetic-read/tests",
+      "outcome": "11 passed"
+    },
+    {
+      "command": "PYTHONPATH=/tmp/a08-654aeeb/shared/src w07-kinetic-read/.venv/bin/python -m pytest -q --color=no w07-kinetic-read/tests tests/a07 tests/a08 tests/a14 tests/foundation/test_event_rules.py",
+      "outcome": "222 passed"
+    },
+    {
+      "command": "UV_CACHE_DIR=/tmp/a08-kinetic-uv uv lock --offline --check --project w07-kinetic-read",
+      "outcome": "passed; offline frozen sync also passed"
+    },
+    {
+      "command": "ruff check w07-kinetic-read/src w07-kinetic-read/tests",
+      "outcome": "passed; formatting check also passed"
+    },
+    {
+      "command": "w07-kinetic-read/.venv/bin/python scripts/check.py",
+      "outcome": "Level 6 and protected files passed; exit 1 for missing worker .env and SUBMISSION.md"
+    }
   ],
   "dependencies": [
-    "A01 v1 LabState and ExecutionEvent, A05 PF400 catalog, organizer DEVICES.md and installed SDK 0.23",
-    "A07 instrument observations and loader commands, A09 transfer guard binding, A06 runtime binding, A13 resource claims",
-    "A15 single controller and B03/B04 durable event ordering and duplicate suppression; B09/B10 consume payload.state"
+    "A01 shared.utils.evidence and integrated adapters at 654aeeb",
+    "A07 device steps and STX sync, A08 guarded robot transport, A14 kinetic_rates"
   ],
-  "blockers": ["Lead commit and fetch required because the linked worktree Git metadata is outside writable roots."],
-  "next": "A01 reviews and commits the scoped files. Consumers can use the local replay fixture and handoff now. A15 owns platform verification."
+  "blockers": [
+    "Worker Git metadata is outside writable roots. A01 commits and registers the package.",
+    "Platform timeline, timing and final state require A15 execution."
+  ],
+  "next": "A01 reviews the scoped workflow and integrates with the evidence helper. A15 owns exclusive platform verification.",
+  "previous_handoff": ".brain/handoffs/A08-workcell-transfers-v1.md"
 }

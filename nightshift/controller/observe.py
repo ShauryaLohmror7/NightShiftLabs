@@ -7,17 +7,23 @@ import sys
 from scripts import run
 
 
-def observe(api, platform_id: str, run_id: str, slug: str) -> dict:
+def observe(api, platform_id: str, run_id: str, slug: str, receipt: str = "strict") -> dict:
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", platform_id):
         raise ValueError("Invalid platform run ID")
     item = api.get(f"/runs/{platform_id}")
-    if item.get("id") != platform_id or item.get("name") != run_id:
+    if item.get("id") != platform_id:
         raise ValueError("Platform run identity does not match the queued job")
     # The unique local run name was supplied to the team-prefixed official start command.
     # Also check the platform workflow relation when the API returns it.
     workflow_id = item.get("workflowId") or (item.get("workflow") or {}).get("id")
     if workflow_id and workflow_id != run.find_workflow(api, run.display_name(slug)):
         raise ValueError("Platform workflow identity mismatch")
+    if item.get("name") != run_id:
+        # The event platform may assign its own display name to a successful start.
+        # Only the run ID returned by our exact start, on our resolved workflow, is accepted.
+        assigned_name = run.display_name(slug) if workflow_id and receipt == "started" else None
+        if not assigned_name or not re.fullmatch(re.escape(assigned_name) + r"-Run#\d+", item.get("name") or ""):
+            raise ValueError("Platform run identity does not match the queued job")
     status = item["status"]
     form = None
     evidence = []

@@ -17,8 +17,16 @@
       "path": "w04-standard-curve"
     },
     {
+      "name": "Workflow: w05-lights-out",
+      "path": "w05-lights-out"
+    },
+    {
       "name": "Workflow: w06-manual-read",
       "path": "w06-manual-read"
+    },
+    {
+      "name": "Workflow: w07-kinetic-read",
+      "path": "w07-kinetic-read"
     },
     {
       "name": "Shared",

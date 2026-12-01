@@ -61,7 +61,7 @@ def integer(value, low, high):
     return type(value) is int and low <= value <= high
 
 
-def device_template(action):
+def device_template(action, *, local_reader_mock):
     op, params = action.operation, action.parameters
     if op in (SECURE, SHAKE, RELEASE):
         resource, display = "bioshake", SHAKER
@@ -82,6 +82,15 @@ def device_template(action):
         "from shared.devices import DEVICE_SETS, current_device_set",
         f"from shared.steps.{resource} import {func}",
     )
+    method = func
+    if local_reader_mock:
+        require(resource == "reader", "The local reader binding supports only reader commands")
+        imports = (
+            "from shared.devices import DEVICE_SETS, current_device_set",
+            "from nightshift.compiler.local_reader import checked_reader",
+            "from ._mock_plan import SPEC, PLAN",
+        )
+        method = f"checked_reader(SPEC, PLAN, {action.action_id!r}).{func}"
     device = f"{display + ' - '!r} + DEVICE_SETS[current_device_set()]"
     if op == SHAKE:
         keys(params, ("speed", "duration", "acceleration"))
@@ -109,7 +118,7 @@ def device_template(action):
         return Template(
             imports,
             (
-                f"readings = await read_absorbance({device}, wells={wells!r})",
+                f"readings = await {method}({device}, wells={wells!r})",
                 "return {'readings': readings, 'wavelength_nm': 492}",
             ),
             {"readings": dict, "wavelength_nm": int},
@@ -118,7 +127,7 @@ def device_template(action):
     outputs = {"carrier_retracted": op.endswith(".retract")} if resource == "reader" else {}
     return Template(
         imports,
-        (f"await {func}({device})", f"return {outputs!r}"),
+        (f"await {method}({device})", f"return {outputs!r}"),
         {key: type(value) for key, value in outputs.items()},
     )
 
@@ -214,12 +223,27 @@ def reference(value, action, producers):
     return f"observed[{source!r}][{field!r}]"
 
 
-def template(action: Action, index, producers, actions):
+def template(action: Action, index, producers, actions, *, local_reader_mock):
     if action.kind == "device":
-        return device_template(action)
+        return device_template(action, local_reader_mock=local_reader_mock)
     if action.kind == "operator":
         return form_template(action, index)
     params = action.parameters
+    if action.kind == "compute" and action.operation == "plate_mean":
+        keys(params, ("read_action_id",))
+        source_id = params["read_action_id"]
+        readings = reference({"action_id": source_id, "field": "readings"}, action, producers)
+        source = actions[source_id]
+        require(
+            source.kind == "device" and source.operation == "measurement_controller.read_absorbance",
+            "Plate mean requires an observed absorbance read",
+        )
+        wells = source.parameters["wells"]
+        return Template(
+            ("from shared.library.science import plate_mean",),
+            (f"return {{'mean': plate_mean({readings}, wells={wells!r})}}",),
+            {"mean": float},
+        )
     if action.kind == "wait" and action.operation == "wait":
         keys(params, ("duration_s",))
         seconds = params["duration_s"]

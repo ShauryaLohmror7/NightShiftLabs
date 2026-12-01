@@ -313,3 +313,65 @@ def test_incompatible_condition_rejected(tmp_path):
     cond = {"action_id": "decision", "field": "close", "equals": "yes"}
     act = action("open", "carrier_controller.extend", when=cond)
     assert compile_actions(tmp_path / "bad-guard", [decide, act], []).issues[0].action_id == "open"
+
+
+@pytest.mark.parametrize("source_id", ["unrelated", "unknown", {"read_id": "read"}])
+def test_plate_mean_requires_direct_reader_reference(tmp_path, source_id):
+    read = action("read", "measurement_controller.read_absorbance", params={**OPTICS, "wells": ["D5"]})
+    unrelated = input_action("unrelated", {"readings": {"type": "string"}})
+    mean = action(
+        "mean",
+        "plate_mean",
+        kind="compute",
+        resources=(),
+        deps=("read", "unrelated"),
+        params={"read_action_id": source_id},
+    )
+    result = compile_actions(tmp_path / "misbound", [read, unrelated, mean], ["mean"])
+    assert isinstance(result, ErrorEnvelope)
+    assert result.issues[0].action_id == "mean"
+    assert not (tmp_path / "misbound").exists()
+
+
+def test_plate_mean_cannot_reference_unordered_read(tmp_path):
+    read = action("read", "measurement_controller.read_absorbance", params={**OPTICS, "wells": ["D5"]})
+    mean = action("mean", "plate_mean", kind="compute", resources=(), params={"read_action_id": "read"})
+    result = compile_actions(tmp_path / "unordered", [read, mean], ["mean"])
+    assert isinstance(result, ErrorEnvelope)
+    assert result.issues[0].action_id == "mean"
+
+
+@pytest.mark.parametrize(
+    "rule,scope", [("guard.recheck", "platform"), ("guard.recheck", "replay"), ("guard.time", "local_mock")]
+)
+def test_local_mock_rejects_other_guard_obligations(tmp_path, rule, scope):
+    from nightshift.contracts import ValidationIssue
+
+    issue = ValidationIssue(
+        rule_id=rule,
+        action_id=PLAN.actions[0].action_id,
+        severity="warning",
+        expected="dispatch observation",
+        actual={"source": scope},
+        source_ref="LabState",
+        remediation="Reconcile the observed state.",
+    )
+    verdict = PASS.model_copy(update={"issues": (issue,)})
+    result = compile_plan(SPEC, PLAN, verdict, tmp_path / "unsupported", local_reader_mock=True)
+    assert result.code == "unbound_runtime_guard"
+    assert result.issues == (issue,)
+    assert not (tmp_path / "unsupported").exists()
+
+
+def test_local_reader_requires_bound_fixture_and_local_snapshot():
+    from nightshift.compiler.local_reader import LocalReader, bind_local_reader, checked_reader
+    from nightshift.contracts import LabState
+
+    read = AsyncMock()
+    snapshot = LabState.model_validate_json((FIXTURES / "LabState.json").read_text())
+    local = LocalReader(lambda: snapshot.model_copy(update={"source": "platform"}), read, read, read)
+    with pytest.raises(RuntimeError, match="explicitly bound fixture"):
+        checked_reader(SPEC, PLAN, "close-carrier")
+    with bind_local_reader(local), pytest.raises(RuntimeError, match="local_mock observation"):
+        checked_reader(SPEC, PLAN, "close-carrier")
+    read.assert_not_awaited()

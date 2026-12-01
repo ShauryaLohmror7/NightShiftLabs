@@ -146,6 +146,10 @@ class Controller:
         with self._db() as db:
             return self._save(db, job, status, checkpoint, payload, **kwargs)
 
+    def _observe_job(self, job):
+        observer = getattr(self.platform, "observe_started", self.platform.observe)
+        return observer(job["remote"], job["id"], job["slug"])
+
     def tick(self):
         """Advance the oldest unfinished job once. Unknown writes hold the device reservation."""
         with self._worker(), self._db() as db:
@@ -170,7 +174,7 @@ class Controller:
             if job["status"] in ("failed", "stopped"):
                 return self._snapshot(job)
             if job["remote"]:
-                observed = self.platform.observe(job["remote"], job["id"], job["slug"])
+                observed = self._observe_job(job)
                 return self._observed(job, observed)
             return self._snapshot(job)
 
@@ -205,7 +209,7 @@ class Controller:
             job = self._job(db, run_id)
             if job["status"] not in ("completed", "stopped", "failed") or not job["remote"]:
                 raise Conflict("Refresh is for a finished platform run")
-            observed = self.platform.observe(job["remote"], run_id, job["slug"])
+            observed = self._observe_job(job)
             if observed["status"] != job["checkpoint"]:
                 raise Conflict("Platform terminal state has changed; reconcile the run")
             self._record_logs(db, job, observed["evidence"])
@@ -246,7 +250,7 @@ class Controller:
             pending = self._snapshot(job)["pending_form"]
             if not pending or pending["form_id"] != form_id or job["status"] != "awaiting_operator":
                 raise Conflict("Form is stale or already answered")
-            observed = self.platform.observe(job["remote"], run_id, job["slug"])
+            observed = self._observe_job(job)
             if observed["pending_form"] != pending:
                 self._observed(job, observed)
                 raise Conflict("Pending platform form changed")
