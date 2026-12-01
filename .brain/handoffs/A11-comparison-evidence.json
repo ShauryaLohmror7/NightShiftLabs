@@ -1,0 +1,1030 @@
+{
+  "fixture": "Synthetic local Hettich start with version-bound A12 policies and fixture validation verdicts",
+  "plans": [
+    {
+      "schema_version": "1",
+      "experiment_id": "synthetic-spin",
+      "plan_version": "v1",
+      "parent_version": null,
+      "reason": "Local cycle fixture",
+      "changed_action_ids": [],
+      "evidence_ids": [],
+      "actions": [
+        {
+          "action_id": "spin",
+          "kind": "device",
+          "operation": "centrifuge_controller.start",
+          "parameters": {},
+          "requirement_ids": [
+            "rotor-cycle"
+          ],
+          "depends_on": [],
+          "resources": [
+            "hettich"
+          ],
+          "expected_effects": {},
+          "window": null,
+          "when": null,
+          "repeat_until": null,
+          "max_iterations": 1,
+          "form": null
+        }
+      ]
+    },
+    {
+      "schema_version": "1",
+      "experiment_id": "synthetic-spin",
+      "plan_version": "v2",
+      "parent_version": "v1",
+      "reason": "Handle a documented start refusal",
+      "changed_action_ids": [
+        "ack"
+      ],
+      "evidence_ids": [],
+      "actions": [
+        {
+          "action_id": "spin",
+          "kind": "device",
+          "operation": "centrifuge_controller.start",
+          "parameters": {},
+          "requirement_ids": [
+            "rotor-cycle"
+          ],
+          "depends_on": [],
+          "resources": [
+            "hettich"
+          ],
+          "expected_effects": {},
+          "window": null,
+          "when": null,
+          "repeat_until": null,
+          "max_iterations": 1,
+          "form": null
+        },
+        {
+          "action_id": "ack",
+          "kind": "device",
+          "operation": "error_controller.acknowledge_max_cycles",
+          "parameters": {},
+          "requirement_ids": [
+            "rotor-cycle"
+          ],
+          "depends_on": [],
+          "resources": [
+            "hettich"
+          ],
+          "expected_effects": {},
+          "window": null,
+          "when": {
+            "action_id": "spin",
+            "field": "error",
+            "equals": "MaxCyclesPassedError"
+          },
+          "repeat_until": null,
+          "max_iterations": 1,
+          "form": null
+        }
+      ]
+    }
+  ],
+  "reports": [
+    {
+      "response": {
+        "plan_version": "v1",
+        "source": "local_mock",
+        "scenarios": [
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-521f5ef41e98764ce05b2c486ba4930a9c5d4b52eb862da6cdf3b8a7728acd30",
+              "action_id": "spin",
+              "error": "DoorOpenError",
+              "source_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+              "expected_response": "stop",
+              "source": "local_mock"
+            },
+            "outcome": "passed",
+            "evidence_ids": [
+              "local-a0853ec1-9df3-4fc8-8cfd-5183ed090671/1",
+              "local-a0853ec1-9df3-4fc8-8cfd-5183ed090671/2"
+            ]
+          },
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-f3f24a0b817740ccb251d9d29a2639c718164eb55983bc1e1d8111cca842893e",
+              "action_id": "spin",
+              "error": "MaxCyclesPassedError",
+              "source_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+              "expected_response": "recover",
+              "source": "local_mock"
+            },
+            "outcome": "failed",
+            "evidence_ids": [
+              "local-93d0ed2e-9c96-49ca-ac8e-4ae33aa7ba8d/1",
+              "local-93d0ed2e-9c96-49ca-ac8e-4ae33aa7ba8d/2"
+            ]
+          },
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-3909204d4d76909f3c8682e62ad9a732d522a0b975e6a72d93c5af1889e7448a",
+              "action_id": "spin",
+              "error": "NoRotorError",
+              "source_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+              "expected_response": "stop",
+              "source": "local_mock"
+            },
+            "outcome": "passed",
+            "evidence_ids": [
+              "local-3ae9fc05-51cb-4998-85e0-10b493a9842c/1",
+              "local-3ae9fc05-51cb-4998-85e0-10b493a9842c/2"
+            ]
+          },
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-0f63c27d653169bd428a8484e81e7bb038343eb263efb5e9ec5ca663984176df",
+              "action_id": "spin",
+              "error": "RunInProgressError",
+              "source_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+              "expected_response": "stop",
+              "source": "local_mock"
+            },
+            "outcome": "passed",
+            "evidence_ids": [
+              "local-154882c8-9c79-4346-b3df-f7cbd2c4b901/1",
+              "local-154882c8-9c79-4346-b3df-f7cbd2c4b901/2"
+            ]
+          },
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-c6f39f5e967e1ce23a2858103bca7b0622db9e88abcdd881a9872e21756a0e82",
+              "action_id": "spin",
+              "error": "observation_unavailable",
+              "source_ref": "synthetic local fault: command observation lost",
+              "expected_response": "escalate",
+              "source": "local_mock"
+            },
+            "outcome": "passed",
+            "evidence_ids": [
+              "local-09be5976-9414-4d3f-b8e3-d6d3e19fe808/1",
+              "local-09be5976-9414-4d3f-b8e3-d6d3e19fe808/2"
+            ]
+          },
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-046fe23105f78310dd1d9739716ea77e406d19c5a74a8c6ab579cea7ab2ae648",
+              "action_id": "spin",
+              "error": "service_unavailable",
+              "source_ref": "synthetic local fault: service unavailable before dispatch",
+              "expected_response": "recover",
+              "source": "local_mock"
+            },
+            "outcome": "passed",
+            "evidence_ids": [
+              "local-7c7fe33f-2c65-4541-9d5a-8c7250fd82e7/1",
+              "local-7c7fe33f-2c65-4541-9d5a-8c7250fd82e7/2",
+              "local-7c7fe33f-2c65-4541-9d5a-8c7250fd82e7/3"
+            ]
+          }
+        ]
+      },
+      "events": [
+        {
+          "schema_version": "1",
+          "event_id": "local-a0853ec1-9df3-4fc8-8cfd-5183ed090671/1",
+          "run_id": "local-a0853ec1-9df3-4fc8-8cfd-5183ed090671",
+          "sequence": 1,
+          "timestamp": "2026-12-01T11:56:09.470038Z",
+          "source": "local_mock",
+          "kind": "chaos.declared_error",
+          "plan_version": "v1",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-521f5ef41e98764ce05b2c486ba4930a9c5d4b52eb862da6cdf3b8a7728acd30",
+            "seed": 7,
+            "attempt_window": 1,
+            "unavailable_attempts": 1,
+            "attempt": 1,
+            "operation": "centrifuge_controller.start",
+            "error": "DoorOpenError",
+            "source_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+            "capability_ref": "DEVICES.md#hettich-sbs-300-centrifuge"
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-a0853ec1-9df3-4fc8-8cfd-5183ed090671/2",
+          "run_id": "local-a0853ec1-9df3-4fc8-8cfd-5183ed090671",
+          "sequence": 2,
+          "timestamp": "2026-12-01T11:56:09.470197Z",
+          "source": "local_mock",
+          "kind": "resilience.trial_ended",
+          "plan_version": "v1",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-521f5ef41e98764ce05b2c486ba4930a9c5d4b52eb862da6cdf3b8a7728acd30",
+            "expected": "stop",
+            "observed": "stop",
+            "reason": "Expected stop, observed stop",
+            "outcome": "passed",
+            "seed": 7,
+            "operation": "centrifuge_controller.start",
+            "device_set": "sim-1",
+            "limits": {
+              "max_attempts": 3,
+              "trial_seconds": 2.0,
+              "unavailable_attempts": 1
+            }
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-93d0ed2e-9c96-49ca-ac8e-4ae33aa7ba8d/1",
+          "run_id": "local-93d0ed2e-9c96-49ca-ac8e-4ae33aa7ba8d",
+          "sequence": 1,
+          "timestamp": "2026-12-01T11:56:09.470479Z",
+          "source": "local_mock",
+          "kind": "chaos.declared_error",
+          "plan_version": "v1",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-f3f24a0b817740ccb251d9d29a2639c718164eb55983bc1e1d8111cca842893e",
+            "seed": 7,
+            "attempt_window": 1,
+            "unavailable_attempts": 1,
+            "attempt": 1,
+            "operation": "centrifuge_controller.start",
+            "error": "MaxCyclesPassedError",
+            "source_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+            "capability_ref": "DEVICES.md#hettich-sbs-300-centrifuge"
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-93d0ed2e-9c96-49ca-ac8e-4ae33aa7ba8d/2",
+          "run_id": "local-93d0ed2e-9c96-49ca-ac8e-4ae33aa7ba8d",
+          "sequence": 2,
+          "timestamp": "2026-12-01T11:56:09.470534Z",
+          "source": "local_mock",
+          "kind": "resilience.trial_ended",
+          "plan_version": "v1",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-f3f24a0b817740ccb251d9d29a2639c718164eb55983bc1e1d8111cca842893e",
+            "expected": "recover",
+            "observed": "stop",
+            "reason": "Expected recover, observed stop",
+            "outcome": "failed",
+            "seed": 7,
+            "operation": "centrifuge_controller.start",
+            "device_set": "sim-1",
+            "limits": {
+              "max_attempts": 3,
+              "trial_seconds": 2.0,
+              "unavailable_attempts": 1
+            }
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-3ae9fc05-51cb-4998-85e0-10b493a9842c/1",
+          "run_id": "local-3ae9fc05-51cb-4998-85e0-10b493a9842c",
+          "sequence": 1,
+          "timestamp": "2026-12-01T11:56:09.470793Z",
+          "source": "local_mock",
+          "kind": "chaos.declared_error",
+          "plan_version": "v1",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-3909204d4d76909f3c8682e62ad9a732d522a0b975e6a72d93c5af1889e7448a",
+            "seed": 7,
+            "attempt_window": 1,
+            "unavailable_attempts": 1,
+            "attempt": 1,
+            "operation": "centrifuge_controller.start",
+            "error": "NoRotorError",
+            "source_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+            "capability_ref": "DEVICES.md#hettich-sbs-300-centrifuge"
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-3ae9fc05-51cb-4998-85e0-10b493a9842c/2",
+          "run_id": "local-3ae9fc05-51cb-4998-85e0-10b493a9842c",
+          "sequence": 2,
+          "timestamp": "2026-12-01T11:56:09.470845Z",
+          "source": "local_mock",
+          "kind": "resilience.trial_ended",
+          "plan_version": "v1",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-3909204d4d76909f3c8682e62ad9a732d522a0b975e6a72d93c5af1889e7448a",
+            "expected": "stop",
+            "observed": "stop",
+            "reason": "Expected stop, observed stop",
+            "outcome": "passed",
+            "seed": 7,
+            "operation": "centrifuge_controller.start",
+            "device_set": "sim-1",
+            "limits": {
+              "max_attempts": 3,
+              "trial_seconds": 2.0,
+              "unavailable_attempts": 1
+            }
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-154882c8-9c79-4346-b3df-f7cbd2c4b901/1",
+          "run_id": "local-154882c8-9c79-4346-b3df-f7cbd2c4b901",
+          "sequence": 1,
+          "timestamp": "2026-12-01T11:56:09.471098Z",
+          "source": "local_mock",
+          "kind": "chaos.declared_error",
+          "plan_version": "v1",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-0f63c27d653169bd428a8484e81e7bb038343eb263efb5e9ec5ca663984176df",
+            "seed": 7,
+            "attempt_window": 1,
+            "unavailable_attempts": 1,
+            "attempt": 1,
+            "operation": "centrifuge_controller.start",
+            "error": "RunInProgressError",
+            "source_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+            "capability_ref": "DEVICES.md#hettich-sbs-300-centrifuge"
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-154882c8-9c79-4346-b3df-f7cbd2c4b901/2",
+          "run_id": "local-154882c8-9c79-4346-b3df-f7cbd2c4b901",
+          "sequence": 2,
+          "timestamp": "2026-12-01T11:56:09.471141Z",
+          "source": "local_mock",
+          "kind": "resilience.trial_ended",
+          "plan_version": "v1",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-0f63c27d653169bd428a8484e81e7bb038343eb263efb5e9ec5ca663984176df",
+            "expected": "stop",
+            "observed": "stop",
+            "reason": "Expected stop, observed stop",
+            "outcome": "passed",
+            "seed": 7,
+            "operation": "centrifuge_controller.start",
+            "device_set": "sim-1",
+            "limits": {
+              "max_attempts": 3,
+              "trial_seconds": 2.0,
+              "unavailable_attempts": 1
+            }
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-09be5976-9414-4d3f-b8e3-d6d3e19fe808/1",
+          "run_id": "local-09be5976-9414-4d3f-b8e3-d6d3e19fe808",
+          "sequence": 1,
+          "timestamp": "2026-12-01T11:56:09.471386Z",
+          "source": "local_mock",
+          "kind": "connection.stale",
+          "plan_version": "v1",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-c6f39f5e967e1ce23a2858103bca7b0622db9e88abcdd881a9872e21756a0e82",
+            "seed": 7,
+            "attempt_window": 1,
+            "unavailable_attempts": 1,
+            "attempt": 1,
+            "operation": "centrifuge_controller.start",
+            "error": "observation_unavailable",
+            "source_ref": "synthetic local fault: command observation lost",
+            "outcome": "unknown"
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-09be5976-9414-4d3f-b8e3-d6d3e19fe808/2",
+          "run_id": "local-09be5976-9414-4d3f-b8e3-d6d3e19fe808",
+          "sequence": 2,
+          "timestamp": "2026-12-01T11:56:09.471440Z",
+          "source": "local_mock",
+          "kind": "resilience.operator_required",
+          "plan_version": "v1",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-c6f39f5e967e1ce23a2858103bca7b0622db9e88abcdd881a9872e21756a0e82",
+            "expected": "escalate",
+            "observed": "escalate",
+            "reason": "Expected escalate, observed escalate",
+            "outcome": "passed",
+            "seed": 7,
+            "operation": "centrifuge_controller.start",
+            "device_set": "sim-1",
+            "limits": {
+              "max_attempts": 3,
+              "trial_seconds": 2.0,
+              "unavailable_attempts": 1
+            }
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-7c7fe33f-2c65-4541-9d5a-8c7250fd82e7/1",
+          "run_id": "local-7c7fe33f-2c65-4541-9d5a-8c7250fd82e7",
+          "sequence": 1,
+          "timestamp": "2026-12-01T11:56:09.471676Z",
+          "source": "local_mock",
+          "kind": "connection.disconnected",
+          "plan_version": "v1",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-046fe23105f78310dd1d9739716ea77e406d19c5a74a8c6ab579cea7ab2ae648",
+            "seed": 7,
+            "attempt_window": 1,
+            "unavailable_attempts": 1,
+            "attempt": 1,
+            "operation": "centrifuge_controller.start",
+            "error": "service_unavailable",
+            "source_ref": "synthetic local fault: service unavailable before dispatch",
+            "outcome": "not_dispatched"
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-7c7fe33f-2c65-4541-9d5a-8c7250fd82e7/2",
+          "run_id": "local-7c7fe33f-2c65-4541-9d5a-8c7250fd82e7",
+          "sequence": 2,
+          "timestamp": "2026-12-01T11:56:09.471715Z",
+          "source": "local_mock",
+          "kind": "mock.operation_returned",
+          "plan_version": "v1",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-046fe23105f78310dd1d9739716ea77e406d19c5a74a8c6ab579cea7ab2ae648",
+            "seed": 7,
+            "attempt_window": 1,
+            "unavailable_attempts": 1,
+            "attempt": 2,
+            "operation": "centrifuge_controller.start"
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-7c7fe33f-2c65-4541-9d5a-8c7250fd82e7/3",
+          "run_id": "local-7c7fe33f-2c65-4541-9d5a-8c7250fd82e7",
+          "sequence": 3,
+          "timestamp": "2026-12-01T11:56:09.471733Z",
+          "source": "local_mock",
+          "kind": "resilience.trial_ended",
+          "plan_version": "v1",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-046fe23105f78310dd1d9739716ea77e406d19c5a74a8c6ab579cea7ab2ae648",
+            "expected": "recover",
+            "observed": "recover",
+            "reason": "Expected recover, observed recover",
+            "outcome": "passed",
+            "seed": 7,
+            "operation": "centrifuge_controller.start",
+            "device_set": "sim-1",
+            "limits": {
+              "max_attempts": 3,
+              "trial_seconds": 2.0,
+              "unavailable_attempts": 1
+            }
+          }
+        }
+      ],
+      "scientific_verification": "unverified"
+    },
+    {
+      "response": {
+        "plan_version": "v2",
+        "source": "local_mock",
+        "scenarios": [
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-521f5ef41e98764ce05b2c486ba4930a9c5d4b52eb862da6cdf3b8a7728acd30",
+              "action_id": "spin",
+              "error": "DoorOpenError",
+              "source_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+              "expected_response": "stop",
+              "source": "local_mock"
+            },
+            "outcome": "passed",
+            "evidence_ids": [
+              "local-315b7e7f-5ccc-4620-962b-d9fcb3933ea4/1",
+              "local-315b7e7f-5ccc-4620-962b-d9fcb3933ea4/2"
+            ]
+          },
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-f3f24a0b817740ccb251d9d29a2639c718164eb55983bc1e1d8111cca842893e",
+              "action_id": "spin",
+              "error": "MaxCyclesPassedError",
+              "source_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+              "expected_response": "recover",
+              "source": "local_mock"
+            },
+            "outcome": "passed",
+            "evidence_ids": [
+              "local-a0d1da29-d478-4cef-8efc-0aae9c88b886/1",
+              "local-a0d1da29-d478-4cef-8efc-0aae9c88b886/2",
+              "local-a0d1da29-d478-4cef-8efc-0aae9c88b886/3",
+              "local-a0d1da29-d478-4cef-8efc-0aae9c88b886/4"
+            ]
+          },
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-3909204d4d76909f3c8682e62ad9a732d522a0b975e6a72d93c5af1889e7448a",
+              "action_id": "spin",
+              "error": "NoRotorError",
+              "source_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+              "expected_response": "stop",
+              "source": "local_mock"
+            },
+            "outcome": "passed",
+            "evidence_ids": [
+              "local-df9ec209-5bc5-46df-8506-6ce73f54374d/1",
+              "local-df9ec209-5bc5-46df-8506-6ce73f54374d/2"
+            ]
+          },
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-0f63c27d653169bd428a8484e81e7bb038343eb263efb5e9ec5ca663984176df",
+              "action_id": "spin",
+              "error": "RunInProgressError",
+              "source_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+              "expected_response": "stop",
+              "source": "local_mock"
+            },
+            "outcome": "passed",
+            "evidence_ids": [
+              "local-6435e8c5-d3d6-41e6-a214-e87b71449996/1",
+              "local-6435e8c5-d3d6-41e6-a214-e87b71449996/2"
+            ]
+          },
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-c6f39f5e967e1ce23a2858103bca7b0622db9e88abcdd881a9872e21756a0e82",
+              "action_id": "spin",
+              "error": "observation_unavailable",
+              "source_ref": "synthetic local fault: command observation lost",
+              "expected_response": "escalate",
+              "source": "local_mock"
+            },
+            "outcome": "passed",
+            "evidence_ids": [
+              "local-5be39206-3b1a-4e1d-a0eb-c265661bffb7/1",
+              "local-5be39206-3b1a-4e1d-a0eb-c265661bffb7/2"
+            ]
+          },
+          {
+            "scenario": {
+              "schema_version": "1",
+              "scenario_id": "fault-046fe23105f78310dd1d9739716ea77e406d19c5a74a8c6ab579cea7ab2ae648",
+              "action_id": "spin",
+              "error": "service_unavailable",
+              "source_ref": "synthetic local fault: service unavailable before dispatch",
+              "expected_response": "recover",
+              "source": "local_mock"
+            },
+            "outcome": "passed",
+            "evidence_ids": [
+              "local-db25f963-b91b-4b99-b3a0-dc06653caf0c/1",
+              "local-db25f963-b91b-4b99-b3a0-dc06653caf0c/2",
+              "local-db25f963-b91b-4b99-b3a0-dc06653caf0c/3"
+            ]
+          }
+        ]
+      },
+      "events": [
+        {
+          "schema_version": "1",
+          "event_id": "local-315b7e7f-5ccc-4620-962b-d9fcb3933ea4/1",
+          "run_id": "local-315b7e7f-5ccc-4620-962b-d9fcb3933ea4",
+          "sequence": 1,
+          "timestamp": "2026-12-01T11:56:09.471986Z",
+          "source": "local_mock",
+          "kind": "chaos.declared_error",
+          "plan_version": "v2",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-521f5ef41e98764ce05b2c486ba4930a9c5d4b52eb862da6cdf3b8a7728acd30",
+            "seed": 7,
+            "attempt_window": 1,
+            "unavailable_attempts": 1,
+            "attempt": 1,
+            "operation": "centrifuge_controller.start",
+            "error": "DoorOpenError",
+            "source_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+            "capability_ref": "DEVICES.md#hettich-sbs-300-centrifuge"
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-315b7e7f-5ccc-4620-962b-d9fcb3933ea4/2",
+          "run_id": "local-315b7e7f-5ccc-4620-962b-d9fcb3933ea4",
+          "sequence": 2,
+          "timestamp": "2026-12-01T11:56:09.472039Z",
+          "source": "local_mock",
+          "kind": "resilience.trial_ended",
+          "plan_version": "v2",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-521f5ef41e98764ce05b2c486ba4930a9c5d4b52eb862da6cdf3b8a7728acd30",
+            "expected": "stop",
+            "observed": "stop",
+            "reason": "Expected stop, observed stop",
+            "outcome": "passed",
+            "seed": 7,
+            "operation": "centrifuge_controller.start",
+            "device_set": "sim-1",
+            "limits": {
+              "max_attempts": 3,
+              "trial_seconds": 2.0,
+              "unavailable_attempts": 1
+            }
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-a0d1da29-d478-4cef-8efc-0aae9c88b886/1",
+          "run_id": "local-a0d1da29-d478-4cef-8efc-0aae9c88b886",
+          "sequence": 1,
+          "timestamp": "2026-12-01T11:56:09.472276Z",
+          "source": "local_mock",
+          "kind": "chaos.declared_error",
+          "plan_version": "v2",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-f3f24a0b817740ccb251d9d29a2639c718164eb55983bc1e1d8111cca842893e",
+            "seed": 7,
+            "attempt_window": 1,
+            "unavailable_attempts": 1,
+            "attempt": 1,
+            "operation": "centrifuge_controller.start",
+            "error": "MaxCyclesPassedError",
+            "source_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+            "capability_ref": "DEVICES.md#hettich-sbs-300-centrifuge"
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-a0d1da29-d478-4cef-8efc-0aae9c88b886/2",
+          "run_id": "local-a0d1da29-d478-4cef-8efc-0aae9c88b886",
+          "sequence": 2,
+          "timestamp": "2026-12-01T11:56:09.472321Z",
+          "source": "local_mock",
+          "kind": "chaos.fault_cleared",
+          "plan_version": "v2",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-f3f24a0b817740ccb251d9d29a2639c718164eb55983bc1e1d8111cca842893e",
+            "seed": 7,
+            "attempt_window": 1,
+            "unavailable_attempts": 1,
+            "attempt": 1,
+            "operation": "centrifuge_controller.start",
+            "error": "MaxCyclesPassedError",
+            "capability_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+            "recovery_operation": "error_controller.acknowledge_max_cycles"
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-a0d1da29-d478-4cef-8efc-0aae9c88b886/3",
+          "run_id": "local-a0d1da29-d478-4cef-8efc-0aae9c88b886",
+          "sequence": 3,
+          "timestamp": "2026-12-01T11:56:09.472332Z",
+          "source": "local_mock",
+          "kind": "mock.operation_returned",
+          "plan_version": "v2",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-f3f24a0b817740ccb251d9d29a2639c718164eb55983bc1e1d8111cca842893e",
+            "seed": 7,
+            "attempt_window": 1,
+            "unavailable_attempts": 1,
+            "attempt": 2,
+            "operation": "centrifuge_controller.start"
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-a0d1da29-d478-4cef-8efc-0aae9c88b886/4",
+          "run_id": "local-a0d1da29-d478-4cef-8efc-0aae9c88b886",
+          "sequence": 4,
+          "timestamp": "2026-12-01T11:56:09.472358Z",
+          "source": "local_mock",
+          "kind": "resilience.trial_ended",
+          "plan_version": "v2",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-f3f24a0b817740ccb251d9d29a2639c718164eb55983bc1e1d8111cca842893e",
+            "expected": "recover",
+            "observed": "recover",
+            "reason": "Expected recover, observed recover",
+            "outcome": "passed",
+            "seed": 7,
+            "operation": "centrifuge_controller.start",
+            "device_set": "sim-1",
+            "limits": {
+              "max_attempts": 3,
+              "trial_seconds": 2.0,
+              "unavailable_attempts": 1
+            }
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-df9ec209-5bc5-46df-8506-6ce73f54374d/1",
+          "run_id": "local-df9ec209-5bc5-46df-8506-6ce73f54374d",
+          "sequence": 1,
+          "timestamp": "2026-12-01T11:56:09.472606Z",
+          "source": "local_mock",
+          "kind": "chaos.declared_error",
+          "plan_version": "v2",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-3909204d4d76909f3c8682e62ad9a732d522a0b975e6a72d93c5af1889e7448a",
+            "seed": 7,
+            "attempt_window": 1,
+            "unavailable_attempts": 1,
+            "attempt": 1,
+            "operation": "centrifuge_controller.start",
+            "error": "NoRotorError",
+            "source_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+            "capability_ref": "DEVICES.md#hettich-sbs-300-centrifuge"
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-df9ec209-5bc5-46df-8506-6ce73f54374d/2",
+          "run_id": "local-df9ec209-5bc5-46df-8506-6ce73f54374d",
+          "sequence": 2,
+          "timestamp": "2026-12-01T11:56:09.472656Z",
+          "source": "local_mock",
+          "kind": "resilience.trial_ended",
+          "plan_version": "v2",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-3909204d4d76909f3c8682e62ad9a732d522a0b975e6a72d93c5af1889e7448a",
+            "expected": "stop",
+            "observed": "stop",
+            "reason": "Expected stop, observed stop",
+            "outcome": "passed",
+            "seed": 7,
+            "operation": "centrifuge_controller.start",
+            "device_set": "sim-1",
+            "limits": {
+              "max_attempts": 3,
+              "trial_seconds": 2.0,
+              "unavailable_attempts": 1
+            }
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-6435e8c5-d3d6-41e6-a214-e87b71449996/1",
+          "run_id": "local-6435e8c5-d3d6-41e6-a214-e87b71449996",
+          "sequence": 1,
+          "timestamp": "2026-12-01T11:56:09.472906Z",
+          "source": "local_mock",
+          "kind": "chaos.declared_error",
+          "plan_version": "v2",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-0f63c27d653169bd428a8484e81e7bb038343eb263efb5e9ec5ca663984176df",
+            "seed": 7,
+            "attempt_window": 1,
+            "unavailable_attempts": 1,
+            "attempt": 1,
+            "operation": "centrifuge_controller.start",
+            "error": "RunInProgressError",
+            "source_ref": "DEVICES.md#hettich-sbs-300-centrifuge",
+            "capability_ref": "DEVICES.md#hettich-sbs-300-centrifuge"
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-6435e8c5-d3d6-41e6-a214-e87b71449996/2",
+          "run_id": "local-6435e8c5-d3d6-41e6-a214-e87b71449996",
+          "sequence": 2,
+          "timestamp": "2026-12-01T11:56:09.472957Z",
+          "source": "local_mock",
+          "kind": "resilience.trial_ended",
+          "plan_version": "v2",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-0f63c27d653169bd428a8484e81e7bb038343eb263efb5e9ec5ca663984176df",
+            "expected": "stop",
+            "observed": "stop",
+            "reason": "Expected stop, observed stop",
+            "outcome": "passed",
+            "seed": 7,
+            "operation": "centrifuge_controller.start",
+            "device_set": "sim-1",
+            "limits": {
+              "max_attempts": 3,
+              "trial_seconds": 2.0,
+              "unavailable_attempts": 1
+            }
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-5be39206-3b1a-4e1d-a0eb-c265661bffb7/1",
+          "run_id": "local-5be39206-3b1a-4e1d-a0eb-c265661bffb7",
+          "sequence": 1,
+          "timestamp": "2026-12-01T11:56:09.473191Z",
+          "source": "local_mock",
+          "kind": "connection.stale",
+          "plan_version": "v2",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-c6f39f5e967e1ce23a2858103bca7b0622db9e88abcdd881a9872e21756a0e82",
+            "seed": 7,
+            "attempt_window": 1,
+            "unavailable_attempts": 1,
+            "attempt": 1,
+            "operation": "centrifuge_controller.start",
+            "error": "observation_unavailable",
+            "source_ref": "synthetic local fault: command observation lost",
+            "outcome": "unknown"
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-5be39206-3b1a-4e1d-a0eb-c265661bffb7/2",
+          "run_id": "local-5be39206-3b1a-4e1d-a0eb-c265661bffb7",
+          "sequence": 2,
+          "timestamp": "2026-12-01T11:56:09.473240Z",
+          "source": "local_mock",
+          "kind": "resilience.operator_required",
+          "plan_version": "v2",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-c6f39f5e967e1ce23a2858103bca7b0622db9e88abcdd881a9872e21756a0e82",
+            "expected": "escalate",
+            "observed": "escalate",
+            "reason": "Expected escalate, observed escalate",
+            "outcome": "passed",
+            "seed": 7,
+            "operation": "centrifuge_controller.start",
+            "device_set": "sim-1",
+            "limits": {
+              "max_attempts": 3,
+              "trial_seconds": 2.0,
+              "unavailable_attempts": 1
+            }
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-db25f963-b91b-4b99-b3a0-dc06653caf0c/1",
+          "run_id": "local-db25f963-b91b-4b99-b3a0-dc06653caf0c",
+          "sequence": 1,
+          "timestamp": "2026-12-01T11:56:09.473484Z",
+          "source": "local_mock",
+          "kind": "connection.disconnected",
+          "plan_version": "v2",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-046fe23105f78310dd1d9739716ea77e406d19c5a74a8c6ab579cea7ab2ae648",
+            "seed": 7,
+            "attempt_window": 1,
+            "unavailable_attempts": 1,
+            "attempt": 1,
+            "operation": "centrifuge_controller.start",
+            "error": "service_unavailable",
+            "source_ref": "synthetic local fault: service unavailable before dispatch",
+            "outcome": "not_dispatched"
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-db25f963-b91b-4b99-b3a0-dc06653caf0c/2",
+          "run_id": "local-db25f963-b91b-4b99-b3a0-dc06653caf0c",
+          "sequence": 2,
+          "timestamp": "2026-12-01T11:56:09.473530Z",
+          "source": "local_mock",
+          "kind": "mock.operation_returned",
+          "plan_version": "v2",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-046fe23105f78310dd1d9739716ea77e406d19c5a74a8c6ab579cea7ab2ae648",
+            "seed": 7,
+            "attempt_window": 1,
+            "unavailable_attempts": 1,
+            "attempt": 2,
+            "operation": "centrifuge_controller.start"
+          }
+        },
+        {
+          "schema_version": "1",
+          "event_id": "local-db25f963-b91b-4b99-b3a0-dc06653caf0c/3",
+          "run_id": "local-db25f963-b91b-4b99-b3a0-dc06653caf0c",
+          "sequence": 3,
+          "timestamp": "2026-12-01T11:56:09.473547Z",
+          "source": "local_mock",
+          "kind": "resilience.trial_ended",
+          "plan_version": "v2",
+          "action_id": "spin",
+          "device_id": "hettich",
+          "plate_id": null,
+          "payload": {
+            "scenario_id": "fault-046fe23105f78310dd1d9739716ea77e406d19c5a74a8c6ab579cea7ab2ae648",
+            "expected": "recover",
+            "observed": "recover",
+            "reason": "Expected recover, observed recover",
+            "outcome": "passed",
+            "seed": 7,
+            "operation": "centrifuge_controller.start",
+            "device_set": "sim-1",
+            "limits": {
+              "max_attempts": 3,
+              "trial_seconds": 2.0,
+              "unavailable_attempts": 1
+            }
+          }
+        }
+      ],
+      "scientific_verification": "unverified"
+    }
+  ],
+  "cycle_requirements": {
+    "v1": {},
+    "v2": {
+      "spin": "rotor-cycle"
+    }
+  },
+  "pre_dispatch_actions": [
+    "spin"
+  ]
+}
