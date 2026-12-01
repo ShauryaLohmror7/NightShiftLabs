@@ -1,0 +1,57 @@
+{
+  "schema_version": "1",
+  "source": "platform",
+  "platform_run_id": "d19de0a1-61d6-464c-b971-2e20c19fba30",
+  "level": 1,
+  "workflow_slug": "w02-wash-check",
+  "team_name": "team-pipette",
+  "device_set": "sim-1",
+  "start_time": null,
+  "workflow_status": "AWAITING_INPUT",
+  "terminal_state": null,
+  "end_time": null,
+  "scientific_verdict": "unverified",
+  "reported_result": null,
+  "original_result_line": null,
+  "result_sequence": null,
+  "timeline": [
+    {
+      "sequence": 4,
+      "observed_at": "2026-12-01T12:08:01.196402Z",
+      "kind": "remote_identity",
+      "receipt": "started"
+    },
+    {
+      "sequence": 5,
+      "observed_at": "2026-12-01T12:08:09.599931Z",
+      "kind": "run_state",
+      "status": "SCHEDULED"
+    },
+    {
+      "sequence": 6,
+      "observed_at": "2026-12-01T12:08:25.134801Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Move the washed plate from the bench onto BioShake 3000-T elm - Sim 1. Confirm when it is seated.",
+      "log_id": "01a23181-8164-7bfa-bcf8-5ec6bac1800f",
+      "logged_at": "2026-12-01T12:08:18.729000Z"
+    },
+    {
+      "sequence": 7,
+      "observed_at": "2026-12-01T12:08:25.135748Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "form": {
+        "form_id": "72b2a8c8-b245-4025-92f4-88996f6ab8a2/01a23181-8164-7bfa-bcf8-5ec6bac1800f",
+        "prompt": "OPERATOR ACTION REQUIRED: Move the washed plate from the bench onto BioShake 3000-T elm - Sim 1. Confirm when it is seated.",
+        "fields_schema": {
+          "properties": {
+            "confirmed": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  ]
+}
