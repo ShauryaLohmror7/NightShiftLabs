@@ -20,7 +20,7 @@ export function SpinCycle({cycles,now,selected,select,replay}:CycleProps){
   if(!cycles.length)return null
   const active=cycles.find(c=>c.start<=now && now<c.confirmedAt)
   const open=selected===undefined ? (active ?? cycles[0]).startSequence : selected
-  return <section className={css.cycles} aria-label="Recorded centrifuge cycles">
+  return <section id="centrifuge-cycles" className={css.cycles} aria-label="Recorded centrifuge cycles">
     <header><h2>Centrifuge cycles</h2><span>{cycles.length} recorded</span></header>
     {cycles.map(c=>{
       const expanded=open===c.startSequence

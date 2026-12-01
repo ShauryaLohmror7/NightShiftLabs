@@ -159,7 +159,7 @@ export function Playback({ recording,planned }: { recording: Recording;planned?:
   const transfers = useMemo(() => recordedTransfers(indexed), [indexed])
   const [chosenTransfer, setChosenTransfer] = useState("")
   const [clipRevision, setClipRevision] = useState(0)
-  const [showRoute, setShowRoute] = useState(false)
+  const [showRoute, setShowRoute] = useState(true)
   const content = useRef<HTMLDivElement>(null)
   const clip = useRef<Pick<RecordedTransfer,"ended"|"finalIndex"> | null>(null)
   function revealWorkcell() {
@@ -223,17 +223,20 @@ export function Playback({ recording,planned }: { recording: Recording;planned?:
       if (time >= playbackEnd) { setPlaying(false); return }
       // Smooth a newly evidenced move. During quiet intervals update the clock
       // at most once per second, waking at the next recorded event.
-      const delay = (showRoute && transfer && time >= transfer.started && time <= transfer.ended) || shakeCueAt(mixes,time) || time - times[i] < 300 ? 32 : 1000
+      const moving = showRoute && transfers.some(move => time >= move.started && time < move.ended)
+      const spinning = cycles.some(cycle => time >= cycle.start && time < cycle.end)
+      const delay = moving || spinning || shakeCueAt(mixes,time) || time - times[i] < 300 ? 32 : 1000
       const nextSample = samples[firstJointAfter(samples,time)]?.time ?? Infinity
       const next = Math.min(times[i + 1] ?? playbackEnd, nextSample)
       timer = setTimeout(advance, Math.min(delay, Math.max(1,(next - time) / speed)))
     }
     timer = setTimeout(advance, 0)
     return () => clearTimeout(timer)
-  }, [playing, speed, times, indexAt, entries, samples, playbackEnd, showRoute, transfer, clipRevision, mixes])
+  }, [playing, speed, times, indexAt, entries, samples, playbackEnd, showRoute, transfers, cycles, clipRevision, mixes])
   const recent = entries.slice(Math.max(0, index - 7), index + 1)
   const clock = { nowMs: now, replay: true }
-  const preview = showRoute && transfer && !follow ? retainedRoute(transfer,now) : null
+  const currentTransfer = showRoute && !follow ? transfers.findLast(move => move.started <= now) : undefined
+  const preview = currentTransfer ? retainedRoute(currentTransfer,now) : null
   function playAxes() {
     if (!samples.length || !entries.length) return
     const sample = samples[0], i = indexAt(sample.time), entry = entries[i]
@@ -252,7 +255,7 @@ export function Playback({ recording,planned }: { recording: Recording;planned?:
     seek(0)
     base.current = times[0]
     setSpeed(16)
-    setShowRoute(false)
+    setShowRoute(true)
     setClipRevision(n => n + 1)
     setPlaying(entries.length > 1)
   }
@@ -266,17 +269,13 @@ export function Playback({ recording,planned }: { recording: Recording;planned?:
       setClipRevision(n=>n+1)
       setPlaying(true)
     }}/>
-  const transportStrip = <div className={styles.controls} role="group" aria-label="Run playback">
-    {recording.platformId && <button className={styles.follow} type="button" aria-pressed={follow} onClick={() => {
-      if (follow && entries.length) seek(index)
-      else { setPlaying(false); setFollow(!follow) }
-    }}>Follow latest observation</button>}
+  const transportStrip = <div id="run-playback" className={styles.transport} role="group" aria-label="Run playback">
     {entries.length ? <div className={styles.playback}>
-      <button disabled={entries.length < 2} onClick={() => {
+      <button className={styles.playToggle} type="button" data-playing={playing} disabled={entries.length < 2} onClick={() => {
+        if (playing) { setPlaying(false); return }
         if (follow) seek(index)
-        if (!playing) clip.current = null
         base.current = index === entries.length - 1 ? times[0] : now
-        setPlaying(!playing)
+        setPlaying(true)
       }}>{playing ? "Pause" : "Play"}</button>
       <label>Event {index + 1} of {entries.length}
         <input aria-label="Recording event" type="range" min="0" max={entries.length - 1} value={index}
@@ -286,19 +285,23 @@ export function Playback({ recording,planned }: { recording: Recording;planned?:
         {[0.5, 1, 2, 4, 16].map(value => <option key={value} value={value}>{value}×</option>)}
       </select></label>
     </div> : <p>No events in this capture.</p>}
+    {recording.platformId && <button className={styles.follow} type="button" aria-pressed={follow} onClick={() => {
+      if (follow && entries.length) seek(index)
+      else { setPlaying(false); setFollow(!follow) }
+    }}>Follow latest observation</button>}
   </div>
   const controls = (samples.length>0 || transfer || mixes.length>0 || unpairedRows.length>0) && <div className={styles.controls}>
     {samples.length > 0 && <button type="button" onClick={playAxes}>Replay measured joints</button>}
     {transfer && <section className={styles.transferClip} aria-label="Recorded robot transfer">
       <div><small>Recorded PF400 transfer</small><strong>{transfer.plate} · {transfer.from} → {transfer.to}</strong></div>
       {transfers.length > 1 && <label>Transfer <select value={transfer.action} onChange={event => {
-        setPlaying(false); clip.current = null; setShowRoute(false); setChosenTransfer(event.target.value)
+        setPlaying(false); clip.current = null; setChosenTransfer(event.target.value)
       }}>{transfers.map(t => <option key={t.action} value={t.action}>{t.action} · {t.from} → {t.to}</option>)}</select></label>}
       <button type="button" onClick={playTransfer}>Replay transfer</button>
       <label><input type="checkbox" checked={showRoute} onChange={event => {
         if (follow && event.target.checked) seek(index)
         setShowRoute(event.target.checked)
-      }}/> Reconstruct route</label>
+      }}/> Reconstruct recorded transfers</label>
       <span>{((transfer.ended - transfer.started) / 1000).toFixed(3)} s recorded · schematic motion</span>
       <details><summary>Transfer evidence and timing</summary>
         <p>SDK start #{transfer.startSequence} · <time>{new Date(transfer.started).toISOString()}</time><br/>
@@ -307,7 +310,8 @@ export function Playback({ recording,planned }: { recording: Recording;planned?:
         <p>The amber overlay reconstructs the documented SAFE, TRANSITION, APPROACH and NEST order.
           The model starts at the source SAFE waypoint. Intermediate times, jaw motion and tool positions are illustrative. The helper commands 133 mm open and 124 mm grip. Placement and overall duration come from the receipts.</p>
       </details>
-      {preview && !measured && <output>Reconstructed {preview.label} · {((now-transfer.started)/1000).toFixed(2)} s elapsed</output>}
+      {preview && currentTransfer && !measured && now <= currentTransfer.ended &&
+        <output>Reconstructed {preview.label} · {((now-currentTransfer.started)/1000).toFixed(2)} s elapsed</output>}
     </section>}
     {mixes.length>0 && <details><summary>Recorded mixing operations ({mixes.length})</summary>
       {mixes.map(m=><p key={m.sequence}><button type="button" onClick={()=>{
@@ -325,8 +329,14 @@ export function Playback({ recording,planned }: { recording: Recording;planned?:
       <ol>{unpairedRows.map(row => <li key={row.sequence}>Controller #{row.sequence} · {row.kind} · {row.observed_at}</li>)}</ol>
     </details>}
   </div>
-  return <div ref={content}>
-    <p className={styles.mode}>Replay · {sourceNames[source]} · {recording.platformId ?? run}{recording.status && " · " + recording.status}</p>
+  return <div ref={content} className={styles.recording}>
+    <div className={styles.replayHeader}>
+      <p className={styles.mode}>Replay · {sourceNames[source]} · {recording.platformId ?? run}{recording.status && " · " + recording.status}</p>
+      <nav aria-label="Replay shortcuts">
+        <a href="#run-playback">Playback ↓</a>
+        {cycles.length > 0 && <a href="#centrifuge-cycles">Centrifuge cycles ({cycles.length}) ↓</a>}
+      </nav>
+    </div>
     <Monitor poseClockMs={follow && activeCapture ? jointFeed?.wall : now} clockMode={follow && activeCapture ? "latest" : playing ? "playing" : "paused"}
       transportStrip={transportStrip} qcPanel={qcPanel} cyclesPanel={cyclesPanel}
       timing={{onObservedSelect:item=>{
