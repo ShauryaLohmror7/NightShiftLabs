@@ -1,53 +1,34 @@
 {
   "agent": "A08",
-  "assignment": "Real elapsed-time Level 6 soak",
   "branch": "nightshift/A08",
-  "base": "57a4d81",
+  "base": "98cde41",
+  "assignment": "Level 6 pre-retry timing audit",
   "state": "completed",
   "source": "local_mock",
-  "started_at": "2026-12-01T12:14:32.078557+00:00",
-  "finished_at": "2026-12-01T12:40:26.492364+00:00",
-  "handoff_at": "2026-12-01T12:40:38+00:00",
-  "elapsed_s": 1554.497,
-  "reads_observed": 5,
-  "max_utc_error_ms": 2.5829999999999997,
-  "native_mix_prewarm_overlap_s": 61.961717,
-  "final_plates": {
-    "P1": "OUT_1",
-    "CW": "OUT_2"
-  },
+  "input_source": "platform",
+  "handoff_at": "2026-12-01T13:32:33.932554+00:00",
+  "handoff": ".brain/handoffs/A08-level6-retry-capture-replay.md",
+  "previous_handoff": ".brain/handoffs/A08-level6-realtime-soak.md",
   "changes": [
-    "w07-kinetic-read/tests/soak_kinetic_read.py",
-    ".brain/handoffs/A08-level6-realtime-soak.json",
-    ".brain/handoffs/A08-level6-realtime-soak.md",
+    "w07-kinetic-read/tests/replay_platform_timing.py",
+    ".brain/handoffs/A08-level6-retry-capture-replay.md",
     ".brain/status/A08.json"
+  ],
+  "dependencies": [
+    "Level 7 Sim 1 capture through events 303 and 389",
+    "L4/L5/L6 captures",
+    "w07 local package fixtures and integrated primitives"
   ],
   "checks": [
     {
-      "command": "env -i HOME=/tmp/a08-soak-home PATH=/usr/bin:/bin LANG=en_US.UTF-8 NIGHTSHIFT_L6_SOAK=1 NIGHTSHIFT_SOAK_REPORT=\"$PWD/.brain/handoffs/A08-level6-realtime-soak.json\" PREFECT_SERVER_ANALYTICS_ENABLED=false w07-kinetic-read/.venv/bin/python -m pytest -q --color=no --tb=short w07-kinetic-read/tests/soak_kinetic_read.py > /tmp/a08-soak-pytest.log 2>&1",
-      "outcome": "1 passed in 1560.89s (0:26:00)"
+      "command": "env -i HOME=/tmp/a08-soak-home PATH=/usr/bin:/bin LANG=en_US.UTF-8 w07-kinetic-read/.venv/bin/python -m pytest -q --color=no w07-kinetic-read/tests/replay_platform_timing.py",
+      "outcome": "2 passed"
     },
     {
-      "command": "env -i HOME=/tmp/a08-soak-home PATH=/usr/bin:/bin LANG=en_US.UTF-8 PREFECT_SERVER_ANALYTICS_ENABLED=false w07-kinetic-read/.venv/bin/python -m pytest -q --color=no --tb=short w07-kinetic-read/tests/soak_kinetic_read.py w07-kinetic-read/tests/test_kinetic_read.py tests/a08",
-      "outcome": "86 passed, 1 intentional skip (elapsed-time opt-in)"
-    },
-    {
-      "command": "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff check w07-kinetic-read/tests/soak_kinetic_read.py && /Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff format --check w07-kinetic-read/tests/soak_kinetic_read.py",
-      "outcome": "passed"
-    },
-    {
-      "command": "git diff --check && git diff --exit-code HEAD -- scripts/deploy.py shared/src/shared/devices.py AGENTS.md",
-      "outcome": "passed"
+      "command": "env -i HOME=/tmp/a08-soak-home PATH=/usr/bin:/bin LANG=en_US.UTF-8 A08_CAPTURE_ROOT=/tmp/a08-retry-snapshot-Up6Ad2 w07-kinetic-read/.venv/bin/python -m pytest --color=no -q --log-cli-level=INFO w07-kinetic-read/tests/replay_platform_timing.py w07-kinetic-read/tests/test_kinetic_read.py tests/a08",
+      "outcome": "88 passed"
     }
   ],
-  "dependencies": [
-    "A06 in-process Prefect test API",
-    "A07 device steps and STX sync",
-    "A08 guarded robot transport",
-    "A14 kinetic_rates",
-    "A01 shared event emitter and integrated w07 lock"
-  ],
   "blockers": [],
-  "next": "A01 can collect the scoped files. Platform validation belongs to the authorized controller.",
-  "handoff": ".brain/handoffs/A08-level6-realtime-soak.md"
+  "next": "Retain the production timing pin. Capture actual L6 timing on the authorized retry."
 }
