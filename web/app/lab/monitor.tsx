@@ -149,7 +149,7 @@ export function Playback({ recording }: { recording: Recording }) {
   function revealWorkcell() {
     const figure = content.current?.querySelector("figure")
     const box = figure?.getBoundingClientRect()
-    if (box && (box.bottom < window.innerHeight * .35 || box.top > window.innerHeight * .65))
+    if (box && (box.top < -8 || box.top > window.innerHeight * .4))
       figure?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"})
   }
   const transfer = transfers.find(t => t.action === chosenTransfer) ?? transfers[0]
