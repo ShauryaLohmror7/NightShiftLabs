@@ -12,6 +12,7 @@ import { FaultTrace } from "./trace"
 import { Recordings } from "./recordings"
 import type { ExecutionEvent, WorkflowPlan } from "../../src/client/contracts.generated"
 import { Matrix } from "./matrix"
+import { MidnightChaos } from "./midnight"
 import { checkReport, checkVersions, planHref, type StressReport } from "./scenarios"
 import styles from "./chaos.module.css"
 
@@ -212,6 +213,15 @@ function short(value:string){return value.length>22 ? value.slice(0,14)+"…"+va
 export function ChaosLab() {
   const query = useSearchParams()
   const experiment = query.get("experiment")
+  if (query.get("demo") === "midnight-express") {
+    if (!experiment) return <article className={`workspace ${styles.lab}`}>
+      <header className={styles.header}><div><span className={styles.eyebrow}>Midnight Express</span><h1>ChaosLab</h1></div></header>
+      <section className={styles.midnightScenario}><h2>Missing H11 reading</h2>
+        <p>Prepare the experiment in Protocol Studio to test this fault against its saved plan.</p>
+        <Link href="/studio?demo=midnight-express">Open Protocol Studio <ArrowUpRight size={14}/></Link>
+      </section></article>
+    return <MidnightChaos key={experiment + "/" + (query.get("version") ?? "")} experiment={experiment} requestedVersion={query.get("version")}/>
+  }
   return <article className={`workspace ${styles.lab}`}>
     <header className={styles.header}>
       <div><span className={styles.eyebrow}><Activity size={17}/> Experiment resilience</span><h1>ChaosLab</h1></div>
