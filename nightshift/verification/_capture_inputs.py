@@ -32,8 +32,8 @@ def parse_json(data):
 def capture_timeline(capture):
     if capture.get("schema_version") != "1" or capture.get("source") != "platform":
         raise ValueError("Expected A15 schema v1 platform export")
-    if type(capture.get("level")) is not int or capture["level"] not in range(1, 8):
-        raise ValueError("Expected a published level 1–7")
+    if type(capture.get("level")) is not int or capture["level"] not in range(1, 9):
+        raise ValueError("Expected an event level 1–8")
     for field in ("platform_run_id", "team_name", "workflow_slug", "device_set"):
         identifier(capture.get(field))
     rows = capture["timeline"]
@@ -64,13 +64,20 @@ def capture_timeline(capture):
     for header, key in (("reported_result", "result"), ("result_sequence", "sequence"), ("original_result_line", "original_line")):
         if not _equal(capture[header], last.get(key)):
             raise ValueError("Capture RESULT index conflicts with its log")
-    line = capture["original_result_line"]
-    if line is not None and (not line.startswith("RESULT ") or not _equal(parse_json(line[7:]), capture["reported_result"])):
-        raise ValueError("Original RESULT log conflicts with its projection")
+    logs_to_check = results if capture["level"] == 8 else results[-1:]
+    for row in logs_to_check:
+        line = row.get("original_line")
+        result = row.get("result")
+        if capture["level"] == 8 and (result is not None or line is not None) and not isinstance(result, dict):
+            raise ValueError("Expected a public RESULT object")
+        if line is not None and (
+            not isinstance(line, str) or not line.startswith("RESULT ") or not _equal(parse_json(line[7:]), result)
+        ):
+            raise ValueError("Original RESULT log conflicts with its projection")
     return rows
 
 
-def replay_ids(capture, rows):
+def replay_ids(capture, rows, *, include_metadata=False):
     """Match A15's dense replay to the sparse controller sequence without trusting either projection alone."""
     if "events" not in capture:
         return {}
@@ -89,7 +96,7 @@ def replay_ids(capture, rows):
                 or event.timestamp != datetime.fromisoformat(row.get("timestamp", row["observed_at"]))):
             raise ValueError("Timeline and replay disagree on observed data or identity")
         seen.add(event.event_id)
-        if event.kind not in ("remote_identity", "run_state", "reported_result"):
+        if include_metadata or event.kind not in ("remote_identity", "run_state", "reported_result"):
             ids[seq] = event.event_id
     return ids
 
