@@ -7,6 +7,7 @@ import { terminalCapture, usePublishedCapture } from "../../src/client/use-publi
 import type { StreamStatus } from "../../src/client/events"
 import type { ExecutionEvent } from "../../src/client/contracts.generated"
 import { applyWorkcellEvent, applyWorkcellTransport, createWorkcell, selectWorkcell, type Workcell } from "../../src/workcell"
+import { reconcileJointFrame } from "./joint-frame"
 import { JointReadout } from "./joint-readout"
 import { firstJointAfter, jointAt, type JointSample } from "./joint-reading"
 import { useLiveJointScope } from "./use-live-joint-scope"
@@ -46,14 +47,15 @@ function measurementLabel(entry?: Entry) {
     .filter(Boolean).join(" · ")
 }
 
-function Monitor({ frame, entries, now, interpolate, extended, controls, nativeOnly, reconstruction, shake, measured, axisReadout }: {
-  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean; controls?: ReactNode; nativeOnly?: boolean; shake?: ShakeCue; reconstruction?: RouteSample | null; measured?: JointSample; axisReadout?: ReactNode
+function Monitor({ frame, entries, now, interpolate, extended, controls, nativeOnly, reconstruction, shake, measured, lastJoint, axisReadout }: {
+  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean; controls?: ReactNode; nativeOnly?: boolean; shake?: ShakeCue; reconstruction?: RouteSample | null; measured?: JointSample; lastJoint?: JointSample; axisReadout?: ReactNode
 }) {
+  const visibleFrame = useMemo(() => reconcileJointFrame(frame,lastJoint),[frame,lastJoint])
   const hasPositions = !nativeOnly && (!extended || Boolean(frame.resources))
-  return <><Viewer measured={measured} shake={shake} reconstruction={measured ? undefined : reconstruction} readerMeasurement={measurementLabel(entries.at(-1))} positions={hasPositions ? frame : undefined}
+  return <><Viewer measured={measured} shake={shake} reconstruction={measured ? undefined : reconstruction} readerMeasurement={measurementLabel(entries.at(-1))} positions={hasPositions ? visibleFrame : undefined}
     nowMs={now} interpolate={interpolate} />
     {controls}{axisReadout}
-    {hasPositions ? <div className={styles.evidence}><ObservationPanel frame={frame} /><EventList entries={entries} /></div> : <>
+    {hasPositions ? <div className={styles.evidence}><ObservationPanel frame={visibleFrame} measured={measured} /><EventList entries={entries} /></div> : <>
       <p>{nativeOnly ? "Plate and robot positions are unavailable in this controller timeline." :
         "Position and instrument details require the extended workcell selector."}</p><EventList entries={entries}/></>}
   </>
@@ -118,7 +120,7 @@ function Live({ id }: { id: string }) {
   return <>
     <p className={styles.mode}>Run stream · {state ? sourceNames[state.source] + " · " : ""}{id} · {transport}</p>
     {(error || transport === "invalid") && <p role="alert">{error || "The event stream failed validation."} <button onClick={() => { setError(""); setTransport("connecting"); setState(null); setEvents([]); setExtended(false); setAttempt(n => n + 1) }}>Retry run</button></p>}
-    {state ? <Monitor measured={!jointFeed?.failed && axes.current && scope?.until === undefined ? axes.sample : undefined}
+    {state ? <Monitor lastJoint={axes.sample} measured={!jointFeed?.failed && axes.current && scope?.until === undefined ? axes.sample : undefined}
       axisReadout={platformVersion && <JointReadout cursor={{ ...axes, current: Boolean(!jointFeed?.failed && axes.current && scope?.until === undefined) }}
         device={jointFeed?.data?.device} unavailable={!scope || Boolean(jointFeed && !jointFeed.data?.samples.length)}
         waiting={Boolean(scope && !jointFeed)} count={jointFeed?.data?.samples.length ?? 0} error={jointFeed?.failed}/>}
@@ -249,7 +251,7 @@ export function Playback({ recording }: { recording: Recording }) {
         <p>The amber overlay reconstructs the documented SAFE, TRANSITION, APPROACH and NEST order.
           The model starts at the source SAFE waypoint. Intermediate times, jaw motion and tool positions are illustrative. The helper commands 133 mm open and 124 mm grip. Placement and overall duration come from the receipts.</p>
       </details>
-      {preview && <output>Reconstructed {preview.label} · {((now-transfer.started)/1000).toFixed(2)} s elapsed</output>}
+      {preview && !measured && <output>Reconstructed {preview.label} · {((now-transfer.started)/1000).toFixed(2)} s elapsed</output>}
     </section>}
     <SpinCycle events={recording.events} now={now} replay={(start,end)=>{
       seek(indexAt(start))
@@ -295,7 +297,7 @@ export function Playback({ recording }: { recording: Recording }) {
   </div>
   return <div ref={content}>
     <p className={styles.mode}>Replay · {sourceNames[source]} · {recording.platformId ?? run}{recording.status && " · " + recording.status}</p>
-    <Monitor measured={measured} axisReadout={readout} shake={follow ? undefined : shakeCueAt(mixes,now)} reconstruction={preview} controls={controls} frame={selectWorkcell(state, clock)} entries={recent} extended={extended}
+    <Monitor lastJoint={joint.sample} measured={measured} axisReadout={readout} shake={follow ? undefined : shakeCueAt(mixes,now)} reconstruction={preview} controls={controls} frame={selectWorkcell(state, clock)} entries={recent} extended={extended}
       nativeOnly={Boolean(recording.timeline?.length && !recording.events.length)} now={now} interpolate={playing} />
   </div>
 }
