@@ -10,7 +10,7 @@ REVIEWED = {
     "ec4bc3ca25689ccfa57db5778f23996cc0bf3cc0e4b52f22f329133bfd70984e": (
         "challenges/level-2-spin-down.md",
         "w03-spin-down",
-        "7cf277d8a385aa5d161c8db422f546d1cb60277e7e0d7e5367cfb1ef114bb653",
+        "d385bfc71240146592be19977fc2d81220c2d4fa23cfb6581aa85336a0e49f1b",
     ),
     "6c1f34afcabbdbe0ff8cc7fde0a9490ac6ac32ebd801d762610b8326a86e0aa9": (
         "challenges/level-3-standard-curve.md",
@@ -35,6 +35,9 @@ REVIEWED = {
     "40e1fffc6b48c5786225d8d8198dd10d0212f6ef4cc0c0e1b25e453af97f1633": (
         "challenges/level-7-five-plates.md",
         "w08-five-plates",
-        "2ce5cde0b94ad3df00943daacbe04854a54ab5cc63799facfd7d763e2733c068",
+        "ef3b929d34f072c016d3fa4d8991508cd6ee5184abaa8e697cea00e81884e272",
     ),
 }
+
+# Reviewed Prefect entrypoint and its native SDK delegate in the same package's protocol.py.
+PREFECT_DELEGATES = {"w08-five-plates": ("workflow.py:five_plates_flow", "run_five_plates")}

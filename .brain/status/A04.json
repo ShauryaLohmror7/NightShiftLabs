@@ -1,22 +1,27 @@
 {
   "agent": "A04",
   "branch": "nightshift/A04",
-  "foundation": "172199b",
+  "foundation": "72ad8ce",
   "state": "handoff",
   "changes": [
-    "nightshift/planning/",
-    "tests/a04/",
-    ".brain/handoffs/A04-to-B01-A09-reviewed-protocols.md",
-    ".brain/status/A04.json"
+    "nightshift/planning/_pins.py",
+    "nightshift/planning/_reviewed.py",
+    "tests/a04/test_reviewed_protocols.py",
+    ".brain/status/A04.json",
+    ".brain/handoffs/A04-to-A01-B01-reviewed-source-refresh.md"
   ],
   "checks": [
     {
-      "command": "A04_TEST_PACKAGE_ROOT=/Users/shaur/NightShiftLabs-a01 w01-hello-world/.venv/bin/python -B -c 'import nightshift, pytest; nightshift.__path__.append(\"/Users/shaur/NightShiftLabs-crosscheck/nightshift\"); raise SystemExit(pytest.main([\"--import-mode=importlib\", \"-q\", \"-rs\", \"--color=no\", \"tests/a04\"]))'",
-      "outcome": "69 passed, including all seven HTTP plan and validation roundtrips"
+      "command": "w01-hello-world/.venv/bin/python -B -m pytest --import-mode=importlib -q -rs --color=no tests/a04",
+      "outcome": "79 passed, all seven default /plan requests"
     },
     {
-      "command": "w01-hello-world/.venv/bin/python -m pytest --import-mode=importlib -q --tb=line --color=no tests w01-hello-world/tests",
-      "outcome": "652 passed, 19 skipped in split checkout"
+      "command": "PYTHONPATH=shared/src:w03-spin-down/src:w08-five-plates/src w01-hello-world/.venv/bin/python -B -m pytest --import-mode=importlib -q --color=no w03-spin-down/tests/test_spin_down.py w08-five-plates/tests/test_five_plates.py",
+      "outcome": "42 passed with local device doubles"
+    },
+    {
+      "command": "w01-hello-world/.venv/bin/python -B -m pytest --import-mode=importlib -q -rs --color=no tests/foundation tests/a09",
+      "outcome": "103 passed, 2 skipped"
     },
     {
       "command": "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff check --no-cache nightshift/planning tests/a04",
@@ -37,5 +42,5 @@
   "blockers": [
     "Git metadata outside writable roots. A01 must commit the scoped diff."
   ],
-  "next": "A01 integrate. B01 render plan_checkpoint origin and source references. A09 bind reviewed_plan_verdict before ordinary preflight."
+  "next": "A01 integrate and republish the immutable Level 2 and Level 7 manifests and checkpoints. Canonical digests are in the handoff."
 }
