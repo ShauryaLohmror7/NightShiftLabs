@@ -33,7 +33,8 @@ const needsExtendedSelector = (event: ExecutionEvent) =>
   /^(workcell\.|instrument\.operation\.|plate\.location\.)/.test(event.kind)
 
 function measurementLabel(entry?: Entry) {
-  if (entry?.event?.kind !== "reader_measurement" && entry?.native?.kind !== "reader_measurement") return undefined
+  const kind = entry?.event?.kind ?? entry?.native?.kind
+  if (!entry || !kind || !["reader_measurement", "curve.read", "plate.read.observed", "device.read.completed", "measurement.observed"].includes(kind)) return undefined
   return [entry.event && `event #${entry.event.sequence}`, entry.native && `controller #${entry.native.sequence}`]
     .filter(Boolean).join(" · ")
 }

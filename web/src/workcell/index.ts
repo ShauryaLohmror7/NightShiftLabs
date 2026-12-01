@@ -124,7 +124,7 @@ export function applyWorkcellEvent(state: Workcell, event: ExecutionEvent): Work
   const placement = patch.placedAtMs === undefined ? evidence : { ...evidence, atMs: patch.placedAtMs }
   for (const id of plateIds) {
     const previous = plates.get(id) ?? unknownTrack
-    const next = updateTrack(previous, Object.hasOwn(locations, id) ? locations[id] : null,
+    const next = updateTrack(patch.inventory ? { ...previous, samples: [] } : previous, Object.hasOwn(locations, id) ? locations[id] : null,
       placement, arrivalMs, state.staleAfterMs)
     if (previous.lastObserved && next.lastObserved && previous.lastObserved.location !== next.lastObserved.location
         && next.samples.length > 1) moved.push({ plateId: id, from: previous.lastObserved, to: next.lastObserved })
@@ -141,7 +141,7 @@ export function applyWorkcellEvent(state: Workcell, event: ExecutionEvent): Work
     if (evidence.atMs >= (fields.get(key)?.evidence.atMs ?? -Infinity)) fields.set(key, { value, evidence })
   }
 
-  let robot = state.robot
+  let robot = patch.started?.mover === "robot" ? { ...state.robot, samples: [] } : state.robot
   const configuredKey = state.robotLocationKey
   if (configuredKey && Object.hasOwn(resources, configuredKey)) {
     robot = updateTrack(robot, resources[configuredKey], evidence, arrivalMs, state.staleAfterMs)
@@ -155,6 +155,13 @@ export function applyWorkcellEvent(state: Workcell, event: ExecutionEvent): Work
   if (event.kind === "workcell.reconciled") activities.clear()
   if (patch.started) activities.set(patch.started.startEventId, patch.started)
   if (patch.finished) activities.delete(patch.finished)
+  if (patch.receipt) {
+    const { plateId, actionId, mover, from, to } = patch.receipt
+    for (const [id, intent] of activities) {
+      if (intent.actionId === actionId && intent.plateId === plateId && intent.mover === mover &&
+          (!intent.from || intent.from === from) && (!intent.to || intent.to === to) && intent.atMs <= evidence.atMs) activities.delete(id)
+    }
+  }
   if (patch.uncertainPlate) {
     for (const [id, activity] of activities) {
       if (activity.plateId === patch.uncertainPlate && activity.atMs <= evidence.atMs) activities.delete(id)

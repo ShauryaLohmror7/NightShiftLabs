@@ -22,7 +22,7 @@ export function ObservationPanel({ frame }: { frame: Frame }) {
       <b>SDK operation in progress</b> · {op.deviceId} · {op.operation}
     </p>)}
     {frame.activities?.map(activity => <p key={activity.startEventId}>
-      <b>Reserved transfer</b> · {activity.plateId} · {activity.from} → {activity.to} · {activity.mover}
+      <b>Reserved transfer</b> · {activity.plateId} · {activity.from && activity.to ? activity.from + " → " + activity.to : "route unreported"} · {activity.mover}
     </p>)}
     {Boolean(frame.transfers?.length) && <details open><summary>Recent observed transfers</summary><ul>
       {frame.transfers?.slice(-4).reverse().map(t => <li key={JSON.stringify([t.plateId,t.to.eventId])}>
@@ -33,6 +33,9 @@ export function ObservationPanel({ frame }: { frame: Frame }) {
       <p key={receipt.evidence.eventId}><b>Placement receipt</b> · {receipt.plateId} · {receipt.from} → {receipt.to}
         {receipt.mover && " · " + receipt.mover}</p>)}
     {frame.snapshot && <details><summary>Observation evidence · #{frame.snapshot.sequence}</summary>
-      <p>{frame.snapshot.evidenceIds.join(" · ")}</p></details>}
+      <time>{new Date(frame.snapshot.atMs).toISOString()}</time><p>{frame.snapshot.evidenceIds.join(" · ")}</p>
+      <ul>{frame.plates.map(plate => plate.lastObserved && <li key={plate.id}>
+        {plate.id} · last observed {plate.lastObserved.location} · event #{plate.lastObserved.sequence} · <time>{new Date(plate.lastObserved.atMs).toISOString()}</time>
+      </li>)}</ul></details>}
   </section>
 }
