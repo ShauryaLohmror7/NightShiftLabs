@@ -158,3 +158,35 @@ def local_mock_services(
         start_mock=partial(execution.start_mock, state=snapshot, device_set=scope) if execution is not None else None,
         respond_mock=execution.respond_mock if execution is not None else None,
     )
+
+
+def configured_planning_services(services: "Services", *, device_set: str) -> "Services":
+    """Enable model planning only under explicit server configuration from B01's local-mode branch."""
+    if os.getenv("NIGHTSHIFT_OPENAI_PLANNING") != "1":
+        return services
+
+    from nightshift.api.errors import Problem
+
+    try:
+        from nightshift.evidence import ArtifactArchive
+        from nightshift.model_api import Budget
+
+        from .openai import openai_planning_services
+    except ImportError:
+        raise Problem(503, "model.dependencies", "Install the server model planning dependencies.") from None
+
+    try:
+        model = os.environ["NIGHTSHIFT_OPENAI_MODEL"]
+        budget = Budget.model_validate_json(os.environ["NIGHTSHIFT_OPENAI_BUDGET"])
+    except (KeyError, ValueError):
+        raise Problem(
+            503, "model.configuration", "Configure NIGHTSHIFT_OPENAI_MODEL and NIGHTSHIFT_OPENAI_BUDGET."
+        ) from None
+    return openai_planning_services(
+        services,
+        device_set=device_set,
+        use_openai=True,
+        model=model,
+        budget=budget,
+        journal=ArtifactArchive(os.getenv("NIGHTSHIFT_PLANNING_JOURNAL", "instance/planning-evidence")),
+    )
