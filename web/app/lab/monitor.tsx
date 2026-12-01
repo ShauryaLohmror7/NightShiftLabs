@@ -4,6 +4,7 @@ import {WorkcellGantt,liveTimingRecord,useObservedTiming,type PlannedTiming,type
 import {retainedRoute} from "./route-continuity"
 import {PlatformClock,type ClockMode} from "./platform-clock"
 import {spinIntervals} from "./spin-playback"
+import {MidnightReadout} from "./midnight-readout"
 import {SpinCycle} from "./spin-cycle"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { api } from "../../src/client/api"
@@ -51,8 +52,8 @@ function measurementLabel(entry?: Entry) {
     .filter(Boolean).join(" · ")
 }
 
-function Monitor({ frame, entries, now, interpolate, extended, controls, transportStrip, cyclesPanel, nativeOnly, reconstruction, shake, measured, lastJoint, axisReadout, timing, clockMode, poseClockMs }: {
-  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean; controls?: ReactNode; transportStrip?:ReactNode; cyclesPanel?:ReactNode; nativeOnly?: boolean; shake?: ShakeCue; reconstruction?: RouteSample | null; measured?: JointSample; lastJoint?: JointSample; axisReadout?: ReactNode; timing: WorkcellTimingProps; clockMode: ClockMode; poseClockMs?:number
+function Monitor({ frame, entries, now, interpolate, extended, controls, transportStrip, qcPanel, cyclesPanel, nativeOnly, reconstruction, shake, measured, lastJoint, axisReadout, timing, clockMode, poseClockMs }: {
+  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean; controls?: ReactNode; transportStrip?:ReactNode; qcPanel?:ReactNode; cyclesPanel?:ReactNode; nativeOnly?: boolean; shake?: ShakeCue; reconstruction?: RouteSample | null; measured?: JointSample; lastJoint?: JointSample; axisReadout?: ReactNode; timing: WorkcellTimingProps; clockMode: ClockMode; poseClockMs?:number
 }) {
   const observed = useObservedTiming(timing)
   const clock = timing.source === "platform" && <PlatformClock items={observed.observed} at={timing.clock} mode={clockMode}/>
@@ -60,7 +61,7 @@ function Monitor({ frame, entries, now, interpolate, extended, controls, transpo
   const hasPositions = !nativeOnly && (!extended || Boolean(frame.resources))
   return <><Viewer platformClock={clock} measured={measured} lastJoint={lastJoint} poseClockMs={poseClockMs} shake={shake} reconstruction={measured ? undefined : reconstruction} readerMeasurement={measurementLabel(entries.at(-1))} positions={hasPositions ? visibleFrame : undefined}
     nowMs={now} interpolate={interpolate} />
-    {transportStrip}<WorkcellGantt {...timing} {...observed}/>{cyclesPanel}{controls}{axisReadout}
+    {transportStrip}{qcPanel}<WorkcellGantt {...timing} {...observed}/>{cyclesPanel}{controls}{axisReadout}
     {hasPositions ? <div className={styles.evidence}><ObservationPanel frame={visibleFrame} measured={measured} /><EventList entries={entries} /></div> : <>
       <p>{nativeOnly ? "Plate and robot positions are unavailable in this controller timeline." :
         "Position and instrument details require the extended workcell selector."}</p><EventList entries={entries}/></>}
@@ -246,6 +247,18 @@ export function Playback({ recording,planned }: { recording: Recording;planned?:
   const readout = recording.platformId && <JointReadout cursor={{ ...joint, current: Boolean(measured) }}
     device={jointFeed?.data?.device} unavailable={!recording.jointScope || Boolean(jointFeed && !samples.length)}
     waiting={Boolean(recording.jointScope && !jointFeed)} count={samples.length} error={jointFeed?.failed}/>
+  function replayQC() {
+    if (!entries.length) return
+    seek(0)
+    base.current = times[0]
+    setSpeed(16)
+    setShowRoute(false)
+    setClipRevision(n => n + 1)
+    setPlaying(entries.length > 1)
+  }
+  const qcPanel = recording.demo === "midnight-express" && source === "platform" &&
+    <MidnightReadout events={recording.events} sequence={entries[index]?.event?.sequence ?? 0}
+      run={run} version={recording.events[0]?.plan_version ?? ""} replay={replayQC}/>
   const cyclesPanel = <SpinCycle cycles={cycles} selected={selectedCycle} select={setSelectedCycle} now={now} replay={(start,end)=>{
       seek(indexAt(start))
       clip.current={ended:end, finalIndex:indexAt(end)}
@@ -315,7 +328,7 @@ export function Playback({ recording,planned }: { recording: Recording;planned?:
   return <div ref={content}>
     <p className={styles.mode}>Replay · {sourceNames[source]} · {recording.platformId ?? run}{recording.status && " · " + recording.status}</p>
     <Monitor poseClockMs={follow && activeCapture ? jointFeed?.wall : now} clockMode={follow && activeCapture ? "latest" : playing ? "playing" : "paused"}
-      transportStrip={transportStrip} cyclesPanel={cyclesPanel}
+      transportStrip={transportStrip} qcPanel={qcPanel} cyclesPanel={cyclesPanel}
       timing={{onObservedSelect:item=>{
         const cycle=cycles.find(c=>c.device===item.lane && c.startSequence===item.start.sequence && c.endSequence===item.end?.sequence)
         if(cycle)setSelectedCycle(cycle.startSequence)
