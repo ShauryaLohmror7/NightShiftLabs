@@ -20,6 +20,7 @@ from nightshift.platform.development import development_status
 from nightshift.platform.feed import cache_dir, feed_status, snapshot_root
 from nightshift.platform.inventory import FILENAME as INVENTORY_NAME, MAX_SIZE as INVENTORY_SIZE, read_inventory
 from nightshift.platform.levels import load_capture
+from nightshift.platform.teach_points import NAME as TARGET_NAME, MAX_SIZE as TARGET_SIZE, read_snapshot
 from nightshift.storage._data import check_content
 
 REPO = "ShauryaLohmror7/NightShiftLabs"
@@ -27,7 +28,7 @@ BRANCH = "codex/a01-foundation"
 BASE = f"repos/{REPO}"
 SHA = re.compile(r"[a-f0-9]{40}")
 LEVEL = re.compile(r"level-[1-8]")
-FORMAT = 4
+FORMAT = 5
 OBJECT = re.compile(r"objects/([a-f0-9]{2})/([a-f0-9]{64})\.json")
 MAX_BYTES = 16 * 1024 * 1024
 TERMINAL = {"completed", "stopped", "failed", "cancelled", "crashed"}
@@ -51,6 +52,8 @@ def commit_sha():
 
 
 def allowed(area, group, name):
+    if area == "platform" and group == "teach-points":
+        return bool(TARGET_NAME.fullmatch(name))
     if area == "platform" and group == "inventory":
         return bool(INVENTORY_NAME.fullmatch(name))
     if area == "development":
@@ -131,12 +134,14 @@ def remote_records(commit, cached):
                 continue
             if area == "development" and group == "objects":
                 objects = folder["sha"]
-            if not (LEVEL.fullmatch(group) or (area == "platform" and group in ("smoke", "inventory"))):
+            if not (LEVEL.fullmatch(group) or (area == "platform" and group in ("smoke", "inventory", "teach-points"))):
                 continue
             for item in tree_rows(folder["sha"]):
                 name = item["path"]
                 if not allowed(area, group, name):
                     continue
+                if group == "teach-points" and item["size"] > TARGET_SIZE:
+                    raise ValueError("Teach-point inventory exceeds size limit")
                 if group == "inventory" and item["size"] > INVENTORY_SIZE:
                     raise ValueError("Connector inventory exceeds size limit")
                 rel = Path("evidence", area, group, name)
@@ -159,7 +164,7 @@ def local_records(root):
         for path in (root / "evidence" / area).glob("*/*.json"):
             rel = path.relative_to(root)
             if (allowed(area, path.parent.name, path.name) and path.resolve() == root.resolve() / rel
-                    and path.is_file() and path.stat().st_size <= (INVENTORY_SIZE if path.parent.name == "inventory" else MAX_BYTES)):
+                    and path.is_file() and path.stat().st_size <= {"inventory": INVENTORY_SIZE, "teach-points": TARGET_SIZE}.get(path.parent.name, MAX_BYTES)):
                 records[rel] = path.read_bytes()
                 if area == "development" and rel.name != "status.json":
                     for obj in descriptor_refs(rel, json.loads(records[rel])):
@@ -171,6 +176,8 @@ def local_records(root):
 
 def validated(root, rel):
     path = root / rel
+    if rel.parts[1:3] == ("platform", "teach-points"):
+        return read_snapshot(path)
     if rel.parts[1:3] == ("platform", "inventory"):
         return read_inventory(path)
     raw = json.loads(path.read_bytes())
@@ -211,7 +218,7 @@ def preserves(previous, current):
 
 
 def assert_advance(rel, old, new):
-    if rel.parts[1:3] == ("platform", "inventory"):
+    if rel.parts[1] == "platform" and rel.parts[2] in {"inventory", "teach-points"}:
         if old != new:
             raise ValueError("Published inventory observation changed")
         return
