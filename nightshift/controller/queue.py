@@ -12,6 +12,8 @@ from jsonschema import Draft202012Validator
 
 from nightshift.contracts import ExecutionEvent
 
+from . import _structured as structured
+
 
 class Conflict(ValueError):
     """A request conflicts with an earlier receipt or checkpoint."""
@@ -61,13 +63,17 @@ class Controller:
             fcntl.flock(lock, fcntl.LOCK_EX)
             yield
 
-    def _event(self, db, job, kind, payload):
+    def _event(self, db, job, kind, payload, *, observation=None):
         seq = db.execute("SELECT COALESCE(MAX(seq),0)+1 FROM controller_events WHERE run=?", (job["id"],)).fetchone()[0]
+        origin = observation or {}
         event = ExecutionEvent(
             event_id=str(uuid4()),
             run_id=job["id"],
             sequence=seq,
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.fromisoformat(origin["timestamp"]) if observation else datetime.now(timezone.utc),
+            device_id=origin.get("device_id"),
+            action_id=origin.get("action_id"),
+            plate_id=origin.get("plate_id"),
             source=self.platform.source,
             plan_version=job["version"],
             kind=kind,
@@ -176,12 +182,29 @@ class Controller:
 
     def _record_logs(self, db, job, evidence):
         for log in evidence:
+            if not isinstance(log, dict) or not structured.safe_id(log.get("id")):
+                continue
+            message = log.get("message")
+            record = log.get("observation")
+            if isinstance(message, str) and message.startswith(structured.PREFIX):
+                record = structured.parse(message)
+                message = None
+            obs = structured.observation(record, self.platform.assignment[1]) if record is not None else None
+            if not obs and (
+                "observation" in log or not isinstance(message, str) or not message.startswith(structured.LOG_PREFIXES)
+            ):
+                continue
             inserted = db.execute("INSERT OR IGNORE INTO controller_logs VALUES (?,?)", (job["id"], log["id"]))
             if not inserted.rowcount:
                 continue
-            message = log["message"]
+            if obs:
+                payload = {**obs["payload"], "log_id": log["id"], "received_at": datetime.now(timezone.utc).isoformat()}
+                if logged_at := structured.timestamp(log.get("at")):
+                    payload["logged_at"] = logged_at
+                self._event(db, job, obs["kind"], payload, observation=obs)
+                continue
             kind = "platform_log"
-            payload = dict(log)
+            payload = {"id": log["id"], "at": structured.timestamp(log.get("at")), "message": message}
             for prefix, event_kind in (
                 ("RESULT ", "reported_result"),
                 ("WASH_READINGS ", "reader_measurement"),
@@ -208,8 +231,7 @@ class Controller:
             observed = self.platform.observe(job["remote"], run_id, job["slug"])
             if observed["status"] != job["checkpoint"]:
                 raise Conflict("Platform terminal state has changed; reconcile the run")
-            self._record_logs(db, job, observed["evidence"])
-            return self._snapshot(job)
+            return self._observed(job, observed)
 
     def _observed(self, job, observed):
         with self._db() as db:
@@ -225,9 +247,19 @@ class Controller:
                     status, form = "blocked", None
             else:
                 status = "running" if raw in ("RUNNING", "SCHEDULED", "PENDING", "QUEUED") else "blocked"
+        start = structured.timestamp(observed.get("start_time"))
+        end = structured.timestamp(observed.get("end_time"))
         if job["checkpoint"] == raw and status == job["status"] and self._snapshot(job)["pending_form"] == form:
-            return self._snapshot(job)
-        return self._mark(job, status, raw, {"end_time": observed.get("end_time"), "pending_form": form}, form=form)
+            with self._db() as db:
+                row = db.execute(
+                    "SELECT body FROM controller_events WHERE run=? AND json_extract(body,'$.kind')=? ORDER BY seq DESC LIMIT 1",
+                    (job["id"], raw),
+                ).fetchone()
+            previous = json.loads(row[0])["payload"] if row else {}
+            if (not start or start == previous.get("start_time")) and (not end or end == previous.get("end_time")):
+                return self._snapshot(job)
+            start, end = start or previous.get("start_time"), end or previous.get("end_time")
+        return self._mark(job, status, raw, {"start_time": start, "end_time": end, "pending_form": form}, form=form)
 
     def _already_answered(self, run_id, form_id):
         with self._db() as db:
@@ -247,8 +279,8 @@ class Controller:
             if not pending or pending["form_id"] != form_id or job["status"] != "awaiting_operator":
                 raise Conflict("Form is stale or already answered")
             observed = self.platform.observe(job["remote"], run_id, job["slug"])
+            self._observed(job, observed)
             if observed["pending_form"] != pending:
-                self._observed(job, observed)
                 raise Conflict("Pending platform form changed")
             schema = pending["fields_schema"]
             Draft202012Validator(schema).validate(answers)

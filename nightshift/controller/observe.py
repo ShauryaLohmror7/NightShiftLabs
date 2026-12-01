@@ -1,13 +1,16 @@
 """Read a single controller-started run using the organizer's paginated log API."""
 
 import json
+import os
 import re
 import sys
 
 from scripts import run
 
+from . import _structured as structured
 
-def observe(api, platform_id: str, run_id: str, slug: str) -> dict:
+
+def observe(api, platform_id: str, run_id: str, slug: str, *, device_set: str | None = None) -> dict:
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", platform_id):
         raise ValueError("Invalid platform run ID")
     item = api.get(f"/runs/{platform_id}")
@@ -15,42 +18,45 @@ def observe(api, platform_id: str, run_id: str, slug: str) -> dict:
         raise ValueError("Platform run identity does not match the queued job")
     # The unique local run name was supplied to the team-prefixed official start command.
     # Also check the platform workflow relation when the API returns it.
-    workflow_id = item.get("workflowId") or (item.get("workflow") or {}).get("id")
+    workflow = item.get("workflow")
+    workflow_id = item.get("workflowId") or (workflow.get("id") if isinstance(workflow, dict) else workflow)
     if workflow_id and workflow_id != run.find_workflow(api, run.display_name(slug)):
         raise ValueError("Platform workflow identity mismatch")
-    status = item["status"]
+    status = item.get("status")
+    if not isinstance(status, str) or not re.fullmatch(r"[A-Z_]{1,48}", status):
+        raise ValueError("Run observation requires a platform status")
     form = None
     evidence = []
-    if status in run.WAITING or status in run.TERMINAL:
-        prompts = []
-        for line in run.logs_after(api, platform_id, set()):
-            message = line["message"]
-            if message.startswith("OPERATOR ACTION REQUIRED: "):
-                prompts.append(line)
-            if message.startswith(
-                (
-                    "OPERATOR ACTION REQUIRED: ",
-                    "RESULT ",
-                    "WASH_READINGS ",
-                    "OPERATOR_BARCODE ",
-                    "Hello, ",
-                    "UniteLabs SDK: ",
+    prompts = []
+    for line in run.logs_after(api, platform_id, set()):
+        message = line.get("message")
+        if not isinstance(message, str) or not structured.safe_id(line.get("id")):
+            continue
+        if message.startswith(structured.PREFIX):
+            obs = structured.observation(structured.parse(message), device_set or os.environ.get("DEVICE_SET"))
+            if obs:
+                evidence.append(
+                    {"id": line["id"], "at": structured.timestamp(line.get("loggedAt")), "observation": obs}
                 )
-            ):
-                evidence.append({"id": line["id"], "at": line["loggedAt"], "message": message})
-        if status in run.WAITING:
-            forms = api.get(f"/runs/{platform_id}/status").get("input") or {}
-            if len(forms) == 1 and prompts:
-                node, spec = next(iter(forms.items()))
-                schema = spec.get("schema")
-                if isinstance(schema, dict) and isinstance(schema.get("properties"), dict):
-                    prompt = prompts[-1]
-                    form = {"form_id": f"{node}/{prompt['id']}", "prompt": prompt["message"], "fields_schema": schema}
+            continue
+        if message.startswith("OPERATOR ACTION REQUIRED: "):
+            prompts.append(line)
+        if message.startswith(structured.LOG_PREFIXES):
+            evidence.append({"id": line["id"], "at": line["loggedAt"], "message": message})
+    if status in run.WAITING:
+        forms = api.get(f"/runs/{platform_id}/status").get("input") or {}
+        if len(forms) == 1 and prompts:
+            node, spec = next(iter(forms.items()))
+            schema = spec.get("schema")
+            if isinstance(schema, dict) and isinstance(schema.get("properties"), dict):
+                prompt = prompts[-1]
+                form = {"form_id": f"{node}/{prompt['id']}", "prompt": prompt["message"], "fields_schema": schema}
     return {
         "verified_workflow": bool(workflow_id),
         "status": status,
         "pending_form": form,
         "evidence": evidence,
+        "start_time": structured.timestamp(item.get("startTime")),
         "end_time": item.get("endTime"),
     }
 

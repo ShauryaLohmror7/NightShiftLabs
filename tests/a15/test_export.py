@@ -26,11 +26,14 @@ class Records:
         with sqlite3.connect(self.db) as db:
             db.executescript("""
                 CREATE TABLE controller_identity(singleton INTEGER PRIMARY KEY,identity TEXT);
-                CREATE TABLE controller_jobs(id TEXT,version TEXT,slug TEXT,remote TEXT,status TEXT);
+                CREATE TABLE controller_jobs(id TEXT,version TEXT,slug TEXT,remote TEXT,status TEXT,experiment TEXT);
                 CREATE TABLE controller_events(run TEXT,seq INTEGER,body TEXT);
             """)
             db.execute("INSERT INTO controller_identity VALUES(1,?)", (json.dumps(["platform", "test-team", "sim-2"]),))
-            db.execute("INSERT INTO controller_jobs VALUES(?,?,?,?,?)", (JOB, "v1", "w02-test", REMOTE, "running"))
+            db.execute(
+                "INSERT INTO controller_jobs VALUES(?,?,?,?,?,'test-experiment')",
+                (JOB, "v1", "w02-test", REMOTE, "running"),
+            )
 
     def set_level(self, level):
         directory = self.root / "w02-test"
@@ -318,3 +321,219 @@ def test_older_database_snapshot_cannot_erase_new_evidence(records):
     with pytest.raises(export.ExportError, match="newer"):
         export.export_run(stale, JOB, root=records.root)
     assert json.loads(path.read_text())["terminal_state"] == "COMPLETED"
+
+
+def test_structured_run_publication_and_register(records):
+    from nightshift.contracts import ExperimentResult
+    from nightshift.controller import Controller
+    from nightshift.controller.observe import observe
+    from nightshift.evidence import LevelRegister
+
+    # Reuse the suite's explicit test handles; this transport performs no I/O.
+    class Transport:
+        source = "platform"
+        assignment = ("test-team", "sim-2")
+        status = "RUNNING"
+        start = None
+        logs = []
+
+        def get(self, path, **_):
+            if path.endswith("/logs"):
+                return {"data": self.logs, "pagination": {"totalCount": len(self.logs)}}
+            if path.endswith("/status"):
+                return {"input": {}}
+            assert path == "/runs/" + REMOTE
+            return {"id": REMOTE, "name": JOB, "status": self.status, "startTime": self.start}
+
+        def observe(self, remote, local, slug):
+            return observe(self, remote, local, slug, device_set="sim-2")
+
+        def add(self, log_id, message):
+            self.logs.append({"id": log_id, "loggedAt": STAMP.isoformat(), "message": message})
+
+    records.db.unlink()  # replace the minimal fixture schema with a real, temporary controller DB
+    api = Transport()
+    queue = Controller(records.db, api, lambda *_: None)
+    with queue._db() as db:
+        db.execute(
+            "INSERT INTO controller_jobs VALUES(?,?,?,?,?,'running','started',?,NULL,NULL)",
+            (JOB, "test-experiment", "v1", "w02-test", "test-revision", REMOTE),
+        )
+        queue._event(db, queue._job(db, JOB), "started", {"platform_run_id": REMOTE})
+    register = LevelRegister(records.root / "evidence")
+
+    def publish(report=None):
+        return json.loads(
+            export.export_run(records.db, JOB, root=records.root, update_register=True, verification=report).read_text()
+        )
+
+    reader = "Infinite 200 Pro - Sim 2"
+    robot = "PF400 750 mm, extended reach, on rail - Sim 2"
+
+    def emit(log_id, kind, device, when, data, **extra):
+        api.add(
+            log_id,
+            "NIGHTSHIFT_EVENT "
+            + json.dumps({"timestamp": when, "kind": kind, "device_id": device, "payload": data, **extra}),
+        )
+
+    emit(
+        "start-log",
+        "instrument.operation.started",
+        reader,
+        "2026-12-01T11:01:00+01:00",
+        {"operation": "read absorbance", "private": "UNPUBLISHABLE"},
+        run_id="UNPUBLISHABLE",
+        source="replay",
+        sequence=9999,
+        action_id="read-1",
+        plate_id="P1",
+    )
+    api.add("invalid", "NIGHTSHIFT_EVENT [PRIVATE INVALID BODY")
+    emit(
+        "unscoped",
+        "instrument.operation.started",
+        "Infinite 200 Pro - Sim 3",
+        STAMP.isoformat(),
+        {"operation": "extend carrier"},
+    )
+    emit(
+        "no-state", "workcell.resources.observed", reader, STAMP.isoformat(), {"resources": {"secret": "UNPUBLISHABLE"}}
+    )
+    queue.tick()
+    queue.tick()
+    data = publish()
+    assert data["start_time"] is None
+    assert register.get(1)["stage"] == "executing"
+    assert [r["kind"] for r in data["events"]].count("instrument.operation.started") == 1
+    assert len(queue.events(JOB)) == 3
+    assert b"UNPUBLISHABLE" not in records.db.read_bytes() and "PRIVATE INVALID" not in json.dumps(data)
+    api.start = "2026-12-01T10:00:00Z"  # same status; startTime only just arrived
+    queue.tick()
+    with_start = publish()
+    assert with_start["start_time"] == with_start["events"][-1]["payload"]["start_time"] == api.start
+    emit(
+        "movement",
+        "plate.location.observed",
+        robot,
+        "2026-12-01T09:59:55Z",
+        {"from": "IN_1", "to": "READER", "mover": "robot"},
+        action_id="move",
+        plate_id="P1",
+    )
+    emit(
+        "state",
+        "workcell.resources.observed",
+        reader,
+        STAMP.isoformat(),
+        {"resources": {"reader.carrier": "extended", "secret": "UNPUBLISHABLE"}},
+    )
+    emit(
+        "measure",
+        "instrument.measurement",
+        reader,
+        STAMP.isoformat(),
+        {"read_started_at": STAMP.isoformat(), "readings": {"A1": 0.01}, "wavelength_nm": 492},
+        action_id="read-1",
+        plate_id="P1",
+    )
+    api.status = "PAUSED"
+    queue.tick()
+    data = publish()
+    assert register.get(1)["stage"] == "awaiting_operator"
+    decoded = [ExecutionEvent.model_validate_json(json.dumps(e)) for e in data["events"]]
+    assert all(e.run_id == JOB and e.source == "platform" and e.plan_version == "v1" for e in decoded)
+    assert [e.sequence for e in decoded] == list(range(1, len(decoded) + 1))
+    (first,) = [e for e in decoded if e.kind == "instrument.operation.started"]
+    (moved,) = [e for e in decoded if e.kind == "plate.location.observed"]
+    assert first.event_id != "UNPUBLISHABLE" and moved.sequence > first.sequence and moved.timestamp < first.timestamp
+    assert (moved.device_id, moved.plate_id, moved.action_id, moved.timestamp.isoformat()) == (
+        robot,
+        "P1",
+        "move",
+        "2026-12-01T09:59:55+00:00",
+    )
+    (states,) = [e.payload["resources"] for e in decoded if e.kind == "workcell.resources.observed"]
+    assert states == {"reader.carrier": "extended"}
+    api.status = "COMPLETED"
+    queue.tick()
+    assert publish()["terminal_state"] == "COMPLETED" and register.get(1)["stage"] == "awaiting_operator"  # late RESULT
+    api.add("result-log", 'RESULT {"passed":false}')
+    queue.refresh(JOB)
+    assert publish()["scientific_verdict"] == "unverified" and register.get(1)["stage"] == "completed"
+    (measured,) = [e for e in decoded if e.kind == "instrument.measurement"]
+    report = ExperimentResult(
+        experiment_id="test-experiment",
+        run_id=JOB,
+        plan_version="v1",
+        source="platform",
+        run_status="completed",
+        verification="failed",
+        result={"passed": False},
+        evidence_by_requirement={"read-all": (measured.event_id,)},
+    )
+    with pytest.raises(ValueError):
+        publish(report.model_copy(update={"run_id": "other-job"}))
+    with pytest.raises(ValueError):
+        publish(report.model_copy(update={"evidence_by_requirement": {"read-all": ("unknown-event",)}}))
+    assert publish(report)["scientific_verdict"] == "failed"
+    old = register.get(1)
+    assert old["stage"] == "verified" and old["history"][-2]["stage"] == "completed"
+    queue.refresh(JOB)
+    publish(report)
+    assert register.get(1) == old
+
+
+def test_interrupted_observations_do_not_claim_success():
+    from nightshift.controller import _structured as structured
+
+    record = {
+        "device_id": "PF400 750 mm, extended reach, on rail - Sim 2",
+        "timestamp": STAMP.isoformat(),
+        "kind": "instrument.operation.interrupted",
+        "payload": {
+            "operation": "transfer plate",
+            "duration_s": 0.125,
+            "error_type": "TimeoutError",
+            "message": "private traceback",
+        },
+    }
+    interrupted = structured.observation(record, "sim-2")
+    assert interrupted["payload"] == {"operation": "transfer plate", "duration_s": 0.125, "error_type": "TimeoutError"}
+    record.update(
+        kind="plate.location.uncertain",
+        action_id="move",
+        plate_id="plate",
+        payload={"from": "IN_1", "to": "READER", "mover": "robot", "final": "READER"},
+    )
+    uncertain = structured.observation(record, "sim-2")
+    assert uncertain["kind"] == "plate.location.uncertain"
+    assert uncertain["payload"] == {"from": "IN_1", "to": "READER"}
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"timestamp": "2026-12-01"},
+        {"device_id": "reader"},
+        {"plate_id": "sk-private-field"},
+        {"payload": {"operation": "private notes"}},
+        {"kind": "unregistered.kind"},
+        {"kind": "instrument.operation.completed", "payload": {"operation": "extend carrier", "duration_s": -1}},
+        {
+            "kind": "instrument.measurement",
+            "payload": {"readings": {"A1": True}, "wavelength_nm": 492, "read_started_at": STAMP.isoformat()},
+        },
+        {"kind": "workcell.resources.observed", "payload": {"resources": {"reader.carrier": None}}},
+    ],
+)
+def test_invalid_structured_observation_is_not_state(bad):
+    from nightshift.controller import _structured as structured
+
+    record = {
+        "device_id": "Infinite 200 Pro - Sim 2",
+        "timestamp": STAMP.isoformat(),
+        "kind": "instrument.operation.started",
+        "payload": {"operation": "extend carrier"},
+    } | bad
+    assert structured.observation(record, "sim-2") is None
