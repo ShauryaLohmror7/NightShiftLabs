@@ -11,7 +11,7 @@ Times use UTC. The levels table identifies completed team runs. Timed-session ev
 | 1 | w02-wash-check | d19de0a1-61d6-464c-b971-2e20c19fba30 |
 | 2 | w03-spin-down | 1c2a016f-1b7e-45af-b524-b15af25438e6 |
 | 3 | w04-standard-curve | 284c8156-23b4-4280-adc2-397b3638ee56 |
-| 4 | | |
+| 4 | w05-lights-out | 2e22af9f-e7af-41b1-97e4-802157456975 |
 | 5 | w06-manual-read | f8acb75d-1fca-47d5-b3ae-41270bb074f9 |
 | 6 | w07-kinetic-read | 8aacb6b1-2c35-428a-976d-113c53d72c50 |
 | 7 | w08-five-plates | 5f456f1c-a68b-4b1b-8200-8b6e7f185e9d |
@@ -51,3 +51,5 @@ The Level 5 manual read completed with 48 measured wells and five accepted opera
 The Level 7 run returned all five plates to their original incubator slots and CW to IN_1. It recorded ten 96-well reads, 65 transfers and a makespan of 2,628.648313 seconds. Independent verification passed 146 checks. The command telemetry has two gaps covering the 37 °C target submission and the settle spins’ RCF mode bit. [Level 7 platform capture](evidence/platform/level-7/5f456f1c-a68b-4b1b-8200-8b6e7f185e9d.json) · [Verification record](evidence/development/level-7/verification.json)
 
 The Level 6 platform run recorded five 96-well acquisitions, 96 rates and 37 transfers. The public evidence confirms the five-minute windows. Independent verification found that the already-warm Hettich reached temperature before shaking began. [Level 6 platform capture](evidence/platform/level-6/8aacb6b1-2c35-428a-976d-113c53d72c50.json) · [Verification record](evidence/development/level-6/verification.json)
+
+The Level 4 run returned P1 to OUT_1 and CW to OUT_2. It recorded 96 wells and passed all 15 independent checks in 5 minutes 51 seconds of platform time. [Level 4 platform capture](evidence/platform/level-4/2e22af9f-e7af-41b1-97e4-802157456975.json)
