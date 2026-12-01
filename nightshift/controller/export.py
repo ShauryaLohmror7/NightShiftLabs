@@ -17,6 +17,7 @@ import tomllib
 
 from nightshift.contracts import ExecutionEvent, ExperimentResult
 
+from . import _manual_read as manual
 from . import _structured as structured
 from ._public_fields import OMIT, SECRET, WELL, PublicFields, finite_number
 from ._register import bind_verification, sync_register
@@ -338,6 +339,8 @@ def build_export(database: Path, run_id: str, root: Path):
                 line = _original_line(p.get("message"), projection)
                 result_sequence = event.sequence
                 record(event, kind, result=projection, original_line=line, **metadata)
+    if job["slug"] == manual.SLUG:
+        manual.link_receipts(timeline, replay)
     _link_acquisitions(timeline, replay)
     return {
         "schema_version": "1",
