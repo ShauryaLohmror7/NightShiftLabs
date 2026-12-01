@@ -2,14 +2,14 @@
 
 Device set: sim-1
 
-Times use UTC. The Level 1 row identifies the completed team run. Timed-session evidence is pending.
+Times use UTC. The levels table identifies completed team runs. Timed-session evidence is pending.
 
 ## Levels
 
 | Level | Workflow slug | ID of a completed run |
 |---|---|---|
 | 1 | w02-wash-check | d19de0a1-61d6-464c-b971-2e20c19fba30 |
-| 2 | | |
+| 2 | w03-spin-down | 1c2a016f-1b7e-45af-b524-b15af25438e6 |
 | 3 | | |
 | 4 | | |
 | 5 | | |
@@ -41,3 +41,6 @@ NIGHTSHIFT lets a scientist submit a protocol, inspect a versioned plan and revi
 ## Notes for the judges
 
 The Level 1 platform run completed at 12:13:20.204 UTC. The wash check failed, with 40 of 96 measured wells above 0.005 OD. A14 independently verified the reported mean OD (0.0040750706375378394), above-threshold wells and failed wash criterion against the reader data. The local carrier example is a separate synthetic recording. [Level 1 platform capture](evidence/platform/level-1/d19de0a1-61d6-464c-b971-2e20c19fba30.json)
+
+
+The Level 2 platform run completed at 12:26:54.716 UTC. Its scientific verdict remains unverified because the capture lacks the run-specific centrifuge settings. [Level 2 platform capture](evidence/platform/level-2/1c2a016f-1b7e-45af-b524-b15af25438e6.json) · [Verification record](evidence/development/level-2/verification.json)

@@ -25,7 +25,12 @@ def test_all_published_level_manifests_resolve_to_exact_objects(monkeypatch):
             response = client.get(ref["href"])
             assert response.content == objects[ref["sha256"]]
             assert hashlib.sha256(response.content).hexdigest() == ref["sha256"]
-        assert index["objects"][-1]["source"] == "local_mock"
+        assert next(ref for ref in index["objects"] if ref["kind"] == "pytest.junit")["source"] == "local_mock"
+        assert {ref["kind"] for ref in index["objects"] if ref.get("group") == "review"} == {
+            "plan", "reviewed.checkpoint", "package.review"}
+        for ref in index["objects"]:
+            if ref.get("group") == "controller":
+                assert ref["source"] == "platform" and ref["run_id"]
     other_level = next(ref for ref in index["objects"] if ref["kind"] == "experiment.spec")
     assert client.get("/api/levels/1/artifacts/" + other_level["sha256"]).status_code == 404
     assert catalog_artifacts(ROOT, 8) == (None, False)

@@ -70,6 +70,54 @@ def published_artifacts(root: Path, level: int):
                 or any(type(counts.get(k)) is not int or counts[k] < 0 for k in ("passed", "failed", "error", "skipped"))):
             raise ValueError("Invalid local validation record")
         links[-1]["counts"] = {key: counts[key] for key in ("passed", "failed", "error", "skipped")}
+    def optional_pointer(filename):
+        try:
+            return json.loads(checked_file(archive, Path(f"level-{level}", filename)))
+        except FileNotFoundError:
+            return None
+
+    review = optional_pointer("plan.json")
+    if review is not None:
+        expected = {"plan": "Installed-package review plan", "reviewed.checkpoint": "Reviewed workflow checkpoints",
+                    "package.review": "Package review outcome"}
+        if (review["origin"] != "reviewed_installed_package" or review["schema_version"] != "1"
+                or {r["kind"] for r in review["artifacts"]} != set(expected)):
+            raise ValueError("Invalid reviewed-plan pointer")
+        for ref in review["artifacts"]:
+            kind = ref["kind"]
+            data = object_record(ref, kind, "development", expected[kind])
+            if (ref["run_id"] != f"level-{level}-plan" or data["plan_version"] != review["plan_version"]
+                    or (kind == "plan" and data["experiment_id"] != f"level-{level}")):
+                raise ValueError("Review does not match the installed package")
+            links[-1]["group"] = "review"
+            if kind == "package.review":
+                links[-1]["outcome"] = data["status"]
+
+    for filename, kind, title in (("operator-inputs.json", "operator.inputs", "Accepted operator inputs"),
+                                  ("verification.json", "scientific.verification", "Independent numerical verification")):
+        ref = optional_pointer(filename)
+        if ref is None:
+            continue
+        run_id = ref["run_id"]
+        if not isinstance(run_id, str) or not re.fullmatch(r"[a-zA-Z0-9_-]+", run_id):
+            raise ValueError("Invalid platform run ID")
+        capture = json.loads(checked_file(root, Path("evidence/platform", f"level-{level}", run_id + ".json")))
+        if (capture["level"], capture["platform_run_id"], capture["source"]) != (level, run_id, "platform"):
+            raise ValueError("Archive pointer does not match a platform capture")
+        data = object_record(ref, kind, "platform", title)
+        links[-1].update(group="controller", run_id=run_id)
+        if kind == "operator.inputs":
+            rows = {row["form_id"]: row for row in capture["timeline"] if row["kind"] == "operator_answer_accepted"}
+            if data["device_set"] != capture["device_set"] or any(
+                answer["form_id"] not in rows or any(answer[k] != rows[answer["form_id"]][k] for k in ("answers", "submitted_at"))
+                for answer in data["accepted"]
+            ):
+                raise ValueError("Operator evidence does not match the capture")
+            links[-1]["outcome"] = f'{len(data["accepted"])} accepted'
+        elif (data["level"], data["platform_run_id"], data["source"]) == (level, run_id, "platform"):
+            links[-1]["outcome"] = data["scientific_verdict"]
+        else:
+            raise ValueError("Independent verification is for a different capture")
     return {"revision": pointer["git_revision"], "package": package, "objects": links}, objects
 
 
