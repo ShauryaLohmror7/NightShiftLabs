@@ -1,0 +1,24 @@
+{
+  "agent": "B08",
+  "branch": "nightshift/B08",
+  "base": "9b82209",
+  "state": "ready_for_lead_review",
+  "paths": [
+    "web/app/chaos/",
+    ".brain/status/B08.json",
+    ".brain/handoffs/B08-to-B01-B07-B15-chaos-matrix.md"
+  ],
+  "tests": {
+    "node --import tsx --test app/chaos/*.test.ts": "6 passed",
+    "npm exec -- eslint app/chaos": "passed",
+    "npm run typecheck": "passed",
+    "npm run build": "passed including /chaos",
+    "python -m pytest -q nightshift/api/tests/test_http.py::test_all_routes_and_immutable_revisions": "1 passed with local FastAPI TestClient and service doubles",
+    "npm exec -- playwright test --config app/chaos chaos.spec.ts --list": "1 discovered",
+    "./node_modules/.bin/playwright test app/chaos/chaos.spec.ts --retries=0 --reporter=line": "blocked at Chromium startup by Mach port permissions",
+    "npm run lint": "exit 1 outside B08, studio/page.tsx:11 and two config warnings in web snapshot 5a3c488"
+  },
+  "dependencies": ["B01 client and navigation", "B02 local plan and stress services", "B05 locked web stack", "B07 plan action links"],
+  "blockers": ["Browser and loopback unavailable in worker sandbox", "B02 needs bound A-side adapters for integrated local evidence", "Linked Git index outside writable roots"],
+  "next_action": "B01 review and commit scoped files. B15 run the browser test and repeat with the integrated local adapter."
+}
