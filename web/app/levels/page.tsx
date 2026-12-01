@@ -67,7 +67,7 @@ export default function Levels() {
           {row.captures.map(run => <div key={run.platform_run_id} className={styles.record}>
             <Link href={"/levels/" + row.level + "/" + encodeURIComponent(run.platform_run_id)}>{run.platform_run_id}</Link>
             <RunEvidence run={run}/><CaptureLinks level={row.level} id={run.platform_run_id}/>
-          </div>)}</> : <span>Awaiting platform evidence</span>}</div>
+          </div>)}</> : <span>{row.level === 8 ? "Replay pending. The workcell opens here when the controller publishes a Level 8 recording." : "Awaiting platform evidence"}</span>}</div>
     </article>)}
   </section>
 }

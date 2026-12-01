@@ -74,7 +74,7 @@ def list_jobs(database):
     return public
 
 
-def read_run(database, run_id):
+def read_run(database, run_id, *, with_revision=False):
     # mode=ro never creates/migrates the database. BEGIN pins all three reads to one SQLite snapshot.
     with closing(_reader(database)) as db:
         db.row_factory = sqlite3.Row
@@ -92,7 +92,8 @@ def read_run(database, run_id):
         ):
             _refuse("Expected an assigned platform controller")
         job = db.execute(
-            "SELECT id, version, experiment, slug, remote, status FROM controller_jobs WHERE id=?", (run_id,)
+            "SELECT id, version, experiment, slug, remote, status" + (", revision" if with_revision else "") +
+            " FROM controller_jobs WHERE id=?", (run_id,)
         ).fetchone()
         if job and not job["remote"] and job["status"] in ("queued", "running", "blocked", "awaiting_operator"):
             raise PendingObservation("Waiting for this job's authenticated start receipt")
@@ -208,15 +209,35 @@ def _link_acquisitions(timeline, replay):
         row["measurement_log_id"] = event["payload"]["measurement_log_id"] = acquired["log_id"]
 
 
-def build_export(database: Path, run_id: str, root: Path, *, review: OutputReview | None = None):
-    job, team, device_set, receipt, events = read_run(database, run_id)
+def build_export(
+    database: Path, run_id: str, root: Path, *, review: OutputReview | None = None, midnight: bool = False
+):
+    if midnight and review is not None:
+        _refuse("A Level 8 output review cannot be used for Midnight Express")
+    job, team, device_set, receipt, events = (
+        read_run(database, run_id, with_revision=True) if midnight else read_run(database, run_id)
+    )
     if SECRET.search(job["slug"]):
         _refuse("Non-public workflow slug")
-    level = workflow_level(root, job["slug"])
-    if review is not None and (level != 8 or not review.matches(job, team, device_set)):
-        _refuse("Level 8 review does not match the authenticated job and assignment")
-    (protocol,) = (root / "challenges").glob(f"level-{level}-*.md")
-    fields = PublicFields(protocol, events)
+    if midnight:
+        from nightshift.controller.platform import reviewed_revision
+        from nightshift.midnight.science import SLUG, check_result, plan_identifier, setup_fields
+
+        if (
+            job["slug"] != SLUG
+            or (team, device_set) != ("team-pipette", "sim-1")
+            or job["revision"] != reviewed_revision(root, SLUG)
+        ):
+            _refuse("Midnight Express workflow or approved revision differs from the controller job")
+        level = None
+        protocol = root / SLUG / "protocol.md"
+        fields = PublicFields(protocol, events, declared_inputs=setup_fields(protocol.read_text()))
+    else:
+        level = workflow_level(root, job["slug"])
+        if review is not None and (level != 8 or not review.matches(job, team, device_set)):
+            _refuse("Level 8 review does not match the authenticated job and assignment")
+        (protocol,) = (root / "challenges").glob(f"level-{level}-*.md")
+        fields = PublicFields(protocol, events)
     forms = {}
     intents = {}
     seen_logs = set()
@@ -225,7 +246,8 @@ def build_export(database: Path, run_id: str, root: Path, *, review: OutputRevie
     timeline = []
     replay = []
     if not all(
-        fields.public_text(job[key]) and structured.safe_id(job[key]) for key in ("id", "experiment", "version")
+        fields.public_text(job[key]) and (structured.safe_id(job[key]) or midnight and key=="version" and plan_identifier(job[key]))
+        for key in ("id", "experiment", "version")
     ):
         _refuse("Non-public controller identity")
 
@@ -354,7 +376,13 @@ def build_export(database: Path, run_id: str, root: Path, *, review: OutputRevie
                     if line is not None:
                         metadata["original_line"] = line
                 else:
-                    result = fields.result(p.get("result"))
+                    if midnight:
+                        result = p.get("result")
+                        check_result(result)
+                        if not fields.public_text(json.dumps(result, ensure_ascii=False)):
+                            _refuse("Midnight Express RESULT contains withheld fields")
+                    else:
+                        result = fields.result(p.get("result"))
                     if not isinstance(result, dict):
                         _refuse("No reviewed RESULT structure available for this level")
                     line = _original_line(message, result)
@@ -368,7 +396,7 @@ def build_export(database: Path, run_id: str, root: Path, *, review: OutputRevie
         "schema_version": "1",
         "source": "platform",
         "platform_run_id": job["remote"],
-        "level": level,
+        **({"demo": "midnight-express", "workflow_revision": job["revision"]} if midnight else {"level": level}),
         **({"level8_output_spec_sha256": review.sha256} if review else {}),
         "workflow_slug": job["slug"],
         "controller_run_id": job["id"],

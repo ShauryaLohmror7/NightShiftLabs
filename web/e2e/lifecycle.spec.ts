@@ -27,7 +27,6 @@ test("Studio submission through local mock revision, operator stop and recorded 
   })
   await expect(page.getByLabel("Protocol text")).toHaveValue(spec.protocol_text)
   await page.getByRole("button", { name: "Submit protocol" }).click()
-  await page.getByRole("button", { name: "Create plan" }).click()
   const review = page.getByRole("link", { name: "Review plan" })
   await expect(review).toBeVisible()
   const link = new URL((await review.getAttribute("href"))!, page.url())

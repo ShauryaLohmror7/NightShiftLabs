@@ -8,6 +8,7 @@ from uuid import UUID
 from shared.devices import DEVICE_SETS
 
 from nightshift.capabilities._fixtures import DEVICES
+from nightshift.midnight.science import QC_KINDS, SLUG as MIDNIGHT, qc_observation
 
 from . import _manual_read as manual
 from . import _workflow_records as wf
@@ -46,7 +47,7 @@ OPERATING = {"instrument.operation.started", "instrument.operation.completed", "
 MOVEMENT = {"plate.location.observed", "plate.location.uncertain"}
 KINDS = (
     set(manual.PREFIXES.values())
-    | wf.KINDS
+    | wf.KINDS | QC_KINDS
     | OPERATING
     | MOVEMENT
     | {"instrument.measurement", "workcell.resources.observed"}
@@ -158,6 +159,14 @@ def _observation(record, device_set, slug, bindings):
     kind, p = wf.member(record["kind"], KINDS), record["payload"]
     wf.check(isinstance(p, dict))
     suffix = DEVICE_SETS[device_set]
+    if kind in QC_KINDS:
+        wf.check(slug == MIDNIGHT)
+        try:
+            observation = qc_observation(record,kind)
+        except (ValueError, KeyError, TypeError, OverflowError):
+            raise wf.InvalidRecord() from None
+        observation["timestamp"] = utc(observation["timestamp"])
+        return observation
     if kind in manual.PREFIXES.values():
         wf.check(slug == manual.SLUG and all(record.get(k) is None for k in ("device_id", "action_id", "plate_id")))
         public = wf.check(manual.project(kind, p, timestamp))
@@ -178,6 +187,7 @@ def _observation(record, device_set, slug, bindings):
     if kind in wf.KINDS:
         wf.check(kind in wf.BY_WORKFLOW.get(slug, ()))
     anonymous = {
+        MIDNIGHT: wf.INVENTORIES,
         "w05-lights-out": {"operator.setup.confirmed"},
         "w07-kinetic-read": {"workcell.inventory.confirmed"},
         "w08-five-plates": {"workcell.inventory.confirmed", "connection.stale"},

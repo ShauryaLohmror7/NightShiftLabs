@@ -8,7 +8,7 @@ export type Entry = { sequence: number; timestamp: string; event?: ExecutionEven
 export const canonicalEntry = (event: ExecutionEvent): Entry => ({ sequence: event.sequence, timestamp: event.timestamp, event })
 
 export type Recording = {
-  start_time?: string; end_time?: string
+  demo?:"midnight-express"; start_time?: string; end_time?: string
   run: string; source: ExecutionEvent["source"]; events: readonly ExecutionEvent[]; status?: string; timeline?: NativeRow[]; platformId?: string; jointScope?: JointIdentity
 }
 export const sourceNames = { local_mock: "Local mock", platform: "Platform simulation", replay: "Replay" }
@@ -49,8 +49,20 @@ export async function readEventFile(file: File): Promise<Recording> {
 }
 
 export function decodeCapture(value: unknown, level: string, id: string): Recording {
+  if (!value || typeof value!=="object" || !("level" in value) || String(value.level)!==level) throw Error("The challenge level differs.")
+  return decodePlatformBody(value,id)
+}
+
+export function decodeMidnightRecording(value:unknown, id:string, experiment:string, version:string):Recording {
+  if(!value || typeof value!=="object" || "level" in value || !("demo" in value) || value.demo!=="midnight-express" ||
+     !("experiment_id" in value) || value.experiment_id!==experiment || !("plan_version" in value) || value.plan_version!==version ||
+     !("workflow_slug" in value) || value.workflow_slug!=="w90-midnight-express") throw Error("Custom recording identity mismatch.")
+  return {...decodePlatformBody(value,id),demo:"midnight-express"}
+}
+
+function decodePlatformBody(value:unknown, id:string):Recording {
   if (!value || typeof value !== "object" || !("platform_run_id" in value) || value.platform_run_id !== id ||
-      !("level" in value) || String(value.level) !== level || !("source" in value) || value.source !== "platform" ||
+      !("source" in value) || value.source !== "platform" ||
       !("status" in value) || typeof value.status !== "string" ||
       !("events" in value) || !Array.isArray(value.events)) throw new Error("The capture identity is invalid.")
   const events = value.events.map(wire("ExecutionEvent"))

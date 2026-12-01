@@ -45,9 +45,9 @@ class Measurement:
 
 
 def measurements(source: Span) -> Iterator[Measurement]:
-    def make(start: int, end: int, number: str, unit: Unit | None) -> Measurement:
+    def make(start: int, end: int, number: str, unit: Unit | None, factor: float = 1.0) -> Measurement:
         span = Span(start=source.start + start, end=source.start + end, quote=source.quote[start:end])
-        value = float(number.replace(",", "").replace("−", "-"))
+        value = float(number.replace(",", "").replace("−", "-")) * factor
         quantity = Quantity(value=value, unit=unit) if unit is not None and isfinite(value) else None
         return Measurement(span, quantity)
 
@@ -55,8 +55,15 @@ def measurements(source: Span) -> Iterator[Measurement]:
         unit = next((name for i, name in enumerate(_UNITS) if match[f"u{i}"] is not None), None)
         if match.end("unit") != match.end():
             unit = None
+        # Canonical v1 units keep the original spelling in the source span.
+        spelling = re.sub(r"\s+", "", source.quote[match.start("unit"):match.end()])
+        factor = 1.0
+        if spelling in {"g/L", "g/l"}:
+            unit, factor = "ng/mL", 1_000_000.0
+        elif spelling.casefold() in {"hours", "hour", "hrs", "hr", "h"}:
+            unit, factor = "min", 60.0
         for number in _VALUE_PART.finditer(match["values"]):
             # For a shared trailing unit, include that unit in every evidence span.
-            yield make(match.start("values") + number.start(), match.end(), number[1], unit)
+            yield make(match.start("values") + number.start(), match.end(), number[1], unit, factor)
     for match in _OD.finditer(source.quote):
         yield make(*match.span(), match["value"], "OD")

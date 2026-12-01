@@ -99,7 +99,12 @@ export const api = {
       kind: oneOf(x.kind, ["validation", "stress_test", "schedule"]), recorded_at: string(x.recorded_at), result: object(x.result) }
   })),
   fixture: <K extends keyof WireModels>(name: K) => request("/api/fixtures/" + name, wire(name)),
-  createExperiment: (protocol_text: string, mode: Mode) => request("/api/experiments", experiment, post({ protocol_text, mode })),
+  createExperiment: (protocol_text: string, mode: Mode, key?:string) => request("/api/experiments", experiment, post({protocol_text,mode},key)),
+  editProtocol: (id:string,protocol_text:string,mode:Mode,key:string) => request(exp(id)+"/edits",experiment,post({protocol_text,mode},key)),
+  midnightProtocol: () => request("/api/demos/midnight-express", value=>{
+    const row=object(value)
+    return {protocol_text:string(row.protocol_text),protocol_sha256:string(row.protocol_sha256)}
+  }),
   experiment: (id: string) => request(exp(id), value => {
     const spec = object(value).spec
     return { ...experiment(value), spec: spec === null ? null : wire("ExperimentSpec")(spec) }

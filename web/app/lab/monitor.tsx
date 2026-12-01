@@ -3,6 +3,8 @@
 import {WorkcellGantt,liveTimingRecord,useObservedTiming,type PlannedTiming,type WorkcellTimingProps} from "../schedule/workcell-gantt"
 import {retainedRoute} from "./route-continuity"
 import {PlatformClock,type ClockMode} from "./platform-clock"
+import {spinIntervals} from "./spin-playback"
+import {MidnightReadout} from "./midnight-readout"
 import {SpinCycle} from "./spin-cycle"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { api } from "../../src/client/api"
@@ -50,8 +52,8 @@ function measurementLabel(entry?: Entry) {
     .filter(Boolean).join(" · ")
 }
 
-function Monitor({ frame, entries, now, interpolate, extended, controls, nativeOnly, reconstruction, shake, measured, lastJoint, axisReadout, timing, clockMode, poseClockMs }: {
-  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean; controls?: ReactNode; nativeOnly?: boolean; shake?: ShakeCue; reconstruction?: RouteSample | null; measured?: JointSample; lastJoint?: JointSample; axisReadout?: ReactNode; timing: WorkcellTimingProps; clockMode: ClockMode; poseClockMs?:number
+function Monitor({ frame, entries, now, interpolate, extended, controls, transportStrip, qcPanel, cyclesPanel, nativeOnly, reconstruction, shake, measured, lastJoint, axisReadout, timing, clockMode, poseClockMs }: {
+  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean; controls?: ReactNode; transportStrip?:ReactNode; qcPanel?:ReactNode; cyclesPanel?:ReactNode; nativeOnly?: boolean; shake?: ShakeCue; reconstruction?: RouteSample | null; measured?: JointSample; lastJoint?: JointSample; axisReadout?: ReactNode; timing: WorkcellTimingProps; clockMode: ClockMode; poseClockMs?:number
 }) {
   const observed = useObservedTiming(timing)
   const clock = timing.source === "platform" && <PlatformClock items={observed.observed} at={timing.clock} mode={clockMode}/>
@@ -59,7 +61,7 @@ function Monitor({ frame, entries, now, interpolate, extended, controls, nativeO
   const hasPositions = !nativeOnly && (!extended || Boolean(frame.resources))
   return <><Viewer platformClock={clock} measured={measured} lastJoint={lastJoint} poseClockMs={poseClockMs} shake={shake} reconstruction={measured ? undefined : reconstruction} readerMeasurement={measurementLabel(entries.at(-1))} positions={hasPositions ? visibleFrame : undefined}
     nowMs={now} interpolate={interpolate} />
-    <WorkcellGantt {...timing} {...observed}/>{controls}{axisReadout}
+    {transportStrip}{qcPanel}<WorkcellGantt {...timing} {...observed}/>{cyclesPanel}{controls}{axisReadout}
     {hasPositions ? <div className={styles.evidence}><ObservationPanel frame={visibleFrame} measured={measured} /><EventList entries={entries} /></div> : <>
       <p>{nativeOnly ? "Plate and robot positions are unavailable in this controller timeline." :
         "Position and instrument details require the extended workcell selector."}</p><EventList entries={entries}/></>}
@@ -151,11 +153,13 @@ export function Playback({ recording,planned }: { recording: Recording;planned?:
   const indexed = useMemo(() => indexRecording(recording), [recording])
   const { stateAt, indexAt, times, entries, unpairedRows } = indexed
   const playbackEnd = Math.max(times.at(-1) ?? 0, samples.at(-1)?.time ?? 0)
+  const cycles=useMemo(()=>spinIntervals(recording.events).sort((a,b)=>a.start-b.start),[recording.events])
+  const [selectedCycle,setSelectedCycle]=useState<number|null>()
   const mixes = useMemo(() => shakeIntervals(recording.events),[recording.events])
   const transfers = useMemo(() => recordedTransfers(indexed), [indexed])
   const [chosenTransfer, setChosenTransfer] = useState("")
   const [clipRevision, setClipRevision] = useState(0)
-  const [showRoute, setShowRoute] = useState(false)
+  const [showRoute, setShowRoute] = useState(true)
   const content = useRef<HTMLDivElement>(null)
   const clip = useRef<Pick<RecordedTransfer,"ended"|"finalIndex"> | null>(null)
   function revealWorkcell() {
@@ -219,17 +223,20 @@ export function Playback({ recording,planned }: { recording: Recording;planned?:
       if (time >= playbackEnd) { setPlaying(false); return }
       // Smooth a newly evidenced move. During quiet intervals update the clock
       // at most once per second, waking at the next recorded event.
-      const delay = (showRoute && transfer && time >= transfer.started && time <= transfer.ended) || shakeCueAt(mixes,time) || time - times[i] < 300 ? 32 : 1000
+      const moving = showRoute && transfers.some(move => time >= move.started && time < move.ended)
+      const spinning = cycles.some(cycle => time >= cycle.start && time < cycle.end)
+      const delay = moving || spinning || shakeCueAt(mixes,time) || time - times[i] < 300 ? 32 : 1000
       const nextSample = samples[firstJointAfter(samples,time)]?.time ?? Infinity
       const next = Math.min(times[i + 1] ?? playbackEnd, nextSample)
       timer = setTimeout(advance, Math.min(delay, Math.max(1,(next - time) / speed)))
     }
     timer = setTimeout(advance, 0)
     return () => clearTimeout(timer)
-  }, [playing, speed, times, indexAt, entries, samples, playbackEnd, showRoute, transfer, clipRevision, mixes])
+  }, [playing, speed, times, indexAt, entries, samples, playbackEnd, showRoute, transfers, cycles, clipRevision, mixes])
   const recent = entries.slice(Math.max(0, index - 7), index + 1)
   const clock = { nowMs: now, replay: true }
-  const preview = showRoute && transfer && !follow ? retainedRoute(transfer,now) : null
+  const currentTransfer = showRoute && !follow ? transfers.findLast(move => move.started <= now) : undefined
+  const preview = currentTransfer ? retainedRoute(currentTransfer,now) : null
   function playAxes() {
     if (!samples.length || !entries.length) return
     const sample = samples[0], i = indexAt(sample.time), entry = entries[i]
@@ -243,18 +250,58 @@ export function Playback({ recording,planned }: { recording: Recording;planned?:
   const readout = recording.platformId && <JointReadout cursor={{ ...joint, current: Boolean(measured) }}
     device={jointFeed?.data?.device} unavailable={!recording.jointScope || Boolean(jointFeed && !samples.length)}
     waiting={Boolean(recording.jointScope && !jointFeed)} count={samples.length} error={jointFeed?.failed}/>
-  const controls = <div className={styles.controls}>
+  function replayQC() {
+    if (!entries.length) return
+    seek(0)
+    base.current = times[0]
+    setSpeed(16)
+    setShowRoute(true)
+    setClipRevision(n => n + 1)
+    setPlaying(entries.length > 1)
+  }
+  const qcPanel = recording.demo === "midnight-express" && source === "platform" &&
+    <MidnightReadout events={recording.events} sequence={entries[index]?.event?.sequence ?? 0}
+      run={run} version={recording.events[0]?.plan_version ?? ""} replay={replayQC}/>
+  const cyclesPanel = <SpinCycle cycles={cycles} selected={selectedCycle} select={setSelectedCycle} now={now} replay={(start,end)=>{
+      seek(indexAt(start))
+      clip.current={ended:end, finalIndex:indexAt(end)}
+      base.current=start
+      setClipRevision(n=>n+1)
+      setPlaying(true)
+    }}/>
+  const transportStrip = <div id="run-playback" className={styles.transport} role="group" aria-label="Run playback">
+    {entries.length ? <div className={styles.playback}>
+      <button className={styles.playToggle} type="button" data-playing={playing} disabled={entries.length < 2} onClick={() => {
+        if (playing) { setPlaying(false); return }
+        if (follow) seek(index)
+        base.current = index === entries.length - 1 ? times[0] : now
+        setPlaying(true)
+      }}>{playing ? "Pause" : "Play"}</button>
+      <label>Event {index + 1} of {entries.length}
+        <input aria-label="Recording event" type="range" min="0" max={entries.length - 1} value={index}
+          onChange={event => seek(Number(event.target.value))} /></label>
+      <time aria-label="Recorded playhead time" dateTime={new Date(now).toISOString()}>Recorded {new Date(now).toISOString().slice(11, 23)} UTC</time>
+      <label>Speed <select value={speed} onChange={event => { base.current = now; setSpeed(Number(event.target.value)) }}>
+        {[0.5, 1, 2, 4, 16].map(value => <option key={value} value={value}>{value}×</option>)}
+      </select></label>
+    </div> : <p>No events in this capture.</p>}
+    {recording.platformId && <button className={styles.follow} type="button" aria-pressed={follow} onClick={() => {
+      if (follow && entries.length) seek(index)
+      else { setPlaying(false); setFollow(!follow) }
+    }}>Follow latest observation</button>}
+  </div>
+  const controls = (samples.length>0 || transfer || mixes.length>0 || unpairedRows.length>0) && <div className={styles.controls}>
     {samples.length > 0 && <button type="button" onClick={playAxes}>Replay measured joints</button>}
     {transfer && <section className={styles.transferClip} aria-label="Recorded robot transfer">
       <div><small>Recorded PF400 transfer</small><strong>{transfer.plate} · {transfer.from} → {transfer.to}</strong></div>
       {transfers.length > 1 && <label>Transfer <select value={transfer.action} onChange={event => {
-        setPlaying(false); clip.current = null; setShowRoute(false); setChosenTransfer(event.target.value)
+        setPlaying(false); clip.current = null; setChosenTransfer(event.target.value)
       }}>{transfers.map(t => <option key={t.action} value={t.action}>{t.action} · {t.from} → {t.to}</option>)}</select></label>}
       <button type="button" onClick={playTransfer}>Replay transfer</button>
       <label><input type="checkbox" checked={showRoute} onChange={event => {
         if (follow && event.target.checked) seek(index)
         setShowRoute(event.target.checked)
-      }}/> Reconstruct route</label>
+      }}/> Reconstruct recorded transfers</label>
       <span>{((transfer.ended - transfer.started) / 1000).toFixed(3)} s recorded · schematic motion</span>
       <details><summary>Transfer evidence and timing</summary>
         <p>SDK start #{transfer.startSequence} · <time>{new Date(transfer.started).toISOString()}</time><br/>
@@ -263,15 +310,9 @@ export function Playback({ recording,planned }: { recording: Recording;planned?:
         <p>The amber overlay reconstructs the documented SAFE, TRANSITION, APPROACH and NEST order.
           The model starts at the source SAFE waypoint. Intermediate times, jaw motion and tool positions are illustrative. The helper commands 133 mm open and 124 mm grip. Placement and overall duration come from the receipts.</p>
       </details>
-      {preview && !measured && <output>Reconstructed {preview.label} · {((now-transfer.started)/1000).toFixed(2)} s elapsed</output>}
+      {preview && currentTransfer && !measured && now <= currentTransfer.ended &&
+        <output>Reconstructed {preview.label} · {((now-currentTransfer.started)/1000).toFixed(2)} s elapsed</output>}
     </section>}
-    <SpinCycle events={recording.events} now={now} replay={(start,end)=>{
-      seek(indexAt(start))
-      clip.current={ended:end, finalIndex:indexAt(end)}
-      base.current=start
-      setClipRevision(n=>n+1)
-      setPlaying(true)
-    }}/>
     {mixes.length>0 && <details><summary>Recorded mixing operations ({mixes.length})</summary>
       {mixes.map(m=><p key={m.sequence}><button type="button" onClick={()=>{
         revealWorkcell()
@@ -283,34 +324,25 @@ export function Playback({ recording,planned }: { recording: Recording;planned?:
       }}>Replay BioShake mix</button> {m.rpm} rpm setpoint · {((m.end-m.start)/1000).toFixed(3)} s · receipt #{m.sequence}</p>)}
       <p>The shaded platform shows a schematic orbit during the acknowledged command interval. The receipt gives the speed setpoint and clock times.</p>
     </details>}
-    {recording.platformId && <button className={styles.follow} type="button" aria-pressed={follow} onClick={() => {
-      if (follow && entries.length) seek(index)
-      else { setPlaying(false); setFollow(!follow) }
-    }}>Follow latest observation</button>}
-    {entries.length ? <div className={styles.playback}>
-      <button disabled={entries.length < 2} onClick={() => {
-        if (follow) seek(index)
-        if (!playing) clip.current = null
-        base.current = index === entries.length - 1 ? times[0] : now
-        setPlaying(!playing)
-      }}>{playing ? "Pause" : "Play"}</button>
-      <label>Event {index + 1} of {entries.length}
-        <input aria-label="Recording event" type="range" min="0" max={entries.length - 1} value={index}
-          onChange={event => seek(Number(event.target.value))} /></label>
-      <time aria-label="Recorded playhead time" dateTime={new Date(now).toISOString()}>Recorded {new Date(now).toISOString().slice(11, 23)} UTC</time>
-      <label>Speed <select value={speed} onChange={event => { base.current = now; setSpeed(Number(event.target.value)) }}>
-        {[0.5, 1, 2, 4, 16].map(value => <option key={value} value={value}>{value}×</option>)}
-      </select></label>
-    </div> : <p>No events in this capture.</p>}
     {unpairedRows.length > 0 && <details>
       <summary>Original controller observations without a replay mapping ({unpairedRows.length})</summary>
       <ol>{unpairedRows.map(row => <li key={row.sequence}>Controller #{row.sequence} · {row.kind} · {row.observed_at}</li>)}</ol>
     </details>}
   </div>
-  return <div ref={content}>
-    <p className={styles.mode}>Replay · {sourceNames[source]} · {recording.platformId ?? run}{recording.status && " · " + recording.status}</p>
+  return <div ref={content} className={styles.recording}>
+    <div className={styles.replayHeader}>
+      <p className={styles.mode}>Replay · {sourceNames[source]} · {recording.platformId ?? run}{recording.status && " · " + recording.status}</p>
+      <nav aria-label="Replay shortcuts">
+        <a href="#run-playback">Playback ↓</a>
+        {cycles.length > 0 && <a href="#centrifuge-cycles">Centrifuge cycles ({cycles.length}) ↓</a>}
+      </nav>
+    </div>
     <Monitor poseClockMs={follow && activeCapture ? jointFeed?.wall : now} clockMode={follow && activeCapture ? "latest" : playing ? "playing" : "paused"}
-      timing={{run,source,version:recording.events[0]?.plan_version,events:recording.events,native:recording.timeline,start_time:recording.start_time,
+      transportStrip={transportStrip} qcPanel={qcPanel} cyclesPanel={cyclesPanel}
+      timing={{onObservedSelect:item=>{
+        const cycle=cycles.find(c=>c.device===item.lane && c.startSequence===item.start.sequence && c.endSequence===item.end?.sequence)
+        if(cycle)setSelectedCycle(cycle.startSequence)
+      },run,source,version:recording.events[0]?.plan_version,events:recording.events,native:recording.timeline,start_time:recording.start_time,
         end_time:recording.end_time,clock:entries.length ? now : undefined,planned}} lastJoint={joint.sample} measured={measured} axisReadout={readout} shake={follow ? undefined : shakeCueAt(mixes,now)} reconstruction={preview} controls={controls} frame={selectWorkcell(state, clock)} entries={recent} extended={extended}
       nativeOnly={Boolean(recording.timeline?.length && !recording.events.length)} now={now} interpolate={playing} />
   </div>

@@ -1,7 +1,7 @@
 "use client"
 
 import dynamic from "next/dynamic"
-import { Component, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
+import { Component, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { samplePosition } from "../../src/workcell"
 import Diagram, { ArmDrawing } from "./diagram"
 import { carriageAnchor, descriptions, groups, instruments, project, stationAnchor, stations, type DrawingMarker, type Mechanisms, type Group, type Point } from "./geometry"
@@ -42,6 +42,25 @@ export default function Viewer({ platformClock, measured, lastJoint, poseClockMs
   const show3D = requested && motion === true && !failed
   const onReady = useCallback(() => setReady(true), [])
   const onFailure = useCallback(() => { setFailed(true); setReady(false) }, [])
+  const [zoom,setZoom]=useState(1)
+  const [reset,setReset]=useState(0)
+  const previousZoom=useRef(1)
+  const hintId=useId()
+  const stepZoom=(factor:number)=>setZoom(z=>Math.max(1,Math.min(4,z*factor)))
+  function fit(){
+    setZoom(1)
+    setAngle("overview")
+    setReset(n=>n+1)
+  }
+  useLayoutEffect(()=>{
+    const box=frame.current
+    if(box && !show3D){
+      const ratio=zoom/previousZoom.current
+      box.scrollLeft=(box.scrollLeft+box.clientWidth/2)*ratio-box.clientWidth/2
+      box.scrollTop=(box.scrollTop+box.clientHeight/2)*ratio-box.clientHeight/2
+    }
+    previousZoom.current=zoom
+  },[zoom,show3D])
   const options = { reducedMotion: !motion || !interpolate }
   const readings = positions?.resources ?? []
   const observedValue = (key: string) => readings.find(field => field.key === key && field.status === "observed")?.value
@@ -90,7 +109,7 @@ export default function Viewer({ platformClock, measured, lastJoint, poseClockMs
   let caption = "Seen from the PF400 rail, looking toward the instruments."
   if (failed) caption = "3D rendering is unavailable. Showing the 2D schematic."
   else if (motion === false) caption = "Reduced motion is enabled. Showing the 2D schematic."
-  else if (show3D) caption = ready ? "Drag the 3D bench to rotate the view." : "Loading the 3D bench…"
+  else if (show3D) caption = ready ? "Drag to orbit · Scroll or pinch to zoom · Right-drag to pan when zoomed." : "Loading the 3D bench…"
 
   return <>
     <figure className={styles.figure}>
@@ -104,8 +123,17 @@ export default function Viewer({ platformClock, measured, lastJoint, poseClockMs
             onClick={() => { setFailed(false); setRequested(true) }}>3D</button>
         </div>
       </div>
-      <div className={styles.scroll} role="region" aria-label="Workcell drawing" tabIndex={0} ref={frame}>
-        <div className={styles.stage}>
+      <div className={styles.sceneFrame}>
+      <div className={styles.scroll} role="region" aria-label="Workcell drawing" aria-describedby={hintId} tabIndex={0} ref={frame}
+        onKeyDown={event=>{
+          if(event.key==="Escape"){setSelected(null);return}
+          if(event.key!=="ArrowLeft" && event.key!=="ArrowRight")return
+          event.preventDefault()
+          const index=instruments.findIndex(s=>s.group===selected)
+          const next=index<0 ? (event.key==="ArrowRight" ? 0 : instruments.length-1) : index+(event.key==="ArrowRight" ? 1 : -1)
+          setSelected(instruments[(next+instruments.length)%instruments.length].group)
+        }}>
+        <div className={styles.stage} style={show3D ? undefined : {width:zoom*100+"%",height:zoom*100+"%"}}>
           {(!show3D || !ready) && <>
             <Diagram mechanisms={mechanisms} measured={readerMeasurement !== undefined} observed={observed} selected={selected} onSelect={setSelected} />
             <svg viewBox="0 0 1080 330" className={styles.markers} aria-hidden="true">
@@ -130,7 +158,7 @@ export default function Viewer({ platformClock, measured, lastJoint, poseClockMs
           </>}
           {show3D && <div className={styles.canvas} role="img" aria-label="Three-dimensional schematic of six workcell station groups">
             <SceneBoundary onFailure={onFailure}>
-              <Scene measuredRail={railFix ?? undefined} railStale={historical} reconstruction={motion ? route : null} angle={angle} mechanisms={mechanisms} interpolate={interpolate} measured={readerMeasurement !== undefined} markers={markers} arm={arm ?? null} grip={grip} arrows={arrows} observed={observed} selected={selected} onSelect={setSelected}
+              <Scene zoom={zoom} reset={reset} onZoom={setZoom} measuredRail={railFix ?? undefined} railStale={historical} reconstruction={motion ? route : null} angle={angle} mechanisms={mechanisms} interpolate={interpolate} measured={readerMeasurement !== undefined} markers={markers} arm={arm ?? null} grip={grip} arrows={arrows} observed={observed} selected={selected} onSelect={setSelected}
                 active={visible} onReady={onReady} onFailure={onFailure} />
             </SceneBoundary>
           </div>}
@@ -147,11 +175,25 @@ export default function Viewer({ platformClock, measured, lastJoint, poseClockMs
       {route && <div className={styles.modelLegend}>{historical ? "Last reconstructed endpoint · stale" : "Route reconstruction"} · {route.label}
         {historical && <small>{age} ago · {new Date(route.heldAt!).toISOString()}</small>}</div>}
       </div>
-      {show3D && <div className={styles.cameraBar} role="group" aria-label="Camera presets">
-        {(["overview", "rail", "overhead"] as const).map(view => <button key={view} type="button" aria-pressed={angle === view}
-          onClick={() => { setSelected(null); setAngle(view) }}>{view === "overview" ? "Overview" : view === "rail" ? "Rail view" : "Overhead"}</button>)}
-      </div>}
-      <figcaption className={styles.caption}><span role="status">{caption}</span>
+      </div>
+      <div className={styles.viewTools}>
+        <div className={styles.zoomTools} role="group" aria-label="Workcell zoom">
+          <button type="button" aria-label="Zoom out" disabled={zoom<=1.001} onClick={()=>stepZoom(1/1.35)}>−</button>
+          <output aria-label="Zoom level">{Math.round(zoom*100)}%</output>
+          <button type="button" aria-label="Zoom in" disabled={zoom>=3.999} onClick={()=>stepZoom(1.35)}>+</button>
+          <button type="button" onClick={fit}>Fit workcell</button>
+        </div>
+        {show3D && <div className={styles.cameraBar} role="group" aria-label="Camera presets">
+          {(["overview", "rail", "overhead"] as const).map(view => <button key={view} type="button" aria-pressed={angle === view}
+            onClick={()=>{setAngle(view);setReset(n=>n+1)}}>{view === "overview" ? "Overview" : view === "rail" ? "Rail view" : "Overhead"}</button>)}
+        </div>}
+      </div>
+      <div className={styles.stationInfo} aria-live="polite">
+        {selected && <><div><strong>{groups[selected].name}</strong><p>{descriptions[selected]}</p>
+          <small>{stations.filter(s=>s.group===selected).map(s=>s.id).join(" · ")}</small></div>
+          <button type="button" aria-label="Close station details" onClick={()=>setSelected(null)}>×</button></>}
+      </div>
+      <figcaption className={styles.caption}><span role="status">{caption}</span><span id={hintId}>Select a station by clicking it or using the left and right arrow keys on the drawing.</span>
         <span>{reference ? "Illustrative instrument shapes and PF400 rest pose." :
           "Schematic shapes and joint pose. Motion between observed locations is visual interpolation."}</span></figcaption>
     </figure>
@@ -160,13 +202,5 @@ export default function Viewer({ platformClock, measured, lastJoint, poseClockMs
       {observed.size > 0 && "● Instrument with a current observation. "}
       {arrows.length > 0 && "→ Observed transfer endpoints. The path is schematic."}
     </p>}
-    <div className={styles.details}>
-      <label>Inspect station <select value={selected ?? ""} onChange={e => setSelected(e.target.value as Group || null)}>
-        <option value="">Choose a station</option>
-        {instruments.map(({ group, name }) => <option key={group} value={group}>{name}</option>)}
-      </select></label>
-      {selected && <div aria-live="polite"><strong>{groups[selected].name}</strong> · {descriptions[selected]}
-        <small>{stations.filter(s => s.group === selected).map(s => s.id).join(" · ")}</small></div>}
-    </div>
   </>
 }

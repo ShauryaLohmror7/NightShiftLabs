@@ -122,3 +122,8 @@ main[data-workspace="/studio"] .workspace:not(.studio) :is(blockquote,article) {
   .studio-actions :is(a,button) {min-height:44px}
   .workspace.studio :is(input,select,textarea) {font-size:1rem}
 }
+
+.studio-feature,.midnight-card{display:block;color:#edece0;border:1px solid #426765;border-radius:8px;background:#163639;padding:clamp(1rem,3vw,2.1rem)}
+.studio-feature{display:flex;align-items:center;gap:.8rem;padding:.65rem .9rem;flex-wrap:wrap;text-decoration:none}.studio-feature span,.midnight-card small{font:.75rem var(--font-mono),monospace;color:#acd0c3}.studio-feature span:last-child{margin-left:auto;color:#ffc18c}
+.midnight-card h2{margin:.35rem 0;font:600 clamp(2rem,4vw,3.8rem)/1.1 var(--font-sans),sans-serif;letter-spacing:-.05em}.midnight-card p{max-width:62ch}.midnight-card dl{display:flex;flex-wrap:wrap;gap:1.75rem;margin:1.4rem 0}.midnight-card dt{color:#a7c7bb;font:.75rem var(--font-mono),monospace}.midnight-card dd{margin:.25rem 0;color:#ffca9d}.midnight-card details{border-top:1px solid #395c58;padding-top:.7rem}.midnight-card .studio-actions{align-items:center}.midnight-card .studio-actions a{color:#c2d7cd}
+.clarify h2{font-size:clamp(1.45rem,3vw,2.4rem)}.clarify fieldset{display:grid;gap:1rem;margin:1.1rem 0;padding:0;border:0}.clarify label{display:grid;gap:.32rem}.clarify input{width:100%;border:1px solid #52736d;background:#10292e;color:#f1eddf;border-radius:4px;padding:.65rem}.clarify q{color:#efb789}.clarify pre{white-space:pre-wrap;overflow-wrap:anywhere}.clarify label button{width:max-content}

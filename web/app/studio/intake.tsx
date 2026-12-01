@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
+import Link from "next/link"
 import { api } from "../../src/client/api"
 import { MAX_PROTOCOL_BYTES, readProtocolFile } from "../../src/client/drafts"
 import { restoreDraft, saveDraft, storedDraft, type Draft } from "./draft"
@@ -39,6 +40,7 @@ export function Intake({ onCreated }: { onCreated: (id: string, level?: number) 
   const textRef = useRef<HTMLTextAreaElement>(null)
   const active = useRef(true)
   const submitting = useRef(false)
+  const submissionKey=useRef<{text:string;key:string} | null>(null)
 
   useEffect(() => {
     active.current = true
@@ -118,7 +120,8 @@ export function Intake({ onCreated }: { onCreated: (id: string, level?: number) 
     submitting.current = true
     setBusy("Submitting protocol…")
     try {
-      const receipt = await api.createExperiment(protocol, "local_mock")
+      if(submissionKey.current?.text!==protocol)submissionKey.current={text:protocol,key:crypto.randomUUID()}
+      const receipt = await api.createExperiment(protocol, "local_mock",submissionKey.current.key)
       if (active.current) onCreated(receipt.experiment_id, editedCopy ? undefined : source?.level)
     } catch (cause) {
       submitting.current = false
@@ -129,6 +132,7 @@ export function Intake({ onCreated }: { onCreated: (id: string, level?: number) 
   }
 
   return <>
+    <Link className="studio-feature" href="/studio?demo=midnight-express"><span>Featured custom protocol</span><strong>Midnight Express</strong><span>Open protocol →</span></Link>
     <p className="studio-lede">Choose a challenge or bring your own protocol to prepare a local experiment.</p>
     <div className={source ? "studio-columns" : "studio-compose"}>
       <form noValidate aria-busy={!!busy} onSubmit={event => { event.preventDefault(); void submit() }}>

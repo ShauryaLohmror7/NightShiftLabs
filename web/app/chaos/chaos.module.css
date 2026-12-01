@@ -55,3 +55,11 @@
 .lab .controls button,.lab .revise button{background:#eca16d;color:#102b2d}.lab .controls .secondary{background:transparent;color:#e5eee2;border-color:#64857d}
 .lab a{color:#a7e0ca}
 .receipt{display:block;color:#bed3c7;margin:.55rem .1rem 0}
+
+.midnightScenario,.holdReceipt{border:1px solid #44605e;background:#203b40;border-radius:12px;padding:clamp(1.05rem,2.4vw,2rem);margin-bottom:1.2rem}
+.midnightScenario h2,.holdReceipt h2{color:#f3f1e8;font-size:clamp(1.45rem,3vw,2.15rem);line-height:1.12;letter-spacing:-.04em;margin:.45rem 0}
+.midnightScenario p,.holdReceipt p{color:#c4d5ce;max-width:65ch;line-height:1.55}
+.midnightScenario .controls button,.midnightScenario .controls a{display:inline-flex;align-items:center;gap:.45rem}
+.midnightScenario .controls button:disabled{opacity:.55}
+.holdReceipt{border-left:4px solid #ef9c68}.holdReceipt small{color:#efb38f}
+.holdReceipt dl{display:flex;flex-wrap:wrap;gap:1rem 2.25rem;margin:1.2rem 0 0}.holdReceipt dt{color:#a7c3bb;font-size:.81rem}.holdReceipt dd{margin:.3rem 0 0;color:#f4efe4;font-weight:650}
