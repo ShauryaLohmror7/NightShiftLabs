@@ -1,0 +1,22 @@
+{
+  "agent": "B09",
+  "branch": "nightshift/B09",
+  "base": "d7f5332",
+  "status": "ready_for_review_browser_verification_pending",
+  "changed_paths": ["web/app/lab", ".brain/handoffs/B09-to-B10-geometry.md", ".brain/status/B09.json"],
+  "dependencies": ["B05 locked Three, R3F and Drei", "B10 observed positions and B01 run binding"],
+  "tests_from_web": {
+    "node --import tsx --test app/lab/geometry.test.tsx": "4 passed",
+    "NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 node --test app/lab/render.test.mjs": "2 passed against production build",
+    "node --import tsx --test src/client/*.test.ts": "20 passed; npm test wrapper blocked by tsx IPC listen EPERM",
+    "npm exec --offline -- eslint app/lab": "passed",
+    "npm run typecheck": "passed",
+    "NEXT_TELEMETRY_DISABLED=1 npm run build": "passed",
+    "npm run lint": "exit 1, existing studio/page.tsx:11 error and two config warnings",
+    "npm run start -- --port 3109": "blocked by loopback listen EPERM",
+    "node --test app/lab/viewer.browser.mjs": "setup blocked by macOS Mach-port permission; FPS unmeasured"
+  },
+  "next": "B01 reviews scoped diff, integrates B10, and binds observed markers to Viewer. B15 or B01 runs the browser checks on target hardware.",
+  "commit": "Lead review required; linked Git metadata outside writable roots",
+  "platform_runs": 0
+}
