@@ -57,6 +57,7 @@ class RecordingLab(Lab):
         }
         with (self.directory / "journal.jsonl").open("a") as out:
             out.write(json.dumps(entry, allow_nan=False) + "\n")
+        return entry
 
     def move(self, source, dest):
         placed = super().move(source, dest)
@@ -65,8 +66,8 @@ class RecordingLab(Lab):
 
     async def measure(self, **params):
         plate = self.occupied("READER")
-        self.sample_times.append((plate, now().isoformat(), time.monotonic() - self.start_mono))
-        self.journal("fixture.read.started", plate=plate, number=self.read_count.get(plate, 0) + 1)
+        entry = self.journal("fixture.read.started", plate=plate, number=self.read_count.get(plate, 0) + 1)
+        self.sample_times.append((plate, entry["at"], entry["elapsed_s"]))
         return await super().measure(**params)
 
     async def spin(self, prefix, duration):

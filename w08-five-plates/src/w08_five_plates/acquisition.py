@@ -9,11 +9,13 @@ from . import clock
 from .cell import PORT, SLOTS, Cell
 
 
-async def acquire_and_store(cell: Cell, plate: str, read_key: str, origin: str, lower: int, upper: int):
+async def acquire_and_store(
+    cell: Cell, plate: str, read_key: str, origin: str, lower: int, upper: int, *, target_s: int | None = None
+):
     """Acquire one full plate within its own window, then restore it to its original incubator slot."""
     require(cell.locations, plate, "READER")
     await cell.carrier(False)
-    await clock.wait_until(clock.utc(origin) + timedelta(seconds=lower))
+    await clock.wait_until(clock.utc(origin) + timedelta(seconds=lower if target_s is None else target_s))
     clock.check_window(clock.now().isoformat(), origin, lower, upper)
     with cell.claim("reader"):
         require(cell.resources, "reader.carrier", "retracted")

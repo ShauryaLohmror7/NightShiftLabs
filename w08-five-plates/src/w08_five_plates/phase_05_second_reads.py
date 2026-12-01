@@ -16,6 +16,7 @@ async def phase_second_reads(cell: Cell, pair: tuple[str, str]) -> Cell:
             await cell.carrier(True)
             await cell.move(plate, "READER")
             row = cell.plates[plate]
-            await acquire_and_store(cell, plate, "read_2", row["read_1"]["at"], 540, 660)
+            # Leave one second for differences between UTC and elapsed time near the 9-minute boundary.
+            await acquire_and_store(cell, plate, "read_2", row["read_1"]["at"], 540, 660, target_s=541)
             row.update(kinetic_rates([row["read_1"], row["read_2"]], expected_count=2, start_windows_s=[(540, 660)]))
     return cell

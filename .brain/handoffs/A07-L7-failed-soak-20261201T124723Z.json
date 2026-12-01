@@ -1,0 +1,140 @@
+{
+  "source": "local_mock",
+  "original_verdict": "failed",
+  "original_status": {
+    "source": "local_mock",
+    "status": "failed",
+    "supervisor_pid": 17886,
+    "started_at": "2026-12-01T12:47:23.823752+00:00",
+    "updated_at": "2026-12-01T13:36:52.368655+00:00",
+    "pytest_pid": 17891,
+    "exit_code": 1,
+    "ended_at": "2026-12-01T13:36:52.368644+00:00"
+  },
+  "fixture_provenance": "A07 in-process mock instruments, real UTC and monotonic clocks, local Prefect ASGI + SQLite. Launched against workflow tree 44ca414; no platform or live connector data.",
+  "private_artifact_directory": "w08-five-plates/tests/soak-artifacts/20261201T124723Z-17881",
+  "archived_raw_result": ".brain/handoffs/A07-L7-failed-soak-20261201T124723Z-result.json.gz",
+  "original_sha256": {
+    "result.json": "2812e65f709e67f74e265ea15597b4a1a82f91038d83844ff0a127e3233d4809",
+    "journal.jsonl": "54031b983be5f4f0a01ecfad6e5fdf347f8071517bc680a729ebf132cfe01d8e",
+    "observations.jsonl": "9efa4fe5568e85be4b0e82b5f255c085b52587dab1eaca32ba1cc4d785d318a2",
+    "pytest.log": "a70e8dcf1c103af1a34d3b8c83a657c41b4c6284e18257f3ae58cf12ef62ff3e",
+    "status.json": "9ea6c2f530e010355f3de960718f740d91506c743dc59a7a6e247ed8c8d2e4e2",
+    "prefect.db": "f085599133f844db8072c7b07d143c39a3e3fd73ac2f1b01dd74269e107dcaef"
+  },
+  "result_start_utc": "2026-12-01T12:47:46.382700+00:00",
+  "result_end_utc": "2026-12-01T13:36:51.162460+00:00",
+  "result_makespan_s": 2944.77976,
+  "last_completed_transfer_journal_elapsed_s": 2962.3789544580504,
+  "journal_counts": {
+    "local_soak.start": 1,
+    "instrument.temperature.observed": 4,
+    "workcell.transfer.started": 65,
+    "fixture.placed": 65,
+    "workcell.transfer.completed": 65,
+    "fixture.spin.started": 6,
+    "plate.spin.observed": 10,
+    "fixture.read.started": 10,
+    "plate.read.observed": 10
+  },
+  "result_transfers": 65,
+  "native_prefect_flow_states": {
+    "Completed": 14
+  },
+  "observed_read_windows": [
+    {
+      "plate": "P1",
+      "read_1_utc": "2026-12-01T12:54:07.139861+00:00",
+      "read_2_utc": "2026-12-01T13:03:07.229637+00:00",
+      "settle_to_read_1_s": 48.10094,
+      "result_spacing_utc_s": 540.089776,
+      "fixture_journal_read_starts": [
+        {
+          "at": "2026-12-01T12:54:07.139883+00:00",
+          "elapsed_s": 398.26111574983224
+        },
+        {
+          "at": "2026-12-01T13:03:07.229650+00:00",
+          "elapsed_s": 938.2841452499852
+        }
+      ],
+      "fixture_journal_spacing_mono_s": 540.0230295001529
+    },
+    {
+      "plate": "P2",
+      "read_1_utc": "2026-12-01T12:55:26.753848+00:00",
+      "read_2_utc": "2026-12-01T13:04:26.757217+00:00",
+      "settle_to_read_1_s": 127.714927,
+      "result_spacing_utc_s": 540.003369,
+      "fixture_journal_read_starts": [
+        {
+          "at": "2026-12-01T12:55:26.753858+00:00",
+          "elapsed_s": 477.8781632911414
+        },
+        {
+          "at": "2026-12-01T13:04:26.757227+00:00",
+          "elapsed_s": 1017.8140002079308
+        }
+      ],
+      "fixture_journal_spacing_mono_s": 539.9358369167894
+    },
+    {
+      "plate": "P3",
+      "read_1_utc": "2026-12-01T13:10:44.106813+00:00",
+      "read_2_utc": "2026-12-01T13:19:44.115557+00:00",
+      "settle_to_read_1_s": 48.105935,
+      "result_spacing_utc_s": 540.008744,
+      "fixture_journal_read_starts": [
+        {
+          "at": "2026-12-01T13:10:44.106820+00:00",
+          "elapsed_s": 1395.172409915831
+        },
+        {
+          "at": "2026-12-01T13:19:44.115573+00:00",
+          "elapsed_s": 1935.2906042081304
+        }
+      ],
+      "fixture_journal_spacing_mono_s": 540.1181942922994
+    },
+    {
+      "plate": "P4",
+      "read_1_utc": "2026-12-01T13:12:03.727478+00:00",
+      "read_2_utc": "2026-12-01T13:21:03.736319+00:00",
+      "settle_to_read_1_s": 127.7266,
+      "result_spacing_utc_s": 540.008841,
+      "fixture_journal_read_starts": [
+        {
+          "at": "2026-12-01T13:12:03.727491+00:00",
+          "elapsed_s": 1474.7949412078597
+        },
+        {
+          "at": "2026-12-01T13:21:03.736345+00:00",
+          "elapsed_s": 2014.9145376658998
+        }
+      ],
+      "fixture_journal_spacing_mono_s": 540.1195964580402
+    },
+    {
+      "plate": "P5",
+      "read_1_utc": "2026-12-01T13:27:19.606244+00:00",
+      "read_2_utc": "2026-12-01T13:36:19.608780+00:00",
+      "settle_to_read_1_s": 48.132644,
+      "result_spacing_utc_s": 540.002536,
+      "fixture_journal_read_starts": [
+        {
+          "at": "2026-12-01T13:27:19.606254+00:00",
+          "elapsed_s": 2390.7993707498536
+        },
+        {
+          "at": "2026-12-01T13:36:19.608797+00:00",
+          "elapsed_s": 2930.82273829123
+        }
+      ],
+      "fixture_journal_spacing_mono_s": 540.0233675413765
+    }
+  ],
+  "original_failed_plate": "P2",
+  "original_pytest_assertion": "assert (540.003369 <= 660 and 539.99 <= 539.9358372082934)",
+  "original_pytest_summary": "1 failed in 2967.14s (0:49:27)",
+  "sampling_note": "The original assertion used in-memory fixture entry samples. The persistent journal sampled again immediately afterwards. Only the failing P2 in-memory interval was printed by pytest. All other reported monotonic intervals are reconstructed from the journal."
+}

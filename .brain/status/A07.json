@@ -1,26 +1,31 @@
 {
   "agent": "A07",
   "branch": "nightshift/A07",
-  "base": "44ca414",
-  "state": "level_7_local_wall_clock_soak_launched",
+  "base": "f0b93d1",
+  "state": "level_7_local_soak_failed_candidate_ready",
   "changes": [
-    "w08-five-plates/tests/conftest.py",
+    "w08-five-plates/src/w08_five_plates/acquisition.py",
+    "w08-five-plates/src/w08_five_plates/phase_05_second_reads.py",
+    "w08-five-plates/tests/test_read_spacing.py",
+    "w08-five-plates/tests/test_five_plates.py",
     "w08-five-plates/tests/soak_five_plates.py",
-    "w08-five-plates/tests/supervise_soak.py",
-    "w08-five-plates/tests/soak-artifacts/.gitignore",
-    ".brain/status/A07.json",
-    ".brain/handoffs/A07-to-A01-level7-wall-clock-soak.md"
+    ".brain/handoffs/A07-L7-failed-soak-20261201T124723Z.json",
+    ".brain/handoffs/A07-L7-failed-soak-20261201T124723Z-result.json.gz",
+    ".brain/handoffs/A07-L7-secondary-protocol-recording.json.gz",
+    ".brain/handoffs/A07-to-A01-L7-failed-soak-clock-diagnosis.md",
+    ".brain/status/A07.json"
   ],
   "dependencies": [
     "A07 instrument steps, A08 guarded transfers and A14 kinetic_rates on the integrated base"
   ],
   "checks": [
-    "Level 7 offline suite including explicit opt-in test with flag unset: 24 passed, 1 skipped",
-    "Published Level 7 plus A07/A08/A14/foundation regressions: 290 passed in 2.32 s",
-    "Ruff check passed and format --check passed on all 5 test files",
-    "Production Level 7 package, lock, and protected paths clean against 44ca414"
+    "Original real-clock local soak failed (pytest 1): 65 completed transfers, five UTC windows; P2 monotonic 539.9358372082934 s",
+    "Separate A14 protocol RESULT replay: 146 passed, two documented command-evidence gaps",
+    "Baseline deterministic replay reproduced 539.935837 s; local 541 s target candidate produced 540.935837 s elapsed",
+    "322 offline regressions passed, including both new targeted tests",
+    "Six original private fixture artifact SHA-256 digests verified"
   ],
-  "next": "A01 can monitor the existing detached run via the heartbeat and journal. Its terminal status and verified report are written automatically. A15 owns live execution.",
+  "next": "A01 review branch-local candidate before any future scheduled validation. A15 owns the ongoing genuine run and its evidence.",
   "blockers": [],
   "soak": {
     "source": "local_mock",
@@ -30,7 +35,10 @@
     "pytest_pid": 17891,
     "artifacts": "w08-five-plates/tests/soak-artifacts/20261201T124723Z-17881",
     "terminal_status_file": "status.json",
-    "verification_file": "verified.json",
-    "journal": "journal.jsonl"
+    "journal": "journal.jsonl",
+    "original_verdict": "failed",
+    "exit_code": 1,
+    "ended_at": "2026-12-01T13:36:52.368644+00:00",
+    "receipt": ".brain/handoffs/A07-L7-failed-soak-20261201T124723Z.json"
   }
 }

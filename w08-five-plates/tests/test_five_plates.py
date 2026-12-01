@@ -304,7 +304,7 @@ async def test_rates_use_individual_observed_delays_inside_window(run_fixture, m
     elapsed = (
         datetime.fromisoformat(plate["read_2"]["at"]) - datetime.fromisoformat(plate["read_1"]["at"])
     ).total_seconds()
-    assert elapsed == 557.25
+    assert elapsed == 541 + 17.25
     assert plate["rates"]["A1"] == pytest.approx(60 / elapsed)
     assert plate["mean_rate"] == pytest.approx((1 + 47.5 / 1000) * 60 / elapsed)
 
