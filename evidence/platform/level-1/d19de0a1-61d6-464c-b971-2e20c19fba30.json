@@ -650,7 +650,7 @@
   "workflow_status": "COMPLETED",
   "terminal_state": "COMPLETED",
   "end_time": "2026-12-01T12:13:20.204000Z",
-  "scientific_verdict": "unverified",
+  "scientific_verdict": "passed",
   "reported_result": {
     "protocol": "L1",
     "plate": "TEAM-PIPETTE-L1-001",
@@ -1227,5 +1227,15 @@
       "start_time": "2026-12-01T12:08:18.056000Z",
       "end_time": "2026-12-01T12:13:20.204000Z"
     }
-  ]
+  ],
+  "verification": "passed",
+  "verification_evidence": {
+    "capture_sha256": "1d5ffd7a24193b71601464f182ec339ae4af59cf61051e4ab7fb3352048e792f",
+    "report_sha256": "5ba14f8ac0e893480b8709f58dbca155086ab24ac522dd449d329a6726342b97",
+    "evidence_ids": [
+      "36f283cb-094a-49ee-affd-cec6d0773d24",
+      "44af989d-080b-4ad1-8802-3f86efc4ff3d",
+      "94837a12-924f-4a46-a4b6-e606b9c9bd43"
+    ]
+  }
 }
