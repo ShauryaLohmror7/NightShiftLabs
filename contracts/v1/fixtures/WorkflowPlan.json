@@ -1,0 +1,22 @@
+{
+  "schema_version": "1",
+  "experiment_id": "fixture-carrier",
+  "plan_version": "v1",
+  "reason": "Local contract example",
+  "actions": [
+    {
+      "action_id": "close-carrier",
+      "kind": "device",
+      "operation": "carrier_controller.retract",
+      "resources": [
+        "reader"
+      ],
+      "requirement_ids": [
+        "r1"
+      ],
+      "expected_effects": {
+        "carrier": "retracted"
+      }
+    }
+  ]
+}

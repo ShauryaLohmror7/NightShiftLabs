@@ -1,0 +1,15 @@
+{
+  "schema_version": "1",
+  "event_id": "fixture-event-1",
+  "run_id": "fixture-run",
+  "sequence": 1,
+  "timestamp": "2026-12-01T10:00:00Z",
+  "source": "local_mock",
+  "kind": "connection.stale",
+  "plan_version": "v1",
+  "action_id": "close-carrier",
+  "device_id": "reader",
+  "payload": {
+    "reason": "synthetic lost observation"
+  }
+}

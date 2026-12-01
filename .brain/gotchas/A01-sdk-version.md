@@ -1,0 +1,1 @@
+Check the installed SDK 0.23.0 signature before copying examples from the MCP, which currently serves 0.24.0. The 0.23.0 local Hello World completed against the temporary Prefect server. This is local SDK evidence only.

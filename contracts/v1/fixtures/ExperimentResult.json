@@ -1,0 +1,15 @@
+{
+  "schema_version": "1",
+  "experiment_id": "fixture-carrier",
+  "run_id": "fixture-run",
+  "plan_version": "v1",
+  "source": "local_mock",
+  "run_status": "stopped",
+  "verification": "unverified",
+  "result": {},
+  "evidence_by_requirement": {
+    "r1": [
+      "fixture-event-1"
+    ]
+  }
+}

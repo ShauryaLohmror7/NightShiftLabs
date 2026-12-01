@@ -1,0 +1,13 @@
+{
+  "schema_version": "1",
+  "device_set": "sim-1",
+  "device_type": "reader",
+  "operation": "carrier_controller.retract",
+  "parameters_schema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "declared_errors": [],
+  "source_ref": "DEVICES.md#tecan-infinite-200-pro-plate-reader"
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": "1",
+  "plan_version": "v1",
+  "status": "blocked",
+  "issues": [
+    {
+      "rule_id": "state.carrier.unknown",
+      "severity": "unknown",
+      "action_id": "close-carrier",
+      "expected": "confirmed empty carrier",
+      "actual": null,
+      "source_ref": "fixture-event-1",
+      "remediation": "Ask the operator to confirm current occupancy."
+    }
+  ]
+}
