@@ -1,0 +1,13 @@
+.panel{margin:2rem 0;padding:clamp(1rem,3vw,2rem);background:var(--paper);border:1px solid var(--rule)}
+.heading,.record header{display:flex;align-items:center;justify-content:space-between;gap:1.2rem;flex-wrap:wrap}
+.heading p{max-width:62ch;margin:.4rem 0}.heading h2,.record h3{margin:0}
+.record{margin-top:1.2rem;border-top:2px solid var(--deep);padding-top:1rem}
+.source,.state,.timeline time{font:500 .72rem var(--font-mono);color:var(--deep)}
+.state{border:1px solid var(--rule);padding:.3rem .6rem;text-transform:uppercase}
+.state[data-status=blocked],.state[data-status=interrupted],.state[data-status=invalid_evidence]{border-color:#b9582a;color:#863913}
+.panel .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.stats div{padding:.75rem;background:#edf2ea}.stats dt{font-size:.77rem}.stats dd{font:500 1.65rem var(--font-mono)}
+.timeline{list-style:none;padding:0;max-height:23rem;overflow:auto}.timeline li{display:flex;align-items:baseline;gap:.7rem 1.3rem;flex-wrap:wrap;padding:.42rem 0;border-bottom:1px solid var(--rule)}
+.timeline strong{font-size:.85rem}.timeline span{color:var(--muted);font-size:.78rem}
+.panel details{margin:.75rem 0}.hashes{max-height:18rem;overflow:auto;padding-left:1.4rem}.hashes li{margin:.5rem 0}.panel code{overflow-wrap:anywhere}
+.panel label{display:block;margin:.75rem 0}.panel select{max-width:100%}.panel summary{cursor:pointer}

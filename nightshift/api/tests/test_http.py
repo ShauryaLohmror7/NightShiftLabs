@@ -367,12 +367,15 @@ def test_invalid_evaluation_is_never_recorded(store, services):
 def test_installation_resolves_local_factories_only_for_local_mode(monkeypatch, services):
     integrations = ModuleType("nightshift.integration")
     integrations.local_mock_services = Mock(return_value=services)
+    integrations.configured_planning_services = Mock(return_value=services)
     monkeypatch.setitem(sys.modules, integrations.__name__, integrations)
     monkeypatch.setenv("DEVICE_SET", "sim-4")
     assert installed_services("platform").start_mock is None
     integrations.local_mock_services.assert_not_called()
+    integrations.configured_planning_services.assert_not_called()
     actual = installed_services("local_mock")
     integrations.local_mock_services.assert_called_once_with(device_set="sim-4")
+    integrations.configured_planning_services.assert_called_once_with(services, device_set="sim-4")
     assert actual is services
 
 

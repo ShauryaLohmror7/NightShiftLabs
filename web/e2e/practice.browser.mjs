@@ -1,0 +1,56 @@
+// Inspect the genuine published practice through the normal local workspace.
+import assert from "node:assert/strict"
+import { chromium } from "@playwright/test"
+
+const base = new URL(process.env.NIGHTSHIFT_BROWSER_URL ?? "http://127.0.0.1:3100")
+assert.ok(["localhost","127.0.0.1"].includes(base.hostname))
+const id = "f97cf6ff-f3da-4262-91fa-360f9eee2223"
+const browser = await chromium.launch()
+const page = await browser.newPage({reducedMotion:"reduce"})
+page.setDefaultTimeout(30000)
+const apiWrites = []
+page.on("request",r=>{if(r.url().includes("/api/") && r.method()!=="GET") apiWrites.push(r.url())})
+const go = async (label,tool=false)=>{
+  if(tool) await page.getByRole("button",{name:"Workspace tools",exact:true}).click()
+  const scope = tool ? page.getByRole("dialog",{name:"Workspace tools"}) : page.getByRole("navigation",{name:"Experiment workflow"})
+  await scope.getByRole("link",{name:label,exact:true}).click()
+  await page.getByRole("heading",{name:label,exact:true,level:1}).waitFor()
+  assert.equal(new URL(page.url()).searchParams.get("practice"),id)
+}
+try {
+  await page.goto(new URL("/studio?new=1",base).href)
+  const picker = page.getByRole("combobox",{name:"Active experiment",exact:true})
+  await picker.selectOption("practice/"+id)
+  await page.getByRole("heading",{name:"Provider receipts"}).waitFor()
+  await page.getByText(/^resp_/).first().waitFor()
+  await go("Planner",true)
+  await page.getByRole("button",{name:"Revision 1 · failed"}).waitFor()
+  await page.getByRole("heading",{name:"state.interlock"}).waitFor()
+  await page.getByRole("button",{name:"Revision 2 · passed"}).click()
+  await page.getByText("Scheduled validation · passed").waitFor()
+  await go("ChaosLab")
+  const trace = page.getByRole("region",{name:"Chaos Engine fault trace"})
+  await trace.getByRole("heading",{name:"Fault trace"}).waitFor()
+  await trace.getByRole("button",{name:"Next event"}).click()
+  await trace.getByText("2 / 2",{exact:true}).waitFor()
+  await page.getByRole("heading",{name:"Recovery decisions"}).waitFor()
+  await go("Optimizer",true)
+  await page.getByRole("heading",{name:"Estimated timeline"}).waitFor()
+  await page.getByText("Measured makespan · Unavailable").waitFor()
+  await go("Mission Control")
+  await page.getByRole("slider",{name:"Recording event"}).waitFor()
+  await page.getByRole("button",{name:"Rehearsal · 7 events"}).click()
+  await page.getByRole("button",{name:"Execution · 7 events"}).click()
+  await go("Operator Console",true)
+  await page.getByRole("heading",{name:"Operator prompts from fault trials"}).waitFor()
+  await page.getByText(/Pause at abs_read-retract-carrier/).first().waitFor()
+  await go("Results",true)
+  await page.getByRole("button",{name:/^H11 · /}).click()
+  assert.match(await page.locator(".plate-reading").innerText(),/0\.0095/)
+  assert.match(await page.locator(".report-summary").innerText(),/0\.00485/)
+  await page.reload()
+  await page.getByRole("heading",{name:"Plate heatmap"}).waitFor()
+  assert.equal(await picker.inputValue(),"practice/"+id)
+  assert.deepEqual(apiWrites,[])
+  console.log("Seven workspaces verified against published practice:",page.url())
+} finally { await browser.close() }

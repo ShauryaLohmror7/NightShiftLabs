@@ -37,3 +37,11 @@ Run the host integration suite from the repository root. Tests use an inert in-p
 ```sh
 uv run --frozen --project w01-hello-world --extra test python -m pytest -q nightshift/api/tests/test_platform_host.py tests/a02/test_platform_offer.py tests/a15/test_queue.py
 ```
+
+## Local agent rehearsals
+
+The Planner action submits the selected local experiment’s stored original protocol to `nightshift.runner.run_protocol`. A02 uses the deterministic A03/A04 flow, the `sim-1` offline catalog and the attributed `tests/a02/practice/reader-state.json` fixture. The worker has no provider or controller credentials. The local reader compiler checks only its constrained generated package. External commands and network connections are disabled inside the worker.
+
+`POST /api/experiments/{id}/agent-preparations` accepts an `Idempotency-Key` and returns a durable preparation receipt. `GET` on the same URL returns the measured A02 checkpoints, independent plan version identifiers, archive digests and local scientific report. Reusing an accepted key after a server restart reads the same receipt. An interrupted or corrupted preparation remains visible with that status. A new key starts a fresh, explicit rehearsal.
+
+The default archive is under the ignored `instance/agent-preparations/`. Each job has a private working directory, a maximum of three planning attempts, two repairs and a sixty-second orchestration budget. A separate ninety-second process timeout covers startup and cleanup.

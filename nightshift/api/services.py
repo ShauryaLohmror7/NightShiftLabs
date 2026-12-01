@@ -41,7 +41,7 @@ def installed_services(mode="local_mock", *, stress_events=None) -> Services:
         return services
 
     try:
-        from nightshift.integration import local_mock_services
+        from nightshift.integration import configured_planning_services, local_mock_services
     except ModuleNotFoundError as error:
         if error.name != "nightshift.integration":
             raise
@@ -50,7 +50,7 @@ def installed_services(mode="local_mock", *, stress_events=None) -> Services:
     # A09 binds planning, scheduling and A10 execution to one attributed
     # local bench. The catalog scope alone never opens a device connection.
     scope = os.getenv("DEVICE_SET", "sim-1")
-    services = local_mock_services(device_set=scope)
+    services = configured_planning_services(local_mock_services(device_set=scope), device_set=scope)
     if stress_events is None or services.stress_test is None:
         return services
 

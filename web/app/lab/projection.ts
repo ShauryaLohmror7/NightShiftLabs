@@ -10,7 +10,7 @@ export type Frame = Pick<ReturnType<typeof selectors.selectWorkcell>, "sequence"
   resources?: readonly Reading[]
   gripper?: Reading
   operations?: readonly { startEventId: string; deviceId: string; atMs: number; operation: string }[]
-  activities?: readonly { startEventId: string; atMs: number; mover: string; plateId: string; from: string; to: string }[]
+  activities?: readonly { startEventId: string; atMs: number; mover: string; plateId: string; from: string | null; to: string | null }[]
   placementReceipts?: readonly { plateId: string; from: string; to: string; mover: string | null; evidence: { sequence: number; eventId: string } }[]
   transfers?: readonly { plateId: string; from: Endpoint; to: Endpoint }[]
 }

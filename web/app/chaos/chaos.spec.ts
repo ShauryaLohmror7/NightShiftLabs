@@ -11,6 +11,10 @@ test("local failure stays visible through revision and re-test", async ({ page, 
     const path = new URL(request.url()).pathname
     requests.push(request.method() + " " + path)
     const prefix = "/api/experiments/" + plan.experiment_id
+    if (path === "/api/experiments") return route.fulfill({ json:[{experiment_id:plan.experiment_id,title:"Fixture carrier",mode:"local_mock"}] })
+    if (path === prefix + "/official-level") return route.fulfill({ json:{level:null} })
+    if (path === "/api/levels") return route.fulfill({ json:{levels:[]} })
+    if (["/api/platform/packages","/api/practices",prefix+"/evaluations",prefix+"/runs",prefix+"/agent-preparations"].includes(path)) return route.fulfill({json:[]})
     if (path === prefix + "/versions") return route.fulfill({ json: { versions: plans } })
     if (path === prefix + "/plan") {
       const body = request.postDataJSON()

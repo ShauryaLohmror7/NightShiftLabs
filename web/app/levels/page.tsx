@@ -1,6 +1,7 @@
 "use client"
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { ConnectorInventory } from "./inventory"
 import { request } from "../../src/client/transport"
 import { CaptureLinks, DevelopmentRecord, RunEvidence, type Development, type RecordedRun } from "./evidence"
 import { DevelopmentArtifacts, type ArtifactIndex } from "./artifacts"
@@ -52,6 +53,7 @@ export default function Levels() {
       return <a key={row.level} href={"#level-"+row.level} data-stage={stage}>
         <b>L{row.level}</b><span>{stage.replaceAll("_"," ")}</span></a>
     })}</nav>}
+    <ConnectorInventory revision={revision}/>
     {error && <p role="alert">{error}</p>}{!rows && !error && <p role="status">Loading challenge records…</p>}
     {rows?.map(row => <article id={"level-"+row.level} className={styles.row} key={row.level}>
       <div className={styles.level}>Level {row.level}</div>

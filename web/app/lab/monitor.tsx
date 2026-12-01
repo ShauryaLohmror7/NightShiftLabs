@@ -1,11 +1,12 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { api } from "../../src/client/api"
 import { terminalCapture, usePublishedCapture } from "../../src/client/use-published-capture"
 import type { StreamStatus } from "../../src/client/events"
 import type { ExecutionEvent } from "../../src/client/contracts.generated"
 import { applyWorkcellEvent, applyWorkcellTransport, createWorkcell, selectWorkcell, type Workcell } from "../../src/workcell"
+import { recordedTransfers, sampleRoute, type RecordedTransfer, type RouteSample } from "./transfer-replay"
 import { canonicalEntry, decodeCapture, readEventFile, indexRecording, sourceNames, type Entry, type Recording } from "./recording"
 import Viewer from "./viewer"
 import { ObservationPanel } from "./observations"
@@ -33,18 +34,22 @@ const needsExtendedSelector = (event: ExecutionEvent) =>
   /^(workcell\.|instrument\.operation\.|plate\.location\.)/.test(event.kind)
 
 function measurementLabel(entry?: Entry) {
-  if (entry?.event?.kind !== "reader_measurement" && entry?.native?.kind !== "reader_measurement") return undefined
+  const kind = entry?.event?.kind ?? entry?.native?.kind
+  if (!entry || !kind || !["reader_measurement", "curve.read", "plate.read.observed", "device.read.completed", "measurement.observed"].includes(kind)) return undefined
   return [entry.event && `event #${entry.event.sequence}`, entry.native && `controller #${entry.native.sequence}`]
     .filter(Boolean).join(" · ")
 }
 
-function Monitor({ frame, entries, now, interpolate, extended }: {
-  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean
+function Monitor({ frame, entries, now, interpolate, extended, controls, nativeOnly, reconstruction }: {
+  frame: Frame; entries: readonly Entry[]; now: number; interpolate: boolean; extended: boolean; controls?: ReactNode; nativeOnly?: boolean; reconstruction?: RouteSample | null
 }) {
-  if (extended && !frame.resources) return <><Viewer />
-    <p>Position and instrument details require the extended workcell selector.</p><EventList entries={entries} /></>
-  return <><Viewer readerMeasurement={measurementLabel(entries.at(-1))} positions={frame} nowMs={now} interpolate={interpolate} />
-    <div className={styles.evidence}><ObservationPanel frame={frame} /><EventList entries={entries} /></div>
+  const hasPositions = !nativeOnly && (!extended || Boolean(frame.resources))
+  return <><Viewer reconstruction={reconstruction} readerMeasurement={measurementLabel(entries.at(-1))} positions={hasPositions ? frame : undefined}
+    nowMs={now} interpolate={interpolate} />
+    {controls}
+    {hasPositions ? <div className={styles.evidence}><ObservationPanel frame={frame} /><EventList entries={entries} /></div> : <>
+      <p>{nativeOnly ? "Plate and robot positions are unavailable in this controller timeline." :
+        "Position and instrument details require the extended workcell selector."}</p><EventList entries={entries}/></>}
   </>
 }
 
@@ -106,10 +111,17 @@ function Live({ id }: { id: string }) {
   </>
 }
 
-function Playback({ recording }: { recording: Recording }) {
+export function Playback({ recording }: { recording: Recording }) {
   const { source, run } = recording
   const extended = useMemo(() => recording.events.some(needsExtendedSelector), [recording])
-  const { stateAt, indexAt, times, entries, unpairedRows } = useMemo(() => indexRecording(recording), [recording])
+  const indexed = useMemo(() => indexRecording(recording), [recording])
+  const { stateAt, indexAt, times, entries, unpairedRows } = indexed
+  const transfers = useMemo(() => recordedTransfers(indexed), [indexed])
+  const [chosenTransfer, setChosenTransfer] = useState("")
+  const [clipRevision, setClipRevision] = useState(0)
+  const [showRoute, setShowRoute] = useState(false)
+  const clip = useRef<RecordedTransfer | null>(null)
+  const transfer = transfers.find(t => t.action === chosenTransfer) ?? transfers[0]
   const [cursor, setCursor] = useState<{ index: number; eventId?: string; controllerSequence?: number; time: number }>()
   const [follow, setFollow] = useState(Boolean(recording.platformId && !terminalCapture(recording.status)))
   const [playing, setPlaying] = useState(false)
@@ -125,8 +137,19 @@ function Playback({ recording }: { recording: Recording }) {
   const now = follow ? (times[index] ?? 0) : (cursor?.time ?? times[index] ?? 0)
   const state = useMemo(() => entries.length ? stateAt(index) : createWorkcell(run, source), [entries, stateAt, index, run, source])
   function seek(i: number) {
+    clip.current = null
     setFollow(false); setPlaying(false)
     setCursor({ index: i, eventId: entries[i]?.event?.event_id, controllerSequence: entries[i]?.native?.sequence, time: times[i] })
+  }
+  function playTransfer() {
+    if (!transfer) return
+    seek(transfer.startIndex)
+    clip.current = transfer
+    setClipRevision(n => n + 1)
+    base.current = transfer.started
+    setShowRoute(true)
+    setFollow(false)
+    setPlaying(true)
   }
   useEffect(() => {
     if (!playing) return
@@ -135,22 +158,51 @@ function Playback({ recording }: { recording: Recording }) {
     let timer: ReturnType<typeof setTimeout>
     function advance() {
       const time = Math.min(times[times.length - 1], offset + (performance.now() - start) * speed)
+      const excerpt = clip.current
+      if (excerpt && time >= excerpt.ended) {
+        const last = entries[excerpt.finalIndex]
+        base.current = times[excerpt.finalIndex]
+        setCursor({ index: excerpt.finalIndex, eventId: last.event?.event_id, controllerSequence: last.native?.sequence, time: base.current })
+        setPlaying(false)
+        clip.current = null
+        return
+      }
       const i = indexAt(time)
       base.current = time
       setCursor({ index: i, eventId: entries[i].event?.event_id, controllerSequence: entries[i].native?.sequence, time })
       if (i === times.length - 1) { setPlaying(false); return }
       // Smooth a newly evidenced move. During quiet intervals update the clock
       // at most once per second, waking at the next recorded event.
-      const delay = time - times[i] < 300 ? 32 : 1000
+      const delay = (showRoute && transfer && time >= transfer.started && time <= transfer.ended) || time - times[i] < 300 ? 32 : 1000
       timer = setTimeout(advance, Math.min(delay, (times[i + 1] - time) / speed))
     }
     timer = setTimeout(advance, 0)
     return () => clearTimeout(timer)
-  }, [playing, speed, times, indexAt, entries])
+  }, [playing, speed, times, indexAt, entries, showRoute, transfer, clipRevision])
   const recent = entries.slice(Math.max(0, index - 7), index + 1)
   const clock = { nowMs: now, replay: true }
-  return <>
-    <p className={styles.mode}>Replay · {sourceNames[source]} · {recording.platformId ?? run}{recording.status && " · " + recording.status}</p>
+  const preview = showRoute && transfer && !follow && index < transfer.finalIndex ? sampleRoute(transfer, now) : null
+  const controls = <div className={styles.controls}>
+    {transfer && <section className={styles.transferClip} aria-label="Recorded robot transfer">
+      <div><small>Recorded PF400 transfer</small><strong>{transfer.plate} · {transfer.from} → {transfer.to}</strong></div>
+      {transfers.length > 1 && <label>Transfer <select value={transfer.action} onChange={event => {
+        setPlaying(false); clip.current = null; setShowRoute(false); setChosenTransfer(event.target.value)
+      }}>{transfers.map(t => <option key={t.action} value={t.action}>{t.action} · {t.from} → {t.to}</option>)}</select></label>}
+      <button type="button" onClick={playTransfer}>Replay transfer</button>
+      <label><input type="checkbox" checked={showRoute} onChange={event => {
+        if (follow && event.target.checked) seek(index)
+        setShowRoute(event.target.checked)
+      }}/> Reconstruct route</label>
+      <span>{((transfer.ended - transfer.started) / 1000).toFixed(3)} s recorded · schematic motion</span>
+      <details><summary>Transfer evidence and timing</summary>
+        <p>SDK start #{transfer.startSequence} · <time>{new Date(transfer.started).toISOString()}</time><br/>
+          Placement #{transfer.placementSequence} · <time>{new Date(transfer.placed).toISOString()}</time><br/>
+          SDK completion #{transfer.endSequence} · <time>{new Date(transfer.ended).toISOString()}</time></p>
+        <p>The amber overlay reconstructs the documented SAFE, TRANSITION, APPROACH and NEST order.
+          The model starts at the source SAFE waypoint. Intermediate times, jaw motion and tool positions are illustrative. The helper commands 133 mm open and 124 mm grip. Placement and overall duration come from the receipts.</p>
+      </details>
+      {preview && <output>Reconstructed {preview.label} · {((now-transfer.started)/1000).toFixed(2)} s elapsed</output>}
+    </section>}
     {recording.platformId && <button className={styles.follow} type="button" aria-pressed={follow} onClick={() => {
       if (follow && entries.length) seek(index)
       else { setPlaying(false); setFollow(!follow) }
@@ -158,13 +210,14 @@ function Playback({ recording }: { recording: Recording }) {
     {entries.length ? <div className={styles.playback}>
       <button disabled={entries.length < 2} onClick={() => {
         if (follow) seek(index)
+        if (!playing) clip.current = null
         base.current = index === entries.length - 1 ? times[0] : now
         setPlaying(!playing)
       }}>{playing ? "Pause" : "Play"}</button>
       <label>Event {index + 1} of {entries.length}
         <input aria-label="Recording event" type="range" min="0" max={entries.length - 1} value={index}
           onChange={event => seek(Number(event.target.value))} /></label>
-      <time aria-label="Recorded playhead time" dateTime={new Date(now).toISOString()}>Recorded {new Date(now).toISOString().slice(11, 19)} UTC</time>
+      <time aria-label="Recorded playhead time" dateTime={new Date(now).toISOString()}>Recorded {new Date(now).toISOString().slice(11, 23)} UTC</time>
       <label>Speed <select value={speed} onChange={event => { base.current = now; setSpeed(Number(event.target.value)) }}>
         {[0.5, 1, 2, 4, 16].map(value => <option key={value} value={value}>{value}×</option>)}
       </select></label>
@@ -173,10 +226,11 @@ function Playback({ recording }: { recording: Recording }) {
       <summary>Original controller observations without a replay mapping ({unpairedRows.length})</summary>
       <ol>{unpairedRows.map(row => <li key={row.sequence}>Controller #{row.sequence} · {row.kind} · {row.observed_at}</li>)}</ol>
     </details>}
-    {recording.timeline?.length && !recording.events.length ? <>
-      <Viewer readerMeasurement={measurementLabel(entries[index])} /><p>Plate and robot positions are unavailable in this controller timeline.</p>
-      <EventList entries={recent} />
-    </> : <Monitor frame={selectWorkcell(state, clock)} entries={recent} extended={extended} now={now} interpolate={playing} />}
+  </div>
+  return <>
+    <p className={styles.mode}>Replay · {sourceNames[source]} · {recording.platformId ?? run}{recording.status && " · " + recording.status}</p>
+    <Monitor reconstruction={preview} controls={controls} frame={selectWorkcell(state, clock)} entries={recent} extended={extended}
+      nativeOnly={Boolean(recording.timeline?.length && !recording.events.length)} now={now} interpolate={playing} />
   </>
 }
 
@@ -184,16 +238,16 @@ function Capture({ level, id }: { level: string; id: string }) {
   const { capture, error, checked, refresh } = usePublishedCapture(level, id, decodeCapture)
   const observation = capture?.timeline?.at(-1)?.observed_at
   return <>
+    {error && <p role="alert">{capture && "Showing the last successful export. "}{error} <button onClick={refresh}>Retry capture</button></p>}
+    {capture ? <Playback recording={capture}/> : <>
+      {!error && <p role="status">Loading capture…</p>}<Viewer/>
+    </>}
     {capture && <div className={styles.feed}>
       <span>{terminalCapture(capture.status) ? "Published terminal capture" : "Checking published capture every 10 s"}</span>
       {observation && <span>Last controller observation <time dateTime={observation}>{new Date(observation).toISOString().slice(11, 19)} UTC</time></span>}
       {checked && <span>Last successful check <time dateTime={checked}>{checked.slice(11, 19)} UTC</time></span>}
       {!error && <button onClick={refresh}>Refresh capture</button>}
     </div>}
-    {error && <p role="alert">{capture && "Showing the last successful export. "}{error} <button onClick={refresh}>Retry capture</button></p>}
-    {capture ? <Playback recording={capture}/> : <>
-      {!error && <p role="status">Loading capture…</p>}<Viewer/>
-    </>}
   </>
 }
 
@@ -223,12 +277,6 @@ export default function MissionControl({ run, capture, level, experiment, invali
     } finally { if (id === requestId.current) setLoading(false) }
   }
   return <>
-    {standalone && <div className={styles.sources}>
-      <label>Open redacted event file <input type="file" accept=".json,.jsonl,.ndjson,application/json"
-        onChange={e => { if (e.target.files?.[0]) void load(e.target.files[0]); e.target.value = "" }} /></label>
-      {file || fileError ? <button onClick={() => { setFile(undefined); setFileError("") }}>Close recording</button> :
-        standalone && !loading && <button onClick={() => void load()}>Replay local SDK rehearsal</button>}
-    </div>}
     {standalone && fileError ? <><p role="alert">{fileError}</p><Viewer /></> :
       standalone && loading ? <><p role="status">Loading recording…</p><Viewer /></> :
       standalone && file ? <Playback key={file.key} recording={file.recording} /> :
@@ -237,5 +285,11 @@ export default function MissionControl({ run, capture, level, experiment, invali
       <><p className={styles.mode}>Station reference</p>
         {experiment && <p role="status">No run selected for experiment {experiment}.</p>}
         <Viewer reference /></>}
+    {standalone && <details className={styles.sources}><summary>Recording tools</summary><div>
+      <label>Open redacted event file <input type="file" accept=".json,.jsonl,.ndjson,application/json"
+        onChange={e => { if (e.target.files?.[0]) void load(e.target.files[0]); e.target.value = "" }} /></label>
+      {file || fileError ? <button onClick={() => { setFile(undefined); setFileError("") }}>Close recording</button> :
+        standalone && !loading && <button onClick={() => void load()}>Replay local SDK rehearsal</button>}
+    </div></details>}
   </>
 }

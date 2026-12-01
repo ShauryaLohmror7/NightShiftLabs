@@ -3,6 +3,8 @@
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { usePlatformCapture } from "./use-platform-capture"
+import chaosStyles from "./chaos/chaos.module.css"
+import { PlatformTrace } from "./chaos/recordings"
 import { CaptureGantt } from "./schedule/capture-gantt"
 import { request } from "../src/client/transport"
 
@@ -35,6 +37,9 @@ export function CaptureWorkspace({path,level,id}:{path:string;level:string;id:st
   })) ?? []
   const rows = [...projected,...canonical].sort((a,b)=>Date.parse(a.time)-Date.parse(b.time)).filter(e=>view.kind.test(e.kind) ||
     (path==="/operator" && "form" in e.data))
+  if(path==="/chaos") return <article className={"workspace "+chaosStyles.lab}><header className={chaosStyles.header}><div><span className={chaosStyles.eyebrow}>Published workcell evidence</span><h1>ChaosLab</h1></div></header>
+    {error ? <p role="alert">{error}</p> : record ? <PlatformTrace key={id} record={record} id={id} level={level}/> : <p role="status">Reading exported evidence…</p>}
+    <p><Link href={"/levels/"+encodeURIComponent(level)+"/"+encodeURIComponent(id)}>Inspect complete capture</Link></p></article>
   return <article className="workspace"><p className="meta">RECORDED REPLAY · LEVEL {level}</p><h1>{view.title}</h1>
     <p>Platform run <code>{id}</code>{record?.plan_version && " · Plan " + record.plan_version}</p>
     {error ? <p role="alert">{error}</p> : !record ? <p role="status">Reading exported evidence…</p> : <>

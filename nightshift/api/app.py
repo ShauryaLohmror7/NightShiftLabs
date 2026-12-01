@@ -23,9 +23,12 @@ from .models import (
     EvaluationRecord, ExperimentSummary, RunContext, StressResult, VersionRequest, Versions,
 )
 from .services import Services, installed_services
+from .preparations import preparation_router
 from .platform_host import ControllerHost, OperatorCapability, PlatformCapability, PackageIdentity, PlatformRecording, principal, queue_errors
 from nightshift.platform.implementations import implementation_router
 from nightshift.platform.smoke import smoke_router
+from nightshift.platform.practice import practice_router
+from nightshift.platform.teach_points import target_router
 from nightshift.platform.levels import ROOT as PLATFORM_ROOT, level_router
 
 Key = Annotated[Text, Header(alias="Idempotency-Key")]
@@ -106,7 +109,7 @@ def _caller(request):
 def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3",
                services: Services | None = None, platform_services: Services | None = None,
                controller_host: ControllerHost | None = None, platform_root: Path = PLATFORM_ROOT,
-               fixture_root: Path = CONTRACT_ROOT,
+               fixture_root: Path = CONTRACT_ROOT, preparation_root: Path | None = None,
                web_origins: tuple[str, ...] = _WEB_ORIGINS) -> FastAPI:
     """Supply a B04 store and local service bindings for tests or server composition."""
     def bindings(mode, *, stress_events=None):
@@ -168,6 +171,8 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
 
     app.include_router(fixture_router(fixture_root))
     app.include_router(level_router(platform_root))
+    app.include_router(practice_router(platform_root))
+    app.include_router(target_router(platform_root))
     app.include_router(smoke_router(platform_root))
     errors = {status: {"model": ErrorEnvelope} for status in (403, 404, 409, 422, 503)}
     router = APIRouter(prefix="/api", responses=errors)
@@ -176,6 +181,7 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
         return _required(store, "Experiment storage")
 
     app.include_router(implementation_router(lambda id: db().get_experiment(id)["protocol_text"]))
+    app.include_router(preparation_router(db, preparation_root or Path(db_path).parent / "agent-preparations"))
 
     def trusted_host(request):
         actor = principal(request)
