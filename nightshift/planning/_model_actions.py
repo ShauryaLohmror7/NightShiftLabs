@@ -137,7 +137,7 @@ def unique_json(text):
     return json.loads(text, object_pairs_hook=pairs, parse_constant=nonfinite)
 
 
-def details(node):
+def details(node, source_parameters):
     raw = node["details_json"]
     try:
         extra = {} if raw is None else unique_json(raw)
@@ -150,6 +150,10 @@ def details(node):
             "Correct the optional node details.",
             node["id"],
         ) from exc
+    # Providers sometimes echo the literal command arguments without the parameters wrapper.
+    # Normalize only an exact, type-preserving match to the independently parsed source.
+    if source_parameters is not None and json.dumps(extra, sort_keys=True) == json.dumps(source_parameters, sort_keys=True):
+        return {"parameters": source_parameters}
     allowed = {
         "parameters",
         "form",
@@ -333,7 +337,9 @@ def lower_nodes(spec, nodes, commands, catalog, hints):
                 key,
             )
         ids = cited_ids(node, spec)
-        extra = details(node)
+        matches = [rid for rid in ids if rid in hints and hints[rid].get("command") == command]
+        source_parameters = hints[matches[0]].get("parameters") if len(matches) == 1 else None
+        extra = details(node, source_parameters)
         params = extra.pop("parameters", {})
         bindings = extra.pop("quantity_bindings", {})
         effects = {}
@@ -347,7 +353,6 @@ def lower_nodes(spec, nodes, commands, catalog, hints):
                 "Identify the instruction for this node.",
                 key,
             )
-        matches = [rid for rid in ids if rid in hints and hints[rid].get("command") == command]
         if len(matches) > 1 or covered_calls.intersection(matches):
             fail(
                 Rule.COVERAGE,

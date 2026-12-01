@@ -310,3 +310,14 @@ def test_operator_choices_lower_from_the_cited_source_and_cannot_be_widened():
     with pytest.raises(PlanningError) as err:
         request(protocol, [ask | {"details_json": json.dumps({"form": form})}])
     assert err.value.envelope.code == "planning.form"
+
+
+def test_literal_parameter_echo_must_match_exact_cited_source():
+    nodes = mean_nodes()
+    literal = json.loads(MEAN.split(" with ", 1)[1].split(".\n", 1)[0])
+    nodes[0]["details_json"] = json.dumps(literal)
+    plan = request(MEAN, nodes)
+    assert plan.actions[0].parameters == literal
+    nodes[0]["details_json"] = json.dumps({**literal, "wavelength": 493})
+    with pytest.raises(PlanningError):
+        request(MEAN, nodes)
