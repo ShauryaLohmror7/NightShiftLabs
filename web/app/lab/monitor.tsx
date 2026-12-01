@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { api } from "../../src/client/api"
-import { request } from "../../src/client/transport"
+import { terminalCapture, usePublishedCapture } from "../../src/client/use-published-capture"
 import type { StreamStatus } from "../../src/client/events"
 import type { ExecutionEvent } from "../../src/client/contracts.generated"
 import { applyWorkcellEvent, applyWorkcellTransport, createWorkcell, selectWorkcell, type Workcell } from "../../src/workcell"
@@ -110,13 +110,24 @@ function Playback({ recording }: { recording: Recording }) {
   const { source, run } = recording
   const extended = useMemo(() => recording.events.some(needsExtendedSelector), [recording])
   const { stateAt, indexAt, times, entries, unpairedRows } = useMemo(() => indexRecording(recording), [recording])
-  const [index, setIndex] = useState(0)
-  const [now, setNow] = useState(times[0] ?? 0)
+  const [cursor, setCursor] = useState<{ index: number; eventId?: string; controllerSequence?: number; time: number }>()
+  const [follow, setFollow] = useState(Boolean(recording.platformId && !terminalCapture(recording.status)))
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
   const base = useRef(0)
+  function matches(entry?: Entry) {
+    return !!entry && !!cursor && ((cursor.eventId !== undefined && entry.event?.event_id === cursor.eventId)
+      || (cursor.controllerSequence !== undefined && entry.native?.sequence === cursor.controllerSequence))
+  }
+  const storedIndex = cursor && matches(entries[cursor.index]) ? cursor.index :
+    cursor ? Math.max(0, entries.findIndex(matches)) : 0
+  const index = follow ? Math.max(0, entries.length - 1) : storedIndex
+  const now = follow ? (times[index] ?? 0) : (cursor?.time ?? times[index] ?? 0)
   const state = useMemo(() => entries.length ? stateAt(index) : createWorkcell(run, source), [entries, stateAt, index, run, source])
-  function seek(i: number) { setPlaying(false); setIndex(i); setNow(times[i]) }
+  function seek(i: number) {
+    setFollow(false); setPlaying(false)
+    setCursor({ index: i, eventId: entries[i]?.event?.event_id, controllerSequence: entries[i]?.native?.sequence, time: times[i] })
+  }
   useEffect(() => {
     if (!playing) return
     const start = performance.now()
@@ -125,7 +136,8 @@ function Playback({ recording }: { recording: Recording }) {
     function advance() {
       const time = Math.min(times[times.length - 1], offset + (performance.now() - start) * speed)
       const i = indexAt(time)
-      setNow(time); setIndex(i)
+      base.current = time
+      setCursor({ index: i, eventId: entries[i].event?.event_id, controllerSequence: entries[i].native?.sequence, time })
       if (i === times.length - 1) { setPlaying(false); return }
       // Smooth a newly evidenced move. During quiet intervals update the clock
       // at most once per second, waking at the next recorded event.
@@ -134,20 +146,25 @@ function Playback({ recording }: { recording: Recording }) {
     }
     timer = setTimeout(advance, 0)
     return () => clearTimeout(timer)
-  }, [playing, speed, times, indexAt])
+  }, [playing, speed, times, indexAt, entries])
   const recent = entries.slice(Math.max(0, index - 7), index + 1)
   const clock = { nowMs: now, replay: true }
   return <>
     <p className={styles.mode}>Replay · {sourceNames[source]} · {recording.platformId ?? run}{recording.status && " · " + recording.status}</p>
+    {recording.platformId && <button className={styles.follow} type="button" aria-pressed={follow} onClick={() => {
+      if (follow && entries.length) seek(index)
+      else { setPlaying(false); setFollow(!follow) }
+    }}>Follow latest observation</button>}
     {entries.length ? <div className={styles.playback}>
       <button disabled={entries.length < 2} onClick={() => {
+        if (follow) seek(index)
         base.current = index === entries.length - 1 ? times[0] : now
         setPlaying(!playing)
       }}>{playing ? "Pause" : "Play"}</button>
       <label>Event {index + 1} of {entries.length}
         <input aria-label="Recording event" type="range" min="0" max={entries.length - 1} value={index}
           onChange={event => seek(Number(event.target.value))} /></label>
-      <time dateTime={new Date(now).toISOString()}>{new Date(now).toISOString().slice(11, 19)} UTC</time>
+      <time aria-label="Recorded playhead time" dateTime={new Date(now).toISOString()}>Recorded {new Date(now).toISOString().slice(11, 19)} UTC</time>
       <label>Speed <select value={speed} onChange={event => { base.current = now; setSpeed(Number(event.target.value)) }}>
         {[0.5, 1, 2, 4, 16].map(value => <option key={value} value={value}>{value}×</option>)}
       </select></label>
@@ -164,21 +181,20 @@ function Playback({ recording }: { recording: Recording }) {
 }
 
 function Capture({ level, id }: { level: string; id: string }) {
-  const [recording, setRecording] = useState<Recording>()
-  const [error, setError] = useState("")
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    const controller = new AbortController()
-    request("/api/levels/" + encodeURIComponent(level) + "/captures/" + encodeURIComponent(id),
-      value => decodeCapture(value, level, id), { signal: controller.signal }).then(data => {
-        if (!controller.signal.aborted) setRecording(data)
-      }).catch(reason => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Capture unavailable.") })
-    return () => controller.abort()
-  }, [level, id, attempt])
-  if (recording) return <Playback recording={recording} />
-  return <><p className={styles.mode}>Replay · Platform capture · {id}</p>
-    {error ? <p role="alert">{error} <button onClick={() => { setError(""); setAttempt(n => n+1) }}>Retry capture</button></p> :
-      <p role="status">Loading capture…</p>}<Viewer /></>
+  const { capture, error, checked, refresh } = usePublishedCapture(level, id, decodeCapture)
+  const observation = capture?.timeline?.at(-1)?.observed_at
+  return <>
+    {capture && <div className={styles.feed}>
+      <span>{terminalCapture(capture.status) ? "Published terminal capture" : "Checking published capture every 10 s"}</span>
+      {observation && <span>Last controller observation <time dateTime={observation}>{new Date(observation).toISOString().slice(11, 19)} UTC</time></span>}
+      {checked && <span>Last successful check <time dateTime={checked}>{checked.slice(11, 19)} UTC</time></span>}
+      {!error && <button onClick={refresh}>Refresh capture</button>}
+    </div>}
+    {error && <p role="alert">{capture && "Showing the last successful export. "}{error} <button onClick={refresh}>Retry capture</button></p>}
+    {capture ? <Playback recording={capture}/> : <>
+      {!error && <p role="status">Loading capture…</p>}<Viewer/>
+    </>}
+  </>
 }
 
 export default function MissionControl({ run, capture, level, experiment, invalid }: {
@@ -217,7 +233,7 @@ export default function MissionControl({ run, capture, level, experiment, invali
       standalone && loading ? <><p role="status">Loading recording…</p><Viewer /></> :
       standalone && file ? <Playback key={file.key} recording={file.recording} /> :
       invalid ? <><p role="alert">Select one run, or a capture with its level.</p><Viewer /></> :
-      capture && level ? <Capture level={level} id={capture} /> : run ? <Live id={run} /> :
+      capture && level ? <Capture key={level + ":" + capture} level={level} id={capture} /> : run ? <Live id={run} /> :
       <><p className={styles.mode}>Station reference</p>
         {experiment && <p role="status">No run selected for experiment {experiment}.</p>}
         <Viewer reference /></>}

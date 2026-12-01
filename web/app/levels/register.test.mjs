@@ -22,7 +22,7 @@ test("the register and detail keep the recording identity and expose its origina
   const base = { source: "platform", platform_run_id: "fixture-33", run_id: "local-4", plan_version: "v2",
     status: "completed", verification: "unverified", end_time: null,
     event_window: { earliest_at: null, latest_at: null, span_s: null } }
-  const doc = { ...base, events: [], timeline: [], reported_result: { inspected: false, mean: 0 } }
+  const doc = { ...base, level: 4, events: [], timeline: [], reported_result: { inspected: false, mean: 0 } }
   const rows = Array.from({ length: 8 }, (_, i) => ({
     level: i + 1, title: "Test protocol", purpose: "", workflows: [], development: null, unreadable_development: false,
     captures: i === 3 ? [{ ...base, event_count: 0, has_result: true }] : [], unreadable_captures: 0,
