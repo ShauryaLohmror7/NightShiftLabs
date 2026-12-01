@@ -6,6 +6,7 @@ import { samplePosition } from "../../src/workcell"
 import Diagram, { ArmDrawing } from "./diagram"
 import { carriageAnchor, descriptions, groups, instruments, project, stationAnchor, stations, type DrawingMarker, type Mechanisms, type Group, type Point } from "./geometry"
 import { observedInstruments, transferArrows, type Frame } from "./projection"
+import type { RouteSample } from "./transfer-replay"
 import styles from "./lab.module.css"
 
 const Scene = dynamic(() => import("./scene"), { ssr: false })
@@ -26,8 +27,8 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
   render() { return this.state.failed ? null : this.props.children }
 }
 
-type ViewerProps = { readerMeasurement?: string; reference?: boolean; positions?: Frame; nowMs?: number; interpolate?: boolean }
-export default function Viewer({ reference = false, readerMeasurement, positions, nowMs = 0, interpolate = false }: ViewerProps) {
+type ViewerProps = { reconstruction?: RouteSample | null; readerMeasurement?: string; reference?: boolean; positions?: Frame; nowMs?: number; interpolate?: boolean }
+export default function Viewer({ reconstruction, reference = false, readerMeasurement, positions, nowMs = 0, interpolate = false }: ViewerProps) {
   const [requested, setRequested] = useState(true)
   const [angle, setAngle] = useState<"overview" | "rail" | "overhead">("overview")
   const [ready, setReady] = useState(false)
@@ -109,12 +110,13 @@ export default function Viewer({ reference = false, readerMeasurement, positions
           </>}
           {show3D && <div className={styles.canvas} role="img" aria-label="Three-dimensional schematic of six workcell station groups">
             <SceneBoundary onFailure={onFailure}>
-              <Scene angle={angle} mechanisms={mechanisms} interpolate={interpolate} measured={readerMeasurement !== undefined} markers={markers} arm={arm ?? null} grip={grip} arrows={arrows} observed={observed} selected={selected} onSelect={setSelected}
+              <Scene reconstruction={motion ? reconstruction : null} angle={angle} mechanisms={mechanisms} interpolate={interpolate} measured={readerMeasurement !== undefined} markers={markers} arm={arm ?? null} grip={grip} arrows={arrows} observed={observed} selected={selected} onSelect={setSelected}
                 active={visible} onReady={onReady} onFailure={onFailure} />
             </SceneBoundary>
           </div>}
         </div>
       </div>
+      {reconstruction && <div className={styles.modelLegend}>Route reconstruction · {reconstruction.label}</div>}
       {show3D && <div className={styles.cameraBar} role="group" aria-label="Camera presets">
         {(["overview", "rail", "overhead"] as const).map(view => <button key={view} type="button" aria-pressed={angle === view}
           onClick={() => { setSelected(null); setAngle(view) }}>{view === "overview" ? "Overview" : view === "rail" ? "Rail view" : "Overhead"}</button>)}

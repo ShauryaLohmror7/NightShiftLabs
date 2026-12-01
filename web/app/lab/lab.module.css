@@ -141,3 +141,10 @@
 .latest:hover { background:#33453a; border-color:var(--accent); }
 .label[data-observed=true] { color:#ffd6af; }
 @media(max-width:600px) { .latest { padding:.4rem .55rem; max-width:9rem; } .latest strong { font-size:.73rem; } }
+.transferClip { width:100%; display:flex; flex-wrap:wrap; align-items:center; gap:.45rem 1rem; padding:.45rem 0 .7rem; border-bottom:1px solid var(--rule); font-size:.8rem; }
+.transferClip > div { margin-right:auto; }
+.transferClip small,.transferClip strong { display:block; } .transferClip small { color:var(--muted); font:.66rem var(--font-mono),monospace; }
+.transferClip button { border:1px solid #d88a55; color:#ffd2af; background:#243c37; padding:.42rem .65rem; }
+.transferClip > span { color:var(--muted); } .transferClip output { color:#ffd2af; }
+.transferClip details { flex-basis:100%; } .transferClip details p { margin:.3rem 0; }
+.modelLegend { position:absolute; z-index:3; top:4.15rem; left:.85rem; padding:.35rem .65rem; border:1px dashed #d88a55; color:#ffd2af; background:#102a2bf0; font:.75rem var(--font-mono),monospace; }

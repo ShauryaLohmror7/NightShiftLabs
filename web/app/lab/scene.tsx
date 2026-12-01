@@ -7,6 +7,8 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { CanvasTexture, Group as ObjectGroup, PCFShadowMap, SRGBColorSpace } from "three"
 import { buildAssembly } from "./mesh"
 import { armForGrip, benchParts, instruments, mechanismOffset, type Mechanisms, type DrawingMarker, type Group, type Part, type Point } from "./geometry"
+import { RouteModel } from "./route-model"
+import type { RouteSample } from "./transfer-replay"
 import type { Arrow } from "./projection"
 
 function StationLabel({ text, position, highlighted, selected }: { text: string; position: Point; highlighted?: boolean; selected?: boolean }) {
@@ -83,6 +85,7 @@ type SceneProps = {
   angle: keyof typeof cameras
   mechanisms?: Mechanisms
   interpolate: boolean
+  reconstruction?: RouteSample | null
   measured: boolean
   markers: readonly DrawingMarker[]
   grip: unknown
@@ -95,7 +98,7 @@ type SceneProps = {
   onReady: () => void
   onFailure: () => void
 }
-export default function Scene({ angle, mechanisms, interpolate, measured, markers, arm, grip, arrows, observed, selected, onSelect, active, onReady, onFailure }: SceneProps) {
+export default function Scene({ angle, reconstruction, mechanisms, interpolate, measured, markers, arm, grip, arrows, observed, selected, onSelect, active, onReady, onFailure }: SceneProps) {
   const focus = instruments.find(station => station.group === selected)?.x
   return <Canvas shadows={{ type: PCFShadowMap }} dpr={[1, 1.5]} frameloop={active ? "demand" : "never"}
     gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}>
@@ -130,6 +133,7 @@ export default function Scene({ angle, mechanisms, interpolate, measured, marker
         </mesh>
       </group>
     })}
+    {reconstruction && <RouteModel sample={reconstruction}/>}
     {arm && <group position={arm}><Assembly parts={armForGrip(grip)} />
       {typeof grip === "string" && <StationLabel text={"Gripper · " + grip} position={[0, 0.30, 2.0]} highlighted/>}
     </group>}
