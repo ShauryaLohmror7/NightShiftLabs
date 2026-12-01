@@ -30,7 +30,7 @@ REVIEWED = {
     "2d21960cdfd10172875db6663440249cdf3b05e59f6ee0c8fe85099d19aba900": (
         "challenges/level-6-kinetic-read.md",
         "w07-kinetic-read",
-        "56b94be3baea4409b0c1bca45d7e52e25ac5cb4237bc62ec8a8f3dcd40978937",
+        "0ae50b31fd7a5220c718d7eefaaa4821b0d9a05f1c642f24fd80bd631f946d8f",
     ),
     "40e1fffc6b48c5786225d8d8198dd10d0212f6ef4cc0c0e1b25e453af97f1633": (
         "challenges/level-7-five-plates.md",

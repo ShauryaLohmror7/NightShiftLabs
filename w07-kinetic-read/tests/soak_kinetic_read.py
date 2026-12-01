@@ -11,13 +11,13 @@ from unittest.mock import AsyncMock
 
 import pytest
 from prefect.client.orchestration import get_client
-from shared.steps import bioshake, hettich, reader, robot, vspin
+from shared.steps import hettich, reader, robot, vspin
 from shared.steps.robot.routing import Transfer
 from shared.utils import evidence
 import test_kinetic_read
 from unitelabs.sdk import Client, Context
 from unitelabs.sdk.automate.audit import Audit
-from w07_kinetic_read import cell, workflow
+from w07_kinetic_read import cell, phase_02_mix, workflow
 
 pytestmark = pytest.mark.skipif(os.environ.get("NIGHTSHIFT_L6_SOAK") != "1", reason="explicit local 20-minute soak")
 production_wait = cell.wait_until
@@ -139,10 +139,12 @@ async def test_real_elapsed_kinetics(soak_lab, tmp_path, monkeypatch):
     monkeypatch.setattr(Audit, "flush", AsyncMock())
     monkeypatch.setattr(Audit, "flush_workspace", AsyncMock())
 
-    async def mix(device, speed, duration, acceleration):
+    async def mix(device, directory):
+        duration, speed = 60, 600
         assert sim.clamped and (duration, speed) == (60, 600)
         with claim("bioshake"):
             start = production_now()
+            (Path(directory) / "admitted").touch()
             await asyncio.sleep(duration)
             return {"started_at": start.isoformat(), "ended_at": production_now().isoformat(), "speed_rpm": speed}
 
@@ -169,7 +171,7 @@ async def test_real_elapsed_kinetics(soak_lab, tmp_path, monkeypatch):
 
         return run
 
-    monkeypatch.setattr(bioshake, "shake_plate", mix)
+    monkeypatch.setattr(phase_02_mix, "shake_with_admission", mix)
     monkeypatch.setattr(hettich, "prewarm", warm)
     for module, name, method, resource, latency in (
         (hettich, "spin_plates", sim.hettich_spin, "hettich", 150),
