@@ -1,0 +1,67 @@
+{
+  "agent": "B06",
+  "branch": "nightshift/B06",
+  "base": "9b82209",
+  "tested_integration": "e71806c",
+  "status": "ready_for_lead_review",
+  "changed_paths": [
+    "web/app/studio/errors.ts",
+    "web/app/studio/experiment-review.tsx",
+    "web/app/studio/fixture-preview.tsx",
+    "web/app/studio/intake.tsx",
+    "web/app/studio/page.tsx",
+    "web/app/studio/requirements.tsx",
+    "web/app/studio/studio-route.tsx",
+    "web/app/studio/studio.css",
+    "web/app/studio/studio.test.mjs",
+    "web/app/studio/test-support/asgi_request.py",
+    "web/app/studio/tsconfig.test.json",
+    ".brain/status/B06.json",
+    ".brain/handoffs/B06-studio-v1-intake.md"
+  ],
+  "handoff": ".brain/handoffs/B06-studio-v1-intake.md",
+  "tests": [
+    {
+      "command": "PYTHONPATH=/private/tmp/nightshift-B06.IjQqXklu/integration STUDIO_PYTHON=/Users/jivitheshanagani/.codex/worktrees/nightshift-platform/NightShiftLabs/w01-hello-world/.venv/bin/python node --test app/studio/studio.test.mjs",
+      "outcome": "9 passed, including B02 ASGI and B04 SQLite with fixture extraction and planning"
+    },
+    {
+      "command": "node --import tsx --test src/client/*.test.ts",
+      "outcome": "20 passed; npm test wrapper could not bind its tsx IPC socket under sandbox"
+    },
+    {
+      "command": "NEXT_TELEMETRY_DISABLED=1 npm run typecheck",
+      "outcome": "passed"
+    },
+    {
+      "command": "npm run lint",
+      "outcome": "exit 0; two warnings in existing PostCSS and Tailwind configs"
+    },
+    {
+      "command": "./node_modules/.bin/eslint app/studio --max-warnings=0",
+      "outcome": "passed"
+    },
+    {
+      "command": "NEXT_TELEMETRY_DISABLED=1 npm run build",
+      "outcome": "passed, /studio prerendered"
+    },
+    {
+      "command": "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py",
+      "outcome": "exit 0"
+    }
+  ],
+  "dependencies": [
+    "B01 browser client",
+    "B02 HTTP routes and B04 storage",
+    "B05 tokens and dependency lock",
+    "B07 plan review route",
+    "A03/A02 runtime extraction and planning",
+    "JSDOM 26.1.0 for component tests"
+  ],
+  "blockers": [
+    "Worker Git metadata is outside writable roots. Lead commit required.",
+    "Full runtime planner availability and B07 plan destination depend on their owners."
+  ],
+  "platform_runs": 0,
+  "next_action": "B01 reviews and commits scoped changes. B05 can provision JSDOM for CI. B07 connects the review route."
+}

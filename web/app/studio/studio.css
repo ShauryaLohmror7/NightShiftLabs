@@ -1,0 +1,17 @@
+.studio { overflow-wrap: anywhere; }
+.studio .studio-mode { color: var(--deep); font: 600 .85rem/1.5 ui-monospace, monospace; text-transform: uppercase; }
+.studio-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(2rem, 5vw, 5rem); margin: 2rem 0; }
+.studio-columns > * { min-width: 0; border-top: 1px solid var(--rule); padding-top: 1.4rem; }
+.studio-columns h2 { margin-top: 0; }
+.studio fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }
+.studio-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+.studio .studio-secondary { border: 1px solid var(--deep); background: transparent; color: var(--deep); }
+.studio [role="alert"] { border-inline-start: .2rem solid var(--accent); padding-inline-start: 1rem; }
+.studio-requirements blockquote { margin: .4rem 0; white-space: pre-wrap; }
+.studio-requirements ol, .studio-requirements ul { padding-inline-start: 1.5rem; }
+.studio-requirements ol > li { margin-bottom: 1rem; }
+.studio-source { margin-top: 1.5rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+.studio-source summary { cursor: pointer; font-weight: 600; }
+@media (max-width: 760px) {
+  .studio-columns { grid-template-columns: 1fr; }
+}
