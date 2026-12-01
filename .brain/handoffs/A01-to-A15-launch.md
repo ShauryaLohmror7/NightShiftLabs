@@ -1,0 +1,5 @@
+# Exclusive controller queue
+
+First prepare Hello World and the Level 1 wash check in your assigned worktree. The integration checkout's official preflight reported missing TEAM_NAME and DEVICE_SET. The team has been asked to configure them. A15 alone may consume credentials from a designated ignored controller configuration after assignment is confirmed. Other worker checkouts use local mocks.
+
+Stage the Level 1 package with display_name = "Level 1" and default platform behavior. A07 owns shared shaker/reader steps and A14 owns numerical functions. Request those interfaces directly in handoffs. Import runtime code from within the workflow package or shared library, since the official bundle excludes the root nightshift package. Test against a local fake while waiting. Queue one job at a time: Hello World then Level 1. Run official deploy and run scripts from the checkout containing the reviewed workflow and controller environment. Exit code 3 means the same run is waiting for its human operator. Record its ID and prompt, preserve queue ownership, and request the actual answer. Record the observed RESULT line and final state before marking Level 1 complete.

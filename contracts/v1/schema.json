@@ -1,0 +1,1124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Action": {
+      "additionalProperties": false,
+      "properties": {
+        "action_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Action Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "device",
+            "operator",
+            "wait",
+            "compute"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "operation": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Operation",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Parameters",
+          "type": "object"
+        },
+        "requirement_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Requirement Ids",
+          "type": "array"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "resources": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Resources",
+          "type": "array"
+        },
+        "expected_effects": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Expected Effects",
+          "type": "object"
+        },
+        "window": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Window"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "repeat_until": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "max_iterations": {
+          "default": 1,
+          "exclusiveMinimum": 0,
+          "title": "Max Iterations",
+          "type": "integer"
+        },
+        "form": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OperatorForm"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "action_id",
+        "kind",
+        "operation",
+        "requirement_ids"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "Condition": {
+      "additionalProperties": false,
+      "properties": {
+        "action_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Action Id",
+          "type": "string"
+        },
+        "field": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Field",
+          "type": "string"
+        },
+        "equals": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "title": "Equals"
+        }
+      },
+      "required": [
+        "action_id",
+        "field",
+        "equals"
+      ],
+      "title": "Condition",
+      "type": "object"
+    },
+    "DeviceCapability": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "device_set": {
+          "pattern": "^sim-([1-9]|10)$",
+          "title": "Device Set",
+          "type": "string"
+        },
+        "device_type": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Device Type",
+          "type": "string"
+        },
+        "operation": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Operation",
+          "type": "string"
+        },
+        "parameters_schema": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Parameters Schema",
+          "type": "object"
+        },
+        "declared_errors": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Declared Errors",
+          "type": "array"
+        },
+        "source_ref": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_set",
+        "device_type",
+        "operation",
+        "parameters_schema",
+        "declared_errors",
+        "source_ref"
+      ],
+      "title": "DeviceCapability",
+      "type": "object"
+    },
+    "ErrorEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "code": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Message",
+          "type": "string"
+        },
+        "issues": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ValidationIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "ErrorEnvelope",
+      "type": "object"
+    },
+    "ExecutionEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "run_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "sequence": {
+          "exclusiveMinimum": 0,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "local_mock",
+            "platform",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "kind": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Kind",
+          "type": "string"
+        },
+        "plan_version": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Plan Version",
+          "type": "string"
+        },
+        "action_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action Id"
+        },
+        "device_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Device Id"
+        },
+        "plate_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Plate Id"
+        },
+        "payload": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Payload",
+          "type": "object"
+        }
+      },
+      "required": [
+        "event_id",
+        "run_id",
+        "sequence",
+        "timestamp",
+        "source",
+        "kind",
+        "plan_version",
+        "payload"
+      ],
+      "title": "ExecutionEvent",
+      "type": "object"
+    },
+    "ExperimentResult": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "experiment_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "run_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "plan_version": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Plan Version",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "local_mock",
+            "platform",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "run_status": {
+          "enum": [
+            "completed",
+            "stopped",
+            "failed"
+          ],
+          "title": "Run Status",
+          "type": "string"
+        },
+        "verification": {
+          "enum": [
+            "passed",
+            "failed",
+            "unverified"
+          ],
+          "title": "Verification",
+          "type": "string"
+        },
+        "result": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Result",
+          "type": "object"
+        },
+        "evidence_by_requirement": {
+          "additionalProperties": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Evidence By Requirement",
+          "type": "object"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "run_id",
+        "plan_version",
+        "source",
+        "run_status",
+        "verification",
+        "result",
+        "evidence_by_requirement"
+      ],
+      "title": "ExperimentResult",
+      "type": "object"
+    },
+    "ExperimentSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "experiment_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "protocol_text": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Protocol Text",
+          "type": "string"
+        },
+        "requirements": {
+          "items": {
+            "$ref": "#/$defs/Requirement"
+          },
+          "minItems": 1,
+          "title": "Requirements",
+          "type": "array"
+        },
+        "output_keys": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Output Keys",
+          "type": "array"
+        },
+        "ambiguities": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Ambiguities",
+          "type": "array"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "protocol_text",
+        "requirements",
+        "output_keys"
+      ],
+      "title": "ExperimentSpec",
+      "type": "object"
+    },
+    "FaultScenario": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scenario_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "action_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Action Id",
+          "type": "string"
+        },
+        "error": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Error",
+          "type": "string"
+        },
+        "source_ref": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source Ref",
+          "type": "string"
+        },
+        "expected_response": {
+          "enum": [
+            "stop",
+            "escalate",
+            "recover"
+          ],
+          "title": "Expected Response",
+          "type": "string"
+        },
+        "source": {
+          "const": "local_mock",
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scenario_id",
+        "action_id",
+        "error",
+        "source_ref",
+        "expected_response",
+        "source"
+      ],
+      "title": "FaultScenario",
+      "type": "object"
+    },
+    "Interval": {
+      "additionalProperties": false,
+      "properties": {
+        "action_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Action Id",
+          "type": "string"
+        },
+        "resources": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Resources",
+          "type": "array"
+        },
+        "start_s": {
+          "minimum": 0,
+          "title": "Start S",
+          "type": "number"
+        },
+        "end_s": {
+          "minimum": 0,
+          "title": "End S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "action_id",
+        "resources",
+        "start_s",
+        "end_s"
+      ],
+      "title": "Interval",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "LabState": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "local_mock",
+            "platform",
+            "replay"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "connection": {
+          "enum": [
+            "connected",
+            "stale",
+            "disconnected"
+          ],
+          "title": "Connection",
+          "type": "string"
+        },
+        "plate_locations": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Plate Locations",
+          "type": "object"
+        },
+        "resource_states": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Resource States",
+          "type": "object"
+        },
+        "evidence_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "timestamp",
+        "source",
+        "connection",
+        "plate_locations",
+        "resource_states",
+        "evidence_ids"
+      ],
+      "title": "LabState",
+      "type": "object"
+    },
+    "OperatorForm": {
+      "additionalProperties": false,
+      "properties": {
+        "prompt": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Prompt",
+          "type": "string"
+        },
+        "fields_schema": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Fields Schema",
+          "type": "object"
+        }
+      },
+      "required": [
+        "prompt",
+        "fields_schema"
+      ],
+      "title": "OperatorForm",
+      "type": "object"
+    },
+    "Quantity": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "unit": {
+          "enum": [
+            "s",
+            "ms",
+            "min",
+            "nm",
+            "rpm",
+            "g",
+            "xg",
+            "degC",
+            "%",
+            "mm",
+            "N",
+            "OD",
+            "ng/mL",
+            "OD/min"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "title": "Quantity",
+      "type": "object"
+    },
+    "Requirement": {
+      "additionalProperties": false,
+      "properties": {
+        "requirement_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Span"
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quantity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "requirement_id",
+        "source"
+      ],
+      "title": "Requirement",
+      "type": "object"
+    },
+    "Schedule": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "plan_version": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Plan Version",
+          "type": "string"
+        },
+        "basis": {
+          "enum": [
+            "estimated",
+            "observed"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "baseline": {
+          "items": {
+            "$ref": "#/$defs/Interval"
+          },
+          "title": "Baseline",
+          "type": "array"
+        },
+        "intervals": {
+          "items": {
+            "$ref": "#/$defs/Interval"
+          },
+          "title": "Intervals",
+          "type": "array"
+        }
+      },
+      "required": [
+        "plan_version",
+        "basis",
+        "baseline",
+        "intervals"
+      ],
+      "title": "Schedule",
+      "type": "object"
+    },
+    "Span": {
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "quote": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "quote"
+      ],
+      "title": "Span",
+      "type": "object"
+    },
+    "ValidationIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "rule_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "unknown"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "action_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action Id"
+        },
+        "expected": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "actual": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "source_ref": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source Ref",
+          "type": "string"
+        },
+        "remediation": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Remediation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "severity",
+        "expected",
+        "actual",
+        "source_ref",
+        "remediation"
+      ],
+      "title": "ValidationIssue",
+      "type": "object"
+    },
+    "ValidationResult": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "plan_version": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Plan Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "blocked"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/ValidationIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "required": [
+        "plan_version",
+        "status",
+        "issues"
+      ],
+      "title": "ValidationResult",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor_action_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Anchor Action Id",
+          "type": "string"
+        },
+        "anchor_edge": {
+          "enum": [
+            "start",
+            "end"
+          ],
+          "title": "Anchor Edge",
+          "type": "string"
+        },
+        "earliest_s": {
+          "minimum": 0,
+          "title": "Earliest S",
+          "type": "number"
+        },
+        "latest_s": {
+          "minimum": 0,
+          "title": "Latest S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "anchor_action_id",
+        "anchor_edge",
+        "earliest_s",
+        "latest_s"
+      ],
+      "title": "Window",
+      "type": "object"
+    },
+    "WorkflowPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "experiment_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "plan_version": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Plan Version",
+          "type": "string"
+        },
+        "parent_version": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Version"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "changed_action_ids": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Changed Action Ids",
+          "type": "array"
+        },
+        "evidence_ids": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "minItems": 1,
+          "title": "Actions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "experiment_id",
+        "plan_version",
+        "reason",
+        "actions"
+      ],
+      "title": "WorkflowPlan",
+      "type": "object"
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/ExperimentSpec"
+    },
+    {
+      "$ref": "#/$defs/WorkflowPlan"
+    },
+    {
+      "$ref": "#/$defs/DeviceCapability"
+    },
+    {
+      "$ref": "#/$defs/LabState"
+    },
+    {
+      "$ref": "#/$defs/ValidationIssue"
+    },
+    {
+      "$ref": "#/$defs/ValidationResult"
+    },
+    {
+      "$ref": "#/$defs/FaultScenario"
+    },
+    {
+      "$ref": "#/$defs/Schedule"
+    },
+    {
+      "$ref": "#/$defs/ExecutionEvent"
+    },
+    {
+      "$ref": "#/$defs/ExperimentResult"
+    },
+    {
+      "$ref": "#/$defs/ErrorEnvelope"
+    }
+  ]
+}

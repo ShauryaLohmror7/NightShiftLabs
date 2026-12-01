@@ -1,0 +1,15 @@
+{
+  "schema_version": "1",
+  "timestamp": "2026-12-01T10:00:00Z",
+  "source": "local_mock",
+  "connection": "stale",
+  "plate_locations": {
+    "fixture-plate": null
+  },
+  "resource_states": {
+    "reader.carrier": null
+  },
+  "evidence_ids": [
+    "fixture-event-1"
+  ]
+}

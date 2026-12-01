@@ -1,0 +1,18 @@
+{
+  "schema_version": "1",
+  "experiment_id": "fixture-carrier",
+  "protocol_text": "Retract the empty reader carrier.",
+  "requirements": [
+    {
+      "requirement_id": "r1",
+      "source": {
+        "start": 0,
+        "end": 33,
+        "quote": "Retract the empty reader carrier."
+      }
+    }
+  ],
+  "output_keys": [
+    "carrier_retracted"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": "1",
+  "scenario_id": "fixture-lost-state",
+  "action_id": "close-carrier",
+  "error": "observation_unavailable",
+  "source_ref": "local adapter scenario: missing observation",
+  "source": "local_mock",
+  "expected_response": "escalate"
+}

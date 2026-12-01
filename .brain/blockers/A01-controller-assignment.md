@@ -1,0 +1,1 @@
+The initial official repository check found TEAM_NAME and DEVICE_SET empty. A15 awaits confirmed team assignment before device access. Local tests and SDK inspection can continue. Remediation belongs to the controller workspace and must stay outside version control.

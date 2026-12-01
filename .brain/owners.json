@@ -1,0 +1,134 @@
+{
+  "A01": [
+    "nightshift/contracts.py",
+    "contracts/v1",
+    "tests/foundation",
+    "scripts/nightshift-verify.sh",
+    "nightshift/__init__.py",
+    ".brain/TASKS.md",
+    ".brain/ARCHITECTURE.md",
+    ".brain/CONTRACTS.md",
+    ".brain/GOAL.md",
+    ".brain/DECISIONS.md",
+    ".brain/DEMO_SCRIPT.md",
+    ".brain/owners.json",
+    ".brain/INTEGRATION.md"
+  ],
+  "A02": [
+    "nightshift/orchestration",
+    "tests/a02"
+  ],
+  "A03": [
+    "nightshift/intake",
+    "tests/a03"
+  ],
+  "A04": [
+    "nightshift/planning",
+    "tests/a04"
+  ],
+  "A05": [
+    "nightshift/capabilities",
+    "tests/a05"
+  ],
+  "A06": [
+    "nightshift/compiler",
+    "tests/a06"
+  ],
+  "A07": [
+    "shared/src/shared/steps/bioshake",
+    "shared/src/shared/steps/reader",
+    "shared/src/shared/steps/hettich",
+    "shared/src/shared/steps/vspin",
+    "shared/src/shared/steps/stx",
+    "tests/a07"
+  ],
+  "A08": [
+    "nightshift/workcell",
+    "shared/src/shared/steps/robot",
+    "tests/a08"
+  ],
+  "A09": [
+    "nightshift/guardian",
+    "tests/a09"
+  ],
+  "A10": [
+    "nightshift/chaos",
+    "tests/a10"
+  ],
+  "A11": [
+    "nightshift/resilience",
+    "tests/a11"
+  ],
+  "A12": [
+    "nightshift/recovery",
+    "tests/a12"
+  ],
+  "A13": [
+    "nightshift/scheduling",
+    "tests/a13"
+  ],
+  "A14": [
+    "shared/src/shared/library/science",
+    "nightshift/verification",
+    "tests/a14"
+  ],
+  "A15": [
+    "nightshift/controller",
+    "w02-wash-check",
+    "workflow-template.code-workspace",
+    "tests/a15"
+  ],
+  "B01": [
+    "web/app/layout.tsx",
+    "web/src/client",
+    "web/app/api"
+  ],
+  "B02": [
+    "nightshift/api"
+  ],
+  "B03": [
+    "nightshift/events"
+  ],
+  "B04": [
+    "nightshift/storage"
+  ],
+  "B05": [
+    "web/package.json",
+    "web/package-lock.json",
+    "web/app/page.tsx",
+    "web/app/platform.css",
+    "web/public/landing"
+  ],
+  "B06": [
+    "web/app/studio"
+  ],
+  "B07": [
+    "web/app/plan"
+  ],
+  "B08": [
+    "web/app/chaos"
+  ],
+  "B09": [
+    "web/app/lab"
+  ],
+  "B10": [
+    "web/src/workcell"
+  ],
+  "B11": [
+    "web/app/operator"
+  ],
+  "B12": [
+    "web/app/schedule"
+  ],
+  "B13": [
+    "web/app/reports"
+  ],
+  "B14": [
+    "tests/platform"
+  ],
+  "B15": [
+    "web/e2e",
+    "scripts/nightshift-delivery.sh",
+    "SUBMISSION.md"
+  ]
+}
