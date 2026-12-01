@@ -1,36 +1,29 @@
 {
   "agent": "A03",
   "branch": "nightshift/A03",
-  "base": "1789bee",
+  "base": "910c028",
   "state": "handoff",
   "changes": [
-    "nightshift/evidence/manifest.py",
-    "tests/a03/test_manifest.py",
-    ".brain/status/A03.json",
-    ".brain/handoffs/A03-to-A01-B01-development-manifest.md"
+    "tests/a03/test_manual_timing.py",
+    ".brain/handoffs/A03-to-A01-A14-A15-manual-timing-audit.md",
+    ".brain/status/A03.json"
   ],
   "checks": [
     {
-      "command": "w06-manual-read/.venv/bin/python -m pytest -q tests/a03 tests/foundation",
-      "result": "77 passed"
+      "command": "w06-manual-read/.venv/bin/python -m pytest -q -s --color=no tests/a03/test_manual_timing.py",
+      "result": "4 passed"
     },
     {
-      "command": "w06-manual-read/.venv/bin/python -m pytest -q w06-manual-read/tests --junitxml=/private/tmp/nightshift-a03-level5-junit.xml",
-      "result": "8 passed"
-    },
-    {
-      "command": "w06-manual-read/.venv/bin/python -m nightshift.evidence.manifest --output /private/tmp/nightshift-a03-dev-manifest --junit 5=/private/tmp/nightshift-a03-level5-junit.xml",
-      "result": "Discovered levels 1\u20136; six canonical specs verified and eight local Level 5 test cases archived."
+      "command": "PYTHONPATH=\"$PWD:$PWD/w03-spin-down/src:$PWD/w06-manual-read/src\" w06-manual-read/.venv/bin/python -m pytest -q --color=no --tb=short tests/a03/test_manual_timing.py tests/a14/test_spin_capture.py tests/a15/test_spin_receipt.py w03-spin-down/tests/test_spin_down.py w06-manual-read/tests",
+      "result": "67 passed"
     }
   ],
   "dependencies": [
-    "Git checkout",
-    "A01 ArtifactArchive",
-    "A03 offline extract_spec",
-    "Optional per-level pytest JUnit XML"
+    "Four committed platform captures",
+    "Prefect 3.6.29 and the existing locked W06 SDK environment"
   ],
   "blockers": [
-    "Worker Git metadata is read-only; A01 owns the commit and publication."
+    "The public rules give no scoring-script response latency. The historical capture lacks workflow pause-return timestamps and a separate Hettich configuration span."
   ],
-  "next": "A01 integrates the CLI and runs it against the combined checkout with the genuine package reports. B01 can consume evidence/development/level-N/artifacts.json."
+  "next": "A01 reviews the local audit. Shared helper owner and A15 can evaluate faster worker wake-up and measure end-to-end handoffs in a future authorized run. Production sources and captures are preserved."
 }
