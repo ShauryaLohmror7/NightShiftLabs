@@ -78,14 +78,14 @@ export function ExperimentReview({ id }: { id: string }) {
   }
 
   return <>
-    <p role="status">{busy || (plan ? `Plan ${plan.plan_version} is ready for review.` : "")}</p>
+    <p role="status">{busy || (plan ? `Plan ${plan.plan_version.length > 24 ? plan.plan_version.slice(0,12)+"…" : plan.plan_version} is ready for review.` : "")}</p>
     {error && <div role="alert">
       <p>{error}</p>
       {!retryPlan && <button onClick={() => setReload(count => count + 1)}>Retry loading</button>}
     </div>}
     {experiment && <>
       <p className="studio-mode">{experiment.mode === "local_mock" ? "Local mock" : "Platform simulation"}</p>
-      <p>Experiment <code>{experiment.experiment_id}</code></p>
+      <p className="studio-record-key">Experiment <code>{experiment.experiment_id}</code></p>
       <div className="studio-columns">
         <section>
           <h2>Protocol requirements</h2>
@@ -101,7 +101,7 @@ export function ExperimentReview({ id }: { id: string }) {
         <section>
           <h2>Workflow plan</h2>
           {plan ? <>
-            <p>Version <code>{plan.plan_version}</code></p>
+            <details className="studio-source"><summary>Plan version</summary><pre>{plan.plan_version}</pre></details>
             <p>{plan.reason}</p>
             <Link className="primary" href={"/plan?" + new URLSearchParams({
               experiment: id, version: plan.plan_version,

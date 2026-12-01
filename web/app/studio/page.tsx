@@ -4,7 +4,7 @@ import "./studio.css"
 
 export default function StudioPage() {
   return <section className="workspace studio">
-    <h1>Protocol studio</h1>
+    <h1>Protocol Studio</h1>
     <Suspense fallback={<p role="status">Opening studio…</p>}>
       <StudioRoute />
     </Suspense>

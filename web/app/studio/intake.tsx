@@ -131,7 +131,7 @@ export function Intake({ onCreated }: { onCreated: (id: string, level?: number) 
   return <>
     <p className="studio-lede">Choose a challenge or bring your own protocol to prepare a local experiment.</p>
     <div className={source ? "studio-columns" : "studio-compose"}>
-      <form noValidate onSubmit={event => { event.preventDefault(); void submit() }}>
+      <form noValidate aria-busy={!!busy} onSubmit={event => { event.preventDefault(); void submit() }}>
         <fieldset disabled={!!busy}>
           <ProtocolPicker selected={source} onSelect={option => void selectSource(option)} />
           <label htmlFor="protocol">Protocol text</label>
