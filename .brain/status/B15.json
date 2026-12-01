@@ -1,0 +1,29 @@
+{
+  "agent": "B15",
+  "branch": "nightshift/B15",
+  "state": "reviewed_local_qa",
+  "base": "d7f5332",
+  "paths": [
+    "web/e2e",
+    "web/playwright.config.ts",
+    "scripts/nightshift-delivery.sh",
+    "SUBMISSION.md"
+  ],
+  "dependencies": [
+    "B01 integration",
+    "B14 receipts",
+    "A15 platform evidence"
+  ],
+  "blockers": [
+    "Pending controller-owned genuine run receipts."
+  ],
+  "next": "A15 controller evidence and B14 timed receipts complete the submission tables.",
+  "tests": {
+    "chromium_mock": "3 passed",
+    "chromium_smoke": "2 passed",
+    "report_export_tests": "2 passed",
+    "http_mock_lifecycle": "1 passed",
+    "next_production_build": "passed"
+  },
+  "platform_runs": 0
+}

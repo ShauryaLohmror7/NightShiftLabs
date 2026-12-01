@@ -13,7 +13,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     })
     return new Response(source.body, { status: source.status, headers: {
       "Content-Type": source.headers.get("Content-Type") ?? "application/octet-stream",
-      "Cache-Control": "no-store", "X-Accel-Buffering": "no",
+      "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no",
     } })
   } catch {
     return Response.json({ code: "unavailable", message: "Event service unavailable" }, { status: 503 })
