@@ -18,3 +18,10 @@
 .activity li span {margin-left:1rem;color:var(--muted)}
 .activity pre {max-height:24rem;overflow:auto}
 @media(max-width:680px){.actions{margin-left:0}.bar{align-items:start}.nav{gap:1.3rem}.picker select{max-width:80vw}}
+
+.controller {margin:1.75rem max(var(--gutter),calc((100% - 104rem)/2));padding:1.1rem 1.4rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;border:1px solid var(--rule);border-left:4px solid var(--accent)}
+.controller div {flex:1 1 24rem;min-width:0}
+.controller h2 {font-size:1.2rem;margin:0}
+.controller p {margin:.3rem 0;overflow-wrap:anywhere}
+.controller button {background:var(--deep);color:var(--paper);border:0;padding:.6rem 1rem;cursor:pointer}
+.controller a {color:var(--deep)}

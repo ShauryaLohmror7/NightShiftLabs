@@ -3,7 +3,9 @@
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
-import { api } from "../src/client/api"
+import { ControllerRecording } from "./lab/controller-recording"
+import { ControllerLaunch } from "./lab/controller-launch"
+import { api, type ApprovedPackage } from "../src/client/api"
 import { request } from "../src/client/transport"
 import { CaptureWorkspace } from "./capture-workspace"
 import { ExperimentActivity } from "./workspace-activity"
@@ -67,6 +69,7 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
   const level = context.get("level")
   const [captures,setCaptures] = useState<{id:string;level:number;title:string;status:string}[]>([])
   const [official,setOfficial]=useState<{id:string;level:number|null}>()
+  const [packages,setPackages] = useState<ApprovedPackage[]>([])
   const [inventory, setInventory] = useState<Experiment[]>([])
   const [runs, setRuns] = useState<{id: string; items: Run[]}>({id:"",items:[]})
   const [lookup, setLookup] = useState<{id:string; value: Awaited<ReturnType<typeof api.runContext>> | null; error?: string}>()
@@ -95,11 +98,15 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
 
   useEffect(() => {
     let current = true
+    const approved = () => api.platformPackages().then(items => { if (current) setPackages(items) })
+      .catch(() => { if (current) setPackages([]) })
+    void approved()
+    window.addEventListener("focus", approved)
     const load = () => api.experiments().then(items => { if (current) setInventory(items) })
       .catch(() => { /* Keep explicit experiment links available offline. */ })
     void load()
     window.addEventListener("focus", load)
-    return () => { current = false; window.removeEventListener("focus", load) }
+    return () => { current = false; window.removeEventListener("focus", load); window.removeEventListener("focus", approved) }
   }, [exp, refresh])
   useEffect(() => {
     let current = true
@@ -150,6 +157,11 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
   const linkedCapture=official?.id===exp ? captures.find(c=>c.level===official.level) : undefined
   function chooseExperiment(id: string) {
     setError("")
+    const pkg = packages.find(p => "approved/"+p.revision+"/"+p.experiment_id+"/"+p.plan_version===id)
+    if (pkg) {
+      router.push(href(path,new URLSearchParams({experiment:pkg.experiment_id,version:pkg.plan_version})))
+      return
+    }
     const platform = captures.find(c=>"capture/"+c.level+"/"+c.id===id)
     if(platform){
       router.push(href(path,new URLSearchParams({level:String(platform.level),capture:platform.id})))
@@ -185,6 +197,9 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
   else if (run && exp && (!selectedRun || selectedRun.error || runMismatch)) view = <p className="workspace" role="status">
     {runMismatch ? "This run belongs to a different experiment or plan version." : selectedRun?.error || "Checking the run and its experiment…"}
     {selectedRun?.error && <button onClick={() => setRefresh(v => v+1)}>Retry</button>}</p>
+  else if (run && selectedRun?.value?.source === "platform" && path === "/reports") {
+    view = <ControllerRecording key={run} run={run} report/>
+  }
   else if (capture && level && !["/lab","/reports"].includes(path)) {
     view = <CaptureWorkspace key={path+"/"+level+"/"+capture} path={path} level={level} id={capture}/>
   }
@@ -200,6 +215,10 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
           {capture && !captures.some(c=>c.id===capture && String(c.level)===level) && <option value={"capture/"+level+"/"+capture}>Level {level} · {capture}</option>}
           {captures.length>0 && <optgroup label="Recorded UniteLabs runs">{captures.map(c=><option key={c.id} value={"capture/"+c.level+"/"+c.id}>
             Level {c.level} · {c.title} · {c.status} · {c.id.slice(0,8)}</option>)}</optgroup>}
+          {packages.length>0 && <optgroup label="A15 approved packages">{packages.map(p=>{
+            const id = "approved/"+p.revision+"/"+p.experiment_id+"/"+p.plan_version
+            return <option key={id} value={id}>{p.slug} · {p.device_set} · {p.revision.slice(0,8)}</option>
+          })}</optgroup>}
           {exp && !active && <option value={exp}>{exp}</option>}
           {inventory.map(e => <option key={e.experiment_id} value={e.experiment_id}>{e.title} · {e.experiment_id.slice(0,7)}</option>)}
         </select></label>
@@ -218,7 +237,12 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
     <nav className={styles.nav} aria-label="Experiment workflow">{sections.map(([url,name]) =>
       <Link key={url} href={href(url,context)} aria-current={path === url ? "page" : undefined}>{name}</Link>
     )}</nav>
-    <main id="content">{view}
+    <main id="content">
+      {path === "/lab" && exp && !run && !capture && active?.mode === "platform" &&
+        <ControllerLaunch key={exp+"/"+version} experiment={exp} version={version}/>}
+      {path === "/lab" && run && !runMismatch && selectedRun?.value?.source === "platform" &&
+        <ControllerRecording key={run} run={run} report={false}/>}
+      {view}
       {exp && !capture && ["/plan","/chaos"].includes(path) && <ExperimentActivity experiment={exp} version={version} />}
     </main>
   </>
