@@ -1,32 +1,35 @@
 {
   "agent": "A06",
   "branch": "nightshift/A06",
-  "base": "896666d",
+  "base": "2621e7d",
   "state": "handoff",
   "changes": [
-    "nightshift/compiler/check_bundle.py",
     "nightshift/compiler/__init__.py",
-    "nightshift/compiler/_templates.py",
-    "nightshift/compiler/local_reader.py",
-    "tests/a06/test_compiler.py",
+    "nightshift/compiler/_generate.py",
+    "nightshift/compiler/_ordering.py",
+    "nightshift/compiler/_dispatch.py",
+    "tests/a06/test_dispatch.py",
     "tests/a06/test_reader_mean_pipeline.py",
     ".brain/status/A06.json",
-    ".brain/handoffs/A06-to-A01-extracted-bundle-gate.md"
+    ".brain/handoffs/A06-to-A01-A02-completion-dispatch.md"
   ],
   "checks": [
     {
       "command": "w01-hello-world/.venv/bin/python -m pytest -q --tb=short --color=no tests/a06",
-      "result": "38 passed, provider-off in an empty environment. See handoff for exact invocation."
+      "result": "48 passed with a clean environment and local fixtures. Exact invocations in handoff."
+    },
+    {
+      "command": "w01-hello-world/.venv/bin/python -m nightshift.compiler.check_bundle <fresh bench-handoff directory>",
+      "result": "PASS bench-handoff/src/bench_handoff/workflow.py:compiled_flow"
     }
   ],
-  "gate": "w01-hello-world/.venv/bin/python -m nightshift.compiler.check_bundle ./wNN-generated",
+  "evidence": "Controlled fixture makespan 10 versus 14 virtual units. Separate native SDK subflows demonstrated actual overlap on the local Prefect API.",
   "dependencies": [
-    "Unmodified organizer scripts/deploy.py pure bundle helpers",
-    "Locked SDK and Prefect",
-    "Generated reader mock still needs an explicitly bound fixture to execute"
+    "Locked SDK and Prefect, organizer bundle helpers",
+    "Caller supplies the same optional Schedule used in the Guardian verdict when schedule ordering is required"
   ],
   "blockers": [
-    "Git metadata is read-only to the worker; scoped diff awaits A01 commit."
+    "Git metadata is outside the writable roots. A01 owns the scoped commit."
   ],
-  "next": "A01 reviews the scoped diff. Use the 30-second gate on each newly generated package before controller deployment."
+  "next": "A01 review and commit. A02 can forward the revalidated schedule from its runner for schedule-specific ordering."
 }

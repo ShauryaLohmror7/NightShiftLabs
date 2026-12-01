@@ -111,6 +111,7 @@ async def test_reader_mean_pipeline(tmp_path, monkeypatch, scenario):
         assert wavelength.source.quote == "492 nm"
         assert read.expected_effects["quantity_bindings"][wavelength.requirement_id] == "wavelength"
 
+    candidate = None
     if importlib.util.find_spec("nightshift.scheduling") is not None:
         from nightshift.scheduling import schedule
 
@@ -127,7 +128,7 @@ async def test_reader_mean_pipeline(tmp_path, monkeypatch, scenario):
 
     slug = "practice-" + scenario
     dest = tmp_path / slug
-    artifact = compile_plan(spec, plan, verdict, dest, local_reader_mock=True)
+    artifact = compile_plan(spec, plan, verdict, dest, local_reader_mock=True, schedule=candidate)
     assert isinstance(artifact, CompiledWorkflow), artifact
     assert set(artifact.action_map) == {a.action_id for a in plan.actions}
     monkeypatch.chdir(tmp_path)
