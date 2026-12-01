@@ -16,6 +16,6 @@ export function wire<K extends keyof WireModels>(name: K) {
   return (value: unknown): WireModels[K] => {
     const validate = schemas.getSchema<WireModels[K]>(catalogId + "#/$defs/" + name)
     if (!validate || !validate(value)) throw new Error("Invalid " + name + " response")
-    return value
+    return value as WireModels[K]
   }
 }
