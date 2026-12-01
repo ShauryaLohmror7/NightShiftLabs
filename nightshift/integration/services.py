@@ -21,7 +21,7 @@ def _optional(package):
     try:
         return import_module(name)
     except ModuleNotFoundError as error:
-        if error.name != name:
+        if error.name != name and not name.startswith(f"{error.name}."):
             raise
         return None
 
@@ -136,7 +136,15 @@ def local_mock_services(
 
     def schedule(spec, plan):
         require_valid(spec, plan)
-        candidate = scheduler.schedule(plan, snapshot.model_copy(deep=True))
+        state = snapshot.model_copy(deep=True)
+        if "operation_duration_estimates_s" in state.resource_states:
+            gate = _optional("runner._gates")
+            if gate is None:
+                raise Problem(503, "integration.runner", "Install the local runner for operation duration estimates.")
+            # A02 projects fixture estimates onto this revision. B02 persists the returned schedule itself.
+            candidate = gate.scheduled(plan, state, record=lambda *_args, **_kwargs: None)
+        else:
+            candidate = scheduler.schedule(plan, state)
         if isinstance(candidate, ErrorEnvelope):
             raise Problem(422, candidate.code, candidate.message, candidate.issues)
         if isinstance(candidate, ValidationResult) and candidate.status != "passed":
