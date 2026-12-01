@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import UTC, datetime
 import json
+from pathlib import Path
 import sys
 from threading import Event
 from types import SimpleNamespace
@@ -375,3 +376,107 @@ def test_rejected_proposal_keeps_receipts_and_native_spec(config, tmp_path):
         assert api.get(path + "/versions").json()["versions"] == [] and api.get(path + "/runs").json() == []
         assert post(api, path + "/plan", {}, 422) == error
     assert client.with_options.return_value.responses.create.call_count == 2
+
+
+@pytest.mark.parametrize(
+    ("timing", "expected"),
+    [
+        ({}, 2.0),
+        ({"duration_estimates_s": {"abs_read-retract-carrier": 6.25}}, 6.25),
+        (
+            {"operation_duration_estimates_s": {"measurement_controller.read_absorbance": 3.5}},
+            "schedule.duration_unknown",
+        ),
+        ({"operation_duration_estimates_s": {"carrier_controller.retract": "2"}}, "schedule.number"),
+        ({"duration_estimates_s": {"abs_read-retract-carrier": 0}}, "schedule.duration"),
+        ({"operation_duration_estimates_s": []}, "schedule.estimates"),
+        ({"duration_estimates_s": None}, "schedule.estimates"),
+    ],
+)
+def test_repaired_reader_mean_schedule_via_http(config, tmp_path, timing, expected):
+    practice = Path(__file__).resolve().parents[1] / "a02" / "practice"
+    text = (practice / "reader-mean.txt").read_text()
+    state = LabState.model_validate_json((practice / "reader-state.json").read_bytes())
+    state.resource_states.update(timing)
+    config["services"] = local_mock_services(state=state, device_set=config["device_set"])
+    nodes = [
+        {
+            "id": "abs_read",
+            "command": "reader.measurement_controller.read_absorbance",
+            "sources": ["r1", "r3"],
+            "after": [],
+            "emit": ["readings"],
+            "details_json": None,
+        },
+        {
+            "id": "calc_mean",
+            "command": "plate_mean",
+            "sources": ["r2", "r3"],
+            "after": ["abs_read"],
+            "emit": ["mean"],
+            "details_json": None,
+        },
+    ]
+    client = fixture_client(reply("intake", REVIEW), reply("planning", {"nodes": nodes, "questions": []}))
+    with backend(tmp_path, **config, client=client) as api:
+        created = post(api, "/api/experiments", {"mode": "local_mock", "protocol_text": text}, 201)
+        path = "/api/experiments/" + created["experiment_id"]
+        initial = post(api, path + "/plan", {}, 201)["plan_version"]
+        failed = api.get(path + "/schedule", params={"plan_version": initial})
+        assert failed.status_code == 422 and any(i["rule_id"] == "state.interlock" for i in failed.json()["issues"])
+        mismatch = post(api, path + "/plan", {"parent_version": initial, "reason": "repair"}, 409)
+        repaired = post(
+            api, path + "/plan", {"parent_version": initial, "reason": mismatch["issues"][0]["expected"]}, 201
+        )
+        version = {"plan_version": repaired["plan_version"]}
+        assert repaired["parent_version"] == initial
+        review = post(api, path + "/validate", version, 200)
+        assert review["status"] == "passed" and provenance(review)["actual"]["transport"] == "injected"
+        response = api.get(path + "/schedule", params=version)
+        result = response.json()
+        evaluation = api.get(path + "/evaluations", params=version).json()[-1]
+        assert evaluation["plan_version"] == version["plan_version"] and evaluation["kind"] == "schedule"
+        assert api.get(path + f"/evaluations/{evaluation['evaluation_id']}/events").json() == []
+        assert api.get(path + "/runs").json() == []
+        if isinstance(expected, str):
+            assert response.status_code == 422 and result["code"] == expected, result
+            assert evaluation["result"]["error"] == result
+            if expected != "schedule.estimates":
+                issue = result["issues"][0]
+                assert issue["action_id"] == "abs_read-retract-carrier" and issue["source_ref"] and issue["remediation"]
+        else:
+            assert response.status_code == 200 and result["basis"] == "estimated", result
+            assert result["plan_version"] == version["plan_version"] and evaluation["result"] == result
+            for rows in (result["intervals"], result["baseline"]):
+                assert {r["action_id"]: (r["start_s"], r["end_s"]) for r in rows} == {
+                    "abs_read-retract-carrier": (0, expected),
+                    "abs_read": (expected, expected + 3.5),
+                    "calc_mean": (expected + 3.5, expected + 3.5),
+                }
+    assert client.with_options.return_value.responses.create.call_count == 2
+
+
+def test_operation_timing_dependency_is_local_to_fixtures_that_use_it(monkeypatch, config):
+    from nightshift.api.services import installed_services
+
+    state = LabState.model_validate_json(
+        (Path(__file__).resolve().parents[1] / "a02/practice/reader-state.json").read_bytes()
+    )
+    monkeypatch.setitem(sys.modules, "nightshift.runner", None)
+    monkeypatch.delitem(sys.modules, "nightshift.runner._gates", raising=False)
+    services = local_mock_services(state=state, device_set=config["device_set"])
+    spec = services.extract_spec(
+        "scope", "Read A2 at 492 nm. Calculate the mean absorbance. RESULT keys: readings, mean."
+    )
+    plan = services.plan(spec, None, None)
+    with pytest.raises(Problem) as failure:
+        services.schedule(spec, plan)
+    assert (failure.value.status, failure.value.envelope.code) == (503, "integration.runner")
+
+    by_operation = state.resource_states.pop("operation_duration_estimates_s")
+    state.resource_states["duration_estimates_s"] = {
+        a.action_id: by_operation[a.operation] for a in plan.actions if a.operation in by_operation
+    }
+    services = local_mock_services(state=state, device_set=config["device_set"])
+    assert services.schedule(spec, plan).basis == "estimated"
+    assert installed_services("platform").schedule is None

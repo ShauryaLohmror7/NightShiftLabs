@@ -1,24 +1,36 @@
 {
   "agent": "A07",
   "branch": "nightshift/A07",
-  "base": "e475b80",
-  "state": "level_7_handoff",
+  "base": "44ca414",
+  "state": "level_7_local_wall_clock_soak_launched",
   "changes": [
-    "w08-five-plates",
+    "w08-five-plates/tests/conftest.py",
+    "w08-five-plates/tests/soak_five_plates.py",
+    "w08-five-plates/tests/supervise_soak.py",
+    "w08-five-plates/tests/soak-artifacts/.gitignore",
     ".brain/status/A07.json",
-    ".brain/handoffs/A07-to-A01-level7-five-plates.md"
+    ".brain/handoffs/A07-to-A01-level7-wall-clock-soak.md"
   ],
   "dependencies": [
     "A07 instrument steps, A08 guarded transfers and A14 kinetic_rates on the integrated base"
   ],
   "checks": [
-    "24 Level 7 tests passed; 268 including A07/A08/A14/foundation regressions",
-    "23 workflow tests passed from built wheel; offline lock, official bundle, strict reservation schemas and device-set scans passed",
-    "Ruff lint and format passed; official check passed Level 7 and protected files, exits 1 for missing worker .env and SUBMISSION.md",
-    "Commands and virtual timings in .brain/handoffs/A07-to-A01-level7-five-plates.md"
+    "Level 7 offline suite including explicit opt-in test with flag unset: 24 passed, 1 skipped",
+    "Published Level 7 plus A07/A08/A14/foundation regressions: 290 passed in 2.32 s",
+    "Ruff check passed and format --check passed on all 5 test files",
+    "Production Level 7 package, lock, and protected paths clean against 44ca414"
   ],
-  "next": "A01 review and register w08-five-plates. A15 exclusively owns assigned-connector and platform timing validation.",
-  "blockers": [
-    "Worker Git metadata outside writable roots. A01 commits scoped files and registers the workspace entry."
-  ]
+  "next": "A01 can monitor the existing detached run via the heartbeat and journal. Its terminal status and verified report are written automatically. A15 owns live execution.",
+  "blockers": [],
+  "soak": {
+    "source": "local_mock",
+    "mode": "real_wall_clock",
+    "started_at": "2026-12-01T12:47:23.823752Z",
+    "supervisor_pid": 17886,
+    "pytest_pid": 17891,
+    "artifacts": "w08-five-plates/tests/soak-artifacts/20261201T124723Z-17881",
+    "terminal_status_file": "status.json",
+    "verification_file": "verified.json",
+    "journal": "journal.jsonl"
+  }
 }

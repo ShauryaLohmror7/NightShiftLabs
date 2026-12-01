@@ -2,27 +2,26 @@
   "agent": "A09",
   "branch": "nightshift/A09",
   "state": "handoff",
-  "base": "44ca414",
+  "base": "98cde41",
   "changes": [
-    "nightshift/integration/__init__.py",
     "nightshift/integration/services.py",
-    "nightshift/integration/openai.py",
     "tests/a09/integration_openai_test.py",
     ".brain/status/A09.json",
-    ".brain/handoffs/A09-to-A01-B01-opt-in-model-planning.md"
+    ".brain/handoffs/A09-to-A01-B01-repaired-reader-schedule.md"
   ],
   "checks": [
-    "Canonical local HTTP and injected Responses transport: 10 passed",
-    "A09, A05, A02 approved handoff, B02/B04, A10 callbacks and A15 queue: 232 passed, 34 subtests passed, 1 skipped (absent-scheduler test on installed A13)",
+    "Reproduced HTTP 422 schedule.duration_unknown for abs_read-retract-carrier before the change",
+    "Focused repaired reader-mean schedule and dependency checks: 8 passed",
+    "A09, A13, A02 CLI integration and B02/B04 regression: 206 passed, 34 subtests passed, 1 skipped (A13 installed)",
     "Ruff, whitespace and protected-file checks passed",
-    "Exact commands and B01 binding in .brain/handoffs/A09-to-A01-B01-opt-in-model-planning.md"
+    "Exact commands in .brain/handoffs/A09-to-A01-B01-repaired-reader-schedule.md"
   ],
   "dependencies": [
-    "Integrated A05 compose_protocol, A03 intake, A04 planning, A09 Guardian and A10 local run callbacks",
-    "ArtifactArchive experiment journal and B02/B04 callbacks matching origin/codex/b01-platform at 1dc3b79",
-    "Live server deployment needs the official OpenAI package, server opt-in, model, per-experiment Budget and durable journal"
+    "A02 nightshift.runner._gates.scheduled for operation-keyed local fixture estimates",
+    "A13 schedule and A09 Guardian validation",
+    "B02 evaluation journal and B04 storage"
   ],
-  "next": "A01 reviews and commits the scoped diff and sends the SHA to B01. B01 adds configured_planning_services in the local installed_services branch.",
-  "blockers": ["Shared Git metadata is read-only for A09. Publication belongs to A01."],
-  "previous_handoff": ".brain/handoffs/A09-to-A01-B01-execution-binding.md"
+  "next": "A01 reviews and commits the scoped diff and replays its archived provider receipts through GET /schedule for the repaired version.",
+  "blockers": ["Worker Git metadata is read-only. A01 owns publication."],
+  "previous_handoff": ".brain/handoffs/A09-to-A01-B01-opt-in-model-planning.md"
 }

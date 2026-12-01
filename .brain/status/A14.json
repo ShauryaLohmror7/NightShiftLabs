@@ -1,61 +1,35 @@
 {
   "agent": "A14",
   "branch": "nightshift/A14",
-  "base": "8d954cb",
+  "base": "98cde41",
   "state": "handoff",
   "changes": [
+    "nightshift/verification/_capture_inputs.py",
     "nightshift/verification/advanced.py",
-    "nightshift/verification/capture.py",
-    "nightshift/verification/_workcell.py",
-    "nightshift/verification/workcell_results.py",
-    "nightshift/verification/local_workcell.py",
-    "nightshift/verification/soak.py",
-    "tests/a14/test_manual_capture.py",
+    "nightshift/verification/_spin_down.py",
     "tests/a14/test_workcell_records.py",
-    "tests/a14/soak_with_records.py",
+    "tests/a14/test_spin_capture.py",
     ".brain/status/A14.json",
-    ".brain/handoffs/A14-to-A01-workcell-observation-verification.md",
-    ".brain/handoffs/A14-level6-real-clock-recording.json.gz",
-    ".brain/handoffs/A14-level7-virtual-clock-recording.json.gz"
+    ".brain/handoffs/A14-to-A01-level2-spin-receipt-and-runtime.md"
   ],
   "checks": [
     {
-      "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no --tb=short tests/a14/test_workcell_records.py",
-      "result": "17 passed"
+      "command": "env -i HOME=\"$(mktemp -d)\" PATH=/opt/homebrew/bin:/usr/bin:/bin LANG=en_US.UTF-8 PREFECT_SERVER_ANALYTICS_ENABLED=false PYTHONPATH=\"$PWD:$PWD/w03-spin-down/src\" w01-hello-world/.venv/bin/python -m pytest -q --color=no --tb=short tests/a14 tests/a15/test_spin_receipt.py w03-spin-down/tests/test_spin_down.py",
+      "result": "142 passed in 3.86s"
     },
     {
-      "command": "w01-hello-world/.venv/bin/python -m pytest -q -rs --color=no --tb=short tests/a14 tests/foundation tests/a15/test_workflow_records.py w05-lights-out/tests/test_local_entrypoint.py w07-kinetic-read/tests/test_kinetic_read.py w08-five-plates/tests/test_five_plates.py",
-      "result": "185 passed in 4.40s; offline dependencies and exact environment in handoff"
-    },
-    {
-      "check": "Fresh A08 real-clock mock with retained measurements; exact invocation in handoff",
-      "result": "1 passed in 1560.23s; 222 independent replay checks passed"
-    },
-    {
-      "check": "Replay retained L7 virtual-clock workflow emissions",
-      "result": "passed; 65 moves, 10 acquisitions, 480 well rates, 2943.4 s makespan"
-    },
-    {
-      "check": "Read-only A01 public exports at 69f7d19",
-      "result": "L4 failed run/unverified; L5 passed; L6 failed run/unverified with evidence IDs for first completed move, 600 rpm shake and prewarm interruption"
-    },
-    {
-      "check": "ruff check and format on new Python files, git diff --check and protected-file diff",
-      "result": "passed"
-    },
-    {
-      "check": "Read-only public L7 at 2121d15",
-      "result": "Running snapshot: ten transfers, P1/P2 reciprocal settle, two 37.0 \u00b0C samples and 192 first-read wells; both settle-to-read windows pass. Full verdict unverified. Separate failed run has no scientific observations."
+      "check": "Historical read-only re-verification and runtime partition included in gate",
+      "result": "Spin unverified. 96 wells, mean 0.0040750706375378394. Elapsed 755.599s, helper spans 478.446s, eight handoffs 273.957s, residual 3.195s."
     }
   ],
   "dependencies": [
-    "A15 allowlisted scoped observations and original event IDs",
-    "A08 retained timing evidence and local device fixtures",
-    "A01 controller captures and publication"
+    "A03 workflow emits actual per-attempt update settings and closed start/acknowledgement path",
+    "A15 allowlisted spin receipt and public replay IDs",
+    "A01 owns genuine captures, publication and run prioritization"
   ],
   "blockers": [
-    "Genuine L4 and L6 exports ended without RESULT. At 2121d15 the genuine L7 running snapshot lacks second reads and final RESULT; its separate failed run has no scientific inputs.",
-    "Git metadata lies outside writable roots; left scoped diff for lead."
+    "Historical run lacks a command receipt. Recorded clock boundaries cannot isolate pure runner delay.",
+    "Shared Git metadata is outside writable roots. Scoped diff available for A01 review."
   ],
-  "next": "A01 reviews and integrates. Apply verify_capture to each new genuine A15 export, preserving the local recordings as local_mock."
+  "next": "A01 reviews the scoped diff and can verify a future same-run export containing the spin receipt. Timing recommendations and minimal diagnostics are in the handoff."
 }
