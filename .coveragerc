@@ -1,0 +1,5 @@
+[report]
+exclude_also =
+    @typing.overload
+    if typing.TYPE_CHECKING:
+    \.\.\.

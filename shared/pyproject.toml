@@ -1,0 +1,29 @@
+[project]
+name = "shared"
+version = "0.1.0"
+description = "Shared library: per-instrument config, custom labware, reusable @task steps, and cross-cutting utilities consumed by every workflow in this repo."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "unitelabs-sdk[automate]~=0.23.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest", "pytest-asyncio", "pytest-cov"]
+dev = ["ruff", "pre-commit", "commitizen"]
+
+[tool.uv]
+default-groups = "all"
+prerelease = "if-necessary-or-explicit"
+
+[[tool.uv.index]]
+name = "unitelabs"
+url = "https://gitlab.com/api/v4/groups/1009252/-/packages/pypi/simple"
+authenticate = "auto"
+
+[tool.uv.sources]
+unitelabs-sdk = { index = "unitelabs" }
+
+[build-system]
+requires = ["uv_build>=0.4,<0.10"]
+build-backend = "uv_build"

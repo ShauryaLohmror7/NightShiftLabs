@@ -1,0 +1,41 @@
+[project]
+name = "w01-hello-world"
+version = "1.0.1"
+description = "Simplest possible workflow. Logs SDK version info as a sanity check that the environment is correctly installed."
+requires-python = ">=3.12"
+dependencies = [
+    "shared",
+    "unitelabs-sdk[automate]~=0.23.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest", "pytest-asyncio", "pytest-cov"]
+dev = ["ruff", "pre-commit", "commitizen"]
+
+[project.scripts]
+workflow = "w01_hello_world.__main__:main"
+
+# Workflow-product metadata: display name, entrypoint.
+# `entrypoint` is `<file>:<func>` relative to the workflow's source dir.
+# scripts/deploy.py prefixes the bundle path (<wf-dir>/src/<pkg>/) at deploy time.
+[tool.unitelabs.workflow]
+display_name = "Hello World"
+entrypoint = "workflow.py:hello_world"
+tags = []
+
+[tool.uv]
+default-groups = "all"
+prerelease = "if-necessary-or-explicit"
+
+[[tool.uv.index]]
+name = "unitelabs"
+url = "https://gitlab.com/api/v4/groups/1009252/-/packages/pypi/simple"
+authenticate = "auto"
+
+[tool.uv.sources]
+shared = { path = "../shared", editable = true }
+unitelabs-sdk = { index = "unitelabs" }
+
+[build-system]
+requires = ["uv_build>=0.4,<0.10"]
+build-backend = "uv_build"
