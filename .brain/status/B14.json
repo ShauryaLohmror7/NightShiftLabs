@@ -2,12 +2,108 @@
   "agent": "B14",
   "branch": "nightshift/B14",
   "base": "6df28cb47e1c070d538cb6bb1fda0d6d30937bff",
-  "state": "implementing_benchmark_register",
-  "official_evidence": {
-    "state": "awaiting_controller",
+  "state": "handoff",
+  "implementation_commit": "bafe950463421eda2213fa79100a484d9e33881c",
+  "changed_paths": [
+    "nightshift/platform/levels.py",
+    "nightshift/platform/development.py",
+    "nightshift/platform/tests/test_development.py",
+    "nightshift/platform/tests/test_register.py",
+    "web/app/levels/page.tsx",
+    "web/app/levels/[level]/[id]/view.tsx",
+    "web/app/levels/evidence.tsx",
+    "web/app/levels/levels.module.css",
+    "web/app/levels/register.test.mjs",
+    "tests/platform/README.md",
+    "tests/platform/practice_request.py",
+    "tests/platform/test_practice_request.py",
+    "tests/platform/timed_evidence.py",
+    "tests/platform/test_timed_evidence.py",
+    ".brain/status/B14.json",
+    ".brain/handoffs/B14-to-B01-A15-register-v2.md",
+    ".brain/handoffs/B14-to-A03-B02-practice-result.md"
+  ],
+  "tests": [
+    {
+      "cwd": "B14 worktree",
+      "command": "PYTHONDONTWRITEBYTECODE=1 ../../NightShiftLabs/w01-hello-world/.venv/bin/python -m pytest -q --color=no tests nightshift/platform/tests nightshift/api/tests nightshift/storage/tests nightshift/events/tests w01-hello-world/tests",
+      "exit": 0,
+      "outcome": "138 passed, 1 skipped, 34 subtests passed. A15 exporter is absent from B14 base. Its cross-branch gate passed below."
+    },
+    {
+      "cwd": "Temporary archive of af568d1 with B14 register and test paths overlaid; event-locked Python",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:shared/src w01-hello-world/.venv/bin/python -m pytest -q --color=no nightshift/platform/tests tests/platform tests/a15/test_export.py nightshift/api/tests nightshift/storage/tests nightshift/events/tests web/e2e/test_mock_api.py",
+      "exit": 0,
+      "outcome": "122 passed, 34 subtests passed. Includes A15 Records -> temporary SQLite -> actual 9767362 exporter -> both HTTP routes and a combined canonical/timeline recording."
+    },
+    {
+      "cwd": "Temporary af568d1 integration tree, with B14 web/app/levels overlaid, existing locked web dependencies",
+      "command": "(cd web && node --import tsx --test app/levels/register.test.mjs && ./node_modules/.bin/eslint app/levels && npm run typecheck) && scripts/nightshift-delivery.sh build",
+      "exit": 0,
+      "outcome": "1 DOM test passed; ESLint, TypeScript and Next.js production build passed."
+    },
+    {
+      "cwd": "Same temporary integration tree",
+      "command": "scripts/nightshift-delivery.sh mock",
+      "exit": 1,
+      "outcome": "Mock API startup failed before any browser tests: sandbox denied bind to 127.0.0.1:8215 (EPERM). B15 owns the listener-enabled rerun."
+    },
+    {
+      "cwd": "Repository root; qa_clone=$(mktemp -d), runner=$PWD/../../NightShiftLabs/w01-hello-world/.venv/bin/python",
+      "command": "python3 tests/platform/prepare_clone.py bafe950 \"$qa_clone/rehearsal\" --starter-url \"file://$PWD\" && (cd \"$qa_clone/rehearsal\" && PYTHONDONTWRITEBYTECODE=1 \"$runner\" -m pytest --color=no -q tests/foundation tests/platform nightshift/platform/tests)",
+      "exit": 0,
+      "outcome": "Rehearsed event-v1 plus committed system with only starter w01; 77 passed, 1 skipped (A15 exporter absent from bafe950)."
+    },
+    {
+      "cwd": "Prepared fresh clone",
+      "command": "git diff --cached --check",
+      "exit": 2,
+      "outcome": "One trailing whitespace warning in the pre-existing font license at web/public/landing/OFL.txt:21."
+    },
+    {
+      "cwd": "Prepared fresh clone",
+      "command": "python3 scripts/check.py",
+      "exit": 1,
+      "outcome": "Protected bytes passed. Missing controller .env, generated level workflow and SUBMISSION.md in this pre-session clone."
+    },
+    {
+      "cwd": "B14 worktree",
+      "command": "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py && git diff --check",
+      "exit": 0,
+      "outcome": "No protected changes or whitespace errors in the worker diff."
+    }
+  ],
+  "platform_capture_checked": {
+    "source_revision": "020ecd5",
+    "level": 1,
+    "platform_run_id": "d19de0a1-61d6-464c-b971-2e20c19fba30",
+    "status": "awaiting_operator",
+    "verification": "unverified",
+    "events": 4,
+    "has_result": false,
+    "duration_s": null,
+    "check": "Read only published evidence/platform and evidence/development in a disposable archive using the level router; all eight development records readable, catalog and detail agreed with the original capture."
+  },
+  "timed_session": {
+    "state": "awaiting_official_conversation_and_controller_receipts",
     "attempts": null,
     "tokens": null,
-    "elapsed_s": null
+    "elapsed_s": null,
+    "required_artifacts": [
+      "timed-runs/level-N/usage.json",
+      "timed-runs/level-N/transcript.*"
+    ]
   },
-  "previous_handoff": ".brain/handoffs/B14-to-A15-B02-B15-benchmark.md"
+  "dependencies": {
+    "A15": "Serialized official starts, terminal receipts, transcript and event-key usage",
+    "A03/B02": "Asset-tag practice request returned HTTP 422 planning.ambiguity at af568d1; exact reproduction in handoff",
+    "B15": "Full mock browser E2E and submission",
+    "B01/B09/B13": "Review and integrate capture consumer and route links"
+  },
+  "blockers": [
+    "Official timed-run evidence has not been supplied.",
+    "Unrestricted loopback listener required for browser E2E.",
+    "B14 cannot write the linked Git index. The lead published bafe950; the final combined-format assertion and updated coordination files are available for lead review."
+  ],
+  "next_action": "B01 reviews the final scoped diff. A03/B02 rerun the unchanged practice probe, B15 runs the mock suite from a permitted host, and A15 supplies the official timed evidence bundle."
 }

@@ -147,6 +147,15 @@ def test_published_a15_exporter_to_http(register):
     assert summary["event_count"] == len(view["events"] or view["timeline"])
     assert "original_result_line" not in summary and "timeline" not in summary
 
+    # A producer may additionally attach canonical events from the same observation.
+    canonical = platform_status_event(builder["JOB"], "v1", 9, path.stem,
+                                      {"status": "COMPLETED", "statusSince": producer["end_time"]})
+    combined = producer | {"run_id": builder["JOB"], "plan_version": "v1", "status": "completed",
+                           "verification": "unverified", "events": [canonical.model_dump(mode="json")]}
+    path.write_text(json.dumps(combined))
+    both = client.get("/api/levels/1/captures/" + path.stem).json()
+    assert both["events"] == combined["events"] and both["timeline"] == producer["timeline"]
+
 
 def test_canonical_events_keep_gaps_and_original_sequences(register):
     client, root = register
