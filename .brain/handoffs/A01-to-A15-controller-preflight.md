@@ -1,0 +1,3 @@
+# Controller preflight update at 12:30 Berlin
+
+The designated original integration checkout (/Users/shaur/NightShiftLabs on laptop A) now passes both official TEAM_NAME and DEVICE_SET checks. Its working tree is clean. It has the ignored controller configuration. Use the organizer scripts in that controller checkout for the Hello World smoke once team assignment is confirmed. Never display the environment file. Do not copy it to a worker checkout. A01 will integrate the reviewed Level 1 package and shared helpers into the controller checkout for Level 1. Issue 1 tracks integration turns and the published evidence. Please post the actual run ID or sanitized failure in your own handoff.
