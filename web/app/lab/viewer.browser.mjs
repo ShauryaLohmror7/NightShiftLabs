@@ -1,4 +1,4 @@
-// Run against the local production build. These checks only visit the reference route.
+// Run against the local production build. Any run/capture responses below are local fixtures.
 import assert from "node:assert/strict"
 import { after, before, test } from "node:test"
 import { chromium } from "@playwright/test"
@@ -30,7 +30,6 @@ test("WebGL initialization failure restores the labelled 2D view", async () => {
       }
     })
     await page.goto(url)
-    await page.getByRole("button", { name: "3D" }).click()
     await page.getByText("3D rendering is unavailable.", { exact: false }).waitFor()
     await page.getByRole("img", { name: "Workcell schematic seen from the PF400 rail" }).waitFor()
     assert.equal(await page.getByRole("button", { name: "2D" }).getAttribute("aria-pressed"), "true")
@@ -49,7 +48,6 @@ test("projector view renders on demand, tracks orbit frame times and recovers fr
       }
     })
     await page.goto(url)
-    await page.getByRole("button", { name: "3D" }).click()
     await page.getByText("Drag the 3D bench to rotate the view.").waitFor()
     await page.waitForFunction(() => window.benchFrames.length > 0)
     const canvas = page.locator("canvas")
@@ -89,5 +87,21 @@ test("projector view renders on demand, tracks orbit frame times and recovers fr
     await canvas.evaluate(el => el.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext())
     await page.getByText("3D rendering is unavailable.", { exact: false }).waitFor()
     assert.equal(await canvas.count(), 0)
+  } finally { await page.close() }
+})
+
+test("keyboard users can inspect a station and scrub the local SDK rehearsal in reduced motion", async () => {
+  const page = await browser.newPage({ reducedMotion: "reduce" })
+  try {
+    await page.goto(url)
+    await page.getByLabel("Inspect station").selectOption("vspin")
+    await page.getByText("The arm serves the Access2 stage.", { exact: false }).waitFor()
+    await page.getByRole("button", { name: "Replay local SDK rehearsal" }).click()
+    await page.getByText(/Replay · Local mock · local-sdk-/).waitFor()
+    const slider = page.getByRole("slider", { name: "Recording event" })
+    await slider.focus()
+    await slider.press("ArrowRight")
+    assert.equal(await slider.inputValue(), "1")
+    assert.equal(await page.locator("canvas").count(), 0)
   } finally { await page.close() }
 })

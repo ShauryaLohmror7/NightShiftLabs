@@ -52,3 +52,18 @@ test("server drawing includes six labelled groups and the rail without WebGL or 
   assert.match(html, /role="img" aria-labelledby=/)
   assert.doesNotMatch(html, /<canvas/)
 })
+
+test("every stationary assembly builds one finite, vertex-colored Three.js draw mesh", async () => {
+  const { buildAssembly } = await import("./mesh")
+  const { armParts } = await import("./geometry")
+  for (const parts of [benchParts, ...instruments.map(i => i.parts), armParts]) {
+    const mesh = buildAssembly(parts)
+    try {
+      mesh.computeBoundingSphere()
+      assert.ok(mesh.boundingSphere && Number.isFinite(mesh.boundingSphere.radius))
+      assert.equal(mesh.attributes.color.count, mesh.attributes.position.count)
+      assert.ok(mesh.attributes.normal.count > 0)
+      assert.equal(mesh.groups.length, 0)
+    } finally { mesh.dispose() }
+  }
+})
