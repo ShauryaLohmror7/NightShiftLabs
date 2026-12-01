@@ -40,3 +40,20 @@ test("a gap, unmatched partner, ambiguous start or target-only receipt cannot at
   const first=sample.find(e=>e.sequence===65)!
   assert.deepEqual(spinIntervals(replace(64,{kind:first.kind,device_id:first.device_id,payload:first.payload})),[])
 })
+
+test("Agilent VSpin replay requires returned homing, reciprocal bucket receipts and matching settings",()=>{
+  const cycle=spinIntervals(records).find(c=>c.startSequence===182)!
+  assert.ok(cycle)
+  assert.deepEqual([cycle.model,cycle.rcf,cycle.targetSpeed,cycle.holdSeconds,cycle.standstillSequence,...cycle.sequences],
+    ["vspin",null,1000,20,184,185,186])
+  assert.equal(cycle.start,Date.parse("2026-12-01T13:20:29.582995Z"))
+  assert.equal(cycle.end,Date.parse("2026-12-01T13:21:06.234197Z"))
+  assert.equal(cycle.measuredSeconds.toFixed(3),"36.651")
+  const keep=(n:number,payload:Record<string,unknown>)=>spinIntervals(records.map(e=>e.sequence===n ? {...e,payload} : e))
+  const resource=records.find(e=>e.sequence===184)!, partner=records.find(e=>e.sequence===186)!
+  for(const rows of [
+    keep(184,{...resource.payload,resources:{"vspin.standstill":true,"vspin.homed":false}}),
+    keep(186,{...partner.payload,speed_rpm:1800}),
+    keep(186,{...partner.payload,bucket:"VSPIN_BUCKET_1"}),
+  ])assert.equal(rows.some(c=>c.startSequence===182),false)
+})
