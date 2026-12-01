@@ -1,36 +1,36 @@
 {
   "agent": "A14",
   "branch": "nightshift/A14",
-  "base": "bc20d62",
+  "base": "d54cc1c",
   "state": "handoff",
   "changes": [
-    "w04-standard-curve/",
+    "nightshift/verification",
+    "tests/a14",
     ".brain/status/A14.json",
-    ".brain/handoffs/A14-to-A01-level3-standard-curve.md"
+    ".brain/handoffs/A14-to-A01-offline-level1-capture.md",
+    ".brain/handoffs/A14-to-A01-levels1-7-capture-verification.md"
   ],
   "checks": [
     {
-      "command": "PYTHONPATH=w04-standard-curve/src w01-hello-world/.venv/bin/python -m pytest -q w04-standard-curve/tests",
-      "result": "13 passed"
+      "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a14/test_capture.py",
+      "result": "22 passed"
     },
     {
-      "command": "PYTHONPATH=w04-standard-curve/src w01-hello-world/.venv/bin/python -m pytest -q w04-standard-curve/tests tests/a14 tests/a07 tests/foundation",
-      "result": "176 passed"
+      "command": "w01-hello-world/.venv/bin/python -m pytest -q --color=no tests/a14 tests/foundation",
+      "result": "93 passed"
     },
     {
-      "command": "UV_CACHE_DIR=/private/tmp/nightshift-a14-uv uv lock --offline --check --directory w04-standard-curve",
-      "result": "exit 0; 143 packages"
-    },
-    {
-      "command": "w01-hello-world/.venv/bin/python -c 'from scripts import check; check.check_protected(); check.check_workflows(); raise SystemExit(bool(check.problems))'",
-      "result": "passed"
+      "check": "A15 pure bind_verification at 20ac779d against synthetic enriched export",
+      "result": "canonical report accepted; matching capture digest"
     }
   ],
   "dependencies": [
-    "Published shared BioShake, timed reader, scientific reducers and operator helpers"
+    "A15 sanitized capture; enriched events for a canonical ExperimentResult",
+    "A01 ArtifactArchive",
+    "Shared scientific reducers; dated and plate-associated measurements for kinetics"
   ],
   "blockers": [
-    "Worker Git metadata is outside writable roots. Local Prefect server cannot bind loopback; mocked workflow execution passed."
+    "Git metadata outside worker writable roots. Higher-level verdicts retain explicit gaps for unavailable observations."
   ],
-  "next": "A01 reviews and registers w04-standard-curve. Only A15 runs the authorized platform check."
+  "next": "A01 reviews the scoped diff and runs the offline CLI against the same frozen capture used for publication."
 }
