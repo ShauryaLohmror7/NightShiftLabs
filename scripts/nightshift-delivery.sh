@@ -33,12 +33,16 @@ case "${1:-}" in
     [ "$#" = 2 ] || { echo 'export-mock needs a new output directory' >&2; exit 2; }
     exec node --import "$root/web/node_modules/tsx/dist/loader.mjs" web/e2e/export.ts local_mock contracts/v1/fixtures/ExecutionEvent.json "$2"
     ;;
+  pitch-capture)
+    shift
+    exec w01-hello-world/.venv/bin/python -m web.e2e.pitch_capture "$@"
+    ;;
   export-platform)
     [ "$#" = 4 ] || { echo 'export-platform needs EVENTS.jsonl NEW_DIRECTORY SDK_RUN_ID' >&2; exit 2; }
     exec node --import "$root/web/node_modules/tsx/dist/loader.mjs" web/e2e/export.ts platform "$2" "$3" "$4"
     ;;
   *)
-    echo 'Usage: scripts/nightshift-delivery.sh setup|build|smoke|mock|api|web|export-mock NEW_DIRECTORY|export-platform EVENTS NEW_DIRECTORY SDK_RUN_ID' >&2
+    echo 'Usage: scripts/nightshift-delivery.sh setup|build|smoke|mock|api|web|pitch-capture LEVEL RUN_ID NEW_HTML|export-mock NEW_DIRECTORY|export-platform EVENTS NEW_DIRECTORY SDK_RUN_ID' >&2
     exit 2
     ;;
 esac

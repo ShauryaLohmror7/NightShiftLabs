@@ -21,18 +21,26 @@ const statuses = new Set(["queued", "running", "awaiting_operator", "stopped", "
 function project(event: ExecutionEvent): ExecutionEvent {
   const payload: ExecutionEvent["payload"] = {}
   if (typeof event.payload.status === "string" && statuses.has(event.payload.status)) payload.status = event.payload.status
-  if (event.payload.sdk_run_id !== undefined) payload.sdk_run_id = publicId(event.payload.sdk_run_id)
-  // B03 includes this log text only after controller clearance. Keep numeric well data only.
+  for (const key of ["sdk_run_id", "platform_run_id"]) {
+    if (event.payload[key] !== undefined) payload[key] = publicId(event.payload[key])
+  }
+  let measurement: unknown
+  if (event.kind === "reader_measurement") measurement = event.payload
+  if (event.kind === "reported_result") measurement = event.payload.result
   if (event.kind === "result.logged" && typeof event.payload.message === "string" &&
       event.payload.message.startsWith("RESULT ")) {
-    let result
-    try { result = JSON.parse(event.payload.message.slice(7)) }
+    try { measurement = JSON.parse(event.payload.message.slice(7)) }
     catch { throw new Error("The recorded RESULT line contains invalid JSON.") }
-    if (result?.readings && typeof result.readings === "object" && !Array.isArray(result.readings)) {
-      const readings = Object.fromEntries(Object.entries(result.readings).filter(([well, od]) =>
+  }
+  if (measurement && typeof measurement === "object" && "readings" in measurement) {
+    const values = measurement.readings
+    if (values && typeof values === "object" && !Array.isArray(values)) {
+      const readings = Object.fromEntries(Object.entries(values).filter(([well, od]) =>
         /^[A-H]([1-9]|1[0-2])$/.test(well) && typeof od === "number" && Number.isFinite(od)))
       if (Object.keys(readings).length) payload.readings = readings
     }
+    if ("wavelength_nm" in measurement && typeof measurement.wavelength_nm === "number" &&
+        Number.isFinite(measurement.wavelength_nm)) payload.wavelength_nm = measurement.wavelength_nm
   }
   return {
     schema_version: "1", event_id: publicId(event.event_id), run_id: publicId(event.run_id),
@@ -55,7 +63,7 @@ export async function exportRecording(source: Source, input: string, directory: 
   const events = await readRecording(new File([content], basename(input)), wire("ExecutionEvent"))
   if (events.some(e => e.source !== source)) throw new Error("Recording source does not match the export.")
   if (source === "platform") {
-    const ids = events.map(e => e.payload.sdk_run_id).filter(id => id !== undefined)
+    const ids = events.flatMap(e => [e.payload.sdk_run_id, e.payload.platform_run_id]).filter(id => id !== undefined)
     if (!ids.length || ids.some(id => id !== sdkRunId)) throw new Error("The controller SDK run ID does not match the recording.")
   }
   const safe = events.map(project)

@@ -59,7 +59,18 @@ def validate(spec, plan):
 
 def stress(spec, plan):
     scenario = fixture(FaultScenario)
-    outcome = ScenarioOutcome(scenario=scenario, outcome="passed" if guarded(plan) else "blocked", evidence_ids=())
+    # Inject the canonical lost observation. Walk until the mock requests human
+    # input or hits the affected device action with occupancy still unknown.
+    observed = "blocked"
+    for action in plan.actions:
+        if action.action_id == scenario.action_id:
+            break
+        if action.form == FORM:
+            observed = "escalate"
+            break
+    outcome = ScenarioOutcome(scenario=scenario,
+                              outcome="passed" if observed == scenario.expected_response else "blocked",
+                              evidence_ids=())
     return StressResult(plan_version=plan.plan_version, source="local_mock", scenarios=(outcome,))
 
 

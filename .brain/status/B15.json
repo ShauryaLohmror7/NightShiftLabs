@@ -1,7 +1,7 @@
 {
   "agent": "B15",
   "branch": "nightshift/B15",
-  "state": "reviewed_local_qa",
+  "state": "reviewed_offline_pitch",
   "base": "d7f5332",
   "paths": [
     "web/e2e",
@@ -15,15 +15,19 @@
     "A15 platform evidence"
   ],
   "blockers": [
-    "Pending controller-owned genuine run receipts."
+    "Official timed-session evidence is still pending."
   ],
-  "next": "A15 controller evidence and B14 timed receipts complete the submission tables.",
+  "next": "Reconcile subsequent controller receipts and timed-session evidence before submission.",
   "tests": {
-    "chromium_mock": "3 passed",
+    "chromium_mock": "4 passed including active context, operator keyboard submission, and persisted report download",
     "chromium_smoke": "2 passed",
-    "report_export_tests": "2 passed",
+    "report_export_tests": "3 passed",
     "http_mock_lifecycle": "1 passed",
-    "next_production_build": "passed"
+    "next_production_build": "passed",
+    "offline_projection": "Level 1 and 2 verified in offline Chromium, 19 and 77 source records respectively",
+    "offline_projection_pytest": "passed"
   },
-  "platform_runs": 0
+  "platform_runs": 0,
+  "worker_exit_code": 124,
+  "integration_review": "B01 independently tested the resulting changes on c432941; worker process reached its 2700-second limit."
 }
