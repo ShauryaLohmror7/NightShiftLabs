@@ -1,0 +1,14 @@
+.panel { margin-block: 1.8rem; border: 1px solid var(--rule); border-top: 3px solid var(--deep); background: var(--paper); padding: clamp(1rem, 3vw, 2rem); }
+.heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.heading small, .panel h4 { color: #35635d; letter-spacing: .06em; text-transform: uppercase; }
+.heading a { color: var(--deep); text-underline-offset: .22em; }
+.panel h4 { margin: 1.1rem 0 .4rem; font-size: .73rem; }
+.panel article { padding-top: 1rem; border-top: 1px solid var(--rule); }
+.panel article h3 { margin-bottom: .15rem; }
+.meta, .source p { overflow-wrap: anywhere; color: #546962; font: .78rem/1.5 ui-monospace, monospace; }
+.source { border-block-end: 1px solid var(--rule); padding: .6rem 0; }
+.source summary, .record summary { cursor: pointer; color: var(--deep); font-weight: 600; }
+.source summary code { margin-inline-start: .5rem; color: #526963; font-size: .76rem; font-weight: normal; }
+.panel pre { max-width: 100%; padding: 1rem; overflow: auto; color: #f8f6e8; background: #103b3b; font-size: .78rem; line-height: 1.6; }
+.parallel { margin-block: 1rem; padding-left: 1rem; border-left: 3px solid #b1542f; }
+.record { margin-top: 1.4rem; }

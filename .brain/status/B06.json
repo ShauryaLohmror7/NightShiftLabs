@@ -1,0 +1,74 @@
+{
+  "agent": "B06",
+  "branch": "nightshift/B06",
+  "base": "6df28cb47e1c070d538cb6bb1fda0d6d30937bff",
+  "status": "ready_for_lead_review",
+  "changed_paths": [
+    "web/app/studio/draft.ts",
+    "web/app/studio/experiment-review.tsx",
+    "web/app/studio/intake.tsx",
+    "web/app/studio/protocol-picker.tsx",
+    "web/app/studio/published-protocols.ts",
+    "web/app/studio/studio-route.tsx",
+    "web/app/studio/studio.css",
+    "web/app/studio/studio.test.mjs",
+    ".brain/status/B06.json",
+    ".brain/handoffs/B06-published-protocols-review.md"
+  ],
+  "handoff": ".brain/handoffs/B06-published-protocols-review.md",
+  "local_review_patch": "/private/tmp/nightshift-B06-protocols-iixa2el8/B06.patch",
+  "tests": [
+    {
+      "cwd": "web",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.. STUDIO_PYTHON=/Users/jivitheshanagani/.codex/worktrees/nightshift-platform/NightShiftLabs/w01-hello-world/.venv/bin/python node --test app/studio/studio.test.mjs",
+      "outcome": "16 passed, 0 skipped; local HTTP and SQLite with fixture extraction and planning"
+    },
+    {
+      "cwd": "web",
+      "command": "npm test",
+      "outcome": "23 client tests passed"
+    },
+    {
+      "cwd": "web",
+      "command": "npm run lint",
+      "outcome": "passed"
+    },
+    {
+      "cwd": "web",
+      "command": "./node_modules/.bin/eslint app/studio --max-warnings=0",
+      "outcome": "passed"
+    },
+    {
+      "cwd": "web",
+      "command": "NEXT_TELEMETRY_DISABLED=1 npm run typecheck",
+      "outcome": "passed"
+    },
+    {
+      "cwd": "web",
+      "command": "NEXT_TELEMETRY_DISABLED=1 npm run build",
+      "outcome": "passed; /studio prerendered"
+    },
+    {
+      "cwd": ".",
+      "command": "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py",
+      "outcome": "exit 0"
+    },
+    {
+      "cwd": ".",
+      "command": "git diff --check",
+      "outcome": "exit 0"
+    }
+  ],
+  "dependencies": [
+    "B01 same-origin transport and experiment navigation",
+    "Published catalog and protocol endpoints in nightshift/platform/levels.py",
+    "B02 experiment and planning routes, B04 SQLite",
+    "B05 tokens and locked web dependencies",
+    "Runtime extraction and planning adapters for non-fixture plans"
+  ],
+  "blockers": [
+    "The linked Git index and refs are outside the worker's writable roots. Lead commit required."
+  ],
+  "platform_runs": 0,
+  "next_action": "B01 reviews the scoped patch and commits the listed paths on nightshift/B06."
+}

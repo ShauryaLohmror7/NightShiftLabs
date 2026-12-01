@@ -1,0 +1,186 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
+import { api } from "../src/client/api"
+import { CaptureWorkspace } from "./capture-workspace"
+import { ExperimentActivity } from "./workspace-activity"
+import styles from "./workspace-nav.module.css"
+
+const sections = [
+  ["/studio", "Protocol Studio"], ["/plan", "Planner"], ["/chaos", "ChaosLab"], ["/schedule", "Optimizer"],
+  ["/lab", "Mission Control"], ["/operator", "Operator Console"], ["/reports", "Results"],
+] as const
+const storageKey = "nightshift.active-experiment.v1"
+const subscribe = () => () => {}
+const serverSnapshot = () => false
+const clientSnapshot = () => true
+type Experiment = Awaited<ReturnType<typeof api.experiments>>[number]
+type Run = Awaited<ReturnType<typeof api.runs>>[number]
+
+export function WorkspaceNav({ children }: { children: ReactNode }) {
+  const path = usePathname()
+  if (!sections.some(([url]) => url === path)) return <main id="content">{children}</main>
+  return <Suspense fallback={<main id="content" className="workspace">Opening workspace…</main>}>
+    <Workspace path={path}>{children}</Workspace>
+  </Suspense>
+}
+
+function selection(input: URLSearchParams) {
+  const query = new URLSearchParams()
+  const capture = input.get("capture")
+  if (capture && input.get("level")) {
+    query.set("level", input.get("level")!)
+    query.set("capture", capture)
+  } else {
+    for (const key of ["experiment", "version", "run"]) {
+      const value = input.get(key)
+      if (value) query.set(key, value)
+    }
+  }
+  return query
+}
+function href(path: string, context: URLSearchParams) {
+  return context.size ? path + "?" + context : path
+}
+function savedSelection() {
+  try { return selection(new URLSearchParams(sessionStorage.getItem(storageKey) ?? "")) }
+  catch { return new URLSearchParams() }
+}
+
+function Workspace({ path, children }: { path: string; children: ReactNode }) {
+  const router = useRouter()
+  const search = useSearchParams()
+  const mounted = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot)
+  const explicitNew = search.has("new") || search.get("fixture") === "1"
+  const explicit = selection(new URLSearchParams(search.toString()))
+  const restoring = mounted && !explicitNew && !explicit.size
+  const context = restoring ? savedSelection() : explicit
+  const serialized = context.toString()
+  const restoringSaved = restoring && !!serialized
+  const exp = context.get("experiment") ?? ""
+  const run = context.get("run") ?? ""
+  const version = context.get("version") ?? ""
+  const capture = context.get("capture")
+  const level = context.get("level")
+  const [inventory, setInventory] = useState<Experiment[]>([])
+  const [runs, setRuns] = useState<{id: string; items: Run[]}>({id:"",items:[]})
+  const [lookup, setLookup] = useState<{id:string; value: Awaited<ReturnType<typeof api.runContext>> | null; error?: string}>()
+  const [refresh, setRefresh] = useState(0)
+  const [error, setError] = useState("")
+  const [busy, setBusy] = useState(false)
+  const execution = useRef<{scope:string;key:string} | null>(null)
+  const active = inventory.find(item => item.experiment_id === exp)
+  const selectedRun = lookup?.id === run ? lookup : undefined
+  const runMismatch = selectedRun?.value && ((exp && selectedRun.value.experiment_id !== exp) ||
+    (version && selectedRun.value.plan_version !== version))
+
+  useEffect(() => {
+    if (!mounted) return
+    if (restoringSaved) {
+      const restored = new URLSearchParams(search.toString())
+      for (const [k,v] of new URLSearchParams(serialized)) restored.set(k,v)
+      router.replace(href(path, restored), {scroll:false})
+    } else {
+      try {
+        if (explicitNew) sessionStorage.removeItem(storageKey)
+        else if (serialized) sessionStorage.setItem(storageKey, serialized)
+      } catch { /* URL stays usable when per-tab storage is unavailable. */ }
+    }
+  }, [explicitNew, mounted, path, restoringSaved, router, search, serialized])
+
+  useEffect(() => {
+    let current = true
+    const load = () => api.experiments().then(items => { if (current) setInventory(items) })
+      .catch(() => { /* Keep explicit experiment links available offline. */ })
+    void load()
+    window.addEventListener("focus", load)
+    return () => { current = false; window.removeEventListener("focus", load) }
+  }, [exp, refresh])
+  useEffect(() => {
+    let current = true
+    if (exp) api.runs(exp).then(items => { if (current) setRuns({id:exp,items}) })
+      .catch(() => { if (current) setRuns({id:exp,items:[]}) })
+    return () => { current = false }
+  }, [exp, refresh, run, path])
+  useEffect(() => {
+    let current = true
+    if (run) api.runContext(run).then(value => {
+      if (!current) return
+      setLookup({id:run,value})
+      if ((!exp || !version) && (!exp || exp === value.experiment_id) && (!version || version === value.plan_version)) {
+        const updated = new URLSearchParams(search.toString())
+        updated.set("experiment", value.experiment_id)
+        updated.set("version", value.plan_version)
+        router.replace(href(path, updated), {scroll:false})
+      }
+    }).catch(e => { if (current) setLookup({id:run,value:null,error:e.message}) })
+    return () => { current = false }
+  }, [exp, path, refresh, router, run, search, version])
+
+  function chooseExperiment(id: string) {
+    setError("")
+    router.push(id ? href(path, new URLSearchParams({experiment:id})) : "/studio?new=1")
+  }
+  function chooseRun(id: string) {
+    const next = new URLSearchParams({experiment:exp})
+    const item = runs.items.find(r => r.run_id === id)
+    if (item) { next.set("run", id); next.set("version", item.plan_version) }
+    setError("")
+    router.push(href(path,next))
+  }
+  async function startLocal() {
+    if (busy || active?.mode !== "local_mock") return
+    setBusy(true); setError("")
+    try {
+      const pin = version || (await api.versions(exp)).at(-1)?.plan_version
+      if (!pin) throw Error("Create a plan in Protocol Studio first.")
+      const scope = exp + "/" + pin
+      if (execution.current?.scope !== scope) execution.current = {scope,key:crypto.randomUUID()}
+      const result = await api.execute(exp,pin,execution.current.key)
+      execution.current = null
+      if (selection(new URLSearchParams(location.search)).toString() !== serialized) return
+      setRefresh(v => v + 1)
+      router.push(href("/lab",new URLSearchParams({experiment:exp,version:pin,run:result.run_id})))
+    } catch (e) { setError(e instanceof Error ? e.message : "Local execution failed.") }
+    finally { setBusy(false) }
+  }
+  let view = children
+  if ((!mounted && !explicit.size && path !== "/lab") || restoringSaved) view = <p className="workspace" role="status">Opening workspace…</p>
+  else if (run && exp && (!selectedRun || selectedRun.error || runMismatch)) view = <p className="workspace" role="status">
+    {runMismatch ? "This run belongs to a different experiment or plan version." : selectedRun?.error || "Checking the run and its experiment…"}
+    {selectedRun?.error && <button onClick={() => setRefresh(v => v+1)}>Retry</button>}</p>
+  else if (capture && level && !["/lab","/reports"].includes(path)) {
+    view = <CaptureWorkspace key={path+"/"+level+"/"+capture} path={path} level={level} id={capture}/>
+  }
+  else if (exp && !run && ["/operator","/reports"].includes(path)) view = <section className="workspace">
+    <h1>{path === "/operator" ? "Operator console" : "Scientific report"}</h1>
+    <p>{runs.id === exp && runs.items.length ? "Choose a run for this experiment above." : "This experiment has no selected run."}</p>
+    <Link href={href("/lab",context)}>Open Mission Control</Link></section>
+  return <>
+    <section className={styles.bar} aria-label="Experiment selection">
+      <label className={styles.picker}><span>Active experiment</span>
+        <select aria-label="Active experiment" value={exp} onChange={e => chooseExperiment(e.target.value)}>
+          <option value="">{capture ? "Level " + level + " · recorded platform run" : "Choose an experiment"}</option>
+          {exp && !active && <option value={exp}>{exp}</option>}
+          {inventory.map(e => <option key={e.experiment_id} value={e.experiment_id}>{e.title} · {e.experiment_id.slice(0,7)}</option>)}
+        </select></label>
+      {exp && <label className={styles.picker}><span>Run</span><select aria-label="Active run" value={run} onChange={e=>chooseRun(e.target.value)}>
+        <option value="">Plan workspace</option>
+        {run && (runs.id !== exp || !runs.items.some(r=>r.run_id===run)) && <option value={run}>{run}</option>}
+        {runs.id === exp && runs.items.map(r=><option key={r.run_id} value={r.run_id}>{r.run_id.slice(0,9)} · {r.status} · {r.plan_version}</option>)}
+      </select></label>}
+      <div className={styles.actions}>{capture ? <strong>Recorded replay · platform source</strong> : active && <strong>{active.mode === "local_mock" ? "Local mock" : "Platform experiment"}{version && " · " + version}</strong>}
+        {active?.mode === "local_mock" && path === "/lab" && <button type="button" disabled={busy} onClick={startLocal}>{busy ? "Starting…" : "Start local run"}</button>}
+        <Link href="/studio?new=1">New experiment</Link></div>
+      {error && <p role="alert">{error}</p>}
+    </section>
+    <nav className={styles.nav} aria-label="Experiment workflow">{sections.map(([url,name]) =>
+      <Link key={url} href={href(url,context)} aria-current={path === url ? "page" : undefined}>{name}</Link>
+    )}</nav>
+    <main id="content">{view}
+      {exp && !capture && ["/plan","/chaos"].includes(path) && <ExperimentActivity experiment={exp} version={version} />}
+    </main>
+  </>
+}

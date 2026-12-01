@@ -1,0 +1,20 @@
+.bar,.nav,.activity { padding-inline:max(var(--gutter),calc((100% - 104rem)/2)); }
+.bar {display:flex;align-items:end;flex-wrap:wrap;gap:.8rem 1.4rem;background:var(--deep);color:var(--paper);padding-block:1rem}
+.picker {display:grid;gap:.22rem;min-width:0;max-width:100%}
+.picker span {font:600 .71rem var(--font-mono);text-transform:uppercase;letter-spacing:.085em;color:#c3dfd9}
+.picker select {background:#164f51;color:#fff;border:1px solid #799e99;border-radius:.2rem;padding:.38em .6em;max-width:min(100%,36rem);min-height:36px}
+.actions {margin-left:auto;display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}
+.actions strong {font:500 .78rem var(--font-mono);color:#ffd4af}
+.actions a,.actions button {color:var(--paper);font-size:.875rem}
+.actions button {border:1px solid #91ada8;background:transparent;padding:.38rem .75rem;cursor:pointer}
+.bar p {flex-basis:100%;margin:0;color:#ffddbf}
+.nav {display:flex;gap:.2rem 1.5rem;overflow:auto;background:var(--paper);border-bottom:1px solid var(--rule)}
+.nav a {padding:.75rem 0;color:var(--ink);font-size:.9rem;white-space:nowrap;text-decoration:none;border-bottom:3px solid transparent}
+.nav a[aria-current],.nav a:hover {border-color:var(--accent)}
+.nav a[aria-current] {font-weight:650}
+.activity {margin-block:2rem 4rem}
+.activity ol {padding-left:1.3em}
+.activity li {margin:.8rem 0}
+.activity li span {margin-left:1rem;color:var(--muted)}
+.activity pre {max-height:24rem;overflow:auto}
+@media(max-width:680px){.actions{margin-left:0}.bar{align-items:start}.nav{gap:1.3rem}.picker select{max-width:80vw}}

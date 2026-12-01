@@ -1,0 +1,52 @@
+{
+  "agent": "B09",
+  "branch": "nightshift/B09",
+  "base": "6df28cb",
+  "status": "verified_by_B01",
+  "changed_paths": [
+    "web/app/lab/",
+    ".brain/status/B09.json",
+    ".brain/handoffs/B09-to-B01-mission-control.md"
+  ],
+  "dependencies": [
+    "B05 locked web stack",
+    "B01 api.run and api.events",
+    "B10-motion-v2 extended selectors for instrument and robot runtime evidence",
+    "B14 read-only capture API and B01/B14 web/public/replays/local-sdk-transfer.json"
+  ],
+  "tests_from_web": {
+    "npm run lint": "passed",
+    "npm run typecheck": "passed",
+    "node --import tsx --test app/lab/geometry.test.tsx app/lab/monitor.test.mjs app/lab/recording.test.ts src/client/*.test.ts src/workcell/*.test.ts": "48 passed",
+    "NEXT_TELEMETRY_DISABLED=1 npm run build": "passed",
+    "NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 node --test app/lab/render.test.mjs": "5 passed",
+    "npm run start -- --port 3109": "blocked, loopback listen EPERM",
+    "node --test app/lab/viewer.browser.mjs": "4 setup failures, Chromium Mach-port permission denied; FPS unmeasured"
+  },
+  "b10_integration": {
+    "environment": "isolated copy with B10 extended workcell selectors and B01/B14 local SDK recording",
+    "./node_modules/.bin/tsc --noEmit": "passed",
+    "node --import tsx --test app/lab/geometry.test.tsx app/lab/monitor.test.mjs app/lab/recording.test.ts src/workcell/*.test.ts": "37 passed including the recorded SDK final placement, carriage and gripper"
+  },
+  "protected_check": "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py passed",
+  "blockers": [],
+  "next": "Review new platform captures on the shared web service.",
+  "platform_runs": 0,
+  "browser_verification": {
+    "tests_passed": 4,
+    "orbit_p95_ms": 17.3,
+    "frame_sample": 75,
+    "checks": [
+      "reduced-motion mobile",
+      "WebGL failure",
+      "projector orbit and context loss",
+      "keyboard station selection and replay scrub"
+    ]
+  },
+  "local_replay": {
+    "file": "web/public/replays/local-sdk-transfer.json",
+    "events": 11,
+    "source": "local_mock",
+    "record_command": "PYTHONPATH=.:shared/src w01-hello-world/.venv/bin/python scripts/record-workcell-replay.py web/public/replays/local-sdk-transfer.json"
+  }
+}

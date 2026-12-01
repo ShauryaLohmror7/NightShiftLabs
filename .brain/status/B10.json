@@ -1,0 +1,48 @@
+{
+  "agent": "B10",
+  "branch": "nightshift/B10",
+  "base": "6df28cb",
+  "status": "ready_for_lead_review",
+  "changed_paths": [
+    "web/src/workcell/index.ts",
+    "web/src/workcell/evidence.ts",
+    "web/src/workcell/evidence.test.ts",
+    ".brain/handoffs/B10-motion-v2.md",
+    ".brain/status/B10.json"
+  ],
+  "tests": [
+    {
+      "directory": "web",
+      "command": "node --import tsx --test src/{client,workcell}/*.test.ts app/lab/geometry.test.tsx",
+      "outcome": "48 passed, 0 skipped."
+    },
+    {
+      "directory": "web",
+      "command": "./node_modules/.bin/eslint src/workcell --max-warnings=0 && npm run lint",
+      "outcome": "Passed."
+    },
+    {
+      "directory": "Temporary web directory from git archive of 6df28cb plus the B10 workcell sources and installed web dependencies",
+      "command": "npm run typecheck && NEXT_TELEMETRY_DISABLED=1 npm run build",
+      "outcome": "Passed, 9 pages generated."
+    },
+    {
+      "command": "git diff --check && git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py",
+      "outcome": "Passed, protected files byte-identical to event-v1."
+    }
+  ],
+  "upstream_fixture_check": "Replayed A08's published tests/a08/fixtures/uncertain-transfer.json at e247ec9 with its explicit initial inventory and B09 stationAnchor. The initial robot resolves to IN_2, reservation has a pending plate, and uncertainty yields stale with no arrow.",
+  "dependencies": [
+    "B03 canonical ExecutionEvent and lab_state.observed",
+    "A08 enriched state and transfer envelopes at e247ec9",
+    "A01 structured device and placement events at 654aeeb",
+    "B09 geometry, indexed playback and renderer integration",
+    "A15 sanitized canonical capture for end-to-end replay"
+  ],
+  "platform_runs": 0,
+  "blockers": [
+    "A15 export at c863659 provides timeline rows with gaps, and its controller collector does not yet retain NIGHTSHIFT_EVENT lines. Accepted canonical capture validation remains pending.",
+    "Worker linked Git metadata is outside the writable roots. Lead commit required."
+  ],
+  "next_action": "B01 reviews and commits the five paths. B09 binds the fields in B10-motion-v2.md. B01/B09 rerun a capture-to-view test once A15 publishes the accepted sanitized canonical event export."
+}

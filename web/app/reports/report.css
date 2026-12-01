@@ -1,0 +1,41 @@
+.science-report { max-width: 82rem; overflow-wrap: anywhere }
+.science-report h1 { margin-top: 0 }
+.science-report h2 { margin: 0 0 1rem }
+.science-report h3 { font-size: 1.2rem }
+.science-report section { margin: 2rem 0; border-top: 1px solid var(--rule); padding-top: 1.4rem }
+.science-report section section { border: 0; padding: 0 }
+.report-lookup { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 2.2rem }
+.report-summary, .report-numbers { display: flex; flex-wrap: wrap; gap: 1.2rem 2.6rem; margin: 1.25rem 0 }
+.report-summary { background: var(--deep); color: var(--paper); padding: 1.5rem 1.8rem }
+.report-summary dt, .report-numbers dt { margin-bottom: .35rem; font-size: .86rem }
+.report-summary dd, .report-numbers dd { margin: 0; font-weight: 600 }
+.report-summary dd { font: 1.45rem/1.2 Georgia, serif }
+.report-summary [data-verdict="failed"] { color: #ffba97 }
+.report-summary [data-verdict="passed"] { color: #a4ead2 }
+.report-meta, .report-numbers dd, .science-report td { font-variant-numeric: tabular-nums }
+.science-report table { border-collapse: collapse; width: 100%; margin: .5rem 0; text-align: left }
+.science-report th, .science-report td { padding: .55rem .65rem; border-bottom: 1px solid var(--rule); vertical-align: top }
+.science-report caption { text-align: left; font-weight: 600; margin-bottom: .45rem }
+.science-report details { margin: .8rem 0 1.2rem }
+.science-report summary { cursor: pointer; text-decoration: underline; text-underline-offset: .2em }
+.report-scroll { overflow: auto; max-width: 100% }
+.science-report .report-plate { width: max-content; min-width: 100%; font: .85rem/1.35 ui-monospace, monospace; border-spacing: 2px; border-collapse: separate }
+.report-plate td, .report-plate th { text-align: center; vertical-align: middle; border: 0; white-space: nowrap }
+.report-plate small { display: block; font-weight: bold }
+.report-plate [data-tone="0"] { background: #e2eee7 }
+.report-plate [data-tone="1"] { background: #c1e0d4 }
+.report-plate [data-tone="2"] { background: #91c6b7 }
+.report-plate [data-tone="3"] { background: #366e69; color: white }
+.report-plate [data-tone="4"] { background: #114f51; color: white }
+.report-plate .no-reading { color: #59665f; font-size: .75rem }
+.report-plot { max-width: 52rem; margin: 1.25rem 0 }
+.report-record { border-left: 3px solid var(--rule); padding-left: 1rem; margin: 1rem 0 }
+.report-record:target, .report-warning { border-left: 3px solid var(--accent); padding-left: 1rem }
+.report-record h4, .report-record p { margin: .3rem 0 }
+.science-report :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+@media (max-width: 36rem) {
+  .report-summary { display: grid; padding: 1.25rem }
+  .report-lookup input { min-width: 0; flex: 1 }
+  .report-lookup button { width: 100% }
+}
+.report-links { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem }

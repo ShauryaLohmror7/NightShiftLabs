@@ -1,0 +1,36 @@
+{
+  "agent": "B02",
+  "branch": "nightshift/B02",
+  "base": "9b82209",
+  "state": "ready_for_lead_review",
+  "changed_paths": [
+    "nightshift/api/__init__.py",
+    "nightshift/api/__main__.py",
+    "nightshift/api/app.py",
+    "nightshift/api/errors.py",
+    "nightshift/api/models.py",
+    "nightshift/api/services.py",
+    "nightshift/api/tests/test_http.py",
+    ".brain/status/B02.json",
+    ".brain/handoffs/B02-api-v1-review.md"
+  ],
+  "tests": [
+    {
+      "command": "PYTHONPATH=/private/tmp/nightshift-b02-integration ../../NightShiftLabs/w01-hello-world/.venv/bin/python -P -m pytest -q nightshift/api/tests tests/platform tests/foundation /private/tmp/nightshift-b02-integration/nightshift/events/tests /private/tmp/nightshift-b02-integration/nightshift/storage/tests",
+      "result": "81 passed, 34 subtests passed using local B03/B04 modules and mock services"
+    },
+    {
+      "command": "../../NightShiftLabs/w01-hello-world/.venv/bin/python -m pytest -q tests/foundation tests/platform",
+      "result": "32 passed on the B02 checkout"
+    },
+    {
+      "command": "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py",
+      "result": "exit 0 with empty diff"
+    }
+  ],
+  "dependencies": ["B03 event facade", "B04 SQLiteStore", "A03 extract_spec", "A02 orchestration", "A15 authorized controller queue"],
+  "blockers": ["A02 runtime facade and A15 approved queue/resume mechanics are unpublished on the available integration ref.", "Linked Git index and refs are outside the worker's writable roots."],
+  "handoff": ".brain/handoffs/B02-api-v1-review.md",
+  "platform_runs": 0,
+  "next_action": "B01 reviews and commits scoped files, integrates B03/B04, then binds A02/A15 after their interface handoff."
+}

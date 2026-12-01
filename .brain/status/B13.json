@@ -1,0 +1,20 @@
+{
+  "agent": "B13",
+  "branch": "nightshift/B13",
+  "base": "d7f5332",
+  "state": "ready_for_lead_review",
+  "paths": ["web/app/reports/", ".brain/status/B13.json", ".brain/handoffs/B13-to-B01-scientific-report-ui.md"],
+  "dependencies": ["B01 typed client", "B02 report API", "B04 storage", "B03 evidence stream", "A14 scientific outputs", "B05 locked chart library"],
+  "tests": [
+    {"command": "node --import tsx --test src/client/*.test.ts app/reports/*.test.tsx app/reports/tests/wash.integration.tsx", "result": "28 passed with local backend snapshot 5a3c488 and Python paths in handoff"},
+    {"command": "npm run typecheck", "result": "passed"},
+    {"command": "./node_modules/.bin/eslint app/reports", "result": "passed"},
+    {"command": "npm run build", "result": "passed, dynamic /reports route"},
+    {"command": "npm run lint", "result": "exited 1 on existing Studio set-state-in-effect error, two config warnings"},
+    {"command": "npm test", "result": "tsx CLI IPC denied; underlying client tests passed using node --import tsx"},
+    {"command": "npm run start -- --port 31313", "result": "listen EPERM; browser E2E pending"}
+  ],
+  "platform_runs": 0,
+  "blockers": ["Browser and live-run checks require the integrated environment", "Linked Git index outside writable roots"],
+  "next": "B01 review and commit scoped diff; B15 browser smoke on an integrated local report."
+}

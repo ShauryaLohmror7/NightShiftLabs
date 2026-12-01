@@ -1,0 +1,13 @@
+{
+  "agent": "B01",
+  "branch": "codex/b01-platform",
+  "contract_commit": "4e945c6a2a0f32717253d70ca8916bd71d640050",
+  "worker_dispatch_commit": "9b82209573f58a4601223500a080a5d555a57be6",
+  "state": "integrating",
+  "workers_queued": 14,
+  "max_parallel": 6,
+  "reviewed_workers": ["B02", "B03", "B04", "B14"],
+  "tests": ["115 Python tests and 34 subtests passed on the first integrated API batch", "23 client and proxy tests passed", "Production build and typecheck passed", "B05 landing passed four real browser viewport and motion configurations"],
+  "handoff": "Private GitHub issue 1 and PR 2",
+  "platform_runs": 0
+}
