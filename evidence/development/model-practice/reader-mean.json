@@ -6,6 +6,35 @@
   "practice_run_id": "f97cf6ff-f3da-4262-91fa-360f9eee2223",
   "records": [
     {
+      "sequence": 2,
+      "timestamp": "2026-12-01T12:47:01.475343+00:00",
+      "source": "local_mock",
+      "kind": "initial_state",
+      "sha256": "efbbb8e7b0ddb8e155dbc5829a8ca88e2c0cfad9e7280df07b132f796081802c",
+      "data": {
+        "connection": "connected",
+        "evidence_ids": [
+          "practice-fixture:loaded-reader-with-extended-carrier"
+        ],
+        "plate_locations": {
+          "practice-reference": "READER"
+        },
+        "resource_states": {
+          "local_trial_retry_operations": [
+            "measurement_controller.read_absorbance"
+          ],
+          "operation_duration_estimates_s": {
+            "carrier_controller.retract": 2.0,
+            "measurement_controller.read_absorbance": 3.5
+          },
+          "reader.carrier": "extended"
+        },
+        "schema_version": "1",
+        "source": "local_mock",
+        "timestamp": "2026-12-01T10:00:00Z"
+      }
+    },
+    {
       "sequence": 4,
       "timestamp": "2026-12-01T12:47:05.168661+00:00",
       "source": "openai",
@@ -481,6 +510,207 @@
       }
     },
     {
+      "sequence": 17,
+      "timestamp": "2026-12-01T12:47:05.193641+00:00",
+      "source": "local_mock",
+      "kind": "mock_rehearsal",
+      "sha256": "e4b473c578bdd63d8940a815a6aef86e2b776f2adad116381eeab10f25c3562c",
+      "data": {
+        "events": [
+          {
+            "action_id": null,
+            "device_id": null,
+            "event_id": "3c61bbae-ba33-4317-be47-f87530ca90b5",
+            "kind": "run.started",
+            "payload": {
+              "device_set": "sim-1",
+              "experiment_id": "f97cf6ff-f3da-4262-91fa-360f9eee2223",
+              "status": "running"
+            },
+            "plan_version": "p1-4e1f20d736414d95fb731c764a2a4627f1490e636c912975b5033de536bdc749-9ccb02534436fab0301cd103f039cf1cf08a1715dd5d25b354c3ecd9cf9dd388",
+            "plate_id": null,
+            "run_id": "571cc566-18dd-434d-a01b-6d639be59115",
+            "schema_version": "1",
+            "sequence": 1,
+            "source": "local_mock",
+            "timestamp": "2026-12-01T12:47:05.188464Z"
+          },
+          {
+            "action_id": null,
+            "device_id": null,
+            "event_id": "b93d3772-f006-4732-afb7-ff614c607356",
+            "kind": "lab_state.observed",
+            "payload": {
+              "connection": "connected",
+              "evidence_ids": [
+                "practice-fixture:loaded-reader-with-extended-carrier"
+              ],
+              "plate_locations": {
+                "practice-reference": "READER"
+              },
+              "resource_states": {
+                "local_trial_retry_operations": [
+                  "measurement_controller.read_absorbance"
+                ],
+                "operation_duration_estimates_s": {
+                  "carrier_controller.retract": 2.0,
+                  "measurement_controller.read_absorbance": 3.5
+                },
+                "reader.carrier": "extended"
+              },
+              "schema_version": "1",
+              "source": "local_mock",
+              "timestamp": "2026-12-01T10:00:00Z"
+            },
+            "plan_version": "p1-4e1f20d736414d95fb731c764a2a4627f1490e636c912975b5033de536bdc749-9ccb02534436fab0301cd103f039cf1cf08a1715dd5d25b354c3ecd9cf9dd388",
+            "plate_id": null,
+            "run_id": "571cc566-18dd-434d-a01b-6d639be59115",
+            "schema_version": "1",
+            "sequence": 2,
+            "source": "local_mock",
+            "timestamp": "2026-12-01T12:47:05.188620Z"
+          },
+          {
+            "action_id": "abs_read-retract-carrier",
+            "device_id": "reader",
+            "event_id": "2bd9093e-2053-4f59-b3ee-f98219c77e7c",
+            "kind": "local.action_observed",
+            "payload": {
+              "basis": "synthetic_fixture",
+              "operation": "carrier_controller.retract",
+              "outputs": {
+                "carrier_retracted": true
+              },
+              "parameters": {}
+            },
+            "plan_version": "p1-4e1f20d736414d95fb731c764a2a4627f1490e636c912975b5033de536bdc749-9ccb02534436fab0301cd103f039cf1cf08a1715dd5d25b354c3ecd9cf9dd388",
+            "plate_id": null,
+            "run_id": "571cc566-18dd-434d-a01b-6d639be59115",
+            "schema_version": "1",
+            "sequence": 3,
+            "source": "local_mock",
+            "timestamp": "2026-12-01T12:47:05.191862Z"
+          },
+          {
+            "action_id": "abs_read-retract-carrier",
+            "device_id": "reader",
+            "event_id": "12ed17d0-20b0-445c-8230-e680c219b7a3",
+            "kind": "lab_state.observed",
+            "payload": {
+              "connection": "connected",
+              "evidence_ids": [
+                "2bd9093e-2053-4f59-b3ee-f98219c77e7c"
+              ],
+              "plate_locations": {
+                "practice-reference": "READER"
+              },
+              "resource_states": {
+                "local_trial_retry_operations": [
+                  "measurement_controller.read_absorbance"
+                ],
+                "operation_duration_estimates_s": {
+                  "carrier_controller.retract": 2.0,
+                  "measurement_controller.read_absorbance": 3.5
+                },
+                "reader.carrier": "retracted"
+              },
+              "schema_version": "1",
+              "source": "local_mock",
+              "timestamp": "2026-12-01T12:47:05.191862Z"
+            },
+            "plan_version": "p1-4e1f20d736414d95fb731c764a2a4627f1490e636c912975b5033de536bdc749-9ccb02534436fab0301cd103f039cf1cf08a1715dd5d25b354c3ecd9cf9dd388",
+            "plate_id": null,
+            "run_id": "571cc566-18dd-434d-a01b-6d639be59115",
+            "schema_version": "1",
+            "sequence": 4,
+            "source": "local_mock",
+            "timestamp": "2026-12-01T12:47:05.192005Z"
+          },
+          {
+            "action_id": "abs_read",
+            "device_id": "reader",
+            "event_id": "aa66279c-7f0e-4498-9dff-6a3df0329bba",
+            "kind": "local.action_observed",
+            "payload": {
+              "basis": "synthetic_fixture",
+              "operation": "measurement_controller.read_absorbance",
+              "outputs": {
+                "readings": {
+                  "A2": 0.0002,
+                  "H11": 0.0095
+                },
+                "wavelength_nm": 492
+              },
+              "parameters": {
+                "bandwidth": 10,
+                "flashes": 10,
+                "plate_layout": "96",
+                "reference_wavelength": 0,
+                "settle_time": 0,
+                "wavelength": 492,
+                "wells": [
+                  "A2",
+                  "H11"
+                ]
+              }
+            },
+            "plan_version": "p1-4e1f20d736414d95fb731c764a2a4627f1490e636c912975b5033de536bdc749-9ccb02534436fab0301cd103f039cf1cf08a1715dd5d25b354c3ecd9cf9dd388",
+            "plate_id": "practice-reference",
+            "run_id": "571cc566-18dd-434d-a01b-6d639be59115",
+            "schema_version": "1",
+            "sequence": 5,
+            "source": "local_mock",
+            "timestamp": "2026-12-01T12:47:05.192192Z"
+          },
+          {
+            "action_id": "mean_calc",
+            "device_id": null,
+            "event_id": "ec11253b-9900-4e24-9868-134cb797f1ff",
+            "kind": "local.action_observed",
+            "payload": {
+              "basis": "recomputed",
+              "operation": "plate_mean",
+              "outputs": {
+                "mean": 0.00485
+              },
+              "parameters": {
+                "read_action_id": "abs_read"
+              }
+            },
+            "plan_version": "p1-4e1f20d736414d95fb731c764a2a4627f1490e636c912975b5033de536bdc749-9ccb02534436fab0301cd103f039cf1cf08a1715dd5d25b354c3ecd9cf9dd388",
+            "plate_id": null,
+            "run_id": "571cc566-18dd-434d-a01b-6d639be59115",
+            "schema_version": "1",
+            "sequence": 6,
+            "source": "local_mock",
+            "timestamp": "2026-12-01T12:47:05.192410Z"
+          },
+          {
+            "action_id": null,
+            "device_id": null,
+            "event_id": "0ace267b-c8a2-4bec-a4a5-9f36da2f65be",
+            "kind": "run.completed",
+            "payload": {
+              "status": "completed",
+              "verification": "passed"
+            },
+            "plan_version": "p1-4e1f20d736414d95fb731c764a2a4627f1490e636c912975b5033de536bdc749-9ccb02534436fab0301cd103f039cf1cf08a1715dd5d25b354c3ecd9cf9dd388",
+            "plate_id": null,
+            "run_id": "571cc566-18dd-434d-a01b-6d639be59115",
+            "schema_version": "1",
+            "sequence": 7,
+            "source": "local_mock",
+            "timestamp": "2026-12-01T12:47:05.192712Z"
+          }
+        ],
+        "plan_version": "p1-4e1f20d736414d95fb731c764a2a4627f1490e636c912975b5033de536bdc749-9ccb02534436fab0301cd103f039cf1cf08a1715dd5d25b354c3ecd9cf9dd388",
+        "run_id": "571cc566-18dd-434d-a01b-6d639be59115",
+        "schema_version": "1",
+        "source": "local_mock",
+        "status": "completed"
+      }
+    },
+    {
       "sequence": 19,
       "timestamp": "2026-12-01T12:47:05.199399+00:00",
       "source": "injected_fault",
@@ -861,6 +1091,148 @@
       }
     },
     {
+      "sequence": 20,
+      "timestamp": "2026-12-01T12:47:05.199939+00:00",
+      "source": "injected_fault",
+      "kind": "recovery_decisions",
+      "sha256": "44e50d41d9f1b2ba91bf7fc9e69022c874aa22ad57e0ff51241cbe6415b01ff7",
+      "data": {
+        "decisions": [
+          {
+            "action_id": "abs_read-retract-carrier",
+            "evidence_ids": [
+              "local-5c3b0375-228d-4b54-8fc3-b8e62ef549b7/1"
+            ],
+            "failure": "outcome_unknown",
+            "operator_prompt": "Pause at abs_read-retract-carrier. Check the state of reader, the location of any affected labware, and whether carrier_controller.retract completed. Record the observations for the phase before resuming.",
+            "reason": "The command may already have taken effect.",
+            "response": "escalate",
+            "source_refs": []
+          },
+          {
+            "action_id": "abs_read-retract-carrier",
+            "evidence_ids": [
+              "local-8473cce1-206d-426e-a803-6cdccf8977f2/1"
+            ],
+            "failure": "pre_dispatch_outage",
+            "operator_prompt": null,
+            "reason": "The policy has no approved pre-dispatch retry for abs_read-retract-carrier. Stop at the phase checkpoint and apply its verified safe-state procedure.",
+            "response": "stop",
+            "source_refs": []
+          },
+          {
+            "action_id": "abs_read",
+            "evidence_ids": [
+              "local-ec631599-8b34-4c7e-b54a-6d543333ed4b/1"
+            ],
+            "failure": "declared_error",
+            "operator_prompt": null,
+            "reason": "reader reported NoAbsorbanceFilterInstalledError on measurement_controller.read_absorbance. Stop at the phase checkpoint and apply its verified safe-state procedure.",
+            "response": "stop",
+            "source_refs": [
+              "DEVICES.md#tecan-infinite-200-pro-plate-reader"
+            ]
+          },
+          {
+            "action_id": "abs_read",
+            "evidence_ids": [
+              "local-45fc3e90-d367-4dc6-9479-63bac28480fc/1"
+            ],
+            "failure": "outcome_unknown",
+            "operator_prompt": "Pause at abs_read. Check the state of reader, the location of any affected labware, and whether measurement_controller.read_absorbance completed. Record the observations for the phase before resuming.",
+            "reason": "The command may already have taken effect.",
+            "response": "escalate",
+            "source_refs": []
+          },
+          {
+            "action_id": "abs_read",
+            "evidence_ids": [
+              "local-987a8e3f-5cd5-4776-92b8-dc8cdaeea117/1"
+            ],
+            "failure": "pre_dispatch_outage",
+            "operator_prompt": null,
+            "reason": "The adapter confirmed non-dispatch. Recheck the phase guards before the next invocation.",
+            "response": "retry",
+            "source_refs": [
+              "nightshift/chaos/adapter.py"
+            ]
+          }
+        ],
+        "plan_version": "p1-4e1f20d736414d95fb731c764a2a4627f1490e636c912975b5033de536bdc749-9ccb02534436fab0301cd103f039cf1cf08a1715dd5d25b354c3ecd9cf9dd388"
+      }
+    },
+    {
+      "sequence": 22,
+      "timestamp": "2026-12-01T12:47:05.201927+00:00",
+      "source": "estimate",
+      "kind": "schedule",
+      "sha256": "dcee364f653ed7599180d9ce8c51ebd2009040cf086c44895f76556e06a35b2b",
+      "data": {
+        "duration_estimates_s": {
+          "abs_read": 3.5,
+          "abs_read-retract-carrier": 2.0
+        },
+        "makespans": {
+          "measured_makespan_s": null,
+          "predicted_makespan_s": 5.5,
+          "predicted_sequential_makespan_s": 5.5
+        },
+        "schedule": {
+          "baseline": [
+            {
+              "action_id": "abs_read-retract-carrier",
+              "end_s": 2.0,
+              "resources": [
+                "reader"
+              ],
+              "start_s": 0.0
+            },
+            {
+              "action_id": "abs_read",
+              "end_s": 5.5,
+              "resources": [
+                "reader"
+              ],
+              "start_s": 2.0
+            },
+            {
+              "action_id": "mean_calc",
+              "end_s": 5.5,
+              "resources": [],
+              "start_s": 5.5
+            }
+          ],
+          "basis": "estimated",
+          "intervals": [
+            {
+              "action_id": "abs_read-retract-carrier",
+              "end_s": 2.0,
+              "resources": [
+                "reader"
+              ],
+              "start_s": 0.0
+            },
+            {
+              "action_id": "abs_read",
+              "end_s": 5.5,
+              "resources": [
+                "reader"
+              ],
+              "start_s": 2.0
+            },
+            {
+              "action_id": "mean_calc",
+              "end_s": 5.5,
+              "resources": [],
+              "start_s": 5.5
+            }
+          ],
+          "plan_version": "p1-4e1f20d736414d95fb731c764a2a4627f1490e636c912975b5033de536bdc749-9ccb02534436fab0301cd103f039cf1cf08a1715dd5d25b354c3ecd9cf9dd388",
+          "schema_version": "1"
+        }
+      }
+    },
+    {
       "sequence": 24,
       "timestamp": "2026-12-01T12:47:05.206931+00:00",
       "source": "development",
@@ -907,6 +1279,26 @@
         "scheduled": true,
         "schema_version": "1",
         "status": "passed"
+      }
+    },
+    {
+      "sequence": 26,
+      "timestamp": "2026-12-01T12:47:05.212379+00:00",
+      "source": "development",
+      "kind": "compiled.workflow",
+      "sha256": "c3a3a19adb6a7ee4ed28d3ce6218df741a372de2367e54e60d55a19a243f4319",
+      "data": {
+        "files": {
+          "pyproject.toml": "[project]\nname = \"w09-reader-mean\"\nversion = \"0.1.0\"\nrequires-python = \">=3.12\"\ndependencies = [\"shared\", \"unitelabs-sdk[automate]~=0.23.0\"]\n\n[project.scripts]\nworkflow = \"w09_reader_mean.__main__:main\"\n\n[tool.unitelabs.workflow]\ndisplay_name = \"f97cf6ff-f3da-4262-91fa-360f9eee2223\"\nentrypoint = \"workflow.py:compiled_flow\"\ntags = []\n\n[tool.uv]\nprerelease = \"if-necessary-or-explicit\"\n\n[[tool.uv.index]]\nname = \"unitelabs\"\nurl = \"https://gitlab.com/api/v4/groups/1009252/-/packages/pypi/simple\"\nauthenticate = \"auto\"\n\n[tool.uv.sources]\nshared = { path = \"../shared\", editable = true }\nunitelabs-sdk = { index = \"unitelabs\" }\n\n[build-system]\nrequires = [\"uv_build>=0.4,<0.10\"]\nbuild-backend = \"uv_build\"\n",
+          "src/w09_reader_mean/__init__.py": "\"\"\"Compiled UniteLabs workflow.\"\"\"\n",
+          "src/w09_reader_mean/__main__.py": "import asyncio\n\nfrom .workflow import compiled_flow\n\n\ndef main():\n    asyncio.run(compiled_flow())\n\n\nif __name__ == '__main__':\n    main()\n",
+          "src/w09_reader_mean/_mock_plan.py": "from nightshift.contracts import ExperimentSpec, WorkflowPlan\n\nSPEC = ExperimentSpec.model_validate_json('{\"schema_version\":\"1\",\"experiment_id\":\"f97cf6ff-f3da-4262-91fa-360f9eee2223\",\"protocol_text\":\"Run reader.measurement_controller.read_absorbance with {\\\\\"wavelength\\\\\":492,\\\\\"reference_wavelength\\\\\":0,\\\\\"bandwidth\\\\\":10,\\\\\"flashes\\\\\":10,\\\\\"settle_time\\\\\":0,\\\\\"plate_layout\\\\\":\\\\\"96\\\\\",\\\\\"wells\\\\\":[\\\\\"A2\\\\\",\\\\\"H11\\\\\"]}.\\\\nCalculate the mean absorbance.\\\\nRESULT keys: readings, mean.\\\\n\",\"requirements\":[{\"requirement_id\":\"r1\",\"source\":{\"start\":0,\"end\":184,\"quote\":\"Run reader.measurement_controller.read_absorbance with {\\\\\"wavelength\\\\\":492,\\\\\"reference_wavelength\\\\\":0,\\\\\"bandwidth\\\\\":10,\\\\\"flashes\\\\\":10,\\\\\"settle_time\\\\\":0,\\\\\"plate_layout\\\\\":\\\\\"96\\\\\",\\\\\"wells\\\\\":[\\\\\"A2\\\\\",\\\\\"H11\\\\\"]}.\"},\"quantity\":null},{\"requirement_id\":\"r2\",\"source\":{\"start\":185,\"end\":215,\"quote\":\"Calculate the mean absorbance.\"},\"quantity\":null},{\"requirement_id\":\"r3\",\"source\":{\"start\":216,\"end\":244,\"quote\":\"RESULT keys: readings, mean.\"},\"quantity\":null},{\"requirement_id\":\"r1.instruction.1\",\"source\":{\"start\":0,\"end\":184,\"quote\":\"Run reader.measurement_controller.read_absorbance with {\\\\\"wavelength\\\\\":492,\\\\\"reference_wavelength\\\\\":0,\\\\\"bandwidth\\\\\":10,\\\\\"flashes\\\\\":10,\\\\\"settle_time\\\\\":0,\\\\\"plate_layout\\\\\":\\\\\"96\\\\\",\\\\\"wells\\\\\":[\\\\\"A2\\\\\",\\\\\"H11\\\\\"]}.\"},\"quantity\":null},{\"requirement_id\":\"r2.instruction.2\",\"source\":{\"start\":185,\"end\":215,\"quote\":\"Calculate the mean absorbance.\"},\"quantity\":null}],\"output_keys\":[\"readings\",\"mean\"],\"ambiguities\":[]}')\nPLAN = WorkflowPlan.model_validate_json('{\"schema_version\":\"1\",\"experiment_id\":\"f97cf6ff-f3da-4262-91fa-360f9eee2223\",\"plan_version\":\"p1-4e1f20d736414d95fb731c764a2a4627f1490e636c912975b5033de536bdc749-9ccb02534436fab0301cd103f039cf1cf08a1715dd5d25b354c3ecd9cf9dd388\",\"parent_version\":\"p1-4e1f20d736414d95fb731c764a2a4627f1490e636c912975b5033de536bdc749-99d45773bce361fb91a1ddf97755ec57290c9f36b89e64f80a93a6f1d74b8960\",\"reason\":\"Address state.interlock on abs_read.\",\"changed_action_ids\":[\"abs_read-retract-carrier\",\"abs_read\"],\"evidence_ids\":[\"practice-fixture:loaded-reader-with-extended-carrier\"],\"actions\":[{\"action_id\":\"abs_read-retract-carrier\",\"kind\":\"device\",\"operation\":\"carrier_controller.retract\",\"parameters\":{},\"requirement_ids\":[\"r1\",\"r3\",\"r1.instruction.1\"],\"depends_on\":[],\"resources\":[\"reader\"],\"expected_effects\":{\"carrier\":\"retracted\"},\"window\":null,\"when\":null,\"repeat_until\":null,\"max_iterations\":1,\"form\":null},{\"action_id\":\"abs_read\",\"kind\":\"device\",\"operation\":\"measurement_controller.read_absorbance\",\"parameters\":{\"wavelength\":492,\"reference_wavelength\":0,\"bandwidth\":10,\"flashes\":10,\"settle_time\":0,\"plate_layout\":\"96\",\"wells\":[\"A2\",\"H11\"]},\"requirement_ids\":[\"r1\",\"r3\",\"r1.instruction.1\"],\"depends_on\":[\"abs_read-retract-carrier\"],\"resources\":[\"reader\"],\"expected_effects\":{\"outputs_schema\":{\"type\":\"object\",\"properties\":{\"readings\":{\"type\":\"object\"},\"wavelength_nm\":{\"type\":\"number\"}},\"required\":[\"readings\",\"wavelength_nm\"],\"additionalProperties\":false},\"output_keys\":[\"readings\"]},\"window\":null,\"when\":null,\"repeat_until\":null,\"max_iterations\":1,\"form\":null},{\"action_id\":\"mean_calc\",\"kind\":\"compute\",\"operation\":\"plate_mean\",\"parameters\":{\"read_action_id\":\"abs_read\"},\"requirement_ids\":[\"r2\",\"r3\",\"r2.instruction.2\"],\"depends_on\":[\"abs_read\"],\"resources\":[],\"expected_effects\":{\"outputs_schema\":{\"type\":\"object\",\"properties\":{\"mean\":{\"type\":\"number\"}},\"required\":[\"mean\"],\"additionalProperties\":false},\"output_keys\":[\"mean\"]},\"window\":null,\"when\":null,\"repeat_until\":null,\"max_iterations\":1,\"form\":null}]}')\n",
+          "src/w09_reader_mean/phase_01_action.py": "from ._mock_plan import SPEC, PLAN\nfrom nightshift.compiler.local_reader import checked_reader\nfrom shared.devices import DEVICE_SETS, current_device_set\nfrom unitelabs.sdk import phase\n\n\n\n@phase(name='01: carrier_controller.retract')\nasync def phase_01(observed: dict) -> dict:\n    await checked_reader(SPEC, PLAN, 'abs_read-retract-carrier').retract_carrier('Infinite 200 Pro - ' + DEVICE_SETS[current_device_set()])\n    record = {'carrier_retracted': True}\n    return {'abs_read-retract-carrier': record}\n",
+          "src/w09_reader_mean/phase_02_action.py": "from ._mock_plan import SPEC, PLAN\nfrom nightshift.compiler.local_reader import checked_reader\nfrom shared.devices import DEVICE_SETS, current_device_set\nfrom unitelabs.sdk import phase\n\n\n\n@phase(name='02: measurement_controller.read_absorbance')\nasync def phase_02(observed: dict) -> dict:\n    readings = await checked_reader(SPEC, PLAN, 'abs_read').read_absorbance('Infinite 200 Pro - ' + DEVICE_SETS[current_device_set()], wells=['A2', 'H11'])\n    record = {'readings': readings, 'wavelength_nm': 492}\n    return {'abs_read': record}\n",
+          "src/w09_reader_mean/phase_03_action.py": "from shared.library.science import plate_mean\nfrom unitelabs.sdk import phase\n\n\n\n@phase(name='03: plate_mean')\nasync def phase_03(observed: dict) -> dict:\n    record = {'mean': plate_mean(observed['abs_read']['readings'], wells=['A2', 'H11'])}\n    return {'mean_calc': record}\n",
+          "src/w09_reader_mean/workflow.py": "import asyncio\nimport json\n\nfrom unitelabs.sdk import get_logger, workflow\n\nfrom .phase_01_action import phase_01\nfrom .phase_02_action import phase_02\nfrom .phase_03_action import phase_03\n\n\n@workflow(name='f97cf6ff-f3da-4262-91fa-360f9eee2223')\nasync def compiled_flow() -> dict:\n    get_logger().info('Starting compiled workflow')\n    observed = {}\n    observed.update(await phase_01(observed))\n    observed.update(await phase_02(observed))\n    observed.update(await phase_03(observed))\n    result = {\n        'readings': observed['abs_read']['readings'],\n        'mean': observed['mean_calc']['mean'],\n    }\n    get_logger().info(\"RESULT \" + json.dumps(result, allow_nan=False))\n    return result\n"
+        },
+        "slug": "w09-reader-mean"
       }
     },
     {
