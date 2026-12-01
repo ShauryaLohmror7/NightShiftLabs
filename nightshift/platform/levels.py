@@ -96,6 +96,17 @@ def level_router(root: Path = ROOT) -> APIRouter:
                          "unreadable_captures": unreadable})
         return {"levels": rows}
 
+    @router.get("/{level}/protocol")
+    def protocol(level: int):
+        if not 1 <= level <= 7:
+            return _error(404, "not_found", "Select one of the seven published protocols.")
+        paths = list((root / "challenges").glob(f"level-{level}-*.md"))
+        if len(paths) != 1:
+            return _error(503, "protocol_unavailable", "The published protocol is unavailable.")
+        text = paths[0].read_bytes().decode("utf-8")
+        return {"level": level, "title": text.splitlines()[0].partition(":")[2].strip(),
+                "filename": paths[0].name, "protocol_text": text}
+
     @router.get("/{level}/captures/{run_id}")
     def capture(level: int, run_id: str):
         if not 1 <= level <= 8 or not RUN_ID.fullmatch(run_id):
