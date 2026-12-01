@@ -1,5 +1,7 @@
 """Offline SDK command doubles with independent occupancy, interlocks and a virtual clock."""
 
+import asyncio
+import heapq
 import json
 import logging
 from datetime import UTC, datetime, timedelta
@@ -19,6 +21,9 @@ class VirtualClock:
     def __init__(self):
         self.current = datetime(2026, 12, 1, 7, 30, tzinfo=UTC)
         self.waits = []
+        self.alarms = []
+        self.order = 0
+        self.ticking = False
 
     def advance(self, seconds):
         self.current += timedelta(seconds=seconds)
@@ -26,13 +31,33 @@ class VirtualClock:
     def now(self):
         return self.current
 
+    def tick(self):
+        target = self.alarms[0][0]
+        self.current = max(self.current, target)
+        while self.alarms and self.alarms[0][0] <= self.current:
+            _, _, future = heapq.heappop(self.alarms)
+            if not future.done():
+                future.set_result(None)
+        self.ticking = bool(self.alarms)
+        if self.ticking:
+            asyncio.get_running_loop().call_soon(self.tick)
+
     async def delay(self, seconds):
-        self.advance(seconds)
+        if not seconds:
+            return
+        loop = asyncio.get_running_loop()
+        future = loop.create_future()
+        self.order += 1
+        heapq.heappush(self.alarms, (self.current + timedelta(seconds=seconds), self.order, future))
+        if not self.ticking:
+            self.ticking = True
+            loop.call_soon(self.tick)
+        await future
 
     async def sleep(self, seconds):
         assert seconds > 0
         self.waits.append(seconds)
-        self.advance(seconds)
+        await self.delay(seconds)
 
 
 class Lab:

@@ -126,7 +126,7 @@ def verify(lab, runs):
         assert all(actual[k] == recorded[k] for k in ("plate", "from", "to"))
         assert datetime.fromisoformat(actual["at"]) <= datetime.fromisoformat(recorded["at"])
     assert len(lab.sample_times) == 10
-    assert len(runs) == 14 and all(run["state"] == "Completed" for run in runs)
+    assert len(runs) == 6 and all(run["state"] == "Completed" for run in runs)
 
     def elapsed(start, end):
         return (datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds()
@@ -210,7 +210,15 @@ def verify(lab, runs):
 
 
 async def test_real_clock_five_plates(monkeypatch, tmp_path):
-    directory = Path(os.environ["NIGHTSHIFT_L7_ARTIFACTS"])
+    await run_native(
+        monkeypatch,
+        tmp_path,
+        Path(os.environ["NIGHTSHIFT_L7_ARTIFACTS"]),
+        reviewed_v5=os.environ.get("NIGHTSHIFT_L7_PROFILE") == "reviewed-v5",
+    )
+
+
+async def run_native(monkeypatch, tmp_path, directory, *, reviewed_v5=False):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("DEVICE_SET", "sim-4")
     monkeypatch.syspath_prepend(str(ROOT / "tests"))
@@ -235,6 +243,10 @@ async def test_real_clock_five_plates(monkeypatch, tmp_path):
     lab = RecordingLab(directory)
     monkeypatch.setattr(phase_01_setup, "ask_operator", lab.form)
     install_fixture_hardware(monkeypatch, lab)
+    if reviewed_v5:
+        from reviewed_timing import TIMINGS, install_v5_durations
+
+        operations, routes = install_v5_durations(lab, monkeypatch, json.loads(TIMINGS.read_text()))
 
     def tapped_logger(factory):
         class Tap:
@@ -260,7 +272,10 @@ async def test_real_clock_five_plates(monkeypatch, tmp_path):
                 }
                 for r in await api.read_flow_runs()
             ]
+    if reviewed_v5:
+        assert not any(operations.values()) and not any(routes.values())
     report = verify(lab, runs)
+    report["timing_profile"] = "reviewed-v5" if reviewed_v5 else "conservative-fixture"
     (directory / "verified.json").write_text(
         json.dumps({"source": "local_mock", "status": "passed", **report}, indent=2) + "\n"
     )

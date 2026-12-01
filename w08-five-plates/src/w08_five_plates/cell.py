@@ -43,6 +43,7 @@ class Cell(BaseModel):
     sequence: int = 0
     history: list[dict[str, str]] = Field(default_factory=list)
     started_at: str = ""
+    arm_seconds: float = 0.0
 
     @classmethod
     def from_barcodes(cls, barcodes: dict[str, str]):
@@ -165,10 +166,12 @@ class Cell(BaseModel):
             )
             try:
                 if mover == "robot":
+                    dispatched = clock.now()
                     receipt = await robot.transfer_plate(device, reservation, profile=5, grip_speed=50.0)
                     for key, expected in (("plate", plate), ("from", source), ("to", destination)):
                         require(receipt, key, expected)
                     at = receipt["at"]
+                    self.arm_seconds = max(self.arm_seconds, (clock.now() - dispatched).total_seconds())
                 elif mover == "stx":
                     storing = source == PORT
                     cassette, level = (destination if storing else source).removeprefix("STX_C").split("_L")

@@ -1,0 +1,182 @@
+{
+  "source": "local_mock",
+  "candidate_base": "410f398",
+  "reference": {
+    "run_id": "5f456f1c-a68b-4b1b-8200-8b6e7f185e9d",
+    "commit": "2621e7d",
+    "path": "evidence/platform/level-7/5f456f1c-a68b-4b1b-8200-8b6e7f185e9d.json",
+    "sha256": "9596cdfcaad8a5da8dad47abcfe002b56570f5f8bf67f1f16b3c860f6ae1d760",
+    "makespan_s": 2628.648313
+  },
+  "reviewed_serial_control_makespan_s": 2612.677671,
+  "accelerated_candidate": {
+    "reviewed-v5": {
+      "makespan_s": 1481.713953,
+      "read_spacing_s": [
+        541.0,
+        541.0,
+        541.0,
+        541.0,
+        541.0
+      ]
+    },
+    "longer-device-commands": {
+      "makespan_s": 1610.048769,
+      "read_spacing_s": [
+        541.0,
+        541.0,
+        541.0,
+        541.079865,
+        541.0
+      ]
+    },
+    "slow-arm": {
+      "makespan_s": 1883.4,
+      "read_spacing_s": [
+        616.5,
+        612.5,
+        566.0,
+        545.0,
+        545.0
+      ]
+    },
+    "slower-arm": {
+      "makespan_s": 2200.4,
+      "read_spacing_s": [
+        597.5,
+        630.5,
+        604.0,
+        604.0,
+        545.0
+      ]
+    }
+  },
+  "native_30x_reviewed_profile": {
+    "source": "local_mock",
+    "status": "passed",
+    "makespan_s": 1504.325545,
+    "monotonic_session_s": 1586.4024837641045,
+    "reads": [
+      {
+        "plate": "P1",
+        "read_1_at": "2026-12-01T14:12:38.284181+00:00",
+        "read_2_at": "2026-12-01T14:21:39.374417+00:00",
+        "spacing_utc_s": 541.090236,
+        "spacing_monotonic_s": 541.0902424715459,
+        "own_slot_incubation_s": 95.425838
+      },
+      {
+        "plate": "P2",
+        "read_1_at": "2026-12-01T14:13:38.681480+00:00",
+        "read_2_at": "2026-12-01T14:22:39.778735+00:00",
+        "spacing_utc_s": 541.097255,
+        "spacing_monotonic_s": 541.0970337549224,
+        "own_slot_incubation_s": 60.267828
+      },
+      {
+        "plate": "P3",
+        "read_1_at": "2026-12-01T14:18:08.146415+00:00",
+        "read_2_at": "2026-12-01T14:27:09.354624+00:00",
+        "spacing_utc_s": 541.208209,
+        "spacing_monotonic_s": 541.2086712336168,
+        "own_slot_incubation_s": 332.689945
+      },
+      {
+        "plate": "P4",
+        "read_1_at": "2026-12-01T14:19:09.294965+00:00",
+        "read_2_at": "2026-12-01T14:28:10.477729+00:00",
+        "spacing_utc_s": 541.182764,
+        "spacing_monotonic_s": 541.182983731851,
+        "own_slot_incubation_s": 291.814058
+      },
+      {
+        "plate": "P5",
+        "read_1_at": "2026-12-01T14:23:35.261927+00:00",
+        "read_2_at": "2026-12-01T14:32:36.409820+00:00",
+        "spacing_utc_s": 541.147893,
+        "spacing_monotonic_s": 541.1482975166291,
+        "own_slot_incubation_s": 313.674206
+      }
+    ],
+    "paired_window_overlaps_s": [
+      480.692937,
+      480.059659
+    ],
+    "transfers": 65,
+    "balanced_spins": 6,
+    "final_inventory": {
+      "P1": "STX_C1_L1",
+      "P2": "STX_C1_L2",
+      "P3": "STX_C1_L3",
+      "P4": "STX_C1_L4",
+      "P5": "STX_C1_L5",
+      "CW": "IN_1"
+    },
+    "prefect_runs": [
+      {
+        "id": "e75a55e7-129a-445c-8fc4-72c7168af232",
+        "flow": "03: Read the first pair and settle the next pair",
+        "state": "Completed",
+        "started_at": "2026-12-01T14:06:13.827237+00:00",
+        "ended_at": "2026-12-01T14:06:24.860200+00:00"
+      },
+      {
+        "id": "8cd69ad8-aa03-4cff-91a1-fdd3d504b847",
+        "flow": "04: Interleave first and second acquisitions",
+        "state": "Completed",
+        "started_at": "2026-12-01T14:06:24.898118+00:00",
+        "ended_at": "2026-12-01T14:06:45.901891+00:00"
+      },
+      {
+        "id": "8b574158-bc4a-45da-89e2-11dce3fc3ff2",
+        "flow": "01: Identify five samples and prepare workcell",
+        "state": "Completed",
+        "started_at": "2026-12-01T14:06:04.112333+00:00",
+        "ended_at": "2026-12-01T14:06:04.908030+00:00"
+      },
+      {
+        "id": "69676617-4ddf-4dcf-885f-73939a1eea58",
+        "flow": "Workflow: Five plates",
+        "state": "Completed",
+        "started_at": "2026-12-01T14:06:04.062735+00:00",
+        "ended_at": "2026-12-01T14:06:54.804940+00:00"
+      },
+      {
+        "id": "4eb54199-bb7a-49cf-b011-321fe68cd344",
+        "flow": "05: Complete the final sample and restore the counterweight",
+        "state": "Completed",
+        "started_at": "2026-12-01T14:06:45.944079+00:00",
+        "ended_at": "2026-12-01T14:06:54.791097+00:00"
+      },
+      {
+        "id": "202372a3-7e54-4c90-bdf4-7b7393fce04a",
+        "flow": "02: Settle a balanced pair",
+        "state": "Completed",
+        "started_at": "2026-12-01T14:06:04.933036+00:00",
+        "ended_at": "2026-12-01T14:06:13.801282+00:00"
+      }
+    ],
+    "timing_profile": "reviewed-v5"
+  },
+  "native_30x_actual_pytest_s": 53.6,
+  "original_local_soak_failure_receipt": "A07-L7-failed-soak-20261201T124723Z.json",
+  "wall_clock_jobs": {
+    "early_conservative": "w08-five-plates/tests/soak-artifacts/20261201T135639Z-51239",
+    "final_reviewed_profile": "w08-five-plates/tests/soak-artifacts/20261201T140724Z-57362"
+  },
+  "source_sha256": {
+    "src/w08_five_plates/__init__.py": "723ea5871cd2d5d214c26357a82b3078373cfe780affb69dbea499e86c693db8",
+    "src/w08_five_plates/__main__.py": "0b1195f2d908c70c0f808d731f9297f3ce12dd281d2207215cb0013af4c88217",
+    "src/w08_five_plates/acquisition.py": "5d5555a0ec9563004e5df6429eb958a82ab5fb4bd11aedb4cdfc9bdecb80353f",
+    "src/w08_five_plates/cell.py": "84819145ca8c2ce35a48d022fc3c6d9e284bd273061a74e9eee72d9136993177",
+    "src/w08_five_plates/centrifuges.py": "0bfe7af4a6dae110966ef6da446364043d7c9867b3dbe3f08d134ed0d921fa08",
+    "src/w08_five_plates/clock.py": "3567c83361e6cdcaaf6d10747227cce330c71c9ec2df6bba1a6cf05ff18d67c1",
+    "src/w08_five_plates/phase_01_setup.py": "17633b7a74eceaba60f46a80421470046df9fa0636df5dee9bf9adc125abb938",
+    "src/w08_five_plates/phase_02_settle.py": "942be77c6a8f784785dd1e7c7dd7a4a2faeb70e04f34c163f7614a3c716c29d0",
+    "src/w08_five_plates/phase_03_first_reads.py": "e10224b45e3cd1e3e2f0e2809a31fadaf257de7b0ace054983e46e86b175a64c",
+    "src/w08_five_plates/phase_04_quick.py": "b8068579aa8eb327567239b26d068ad35ce2c5aa1b52fd6ce54dd35aa5d8e6f3",
+    "src/w08_five_plates/phase_05_second_reads.py": "771a2025093f336f95e6ae55ba1035a224c7be22a3c96c3fab37a25b00b2d2d1",
+    "src/w08_five_plates/protocol.py": "ca2ac3fa81f743795a25222a2be3fb6033a6ff5ffed5d35521708c0f0664a729",
+    "src/w08_five_plates/workflow.py": "ba524accd632bbaf77e3a0a9cb0c1c6cc5d95ebff445bef882b4d0183aac5558"
+  }
+}

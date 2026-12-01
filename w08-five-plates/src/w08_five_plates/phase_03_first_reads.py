@@ -1,20 +1,16 @@
 from prefect import flow
 
-from .acquisition import acquire_and_store
-from .cell import STAGE, Cell
+from .acquisition import first_read
+from .cell import Cell
+from .centrifuges import during_settle, load_position, quick_spin
 
 
-@flow(retries=0, name="03: First reads and incubator return")
-async def phase_first_reads(cell: Cell, pair: tuple[str, str]) -> Cell:
-    for position, plate in enumerate(pair, 1):
-        await cell.door(position)
-        if plate == "CW":
-            await cell.move(plate, STAGE)
-            await cell.door(None)
-            await cell.move(plate, f"VSPIN_BUCKET_{position}", "vspin")
-        else:
-            await cell.carrier(True)
-            await cell.move(plate, "READER")
-            await cell.door(None)
-            await acquire_and_store(cell, plate, "read_1", cell.plates[plate]["settle_spin"]["ended_at"], 0, 300)
+@flow(retries=0, name="03: Read the first pair and settle the next pair")
+async def phase_first_reads(cell: Cell) -> Cell:
+    await first_read(cell, "P1", 1)
+    await load_position(cell, "P3", 1)
+    await first_read(cell, "P2", 2)
+    await load_position(cell, "P4", 2)
+    async with during_settle(cell, ("P3", "P4")):
+        await quick_spin(cell, ("P1", "P2"))
     return cell

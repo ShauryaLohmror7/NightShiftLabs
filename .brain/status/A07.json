@@ -1,33 +1,9 @@
 {
   "agent": "A07",
   "branch": "nightshift/A07",
-  "base": "f0b93d1",
-  "state": "level_7_local_soak_failed_candidate_ready",
-  "changes": [
-    "w08-five-plates/src/w08_five_plates/acquisition.py",
-    "w08-five-plates/src/w08_five_plates/phase_05_second_reads.py",
-    "w08-five-plates/tests/test_read_spacing.py",
-    "w08-five-plates/tests/test_five_plates.py",
-    "w08-five-plates/tests/soak_five_plates.py",
-    ".brain/handoffs/A07-L7-failed-soak-20261201T124723Z.json",
-    ".brain/handoffs/A07-L7-failed-soak-20261201T124723Z-result.json.gz",
-    ".brain/handoffs/A07-L7-secondary-protocol-recording.json.gz",
-    ".brain/handoffs/A07-to-A01-L7-failed-soak-clock-diagnosis.md",
-    ".brain/status/A07.json"
-  ],
-  "dependencies": [
-    "A07 instrument steps, A08 guarded transfers and A14 kinetic_rates on the integrated base"
-  ],
-  "checks": [
-    "Original real-clock local soak failed (pytest 1): 65 completed transfers, five UTC windows; P2 monotonic 539.9358372082934 s",
-    "Separate A14 protocol RESULT replay: 146 passed, two documented command-evidence gaps",
-    "Baseline deterministic replay reproduced 539.935837 s; local 541 s target candidate produced 540.935837 s elapsed",
-    "322 offline regressions passed, including both new targeted tests",
-    "Six original private fixture artifact SHA-256 digests verified"
-  ],
-  "next": "A01 review branch-local candidate before any future scheduled validation. A15 owns the ongoing genuine run and its evidence.",
-  "blockers": [],
-  "soak": {
+  "base": "410f398",
+  "state": "interleaved_candidate_ready_for_review",
+  "original_failed_soak": {
     "source": "local_mock",
     "mode": "real_wall_clock",
     "started_at": "2026-12-01T12:47:23.823752Z",
@@ -40,5 +16,41 @@
     "exit_code": 1,
     "ended_at": "2026-12-01T13:36:52.368644+00:00",
     "receipt": ".brain/handoffs/A07-L7-failed-soak-20261201T124723Z.json"
-  }
+  },
+  "handoff": ".brain/handoffs/A07-to-A01-interleaved-level7.md",
+  "evidence": ".brain/handoffs/A07-L7-interleaved-candidate-evidence.json",
+  "changes": [
+    "w08-five-plates/src/w08_five_plates/{acquisition,cell,centrifuges,phase_02_settle,phase_03_first_reads,phase_04_quick,phase_05_second_reads,protocol}.py",
+    "w08-five-plates/tests/{conftest,reviewed_timing,soak_five_plates,supervise_soak,test_five_plates,test_interleaving,test_native_interleaved}.py",
+    "w08-five-plates/tests/reviewed_v5_timings.json",
+    ".brain/status/A07.json",
+    ".brain/handoffs/A07-to-A01-interleaved-level7.md",
+    ".brain/handoffs/A07-L7-interleaved-candidate-evidence.json"
+  ],
+  "checks": [
+    "346 passed and 1 opt-in skipped; opt-in native 30x Prefect completed in 53.60 s",
+    "Reviewed v5 2628.648313 s; accelerated candidate 1481.713953 s; 15% longer instruments 1610.048769 s; slow arms 1883.4 and 2200.4 s",
+    "Native 30x used the full 65 transfers, 10 reads and 6 balanced spins. Lint, formatting, bundle, scope and diff checks passed."
+  ],
+  "local_wall_clock": [
+    {
+      "role": "early interleaving, conservative command times",
+      "pid": 51242,
+      "pytest_pid": 51244,
+      "status_file": "w08-five-plates/tests/soak-artifacts/20261201T135639Z-51239/status.json"
+    },
+    {
+      "role": "final candidate, reviewed-v5 command durations; serially queued",
+      "pid": 57364,
+      "status_file": "w08-five-plates/tests/soak-artifacts/20261201T140724Z-57362/status.json"
+    }
+  ],
+  "dependencies": [
+    "Published A07/A08/A14 primitives and the in-process Prefect harness. Genuine command durations use preserved controller evidence at 2621e7d."
+  ],
+  "blockers": [
+    "A04 reviewed-package gate pins v5 and correctly rejects changed source until A01 and its owner review a new artifact.",
+    "Linked Git index is outside the writable worker sandbox. Scoped working diff is ready for A01."
+  ],
+  "next": "Review the candidate and terminal local verdicts before considering a future A15 run."
 }

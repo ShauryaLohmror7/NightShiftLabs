@@ -1,0 +1,256 @@
+{
+  "source": "reviewed_platform_v5_command_durations",
+  "commit": "2621e7d",
+  "path": "evidence/platform/level-7/5f456f1c-a68b-4b1b-8200-8b6e7f185e9d.json",
+  "sha256": "9596cdfcaad8a5da8dad47abcfe002b56570f5f8bf67f1f16b3c860f6ae1d760",
+  "run_id": "5f456f1c-a68b-4b1b-8200-8b6e7f185e9d",
+  "makespan_s": 2628.648313,
+  "operations_s": {
+    "prewarm and observe temperature": [
+      0.998986,
+      0.814566,
+      0.813533,
+      0.819994
+    ],
+    "initialize incubator": [
+      0.05507
+    ],
+    "set CO2": [
+      0.036949
+    ],
+    "initialize centrifuge and Access2": [
+      3.378636
+    ],
+    "home rotor": [
+      2.726306
+    ],
+    "home PF400": [
+      0.421259
+    ],
+    "unload incubator slot": [
+      0.125267,
+      0.243894,
+      0.108651,
+      0.315153,
+      0.273462,
+      4.838006,
+      0.357047,
+      5.423844,
+      0.394595,
+      0.12522
+    ],
+    "expose rotor position": [
+      10.768536,
+      11.499084,
+      12.572926,
+      13.784107,
+      11.623684,
+      12.974598,
+      10.652368,
+      11.667017,
+      13.607956,
+      11.944355,
+      10.588082,
+      11.705093
+    ],
+    "close rotor door": [
+      8.713481,
+      9.808416,
+      9.932705,
+      8.077834,
+      9.414009,
+      9.95888,
+      10.009368,
+      8.648375,
+      9.190015,
+      9.951896,
+      9.964001,
+      9.66088
+    ],
+    "configure and spin to standstill": [
+      205.920364,
+      206.072201,
+      205.842636
+    ],
+    "extend carrier": [
+      0.056209,
+      0.046196,
+      0.045587,
+      0.0465,
+      0.046652,
+      0.046329,
+      0.045189,
+      0.045053,
+      0.045148,
+      0.045309,
+      0.046043,
+      0.046266,
+      0.050034,
+      0.048903,
+      0.045787,
+      0.04451,
+      0.045883,
+      0.044438,
+      0.047665,
+      0.044848
+    ],
+    "retract carrier": [
+      0.046751,
+      0.050286,
+      0.047216,
+      0.046631,
+      0.046011,
+      0.045715,
+      0.206268,
+      0.046475,
+      0.047019,
+      0.044784,
+      0.050694,
+      0.04717,
+      0.049279,
+      0.046263,
+      0.046389,
+      0.046101,
+      0.046793,
+      0.045565,
+      0.045935,
+      0.044936
+    ],
+    "read absorbance": [
+      3.140089,
+      3.108287,
+      3.102358,
+      3.109596,
+      3.09517,
+      3.108116,
+      3.123706,
+      3.124497,
+      3.100927,
+      3.108582
+    ],
+    "load incubator slot": [
+      0.111735,
+      0.189237,
+      0.108939,
+      0.224197,
+      0.156919,
+      0.319536,
+      0.116078,
+      0.31838,
+      0.108715,
+      0.110391
+    ],
+    "load bucket from Access2 stage": [
+      13.79272,
+      13.800231,
+      13.744513,
+      13.748699,
+      7.250085,
+      13.812863
+    ],
+    "spin balanced buckets": [
+      36.652783,
+      36.622699,
+      36.648629
+    ],
+    "unload bucket onto Access2 stage": [
+      9.785197,
+      9.773086,
+      9.772009,
+      9.792963,
+      9.78363,
+      9.777677
+    ]
+  },
+  "robot_routes_s": {
+    "P1/STX_TRANSFER/HETTICH_POSITION_1": [
+      7.2177
+    ],
+    "P2/STX_TRANSFER/HETTICH_POSITION_2": [
+      8.160779
+    ],
+    "P1/HETTICH_POSITION_1/READER": [
+      5.698358
+    ],
+    "P1/READER/STX_TRANSFER": [
+      5.95342,
+      5.886138
+    ],
+    "P2/HETTICH_POSITION_2/READER": [
+      7.470892
+    ],
+    "P2/READER/STX_TRANSFER": [
+      5.888948,
+      5.973404
+    ],
+    "P1/STX_TRANSFER/VSPIN_LOADER": [
+      6.115389
+    ],
+    "P2/STX_TRANSFER/VSPIN_LOADER": [
+      7.545728
+    ],
+    "P1/VSPIN_LOADER/READER": [
+      5.249502
+    ],
+    "P2/VSPIN_LOADER/READER": [
+      6.723901
+    ],
+    "P3/STX_TRANSFER/HETTICH_POSITION_1": [
+      6.551142
+    ],
+    "P4/STX_TRANSFER/HETTICH_POSITION_2": [
+      7.994369
+    ],
+    "P3/HETTICH_POSITION_1/READER": [
+      5.700584
+    ],
+    "P3/READER/STX_TRANSFER": [
+      6.00456,
+      6.143498
+    ],
+    "P4/HETTICH_POSITION_2/READER": [
+      7.113867
+    ],
+    "P4/READER/STX_TRANSFER": [
+      5.929593,
+      5.880598
+    ],
+    "P3/STX_TRANSFER/VSPIN_LOADER": [
+      6.123858
+    ],
+    "P4/STX_TRANSFER/VSPIN_LOADER": [
+      7.592428
+    ],
+    "P3/VSPIN_LOADER/READER": [
+      5.321166
+    ],
+    "P4/VSPIN_LOADER/READER": [
+      6.87216
+    ],
+    "P5/STX_TRANSFER/HETTICH_POSITION_1": [
+      6.718942
+    ],
+    "CW/IN_1/HETTICH_POSITION_2": [
+      7.999596
+    ],
+    "P5/HETTICH_POSITION_1/READER": [
+      5.757388
+    ],
+    "P5/READER/STX_TRANSFER": [
+      6.094024,
+      5.919258
+    ],
+    "CW/HETTICH_POSITION_2/VSPIN_LOADER": [
+      6.373775
+    ],
+    "P5/STX_TRANSFER/VSPIN_LOADER": [
+      7.507411
+    ],
+    "CW/VSPIN_LOADER/IN_1": [
+      6.136079
+    ],
+    "P5/VSPIN_LOADER/READER": [
+      6.702091
+    ]
+  }
+}

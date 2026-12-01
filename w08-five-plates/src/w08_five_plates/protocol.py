@@ -16,13 +16,10 @@ from .phase_05_second_reads import phase_second_reads
 async def run_five_plates() -> None:
     get_logger().info("Starting five-plate kinetic workcell run")
     cell = await phase_setup()
-    occupants = [*SLOTS, "CW"]
-    for first, second in zip(occupants[::2], occupants[1::2], strict=True):
-        pair = first, second
-        cell = await phase_settle(cell, pair)
-        cell = await phase_first_reads(cell, pair)
-        cell = await phase_quick(cell, pair)
-        cell = await phase_second_reads(cell, pair)
+    cell = await phase_settle(cell, ("P1", "P2"))
+    cell = await phase_first_reads(cell)
+    cell = await phase_quick(cell)
+    cell = await phase_second_reads(cell)
 
     for plate, final in {**SLOTS, "CW": "IN_1"}.items():
         require(cell.locations, plate, final)
