@@ -7,6 +7,7 @@ from shared.library.science import PlateMap, WELLS, kinetic_rates, plate_mean, s
 from shared.library.science.curve import _read_difference
 
 from ._capture_inputs import MissingObservation, measurements, ordered_reads
+from ._manual_read import check_carrier, check_operator_steps
 
 CURVE_LAYOUT = PlateMap.from_columns(
     blanks=[f"{row}1" for row in "ABCDEFGH"], standard_rows="AB",
@@ -118,6 +119,8 @@ def _manual(audit):
     if not stopped and "stopped" in audit.result:
         audit.note("stop", "failed" if any(r["answers"]["lid_removed"] is True for r in lids) else "unverified",
                    "Reported stop lacks three independently observed negative lid answers", lids)
+    check_operator_steps(audit, accepted)
+    check_carrier(audit, stopped)
     if stopped:
         for key, value in (("stopped", "lid"), ("readings", {}), ("mean", None), ("spill", None),
                            ("carrier", []), ("carrier_retracted", True), ("wavelength_nm", 492)):
@@ -137,9 +140,6 @@ def _manual(audit):
             last = max(carrier, key=lambda r: datetime.fromisoformat(r["timestamp"]))
             audit.compare("carrier_retracted", last["resources"]["reader.carrier"] == "retracted", [last])
         _mean(audit, WELLS if mode == "full plate" else [w for w in WELLS if int(w[1:]) <= 6])
-    audit.note("operator_steps", "unverified", "Controller receipt times cannot establish workflow pause and resume times")
-    if not stopped:
-        audit.note("carrier", "unverified", "Exact returned-command timestamps unavailable")
 
 
 def _rates(audit, reads, result, *, prefix="", count):
