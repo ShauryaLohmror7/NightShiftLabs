@@ -1,6 +1,7 @@
 """Optional free-text planning adapter. The caller supplies and accounts for the model transport."""
 
 import json
+import re
 
 from ._model_actions import LOCAL, lower_nodes, response_schema, source_calls, unique_json
 from ._validation import PlanningError, Rule, check_spec, checked_schema, index_catalog, make_plan
@@ -12,7 +13,8 @@ Otherwise return questions=[] and list actions in topological order. Each node h
 - command: choose ONE exact selector. A device selector combines device type and qualified operation; the adapter
   splits it and reserves the device. Source-bound calls in source_calls already contain the protocol arguments.
 - sources: the requirement IDs this action implements. Include governing settings, initial/end conditions and
-  reporting clauses. Citing a whole clause also links its contained quantities and duplicate intake citations.
+  reporting instructions. A whole clause links its contained quantities and duplicate intake citations. Simple
+  RESULT field lists are linked to their unique, unconditional emitters after the graph has been checked.
 - after: IDs of earlier nodes that MUST FINISH BEFORE this node. Never list a future consumer or this node itself.
   Independent actions may both have after=[]. plate_mean must list its source absorbance read directly in after.
 - emit: requested top-level RESULT keys this action actually produces. A read produces readings and wavelength_nm;
@@ -29,6 +31,35 @@ Otherwise return questions=[] and list actions in topological order. Each node h
 Source facts describing canonical Action fields are implemented by this lowering; use only the node keys above.
 Do not add device operations for already-satisfied starting conditions, RESULT declarations, or explanatory prose.
 Preserve conditions and finite attempt bounds. Never output code, device observations or a validation verdict."""
+
+
+def checked_model_plan(spec, actions, catalog):
+    try:
+        return make_plan(spec, actions, catalog, reason="Checked a structured protocol planning proposal.")
+    except PlanningError as exc:
+        issue = exc.envelope.issues[0]
+        if issue.rule_id != Rule.COVERAGE or not isinstance(issue.actual, dict):
+            raise
+        # The API intentionally drops issue.actual. Expose bounded source identifiers
+        # from this specific validator only, never raw arguments or provider text.
+        labels = []
+        requirements = {r.requirement_id for r in spec.requirements}
+        for field, names, grammar in (
+            ("requirements", requirements, r"r\d+(?:\.[a-z0-9]+)*"),
+            ("quantities", requirements, r"r\d+(?:\.[a-z0-9]+)*"),
+            ("output_keys", spec.output_keys, r"[A-Za-z_][A-Za-z0-9_]*"),
+        ):
+            missing = [
+                v
+                for v in issue.actual.get(field, [])
+                if v in names and len(v) <= 48 and re.fullmatch(grammar, v, re.ASCII)
+            ]
+            if missing:
+                labels.append(f"{field} [{', '.join(missing[:6])}]")
+        if not labels:
+            raise
+        message = f"{issue.remediation} Missing {', '.join(labels)}."
+        raise PlanningError(issue.rule_id, issue.actual, issue.expected, issue.source_ref, message) from exc
 
 
 def event_planner(*, create_response, model, record_usage):
@@ -92,7 +123,7 @@ def event_planner(*, create_response, model, record_usage):
                 )
             if not proposal["questions"]:
                 actions = lower_nodes(spec, proposal["nodes"], commands, catalog, hints)
-                return make_plan(spec, actions, catalog, reason="Checked a structured protocol planning proposal.")
+                return checked_model_plan(spec, actions, catalog)
             proposal = {"questions": proposal["questions"]}
         # Existing injected transports may still return the canonical v1 response.
         if isinstance(proposal, dict) and set(proposal) == {"questions"}:
