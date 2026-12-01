@@ -1,46 +1,34 @@
 {
   "agent": "A04",
   "branch": "nightshift/A04",
-  "foundation": "72ad8ce",
+  "foundation": "910c028",
   "state": "handoff",
   "changes": [
-    "nightshift/planning/_pins.py",
-    "nightshift/planning/_reviewed.py",
-    "tests/a04/test_reviewed_protocols.py",
-    ".brain/status/A04.json",
-    ".brain/handoffs/A04-to-A01-B01-reviewed-source-refresh.md"
+    "w05-lights-out/tests/parallel_candidate/stage-cw.patch",
+    "w05-lights-out/tests/parallel_probe.py",
+    "w05-lights-out/tests/test_parallel_candidate.py",
+    ".brain/handoffs/A04-to-A01-A15-level4-parallel-candidate.md",
+    ".brain/status/A04.json"
   ],
   "checks": [
     {
-      "command": "w01-hello-world/.venv/bin/python -B -m pytest --import-mode=importlib -q -rs --color=no tests/a04",
-      "outcome": "79 passed, all seven default /plan requests"
+      "command": "w05-lights-out/.venv/bin/python -B -m pytest --import-mode=importlib -q -s --color=no --tb=line w05-lights-out/tests tests/a07 tests/a08 tests/foundation/test_event_rules.py",
+      "outcome": "187 passed. Isolated subprocesses ran 1 serial comparison and 30 candidate tests. Virtual makespan 235.504 to 215.613 s."
     },
     {
-      "command": "PYTHONPATH=shared/src:w03-spin-down/src:w08-five-plates/src w01-hello-world/.venv/bin/python -B -m pytest --import-mode=importlib -q --color=no w03-spin-down/tests/test_spin_down.py w08-five-plates/tests/test_five_plates.py",
-      "outcome": "42 passed with local device doubles"
-    },
-    {
-      "command": "w01-hello-world/.venv/bin/python -B -m pytest --import-mode=importlib -q -rs --color=no tests/foundation tests/a09",
-      "outcome": "103 passed, 2 skipped"
-    },
-    {
-      "command": "/Users/shaur/.cache/uv/archive-v0/RCncUkqVU_WT2gsT/ruff-0.16.7.data/scripts/ruff check --no-cache nightshift/planning tests/a04",
-      "outcome": "All checks passed"
-    },
-    {
-      "command": "git diff --check",
-      "outcome": "Exit 0"
+      "command": "git diff --exit-code HEAD -- w05-lights-out/src w05-lights-out/pyproject.toml w05-lights-out/uv.lock",
+      "outcome": "Exit 0. Official approved package still reconstructs."
     }
   ],
   "dependencies": [
-    "A03 canonical intake",
-    "A05 device catalog",
-    "Pinned installed workflow source and locks",
-    "B01/B02 local API and B04 storage for endpoint test",
-    "A09 Guardian"
+    "A07 shaker/Access2/reader steps",
+    "A08 guarded PF400 transfers",
+    "approved w05 package 33ec13f207a41367ca7ec873fba628d41f3f5be3f2afeb0fdcb7e2b087a07821",
+    "archived Sim1 Level 6/7 operation timings",
+    "A15 exclusive workcell ownership"
   ],
   "blockers": [
-    "Git metadata outside writable roots. A01 must commit the scoped diff."
+    "Shared Git metadata outside writable roots. A01 owns commit. Actual Level 4 speedup awaits a completed baseline and separately approved candidate run."
   ],
-  "next": "A01 integrate and republish the immutable Level 2 and Level 7 manifests and checkpoints. Canonical digests are in the handoff."
+  "next": "A15 baseline first. A01 and A15 review the patch and modeled margin before authorizing a separate candidate. No queue or approved package changes."
 }

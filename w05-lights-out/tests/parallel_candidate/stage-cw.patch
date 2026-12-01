@@ -1,0 +1,333 @@
+--- a/tests/test_local_entrypoint.py
++++ b/tests/test_local_entrypoint.py
+@@ -23,10 +23,10 @@
+ 
+ ROUTES = [
+     ("P1", "IN_1", "BIOSHAKE"),
++    ("CW", "IN_2", "VSPIN_LOADER"),
++    ("CW", "VSPIN_LOADER", "VSPIN_BUCKET_2"),
+     ("P1", "BIOSHAKE", "VSPIN_LOADER"),
+     ("P1", "VSPIN_LOADER", "VSPIN_BUCKET_1"),
+-    ("CW", "IN_2", "VSPIN_LOADER"),
+-    ("CW", "VSPIN_LOADER", "VSPIN_BUCKET_2"),
+     ("CW", "VSPIN_BUCKET_2", "VSPIN_LOADER"),
+     ("CW", "VSPIN_LOADER", "OUT_2"),
+     ("P1", "VSPIN_BUCKET_1", "VSPIN_LOADER"),
+@@ -178,8 +178,8 @@
+     assert [(m, args) for role, m, args in rig.calls if role == "vspin"] == [
+         ("device_service.initialize", {"skip_autoloader": False}),
+         ("centrifuge_controller.home", {}),
++        ("autoloader_controller.load", {"bucket_number": 2}),
+         ("autoloader_controller.load", {"bucket_number": 1}),
+-        ("autoloader_controller.load", {"bucket_number": 2}),
+         ("centrifuge_controller.start", {"speed": 1500, "duration": 60, "acceleration": 1.0, "deceleration": 1.0}),
+         ("autoloader_controller.unload", {"bucket_number": 2}),
+         ("autoloader_controller.unload", {"bucket_number": 1}),
+@@ -240,16 +240,19 @@
+         await rig.run()
+     events = rig.events()
+     assert len([e for e in events if e["kind"] == "workcell.transfer.completed"]) == prior
+-    assert events[-1]["kind"] == "workcell.transfer.uncertain"
+-    assert events[-1]["payload"]["start_event_id"] == events[-2]["event_id"]
++    (uncertain,) = [e for e in events if e["kind"] == "workcell.transfer.uncertain"]
++    assert any(
++        e["kind"] == "workcell.transfer.started" and e["event_id"] == uncertain["payload"]["start_event_id"]
++        for e in events
++    )
+     assert not rig.results()
+ 
+ 
+-async def test_failed_shake_releases_clamp_and_stops(rig):
++async def test_unconfirmed_shake_holds_clamp_and_stops(rig):
+     rig.svc["bioshake"].shaker_controller.start_for_time.side_effect = TimeoutError("Shake failed")
+     with pytest.raises(TimeoutError):
+         await rig.run()
+-    assert rig.svc["bioshake"].clamp_controller.release.await_count == 2
++    assert rig.svc["bioshake"].clamp_controller.release.await_count == 1
+     rig.svc["vspin"].centrifuge_controller.start.assert_not_awaited()
+     assert not rig.results()
+ 
+--- a/src/w05_lights_out/phase_02_transfer.py
++++ b/src/w05_lights_out/phase_02_transfer.py
+@@ -2,7 +2,7 @@
+ from datetime import datetime, timedelta
+ 
+ from shared.steps.robot import transfer_plate
+-from shared.steps.robot.routing import Transfer, validate_move
++from shared.steps.robot.routing import CLAIMS, EMPTY, Transfer, validate_move
+ from shared.steps.vspin import load_bucket, unload_bucket
+ from unitelabs.sdk import phase
+ 
+@@ -15,9 +15,18 @@
+     mover = "vspin" if origin in buckets or destination in buckets else "robot"
+     move = Transfer(plate, origin, destination, mover)
+     validate_move(move, bench.connection, bench.locations, bench.resources)
++    if plate in bench.resources.get(CLAIMS, []):
++        msg = "Plate reserved for an active operation"
++        raise ValueError(msg)
+     action = f"{plate}-{origin}-{destination}"
+     route = {"plate": plate, "from": origin, "to": destination}
+-    started = bench.record("workcell.transfer.started", action, {**route, "mover": mover}, role=mover, plate=plate)
++    started = bench.record(
++        "workcell.transfer.started",
++        action,
++        {**route, "mover": mover, "reserved": sorted(move.resources | {plate})},
++        role=mover,
++        plate=plate,
++    )
+     link = {"start_event_id": started["event_id"], **route, "mover": mover}
+     try:
+         if mover == "robot":
+@@ -48,6 +57,7 @@
+     except (Exception, CancelledError) as error:
+         bench.connection = "stale"
+         bench.locations[plate] = None
++        bench.resources[EMPTY] = sorted(set(bench.resources[EMPTY]) - {origin, destination})
+         bench.record(
+             "workcell.transfer.uncertain", action, {**link, "error_type": type(error).__name__}, role=mover, plate=plate
+         )
+--- a/src/w05_lights_out/phase_03_mix.py
++++ b/src/w05_lights_out/phase_03_mix.py
+@@ -1,27 +1,85 @@
++from datetime import datetime, timedelta
++
+ from shared.steps.bioshake import release_clamp, secure_clamp, shake_plate
+-from shared.steps.robot.routing import require
++from shared.steps.robot.routing import CLAIMS, EMPTY, Transfer, require, validate_move
+ from unitelabs.sdk import phase
+ 
+-from .workcell import Bench
++from .workcell import BUCKET_1, BUCKET_2, LOADER, Bench, utc_now, write_event
++
++SAMPLE_CLAIMS = ["BIOSHAKE", "P1", "bioshake"]
+ 
+ 
+-@phase(name="03: Mix sample plate")
+-async def phase_mix(bench: Bench) -> Bench:
++@phase(name="03a: Secure P1 and reserve its shaker")
++async def phase_secure_sample(bench: Bench) -> Bench:
+     require(bench.locations, "P1", "BIOSHAKE")
+-    shaker = bench.service_ids["bioshake"]
+-    await secure_clamp(shaker)
++    require(bench.resources, "bioshake.clamp", "released")
++    require(bench.resources, "bioshake.idle", True)
++    validate_move(Transfer("CW", "IN_2", LOADER), bench.connection, bench.locations, bench.resources)
++    require(bench.resources, "vspin.initialized", True)
++    require(bench.resources, "vspin.homed", True)
++    require(bench.resources, "vspin.standstill", True)
++    if (
++        bench.resources.get(CLAIMS, []) != []
++        or not {BUCKET_1, BUCKET_2} <= set(bench.resources[EMPTY])
++        or ["P1", "CW"] not in bench.resources.get("balanced_pairs", [])
++    ):
++        msg = "Staging requires exclusive access, clear buckets and the confirmed balanced pair"
++        raise ValueError(msg)
++    bench.resources[CLAIMS] = SAMPLE_CLAIMS.copy()
++    bench.record(
++        "workcell.reservation.started", "reserve-sample", {"reserved": SAMPLE_CLAIMS}, role="bioshake", plate="P1"
++    )
+     try:
+-        bench.observe("secure-sample", "bioshake", {"bioshake.clamp": "secured"})
+-        timing = await shake_plate(shaker, speed_rpm=500, duration_s=60, acceleration_s=5)
+-        bench.record(
+-            "device.shake.completed",
+-            "mix-sample",
+-            {**timing, "duration_s": 60, "acceleration_s": 5},
+-            role="bioshake",
+-            plate="P1",
+-            at=timing["ended_at"],
+-        )
+-    finally:
+-        await release_clamp(shaker)
+-        bench.observe("release-sample", "bioshake", {"bioshake.clamp": "released"})
++        await secure_clamp(bench.service_ids["bioshake"])
++    except BaseException as error:
++        bench.quarantine(error)
++        raise
++    bench.observe("secure-sample", "bioshake", {"bioshake.clamp": "secured"})
++    bench.resources.pop("bioshake.idle")  # Idle must be established again from the timed command's return.
+     return bench
++
++
++@phase(name="03b: Shake secured P1")
++async def phase_shake_sample(shaker: str, run_id: str) -> dict:
++    before = datetime.fromisoformat(utc_now())
++    receipt = await shake_plate(shaker, speed_rpm=500, duration_s=60, acceleration_s=5)
++    after = datetime.fromisoformat(utc_now())
++    start, end = (datetime.fromisoformat(receipt[key]) for key in ("started_at", "ended_at"))
++    if not (
++        start.utcoffset() == end.utcoffset() == timedelta(0)
++        and before <= start <= end <= after
++        and receipt["speed_rpm"] == 500
++    ):
++        msg = "Unconfirmed timed shake; keep the sample secured for reconciliation"
++        raise ValueError(msg)
++    return write_event(
++        run_id,
++        "device.shake.completed",
++        "mix-sample",
++        {**receipt, "duration_s": 60, "acceleration_s": 5},
++        device_id=shaker,
++        plate="P1",
++        at=receipt["ended_at"],
++    )
++
++
++@phase(name="03c: Release the stationary sample after both branches join")
++async def phase_release_sample(bench: Bench, shake_event: dict) -> Bench:
++    require(bench.locations, "P1", "BIOSHAKE")
++    if bench.connection != "connected":
++        msg = "Reconcile the workcell before releasing the sample"
++        raise ValueError(msg)
++    require(bench.locations, "CW", BUCKET_2)
++    require(bench.resources, CLAIMS, SAMPLE_CLAIMS)
++    require(bench.resources, "bioshake.clamp", "secured")
++    require(shake_event, "event_id", f"{bench.run_id}/mix-sample/device.shake.completed")
++    require(shake_event, "device_id", bench.service_ids["bioshake"])
++    require(shake_event, "plate_id", "P1")
++    bench.evidence_ids.append(shake_event["event_id"])
++    await release_clamp(bench.service_ids["bioshake"])
++    bench.observe("release-sample", "bioshake", {"bioshake.clamp": "released", "bioshake.idle": True})
++    bench.resources[CLAIMS] = []
++    bench.record(
++        "workcell.reservation.released", "reserve-sample", {"reserved": SAMPLE_CLAIMS}, role="bioshake", plate="P1"
++    )
++    return bench
+--- a/src/w05_lights_out/workcell.py
++++ b/src/w05_lights_out/workcell.py
+@@ -25,6 +25,31 @@
+ 
+ def device(role: str) -> str:
+     return f"{DEVICES[role]} - {DEVICE_SETS[current_device_set()]}"
++
++
++def write_event(
++    run_id: str,
++    kind: str,
++    action: str,
++    payload: dict,
++    *,
++    device_id: str | None = None,
++    plate: str | None = None,
++    at: str | None = None,
++) -> dict:
++    record = {
++        "event_id": f"{run_id}/{action}/{kind}",
++        "kind": kind,
++        "action_id": action,
++        "timestamp": at or utc_now(),
++        "payload": payload,
++    }
++    if device_id:
++        record["device_id"] = device_id
++    if plate:
++        record["plate_id"] = plate
++    get_logger().info("NIGHTSHIFT_EVENT " + json.dumps(record, allow_nan=False))
++    return record
+ 
+ 
+ class Bench(BaseModel):
+@@ -66,18 +91,9 @@
+         plate: str | None = None,
+         at: str | None = None,
+     ) -> dict:
+-        record = {
+-            "event_id": f"{self.run_id}/{action}/{kind}",
+-            "kind": kind,
+-            "action_id": action,
+-            "timestamp": at or utc_now(),
+-            "payload": payload,
+-        }
+-        if role:
+-            record["device_id"] = self.service_ids[role]
+-        if plate:
+-            record["plate_id"] = plate
+-        get_logger().info("NIGHTSHIFT_EVENT " + json.dumps(record, allow_nan=False))
++        record = write_event(
++            self.run_id, kind, action, payload, device_id=self.service_ids[role] if role else None, plate=plate, at=at
++        )
+         self.evidence_ids.append(record["event_id"])
+         return record
+ 
+@@ -91,9 +107,32 @@
+             "source": "platform",
+             "connection": self.connection,
+             "plate_locations": self.locations.copy(),
+-            "resource_states": {**self.resources, CLAIMS: sorted(claims)},
++            "resource_states": {**self.resources, CLAIMS: sorted(set(self.resources.get(CLAIMS, [])) | set(claims))},
+             "evidence_ids": list(self.evidence_ids),
+         }
++
++    def quarantine(self, error: BaseException, route: tuple[str, str, str] | None = None) -> None:
++        self.connection = "stale"
++        if route:
++            plate, origin, destination = route
++            mover = "vspin" if {origin, destination} & {BUCKET_1, BUCKET_2} else "robot"
++            held = Transfer(plate, origin, destination, mover).resources | {plate}
++            self.resources[CLAIMS] = sorted(set(self.resources.get(CLAIMS, [])) | held)
++            self.locations[plate] = None
++            self.resources[EMPTY] = sorted(set(self.resources[EMPTY]) - {origin, destination})
++        self.record(
++            "workcell.reconciliation.required",
++            "stop-staging",
++            {
++                "error_type": type(error).__name__,
++                "placements": self.locations,
++                "connection": self.connection,
++                "clearances": self.resources[EMPTY],
++                "reserved": self.resources.get(CLAIMS, []),
++                "unconfirmed_route": list(route) if route else None,
++            },
++            plate="P1",
++        )
+ 
+     def complete(self, move: Transfer, receipt: dict[str, str]) -> None:
+         self.locations[move.plate] = move.destination
+--- a/src/w05_lights_out/workflow.py
++++ b/src/w05_lights_out/workflow.py
+@@ -1,3 +1,4 @@
++import asyncio
+ import json
+ 
+ from prefect.runtime import flow_run
+@@ -5,7 +6,7 @@
+ 
+ from .phase_01_setup import phase_setup
+ from .phase_02_transfer import phase_transfer
+-from .phase_03_mix import phase_mix
++from .phase_03_mix import phase_release_sample, phase_secure_sample, phase_shake_sample
+ from .phase_04_spin import phase_spin
+ from .phase_05_reader_access import phase_open_reader
+ from .phase_06_read import phase_read
+@@ -22,11 +23,28 @@
+         raise RuntimeError(msg)
+     bench = await phase_setup(str(run_id))
+     bench = await phase_transfer(bench, "P1", "IN_1", "BIOSHAKE")
+-    bench = await phase_mix(bench)
++    bench = await phase_secure_sample(bench)
++    # This task receives only immutable IDs. Each returned Bench goes to just one subsequent phase.
++    shake = asyncio.create_task(phase_shake_sample(bench.service_ids["bioshake"], bench.run_id))
++    pending = None
++    try:
++        for origin, destination in (("IN_2", LOADER), (LOADER, BUCKET_2)):
++            if shake.done():
++                shake.result()  # A known failure vetoes the next route.
++            pending = ("CW", origin, destination)
++            bench = await phase_transfer(bench, *pending)
++            pending = None
++        shake_event = await asyncio.shield(shake)
++        bench = await phase_release_sample(bench, shake_event)
++    except BaseException as error:
++        # The controller retains the workcell. Never release the clamp or replay an ambiguous move.
++        bench.quarantine(error, pending)
++        raise
++    finally:
++        # Allow the in-flight independent device phase to settle even when a transfer faults.
++        await asyncio.gather(shake, return_exceptions=True)
+     bench = await phase_transfer(bench, "P1", "BIOSHAKE", LOADER)
+     bench = await phase_transfer(bench, "P1", LOADER, BUCKET_1)
+-    bench = await phase_transfer(bench, "CW", "IN_2", LOADER)
+-    bench = await phase_transfer(bench, "CW", LOADER, BUCKET_2)
+     bench = await phase_spin(bench)
+     bench = await phase_transfer(bench, "CW", BUCKET_2, LOADER)
+     bench = await phase_transfer(bench, "CW", LOADER, "OUT_2")
