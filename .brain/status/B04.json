@@ -1,0 +1,33 @@
+{
+  "agent": "B04",
+  "branch": "nightshift/B04",
+  "base": "9b82209",
+  "state": "ready_for_lead_review",
+  "changed_paths": [
+    "nightshift/storage/__init__.py",
+    "nightshift/storage/_data.py",
+    "nightshift/storage/_migrations.py",
+    "nightshift/storage/_store.py",
+    "nightshift/storage/tests/test_store.py",
+    ".brain/status/B04.json",
+    ".brain/handoffs/B04-storage-v1.md"
+  ],
+  "tests": [
+    {
+      "command": "python3 -m unittest discover -s nightshift/storage/tests -v",
+      "result": "13 passed (local files and canonical v1 fixtures)"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 ../../NightShiftLabs/w01-hello-world/.venv/bin/python -m pytest -p no:cacheprovider -q tests/foundation tests/platform nightshift/storage/tests",
+      "result": "45 passed, 34 subtests passed"
+    },
+    {
+      "command": "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py",
+      "result": "exit 0, byte-identical tracked files"
+    }
+  ],
+  "dependencies": ["Python sqlite3 and A01 canonical v1 Pydantic models", "B02 API and B03 event adapters consume the synchronous facade"],
+  "blockers": ["The linked Git index and refs are outside the sandbox writable roots. Changes are present as scoped untracked files for lead commit."],
+  "handoff": ".brain/handoffs/B04-storage-v1.md",
+  "next_action": "Lead reviews and commits the listed files on nightshift/B04, then integrates with B03 and B02 and includes the storage suite in the integration gate."
+}
