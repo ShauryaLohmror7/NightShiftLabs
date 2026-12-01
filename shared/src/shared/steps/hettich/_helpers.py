@@ -82,6 +82,16 @@ async def run(
         return {"started_at": started, "ended_at": datetime.now(UTC).isoformat(), "settings": settings}
 
 
+def _subscription_header(value: object) -> bool:
+    # The live connector opens its temperature subscription with this execution receipt.
+    return (
+        isinstance(value, dict)
+        and set(value) == {"id", "created", "action", "source"}
+        and type(value["created"]) is int
+        and all(isinstance(value[key], str) and value[key] for key in ("id", "action", "source"))
+    )
+
+
 async def prewarm(device: str, target_celsius: float, minimum_celsius: float, timeout_s: float) -> dict:
     async with _connect(device, "prewarm and observe temperature") as centrifuge:
         temperature = centrifuge.temperature_controller
@@ -91,8 +101,13 @@ async def prewarm(device: str, target_celsius: float, minimum_celsius: float, ti
             await temperature.update(target=target_celsius)
             stream = await temperature.subscribe_current()
             samples = []
+            first_frame = True
             async with stream as subscription:
                 async for value in subscription:
+                    if first_frame and _subscription_header(value):
+                        first_frame = False
+                        continue
+                    first_frame = False
                     if type(value) not in (float, int) or not isfinite(value):
                         message = "Invalid reported temperature"
                         raise ValueError(message)
