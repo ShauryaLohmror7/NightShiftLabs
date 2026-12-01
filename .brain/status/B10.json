@@ -1,0 +1,28 @@
+{
+  "agent": "B10",
+  "branch": "nightshift/B10",
+  "base": "d7f5332",
+  "status": "ready_for_lead_review",
+  "changed_paths": [
+    "web/src/workcell/index.ts",
+    "web/src/workcell/motion.ts",
+    "web/src/workcell/workcell.test.ts",
+    ".brain/status/B10.json",
+    ".brain/handoffs/B10-workcell-selectors.md"
+  ],
+  "dependencies": [
+    "B03 lab_state.observed with a full v1 LabState and evidence IDs",
+    "A08 confirmation of the observed platform robot station resource key",
+    "B09 geometry binding for 2D and 3D views"
+  ],
+  "tests": [
+    {"command": "cd web && node --import tsx --test src/{client,workcell}/*.test.ts", "outcome": "29 passed, including 9 B10 tests"},
+    {"command": "cd web && ./node_modules/.bin/eslint src/workcell --max-warnings=0", "outcome": "passed"},
+    {"command": "npm run typecheck && NEXT_TELEMETRY_DISABLED=1 npm run build", "directory": "temporary copy of the base web app plus B10 changes using the locked node_modules", "outcome": "passed"},
+    {"command": "cd web && npm run lint", "outcome": "failed on the base Studio page at line 11, plus two configuration warnings outside B10 ownership"},
+    {"command": "git diff --exit-code event-v1 -- AGENTS.md scripts/deploy.py shared/src/shared/devices.py", "outcome": "passed, empty diff"}
+  ],
+  "platform_runs": 0,
+  "blockers": ["The linked Git index and refs are outside the worker's writable roots. Changes await lead commit."],
+  "next_action": "B01 reviews and commits the scoped files. B09 binds the two renderers. A08 confirms the live robot observation key."
+}
