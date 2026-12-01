@@ -76,7 +76,7 @@ def wash_from_events(
             raise ValueError("The scanned plate and the measured plate differ")
         device = acquired.payload
         result = wash_result(scanned.payload["barcode"], device["readings"], threshold, device["wavelength_nm"])
-        passed = result["passed"] and _equal(device["wavelength_nm"], wavelength_nm)
+        passed = _equal(device["wavelength_nm"], wavelength_nm)
         return result, "passed" if passed else "failed"
 
     return recompute

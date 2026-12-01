@@ -1,0 +1,7 @@
+# Level 1 capture verifier
+
+From a checkout with the A14 diff, run `w01-hello-world/.venv/bin/python -m nightshift.verification "$capture" --archive "$archive"` against A15's sanitized export. This records the capture and independently computed report as one content-addressed ArtifactArchive entry. The CLI writes the report and archive receipt to stdout. The input file stays intact. A01 controls these paths and publication.
+
+With the updated A15 export (events plus controller_run_id, experiment_id and plan_version), add `--experiment-result` to output only the canonical ExperimentResult that A15 accepts via its own `--verification-report` option. Use the same frozen capture snapshot for both operations. The older timeline-only export supports numerical verification and archive recording, but lacks stable controller event IDs to bind a canonical report. Re-export from A01 custody for that step.
+
+Level 1 recomputes all numerical fields from the reader event, checks the observed barcode and wavelength, and compares the entire official payload to the indexed result log. Its assay outcome is separately available as `assay_passed`. In a fixture with 95 wells at 0.005 and H12 at 0.101, the independent mean was 0.006, the wash failed, and the reported RESULT verified. Changing only measured H12 to 0.005 made the unchanged result fail four comparisons. A first pass of `w01-hello-world/.venv/bin/python -m pytest -q tests/a14/test_capture.py` passed 7 fixture tests.
