@@ -44,7 +44,10 @@ function selection(input: URLSearchParams) {
     query.set("level", input.get("level")!)
     query.set("capture", capture)
   } else {
-    if(input.get("demo")==="midnight-express")query.set("demo","midnight-express")
+    if(input.get("demo")==="midnight-express"){
+      query.set("demo","midnight-express")
+      if(capture)query.set("capture",capture)
+    }
     for (const key of ["experiment", "version", "run"]) {
       const value = input.get(key)
       if (value) query.set(key, value)
@@ -76,7 +79,7 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
   const customDemo=context.get("demo")==="midnight-express"
   const practice = context.get("practice")
   const [recordings,setRecordings] = useState<PracticeEntry[]>([])
-  const capture = context.get("capture")
+  const capture = customDemo ? null : context.get("capture")
   const level = context.get("level")
   const [captures,setCaptures] = useState<{id:string;level:number;title:string;status:string}[]>([])
   const [official,setOfficial]=useState<{id:string;level:number|null}>()
@@ -252,7 +255,7 @@ function Workspace({ path, children }: { path: string; children: ReactNode }) {
         <Link className={styles.newExperiment} href="/studio?new=1" aria-label="New experiment"><span aria-hidden="true">＋</span> New experiment</Link></div>
       {error && <p role="alert">{error}</p>}
     </section>
-    <main id="content" data-workspace={path}>
+    <main id="content" data-workspace={path} data-pitch={customDemo ? "midnight-express" : undefined}>
       {path === "/lab" && exp && !run && !capture && !customDemo && active?.mode === "platform" &&
         <ControllerLaunch key={exp+"/"+version} experiment={exp} version={version}/>}
       {path === "/lab" && run && !runMismatch && selectedRun?.value?.source === "platform" &&

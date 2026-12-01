@@ -205,3 +205,10 @@ a, button { touch-action: manipulation; }
 .run-links small,.run-links span {font:500 .78rem/1.5 var(--font-mono);color:var(--muted)}
 .run-links strong {font:400 clamp(1.3rem,2.1vw,2.1rem)/1.2 var(--font-editorial)}
 @media(max-width:650px){.run-links{grid-template-columns:1fr;gap:.4rem}}
+
+body:has(main[data-pitch="midnight-express"]) {
+  color-scheme: dark;
+  color: #f4efe4;
+  background: #193238;
+  min-height: 100vh;
+}
