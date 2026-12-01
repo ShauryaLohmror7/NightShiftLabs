@@ -1,0 +1,20 @@
+{
+  "agent": "A03",
+  "branch": "nightshift/A03",
+  "base": "4e945c6",
+  "state": "handoff",
+  "changes": [
+    "nightshift/intake/",
+    "tests/a03/",
+    ".brain/status/A03.json",
+    ".brain/handoffs/A03-to-A01-A02-A04-intake-v1.md"
+  ],
+  "checks": [
+    {"command": "w01-hello-world/.venv/bin/python -m pytest -q tests/a03", "result": "38 passed"},
+    {"command": "w01-hello-world/.venv/bin/python -m pytest -q tests w01-hello-world/tests", "result": "68 passed"}
+  ],
+  "dependencies": ["A01 v1 ExperimentSpec", "Caller-supplied event client and usage recorder for optional model assistance"],
+  "blockers": ["Lead commit required because the worker's shared Git metadata is outside its writable roots"],
+  "verification_scope": "Local protocol fixtures and mock model responses. Live API behavior unverified.",
+  "next": "A01 reviews and commits the scoped worktree changes. A02/A04 integrate the two-argument facade and route ambiguities to intake."
+}
