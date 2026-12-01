@@ -1,0 +1,155 @@
+{
+  "schema_version": "1",
+  "source": "platform",
+  "platform_run_id": "2e22af9f-e7af-41b1-97e4-802157456975",
+  "level": 4,
+  "workflow_slug": "w05-lights-out",
+  "controller_run_id": "7e2dfcb2-41e7-4cae-b5c0-f5f640766325",
+  "run_id": "7e2dfcb2-41e7-4cae-b5c0-f5f640766325",
+  "experiment_id": "level-4",
+  "plan_version": "v2",
+  "events": [
+    {
+      "schema_version": "1",
+      "event_id": "cef52f48-6fd8-423f-ba00-37566a92e258",
+      "run_id": "7e2dfcb2-41e7-4cae-b5c0-f5f640766325",
+      "sequence": 1,
+      "timestamp": "2026-12-01T14:25:10.000826Z",
+      "source": "platform",
+      "kind": "remote_identity",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "receipt": "started",
+        "controller_sequence": 4
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "2fd7345a-bbcc-4f78-aa02-3c562d36bb66",
+      "run_id": "7e2dfcb2-41e7-4cae-b5c0-f5f640766325",
+      "sequence": 2,
+      "timestamp": "2026-12-01T14:25:16.514437Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "SCHEDULED",
+        "controller_sequence": 5
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "5a548450-53f4-4db2-b600-3a6d3ef9433c",
+      "run_id": "7e2dfcb2-41e7-4cae-b5c0-f5f640766325",
+      "sequence": 3,
+      "timestamp": "2026-12-01T14:25:37.612658Z",
+      "source": "platform",
+      "kind": "operator_prompt_logged",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "prompt": "OPERATOR ACTION REQUIRED: Verify P1 is on IN_1 and its balanced counterweight CW is on IN_2. Check OUT_1, OUT_2, the idle shaker, reader carrier, Access2 stage and both VSpin buckets are empty. Verify the arm is at SAFE_IN_1 with an empty gripper. Enter P1's barcode when the workcell is clear.",
+        "log_id": "01a231ff-23fd-7e6a-a608-01ac84d428db",
+        "logged_at": "2026-12-01T14:25:32.606000Z",
+        "controller_sequence": 6
+      }
+    },
+    {
+      "schema_version": "1",
+      "event_id": "0a301f22-8dbb-4b39-b12d-2df4fdc07e39",
+      "run_id": "7e2dfcb2-41e7-4cae-b5c0-f5f640766325",
+      "sequence": 4,
+      "timestamp": "2026-12-01T14:25:37.614611Z",
+      "source": "platform",
+      "kind": "run_state",
+      "plan_version": "v2",
+      "action_id": null,
+      "device_id": null,
+      "plate_id": null,
+      "payload": {
+        "status": "AWAITING_INPUT",
+        "start_time": "2026-12-01T14:25:31.833000Z",
+        "controller_sequence": 7,
+        "form": {
+          "form_id": "be96acb8-3d8a-4122-a557-22a394cf7a5e/01a231ff-23fd-7e6a-a608-01ac84d428db",
+          "prompt": "OPERATOR ACTION REQUIRED: Verify P1 is on IN_1 and its balanced counterweight CW is on IN_2. Check OUT_1, OUT_2, the idle shaker, reader carrier, Access2 stage and both VSpin buckets are empty. Verify the arm is at SAFE_IN_1 with an empty gripper. Enter P1's barcode when the workcell is clear.",
+          "fields_schema": {
+            "properties": {
+              "barcode": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "type": "object",
+            "required": [
+              "barcode"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "team_name": "team-pipette",
+  "device_set": "sim-1",
+  "start_time": "2026-12-01T14:25:31.833000Z",
+  "workflow_status": "AWAITING_INPUT",
+  "terminal_state": null,
+  "end_time": null,
+  "scientific_verdict": "unverified",
+  "reported_result": null,
+  "original_result_line": null,
+  "result_sequence": null,
+  "timeline": [
+    {
+      "sequence": 4,
+      "observed_at": "2026-12-01T14:25:10.000826Z",
+      "kind": "remote_identity",
+      "receipt": "started"
+    },
+    {
+      "sequence": 5,
+      "observed_at": "2026-12-01T14:25:16.514437Z",
+      "kind": "run_state",
+      "status": "SCHEDULED"
+    },
+    {
+      "sequence": 6,
+      "observed_at": "2026-12-01T14:25:37.612658Z",
+      "kind": "operator_prompt_logged",
+      "prompt": "OPERATOR ACTION REQUIRED: Verify P1 is on IN_1 and its balanced counterweight CW is on IN_2. Check OUT_1, OUT_2, the idle shaker, reader carrier, Access2 stage and both VSpin buckets are empty. Verify the arm is at SAFE_IN_1 with an empty gripper. Enter P1's barcode when the workcell is clear.",
+      "log_id": "01a231ff-23fd-7e6a-a608-01ac84d428db",
+      "logged_at": "2026-12-01T14:25:32.606000Z"
+    },
+    {
+      "sequence": 7,
+      "observed_at": "2026-12-01T14:25:37.614611Z",
+      "kind": "run_state",
+      "status": "AWAITING_INPUT",
+      "start_time": "2026-12-01T14:25:31.833000Z",
+      "form": {
+        "form_id": "be96acb8-3d8a-4122-a557-22a394cf7a5e/01a231ff-23fd-7e6a-a608-01ac84d428db",
+        "prompt": "OPERATOR ACTION REQUIRED: Verify P1 is on IN_1 and its balanced counterweight CW is on IN_2. Check OUT_1, OUT_2, the idle shaker, reader carrier, Access2 stage and both VSpin buckets are empty. Verify the arm is at SAFE_IN_1 with an empty gripper. Enter P1's barcode when the workcell is clear.",
+        "fields_schema": {
+          "properties": {
+            "barcode": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "type": "object",
+          "required": [
+            "barcode"
+          ]
+        }
+      }
+    }
+  ]
+}
