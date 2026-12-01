@@ -9,6 +9,18 @@
       "path": "w02-wash-check"
     },
     {
+      "name": "Workflow: w03-spin-down",
+      "path": "w03-spin-down"
+    },
+    {
+      "name": "Workflow: w04-standard-curve",
+      "path": "w04-standard-curve"
+    },
+    {
+      "name": "Workflow: w06-manual-read",
+      "path": "w06-manual-read"
+    },
+    {
       "name": "Shared",
       "path": "shared"
     },
