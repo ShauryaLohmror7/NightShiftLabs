@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises"
 import { expect, test, type Page } from "@playwright/test"
 import spec from "../../contracts/v1/fixtures/ExperimentSpec.json"
 import scenario from "../../contracts/v1/fixtures/FaultScenario.json"
@@ -68,12 +69,25 @@ test("Studio submission through local mock revision, operator stop and recorded 
   expect(first).toMatchObject({ sequence: 1, source: "local_mock", kind: "operator.requested", run_id: receipt.run_id })
   const answer = { form_id: snapshot.pending_form.form_id, answers: { empty: false } }
   await post(run + "/operator-responses", { ...answer, answers: {} }, 422, "invalid")
-  expect((await post(run + "/operator-responses", answer, 200, "answer")).status).toBe("stopped")
+  const runQuery = new URLSearchParams({ experiment: id!, run: receipt.run_id, version: candidate.plan_version })
+  await page.goto("/operator?" + runQuery)
+  const prompt = page.getByRole("article", { name: snapshot.pending_form.prompt })
+  await prompt.getByRole("combobox", { name: "empty" }).selectOption({ label: "No" })
+  await prompt.getByRole("button", { name: "Confirm and submit" }).press("Enter")
+  await expect(page.getByText(/The controller reports that this run stopped/)).toBeVisible()
   const second = await nextEvent(page, run + "/events", first.sequence)
   expect(second).toMatchObject({ sequence: 2, kind: "operator.answered", payload: answer.answers })
   const report = await (await api.get(run + "/report")).json()
   expect(report).toMatchObject({ run_id: receipt.run_id, source: "local_mock", verification: "unverified",
     run_status: "stopped", result: {}, evidence_by_requirement: { [spec.requirements[0].requirement_id]: [first.event_id, second.event_id] } })
+
+  await page.goto("/reports?" + runQuery)
+  await expect(page.locator("dd[data-verdict]")).toHaveText("Unverified")
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download report JSON" }).click(),
+  ])
+  expect(JSON.parse(await readFile((await download.path())!, "utf8"))).toEqual(report)
 
   await page.goto("/demo")
   await page.getByLabel("Event file").setInputFiles({ name: "local-mock.jsonl", mimeType: "text/plain",
