@@ -1,13 +1,13 @@
 """Recompute the published protocol fields supported by independently observed inputs."""
 
 from datetime import datetime
-from decimal import Decimal
 
 from shared.library.science import PlateMap, WELLS, plate_mean, standard_curve_result
 from shared.library.science.curve import _read_difference
 
 from ._capture_inputs import MissingObservation, measurements, ordered_reads
 from ._manual_read import check_carrier, check_operator_steps
+from ._spin_down import check_spin, expects_read_after_balance
 from .workcell_results import check_workcell
 
 CURVE_LAYOUT = PlateMap.from_columns(
@@ -29,33 +29,6 @@ def _mean(audit, wells=WELLS, wavelength=True):
     audit.compare("mean", plate_mean(values, wells), rows)
     if wavelength and obs["wavelength_nm"] is not None:
         audit.compare("wavelength_nm", obs["wavelength_nm"], rows)
-
-
-def _spin(audit):
-    masses = _answers(audit, "sample_plate_g")
-    if masses:
-        keys = ("sample_plate_g", "counterweight_g")
-        if any(not all(k in r["answers"] for k in keys) for r in masses):
-            raise MissingObservation("Missing paired counterweight measurement")
-        pairs = [{k: r["answers"][k] for k in keys} for r in masses]
-        audit.compare("weighings", pairs, masses)
-        diffs = [abs(Decimal(str(v[keys[0]])) - Decimal(str(v[keys[1]]))) for v in pairs]
-        if len(pairs) > 3 or any(d <= 2 for d in diffs[:-1]):
-            raise ValueError("Weighing sequence violates balance decision")
-        if diffs[-1] > 2:
-            if len(diffs) != 3:
-                raise MissingObservation("Balance branch is unresolved")
-            for key, value in (("spin", None), ("readings", {}), ("mean", None), ("wavelength_nm", 492)):
-                audit.compare(key, value, masses)
-            forbidden = audit.events("reader_measurement") + audit.events("instrument.measurement") + [
-                r for r in audit.events("instrument.operation.started") if r.get("operation") == "configure and spin to standstill"]
-            if forbidden:
-                audit.note("stop", "failed", "Observed spin or read despite third failed weighing", forbidden)
-            return
-    else:
-        audit.note("weighings", "unverified", "Missing accepted weight pairs")
-    audit.note("spin", "unverified", "Run-specific centrifuge settings are absent from A15 operation records")
-    _mean(audit)
 
 
 def _curve(audit, barcode):
@@ -137,7 +110,9 @@ def check_advanced(level, audit):
         audit.note("plate", "unverified", str(error))
         barcode = None
     if level == 2:
-        _spin(audit)
+        if expects_read_after_balance(audit):
+            check_spin(audit)
+            _mean(audit)
     elif level == 3:
         _curve(audit, barcode)
     elif level == 5:

@@ -45,3 +45,15 @@ The Planner action submits the selected local experiment’s stored original pro
 `POST /api/experiments/{id}/agent-preparations` accepts an `Idempotency-Key` and returns a durable preparation receipt. `GET` on the same URL returns the measured A02 checkpoints, independent plan version identifiers, archive digests and local scientific report. Reusing an accepted key after a server restart reads the same receipt. An interrupted or corrupted preparation remains visible with that status. A new key starts a fresh, explicit rehearsal.
 
 The default archive is under the ignored `instance/agent-preparations/`. Each job has a private working directory, a maximum of three planning attempts, two repairs and a sixty-second orchestration budget. A separate ninety-second process timeout covers startup and cleanup.
+
+### PF400 joint observations
+
+On the designated A15 host, keep the controller export for the active run current. Run the separate read-only observer from that checkout with both authenticated run IDs.
+
+```sh
+w01-hello-world/.venv/bin/python -m nightshift.controller.joint_positions CONTROLLER_RUN_UUID PLATFORM_RUN_UUID --seconds 120
+```
+
+The observer keeps its position subscription open through stationary intervals until the duration limit or loss of the queue reservation, remote run, or stream. It keeps at most four reported positions per second. The three-second freshness threshold applies to each sample independently. A later update can become fresh after a silent interval. Sample timestamps are host receipt times.
+
+When constructed with `controller_host=host`, the run-specific joint endpoint joins the host checkout's current capture and telemetry files directly, including while its Git feed runs. A preview with no host binding joins files in the atomically accepted publication instead. An exact controller start receipt, matching assigned device identity and matching server run bounds determine which samples are returned.

@@ -6,9 +6,32 @@ import type { indexRecording } from "./recording"
 type Index = ReturnType<typeof indexRecording>
 
 export type RecordedTransfer = {
-  plate: string; action: string; from: string; to: string; device: string
+  plate: string; action: string; from: string; to: string; fromNest: string; toNest: string; device: string
   startIndex: number; finalIndex: number; started: number; placed: number; ended: number
   startSequence: number; placementSequence: number; endSequence: number
+}
+
+// Only the rotor position exposed at the Hettich door has an external robot nest.
+// Slot and bucket names stay internal to their own instruments.
+function accessNest(location: string, before: ReturnType<typeof selectWorkcell>, events: (ExecutionEvent | undefined)[],
+  arm: string, startSequence: number, endSequence: number): string | undefined {
+  if (stationAnchor(location)) return location
+  const rotor = /^HETTICH_POSITION_([12])$/.exec(location)
+  if (!rotor) return
+  const device = arm.replace("PF400 750 mm, extended reach, on rail", "SBS 300 Robotic")
+  const expected: Record<string, string | number> = { "hettich.door": "open", "hettich.position": Number(rotor[1]) }
+  for (const [key, value] of Object.entries(expected)) {
+    const field = before.resources.find(f => f.key === key)
+    if (field?.status !== "observed" || field.value !== value ||
+        !events.some(e => e && e.event_id === field.evidence?.eventId && e.device_id === device)) return
+  }
+  for (const e of events) {
+    if (!e || e.sequence <= startSequence || e.sequence >= endSequence || e.device_id !== device) continue
+    const fields = e.payload.resources
+    if (e.kind === "instrument.operation.started" || (fields && typeof fields === "object" && !Array.isArray(fields) &&
+        Object.entries(fields).some(([key, value]) => key in expected && expected[key] !== value))) return
+  }
+  return "HETTICH"
 }
 
 // An action request supplies intent only. Join it to an exclusive, scoped SDK call and its
@@ -25,14 +48,15 @@ export function recordedTransfers(index: Index): RecordedTransfer[] {
     const start = events[i + 1]
     if (!start || start.kind !== "instrument.operation.started" || start.payload.operation !== "transfer plate" ||
         !start.device_id?.match(/^PF400 750 mm, extended reach, on rail - Sim [1-9][0-9]*$/) ||
-        start.sequence !== request.sequence + 1) continue
+        start.sequence !== request.sequence + 1 || start.source !== request.source || start.run_id !== request.run_id ||
+        start.plan_version !== request.plan_version || (request.device_id !== "robot" && request.device_id !== start.device_id)) continue
     let completed: ExecutionEvent | undefined
     let receipt: ExecutionEvent | undefined
     let finalIndex = i + 1
     let conflicted = false
     for (let j = i + 2; j < events.length; j++) {
       const row = events[j]
-      if (!row || row.sequence !== request.sequence + j - i || row.run_id !== request.run_id || row.source !== "platform") {
+      if (!row || row.sequence !== request.sequence + j - i || row.run_id !== request.run_id || row.plan_version !== request.plan_version || row.source !== "platform") {
         conflicted = !receipt
         break
       }
@@ -62,7 +86,7 @@ export function recordedTransfers(index: Index): RecordedTransfer[] {
     }
     if (!completed || !receipt || conflicted) continue
     const { from, to } = receipt.payload
-    if (typeof from !== "string" || typeof to !== "string" || from === to || !stationAnchor(from) || !stationAnchor(to) ||
+    if (typeof from !== "string" || typeof to !== "string" || from === to ||
         (request.payload.from !== undefined && request.payload.from !== from) ||
         (request.payload.to !== undefined && request.payload.to !== to)) continue
     const started = Date.parse(start.timestamp), placed = Date.parse(receipt.timestamp), ended = Date.parse(completed.timestamp)
@@ -71,7 +95,10 @@ export function recordedTransfers(index: Index): RecordedTransfer[] {
         Math.abs((ended - started) - 1000 * duration) > 25) continue
     const before = selectWorkcell(index.stateAt(i - 1), { nowMs: started, replay: true })
     if (!before.plates.some(p => p.id === plate && p.location === from && p.status === "observed")) continue
-    transfers.push({ plate, action, from, to, device: start.device_id, startIndex: i + 1, finalIndex, started,
+    const fromNest = accessNest(from, before, events, start.device_id, start.sequence, completed.sequence)
+    const toNest = accessNest(to, before, events, start.device_id, start.sequence, completed.sequence)
+    if (!fromNest || !toNest || fromNest === toNest) continue
+    transfers.push({ plate, action, from, to, fromNest, toNest, device: start.device_id, startIndex: i + 1, finalIndex, started,
       placed, ended, startSequence: start.sequence, placementSequence: receipt.sequence, endSequence: completed.sequence })
   }
   return transfers
@@ -92,7 +119,7 @@ function waypoint(node: Node) {
 }
 export function sampleRoute(transfer: RecordedTransfer, now: number): RouteSample | null {
   if (!Number.isFinite(now) || now < transfer.started || now > transfer.ended) return null
-  const source = transfer.from, destination = transfer.to
+  const source = transfer.fromNest, destination = transfer.toNest
   const nodes: Node[] = []
   const add = (site: string, pose: Node["pose"], grip: boolean, held = grip) => nodes.push({ site, pose, grip, held })
   for (const pose of ["SAFE", "TRANSITION", "APPROACH", "NEST"] as const) add(source, pose, false)

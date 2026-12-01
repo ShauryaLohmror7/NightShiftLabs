@@ -29,6 +29,7 @@ from nightshift.platform.implementations import implementation_router
 from nightshift.platform.smoke import smoke_router
 from nightshift.platform.practice import practice_router
 from nightshift.platform.teach_points import target_router
+from nightshift.platform.joint_positions import joint_router
 from nightshift.platform.levels import ROOT as PLATFORM_ROOT, level_router
 
 Key = Annotated[Text, Header(alias="Idempotency-Key")]
@@ -173,6 +174,7 @@ def create_app(*, store=None, db_path: str | Path = "instance/nightshift.sqlite3
     app.include_router(level_router(platform_root))
     app.include_router(practice_router(platform_root))
     app.include_router(target_router(platform_root))
+    app.include_router(joint_router(platform_root, designated_host=controller_host is not None))
     app.include_router(smoke_router(platform_root))
     errors = {status: {"model": ErrorEnvelope} for status in (403, 404, 409, 422, 503)}
     router = APIRouter(prefix="/api", responses=errors)

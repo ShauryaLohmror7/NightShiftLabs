@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { TeachPoints } from "./teach-points"
 import { LatestRecording } from "./latest"
 import MissionControl from "./monitor"
 import { groups, stations } from "./geometry"
@@ -20,6 +21,7 @@ export default async function Lab({ searchParams }: { searchParams: Promise<Reco
       experiment={typeof experiment === "string" ? experiment : undefined}
       run={typeof run === "string" ? run : undefined} capture={typeof capture === "string" ? capture : undefined}
       level={typeof level === "string" ? level : undefined} />
+    <TeachPoints/>
     <details className={styles.register}>
       <summary>Station coordinates <small>9 nests</small></summary><p>Bench Y locates the nest along the bench. Rail gives the carriage coordinate for that nest.</p>
       <div className={styles.tableWrap} role="region" aria-label="Station coordinates" tabIndex={0}>

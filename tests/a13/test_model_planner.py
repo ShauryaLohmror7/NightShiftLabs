@@ -9,6 +9,7 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from nightshift.capabilities import catalog
+from nightshift.contracts import Requirement, Span
 from nightshift.intake import extract_spec
 from nightshift.model_api import compose_protocol
 from nightshift.planning import PlanningError, event_planner
@@ -215,7 +216,7 @@ def test_current_grounded_graph_runs_through_repair_and_local_verification(tmp_p
         if len(calls) == 1:
             assert "clauses" in json.loads(kwargs["input"])
             return response({"questions": [], "evidence": []})
-        return response({"nodes": mean_nodes(), "questions": []})
+        return response({"nodes": sparse_mean_nodes(), "questions": []})
 
     outcome = run_protocol(
         protocol_path=ROOT / "tests/a02/practice/reader-mean.txt",
@@ -321,3 +322,250 @@ def test_literal_parameter_echo_must_match_exact_cited_source():
     nodes[0]["details_json"] = json.dumps({**literal, "wavelength": 493})
     with pytest.raises(PlanningError):
         request(MEAN, nodes)
+
+
+def sparse_mean_nodes():
+    read, mean = mean_nodes()
+    return [read | {"sources": ["r1"]}, mean | {"sources": ["r2"]}]
+
+
+def plan_for_spec(spec, nodes):
+    transport = Mock(return_value=response({"nodes": nodes, "questions": []}))
+    return event_planner(model="fixture", create_response=transport, record_usage=Mock())(spec, catalog("sim-2"))
+
+
+def test_injected_composition_binds_field_list_and_aliases_to_both_emitters(monkeypatch):
+    monkeypatch.setenv("DEVICE_SET", "sim-2")
+    graph = sparse_mean_nodes()
+    graph[1]["sources"] = ["r2.instruction.1", "r2.instruction.1"]
+    plan, _ = run_composition(
+        MEAN,
+        graph,
+        [
+            {"clause_id": "r2", "role": "instruction", "quote": "mean absorbance"},
+            {"clause_id": "r3", "role": "instruction", "quote": "readings, mean"},
+        ],
+    )
+    read, mean = plan.actions
+    assert read.requirement_ids == ("r1", "r3", "r3.instruction.2")
+    assert mean.requirement_ids == ("r2", "r3", "r2.instruction.1", "r3.instruction.2")
+    assert read.expected_effects["output_keys"] == ["readings"]
+    assert mean.expected_effects["output_keys"] == ["mean"]
+    assert mean.parameters == {"read_action_id": read.action_id}
+
+
+def test_result_keys_in_markdown_bind_only_to_their_own_producers():
+    spec = extract_spec("fixture", MEAN.split("RESULT")[0] + "## Result keys\n- readings\n- mean")
+    read, mean = plan_for_spec(spec, sparse_mean_nodes()).actions
+    assert read.requirement_ids == ("r1", "r3")
+    assert mean.requirement_ids == ("r2", "r4")
+
+
+@pytest.mark.parametrize("label", ["RESULT keys:", "Output fields are"])
+def test_quoted_keys_bind_only_when_the_complete_field_list_is_emitted(label):
+    text = MEAN.replace("RESULT keys: readings, mean.", f"""{label} "readings" and 'mean'.""")
+    read, mean = request(text, sparse_mean_nodes()).actions
+    assert read.requirement_ids == ("r1", "r3") and mean.requirement_ids == ("r2", "r3")
+    graph = mean_nodes()
+    graph[0]["emit"] = []
+    with pytest.raises(PlanningError) as err:
+        request(text, graph)
+    assert err.value.envelope.issues[0].actual == {"requirements": [], "quantities": [], "output_keys": ["readings"]}
+
+
+def test_source_crossing_two_clauses_is_not_an_alias():
+    spec = extract_spec("fixture", MEAN)
+    crossed = "absorbance.\nRESULT"
+    start = MEAN.index(crossed)
+    extra = Requirement(requirement_id="r99", source=Span(start=start, end=start + len(crossed), quote=crossed))
+    spec = spec.model_copy(update={"requirements": (*spec.requirements, extra)})
+    with pytest.raises(PlanningError, match=r"requirements \[r99\]") as err:
+        plan_for_spec(spec, sparse_mean_nodes())
+    assert err.value.envelope.code == "planning.coverage"
+
+
+def test_stale_span_cannot_become_a_source_call():
+    spec = extract_spec("fixture", MEAN)
+    stale = spec.model_copy(update={"protocol_text": MEAN.replace('"A2"', '"C4"')})
+    provider = Mock()
+    planner = event_planner(model="fixture", create_response=provider, record_usage=Mock())
+    with pytest.raises(PlanningError) as err:
+        planner(stale, catalog("sim-2"))
+    assert err.value.envelope.code == "planning.span"
+    provider.assert_not_called()
+
+
+def test_nested_instruction_resolves_the_whole_known_command_and_its_arguments():
+    spec = extract_spec("fixture", MEAN)
+    sample = spec.requirements[0]
+    start = MEAN.index(READ)
+    nested = Requirement(requirement_id="read-fragment", source=Span(start=start, end=start + len(READ), quote=READ))
+    spec = spec.model_copy(update={"requirements": (*spec.requirements, nested)})
+    graph = sparse_mean_nodes()
+    graph[0]["sources"] = ["read-fragment"]
+    read, _ = plan_for_spec(spec, graph).actions
+    assert read.parameters == json.loads(sample.source.quote.split(" with ")[1].removesuffix("."))
+    assert read.requirement_ids == ("r1", "r3", "read-fragment")
+    graph[0]["command"] = "reader.carrier_controller.extend"
+    with pytest.raises(PlanningError, match="source instruction"):
+        plan_for_spec(spec, graph)
+
+
+def test_results_cannot_cover_a_missing_scientific_operation():
+    read, _ = sparse_mean_nodes()
+    with pytest.raises(PlanningError) as err:
+        request(MEAN, [read | {"sources": ["r1", "r2", "r3"]}])
+    assert err.value.envelope.code == "planning.coverage"
+    assert err.value.envelope.issues[0].actual == ["r2"]
+
+
+@pytest.mark.parametrize("emit_mean", [True, False])
+def test_normal_plan_route_binds_or_identifies_missing_fields(tmp_path, monkeypatch, emit_mean):
+    from fastapi.testclient import TestClient
+
+    from nightshift.api import create_app
+    from nightshift.evidence import ArtifactArchive
+    from nightshift.integration import local_mock_services
+    from nightshift.integration.openai import openai_planning_services
+    from nightshift.model_api import Budget
+
+    monkeypatch.setenv("DEVICE_SET", "sim-2")
+    nodes = sparse_mean_nodes()
+    if not emit_mean:
+        nodes[1]["emit"] = []
+    client = Mock()
+    create = client.with_options.return_value.responses.create
+    create.side_effect = [
+        response({"evidence": [], "questions": []}),
+        response({"nodes": nodes, "questions": []}),
+    ]
+    services = openai_planning_services(
+        services=local_mock_services(device_set="sim-2"),
+        device_set="sim-2",
+        model="fixture",
+        budget=Budget(max_tokens=96000),
+        journal=ArtifactArchive(tmp_path / "journal"),
+        use_openai=True,
+        client=client,
+    )
+    with TestClient(create_app(db_path=tmp_path / "db", services=services), base_url="http://127.0.0.1:8100") as api:
+        exp = api.post("/api/experiments", json={"protocol_text": MEAN, "mode": "local_mock"})
+        assert exp.status_code == 201
+        outcome = api.post(f"/api/experiments/{exp.json()['experiment_id']}/plan", json={})
+    assert create.call_count == 2
+    body = outcome.json()
+    if emit_mean:
+        assert outcome.status_code == 201, body
+        read, mean = body["actions"]
+        assert read["requirement_ids"] == ["r1", "r3"] and mean["requirement_ids"] == ["r2", "r3"]
+    else:
+        assert outcome.status_code == 422 and body["code"] == "planning.coverage"
+        assert "requirements [r3]" in body["message"] and "output_keys [mean]" in body["message"]
+        assert READ not in body["message"] and "A2" not in body["message"]
+
+
+@pytest.mark.parametrize(
+    "conditional", ["If approved, RESULT keys: readings, mean.", "RESULT keys: readings, mean only if approved."]
+)
+def test_reporting_condition_cannot_be_filled_from_matching_field_names(conditional):
+    text = MEAN.split("RESULT")[0] + conditional
+    # Test the planner boundary even if intake already requested clarification.
+    spec = extract_spec("fixture", text).model_copy(update={"ambiguities": (), "output_keys": ("readings", "mean")})
+    with pytest.raises(PlanningError) as err:
+        plan_for_spec(spec, sparse_mean_nodes())
+    assert err.value.envelope.code == "planning.coverage"
+
+
+def test_conditional_emitter_cannot_satisfy_unconditional_result_list():
+    graph = sparse_mean_nodes()
+    graph[1]["details_json"] = json.dumps({"when": {"action_id": "sample", "field": "wavelength_nm", "equals": 492}})
+    with pytest.raises(PlanningError) as err:
+        request(MEAN, graph)
+    assert err.value.envelope.code == "planning.outputs"
+
+
+def test_ambiguous_producers_cannot_satisfy_field_list():
+    graph = sparse_mean_nodes()
+    graph.append(
+        node(
+            "project",
+            "result.project",
+            ["r2"],
+            after=["average"],
+            emit=["mean"],
+            details={"parameters": {"fields": {"mean": {"action_id": "average", "field": "mean"}}}},
+        )
+    )
+    with pytest.raises(PlanningError) as err:
+        request(MEAN, graph)
+    assert err.value.envelope.code == "planning.outputs"
+
+
+@pytest.mark.parametrize("graph_factory", [sparse_mean_nodes, mean_nodes])
+def test_renamed_wavelength_cannot_fill_the_mean_declaration(graph_factory):
+    graph = graph_factory()
+    graph[1]["emit"] = []
+    graph.append(
+        node(
+            "project",
+            "result.project",
+            ["r2"],
+            after=["sample"],
+            emit=["mean"],
+            details={"parameters": {"fields": {"mean": {"action_id": "sample", "field": "wavelength_nm"}}}},
+        )
+    )
+    with pytest.raises(PlanningError) as err:
+        request(MEAN, graph)
+    assert err.value.envelope.code == "planning.outputs"
+
+
+def test_duplicate_typed_quantity_spans_preserve_exact_named_binding():
+    spec = extract_spec("fixture", SINGLE)
+    qty = next(r for r in spec.requirements if r.requirement_id == "r3.q1")
+    assert qty.quantity.unit == "nm"
+    alias = qty.model_copy(update={"requirement_id": "r3.q99"})
+    spec = spec.model_copy(update={"requirements": (*spec.requirements, alias)})
+    read = node(
+        "read",
+        READ,
+        ["r1", "r2", "r3", "r4", "r5"],
+        emit=["readings", "wavelength_nm"],
+        details={"quantity_bindings": {"r3.q99": "bandwidth"}},
+    )
+    bindings = plan_for_spec(spec, [read]).actions[0].expected_effects["quantity_bindings"]
+    assert bindings["r3.q1"] == bindings["r3.q99"] == "bandwidth"
+    for wrong in ("flashes", True, ["bandwidth"]):
+        read["details_json"] = json.dumps({"quantity_bindings": {"r3.q99": wrong}})
+        with pytest.raises(PlanningError) as err:
+            plan_for_spec(spec, [read])
+        assert err.value.envelope.code == "planning.quantity"
+
+
+def test_false_is_not_the_named_numeric_zero_setting():
+    graph = [node("read", READ, ["r1", "r2", "r3", "r4", "r5"], emit=["readings", "wavelength_nm"])]
+    with pytest.raises(PlanningError) as err:
+        request(SINGLE.replace("reference_wavelength=0", "reference_wavelength=false"), graph)
+    assert err.value.envelope.code == "planning.quantity"
+
+
+def test_one_exact_binding_disambiguates_identical_quantity_citations():
+    spec = extract_spec("fixture", "Read B1 at 492 nm once. RESULT keys: readings.")
+    qty = next(r for r in spec.requirements if r.quantity)
+    alias = qty.model_copy(update={"requirement_id": "r1.q2"})
+    spec = spec.model_copy(update={"requirements": (*spec.requirements, alias)})
+    # Two equal nm arguments on a fixture reader make inference by value alone ambiguous.
+    cap = next(c for c in catalog("sim-2") if c.operation == READ.split(".", 1)[1]).model_copy(deep=True)
+    cap.parameters_schema["properties"]["reference_wavelength"]["const"] = 492
+    read = node("read", READ, ["r1"], emit=["readings"])
+    provider = Mock(side_effect=lambda **_: response({"nodes": [read], "questions": []}))
+    planner = event_planner(model="fixture", create_response=provider, record_usage=Mock())
+    with pytest.raises(PlanningError, match=r"quantities \[r1.q1, r1.q2\]"):
+        planner(spec, [cap])
+    read["details_json"] = json.dumps({"quantity_bindings": {"r1.q1": "wavelength"}})
+    bindings = planner(spec, [cap]).actions[0].expected_effects["quantity_bindings"]
+    assert bindings == {"r1.q1": "wavelength", "r1.q2": "wavelength"}
+    read["details_json"] = json.dumps({"quantity_bindings": {"r1.q1": "wavelength", "r1.q2": "reference_wavelength"}})
+    with pytest.raises(PlanningError) as err:
+        planner(spec, [cap])
+    assert err.value.envelope.code == "planning.quantity"
